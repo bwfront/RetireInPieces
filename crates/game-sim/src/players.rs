@@ -422,3 +422,12 @@ pub(crate) fn recruit(world: &mut World, count: u32) {
         }
     }
 }
+
+impl World {
+    /// Where the next pensioner of this player will land, as long as one is on the way. It may
+    /// still move with the teammate they join.
+    pub fn landing_place(&self, index: usize) -> Option<Vec2> {
+        let player = self.players.get(index)?;
+        matches!(player.life, Life::Waiting(_)).then(|| arrival(self, index))
+    }
+}

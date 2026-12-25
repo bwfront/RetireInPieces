@@ -15,6 +15,7 @@ const MOST_SIGNS: usize = 24;
 const CRATE_SIZE: f32 = 0.85;
 /// The bus becomes visible this many seconds before it arrives.
 const DRIVE_SECONDS: f32 = 5.0;
+const ROOF_HEIGHT: f32 = 3.15;
 
 /// A crate with the name of an upgrade above it. `offers.rs` explains what it does.
 struct Sign {
@@ -205,6 +206,14 @@ impl Things {
             upright(ground(spot.position, 0.0), 0.0, nervous)
         }));
         self.drive(world, seconds);
+    }
+
+    /// A place on the roof of the bus and the direction of the bus, once it has left with the team.
+    pub(crate) fn roof(&self, index: usize) -> Option<(Vector3, f32)> {
+        let row = u8::try_from(index).map_or(0.0, f32::from);
+        let place = Vector3::new(0.0, ROOF_HEIGHT, row.mul_add(-1.5, 3.8));
+        let bus = self.bus.get_transform();
+        (self.gone > 0.0).then(|| (bus * place, self.bus.get_rotation().y))
     }
 
     /// The bus brakes at the stop and later drives on.
