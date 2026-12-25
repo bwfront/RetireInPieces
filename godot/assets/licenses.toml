@@ -1,0 +1,7 @@
+# Every file in this folder needs an entry, or scripts/guard.py fails:
+#
+# [[asset]]
+# path = "models/opa.glb"
+# source = "https://… or how it was made"
+# author = "…"
+# license = "CC0-1.0"
