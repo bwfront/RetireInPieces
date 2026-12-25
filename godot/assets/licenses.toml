@@ -1601,3 +1601,33 @@ path = "ui/upgrade_twin_pack.png"
 source = "tools/ui/build.py"
 author = "Retire in Pieces team"
 license = "own"
+
+[[asset]]
+path = "ui/sign_slot.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/sign_grave.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/sign_level.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/sign_record.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/sign_rank.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"

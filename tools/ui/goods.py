@@ -172,6 +172,11 @@ SIGNS = {
     "bottle": bottle(64, 67, 1.1),
     "lock": d("M 40 60 V 40 C 40 8 88 8 88 40 V 60", line=20) + d("M 40 60 V 40 C 40 8 88 8 88 40 V 60", stroke=STEEL, line=9) + r(24, 56, 80, 62, GOLD, 10, 7) + o(64, 82, 9, INK, 0) + d("M 64 84 V 100", line=9),
     "news": move(64, 64, d("M 0 -58 L 15 -40 L 38 -44 L 39 -20 L 58 -8 L 45 12 L 50 35 L 27 39 L 15 58 L -5 46 L -27 54 L -34 32 L -56 22 L -46 1 L -56 -20 L -34 -28 L -27 -50 L -6 -42 Z", RED, line=7) + d("M 0 -26 V 8", stroke=PAPER, line=15) + o(0, 27, 8, PAPER, 0)),
+    "slot": r(22, 18, 84, 96, PAPER, 12, 8) + r(44, 8, 40, 20, STEEL, 7, 7) + d("M 64 46 V 96 M 39 71 H 89", stroke=INK, line=25) + d("M 64 46 V 96 M 39 71 H 89", stroke=GOLD, line=13),
+    "grave": d("M 26 104 V 52 C 26 2 102 2 102 52 V 104 Z", STEEL, line=8) + d("M 64 30 V 74 M 47 45 H 81", line=11) + d("M 10 106 C 30 92 98 92 118 106 Z", GREEN, line=8),
+    "level": r(14, 72, 30, 42, GREEN, 6, 8) + r(49, 44, 30, 70, GOLD, 6, 8) + r(84, 14, 30, 100, RED, 6, 8),
+    "record": d("M 32 26 C 4 24 10 66 42 62 M 96 26 C 124 24 118 66 86 62", line=9) + d("M 30 14 H 98 C 98 62 88 78 64 80 C 40 78 30 62 30 14 Z", GOLD, line=8) + d("M 64 80 V 98", line=15) + r(38, 96, 52, 18, RED, 5, 8),
+    "rank": d("M 42 8 L 58 58 L 36 66 L 18 12 Z M 86 8 L 70 58 L 92 66 L 110 12 Z", RED, line=7) + o(64, 80, 36, GOLD, 8) + d("M 64 58 L 70 73 L 86 74 L 74 84 L 78 100 L 64 91 L 50 100 L 54 84 L 42 74 L 58 73 Z", PAPER, line=5),
 }
 
 GOODS = {
