@@ -253,11 +253,16 @@ impl Sounds {
 
     /// Plays a sound without a place, for menus and jingles.
     pub(crate) fn play_flat(&mut self, sound: Sound) {
+        self.play_pitched(sound, 1.0);
+    }
+
+    /// The same, higher or lower than usual.
+    pub(crate) fn play_pitched(&mut self, sound: Sound, tune: f32) {
         let recipe = sound.recipe();
         let Some((stream, length)) = self.takes.get_mut(sound as usize).and_then(Take::next) else {
             return;
         };
-        let pitch = random(1.0 - recipe.detune, 1.0 + recipe.detune);
+        let pitch = tune * random(1.0 - recipe.detune, 1.0 + recipe.detune);
         let request = Request {
             sound,
             loudness: linear(recipe.volume),

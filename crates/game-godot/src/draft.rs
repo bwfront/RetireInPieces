@@ -47,8 +47,7 @@ pub(crate) struct Answer {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum DraftCue {
     Move,
-    /// A card, and whether it is a super weapon.
-    Pick(bool),
+    Pick,
     Swap,
     Refuse,
 }
@@ -367,8 +366,7 @@ impl Drafting {
             if let Some(index) = taken {
                 board.picked = Some(index);
                 self.answer.pick = u8::try_from(index).ok();
-                let is_super = matches!(board.dealt.get(index), Some(Card::Evolution(_)));
-                cue = Some(DraftCue::Pick(is_super));
+                cue = Some(DraftCue::Pick);
             } else if nav.extra && board.age > GUARD_SECONDS {
                 self.answer.reroll = hand.rerolls > 0;
                 if hand.rerolls == 0 {

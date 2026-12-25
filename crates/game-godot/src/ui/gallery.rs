@@ -10,6 +10,8 @@ use super::theme;
 
 /// A photo is ready after this many frames.
 const DEVELOPING: u8 = 3;
+/// Slow graphics cards may need longer. After this many frames, there is really nothing to see.
+const PATIENCE: u8 = 120;
 /// Half the size of the pictures in pixels.
 const SIZE: f32 = 224.0;
 
@@ -54,6 +56,11 @@ impl Gallery {
                 return;
             }
             let print = shot.preview.photo();
+            let is_empty = print.as_ref().is_none_or(|image| image.is_invisible());
+            if is_empty && shot.age < PATIENCE {
+                self.now = Some(shot);
+                return;
+            }
             let print = print.and_then(|image| ImageTexture::create_from_image(&image));
             if let Some(print) = print {
                 self.prints.insert(shot.name, print.upcast());

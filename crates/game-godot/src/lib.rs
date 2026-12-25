@@ -28,6 +28,7 @@ mod offers;
 mod options;
 mod pace;
 mod pockets;
+mod points;
 mod progress;
 mod reports;
 mod sound;
