@@ -165,15 +165,19 @@ impl Stage {
         }
         self.tracks = tracks;
         for event in world.events() {
-            self.react(event);
+            for (index, figure) in self.figures.iter_mut().enumerate() {
+                figure.notice(index, event);
+            }
+            self.react(world, event);
         }
     }
 
-    fn react(&mut self, event: &Event) {
+    fn react(&mut self, world: &World, event: &Event) {
         match event {
             Event::Shot { player } => {
-                if let Some(figure) = self.figures.get_mut(*player) {
-                    figure.fire();
+                let shooter = world.players().get(*player);
+                if let Some((figure, shooter)) = self.figures.get_mut(*player).zip(shooter) {
+                    figure.fire(shooter);
                 }
             }
             Event::Dashed { player } => {
@@ -257,8 +261,13 @@ impl Stage {
     /// Draws one frame for the local player. `share` is how much of the next step has passed.
     pub(crate) fn draw(&mut self, world: &World, local: usize, share: f32, seconds: f32) {
         self.age += seconds;
-        for (figure, player) in self.figures.iter_mut().zip(world.players()) {
+        for (index, (figure, player)) in self.figures.iter_mut().zip(world.players()).enumerate() {
+            figure.expect(world.landing_place(index));
+            figure.climb(self.things.roof(index));
             figure.update(player, share, seconds);
+            for (place, count, size) in figure.take_dust() {
+                self.effects.dust(place, count, size);
+            }
         }
         if let Some(player) = world.players().get(local) {
             self.map.update(player.position, seconds);

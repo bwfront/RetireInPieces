@@ -202,9 +202,9 @@ def person_grandma():
         m.rod((0, 0, -0.34), (0, 0, 0.14), 0.36, "skirt", 0.2, seg=14, bevel=0.03)
         m.rod((0, 0, -0.33), (0, 0, -0.28), 0.372, "cardigan_oma", 0.36, seg=14)
         # The apron with flowers.
-        m.prism([(-0.13, 0.12), (0.13, 0.12), (0.18, -0.24), (-0.18, -0.24)], 0.03, (0, -0.265, 0), "white", (-0.33, 0, 0), 0.01)
-        for x, z in ((-0.08, 0.03), (0.07, -0.02), (-0.05, -0.12), (0.09, -0.15)):
-            m.ball(0.022, (x, -0.255 + z * 0.33, z), "geranium", (1, 0.5, 1), sub=1)
+        m.prism([(-0.12, 0.13), (0.12, 0.13), (0.17, -0.25), (-0.17, -0.25)], 0.05, (0, -0.282, 0), "white", (-0.32, 0, 0), 0.01)
+        for x, z in ((-0.08, 0.05), (0.07, 0.0), (-0.06, -0.11), (0.09, -0.16)):
+            m.ball(0.028, (x, -0.31 + z * 0.33, z), "geranium", (1, 0.6, 1), sub=1)
     with p.torso():
         trunk_box(m, "cardigan_oma", 0.5, 0.35, 0.0, 0.48, 0.86)
         m.ball(0.21, (0, -0.08, 0.24), "cardigan_oma", (1.18, 0.82, 0.72))
@@ -257,7 +257,7 @@ def person_gardener():
     p = Person("person_gardener", leg=0.6, trunk=0.44, shoulder=0.25, arm=0.6, seed=3)
     m = p.m
     with p.hips():
-        m.ball(0.19, (0, 0, 0.02), "denim", (1.1, 0.95, 0.8))
+        m.ball(0.19, (0, 0, 0.02), "trousers", (1.1, 0.95, 0.8))
         m.box((0.36, 0.03, 0.36), (0, -0.19, -0.09), "bottle", (-0.12, 0, 0), 0.012)
         m.box((0.24, 0.03, 0.12), (0, -0.215, -0.08), "shutter", (-0.12, 0, 0), 0.01)
         m.box((0.4, 0.34, 0.05), (0, 0, 0.1), "bottle", bevel=0.02)
@@ -278,7 +278,7 @@ def person_gardener():
         for i in range(3):
             m.rod((0.06, -0.235, 0.33), (0.03 + i * 0.035, -0.23, 0.42), 0.01, "leaf", 0.004, seg=4)
     p.arms("red", "white", "mail")
-    p.legs("denim", "denim", (0.095, 0.075, 0.06))
+    p.legs("trousers", "trousers", (0.095, 0.075, 0.06))
     p.shoes(boot)
     with p.head():
         with m.at((0, 0, 0.22)):
@@ -327,7 +327,7 @@ def person_nurse():
         m.ball(0.225, (0, -0.08, 0.24), "white", (1.16, 0.85, 0.75))
         # The cape, with a cross that can be seen from a helicopter.
         m.rod((0, 0.03, 0.27), (0, 0.02, 0.5), 0.35, "geranium", 0.17, seg=14, bevel=0.02)
-        cross(m, (0, 0.262, 0.37), 0.2, (-0.67, 0, 0), "white")
+        cross(m, (0, 0.283, 0.385), 0.2, (-0.665, 0, 0), "white")
         # The watch that hangs upside down, and the stethoscope.
         m.rod((-0.15, -0.265, 0.22), (-0.15, -0.28, 0.22), 0.04, "gold", seg=10)
         m.rod((-0.15, -0.28, 0.22), (-0.15, -0.285, 0.22), 0.03, "white", seg=10)
@@ -387,13 +387,13 @@ def person_officer():
     p = Person("person_officer", leg=0.58, trunk=0.5, shoulder=0.285, arm=0.6, seed=5)
     m = p.m
     with p.hips():
-        m.ball(0.215, (0, 0, 0.0), "feather_dark", (1.1, 0.9, 0.7))
-        m.rod((0, 0, -0.12), (0, 0, 0.13), 0.285, "feather_dark", 0.225, seg=12, bevel=0.02)
+        m.ball(0.215, (0, 0, 0.0), "denim", (1.1, 0.9, 0.7))
+        m.rod((0, 0, -0.12), (0, 0, 0.13), 0.285, "denim", 0.225, seg=12, bevel=0.02)
         m.rod((0, 0, 0.07), (0, 0, 0.135), 0.245, "rubber", 0.235, seg=12)
         m.box((0.1, 0.03, 0.08), (0, -0.24, 0.1), "gold", bevel=0.012)
     with p.torso():
-        m.box((0.56, 0.36, 0.56), (0, 0, 0.25), "feather_dark", bevel=0.085, taper=1.02)
-        m.ball(0.22, (0, -0.075, 0.33), "feather_dark", (1.2, 0.75, 0.85))
+        m.box((0.56, 0.36, 0.56), (0, 0, 0.25), "denim", bevel=0.085, taper=1.02)
+        m.ball(0.22, (0, -0.075, 0.33), "denim", (1.2, 0.75, 0.85))
         # The sash of the shooting club, front and back.
         for y in (-0.225, 0.19):
             m.box((0.12, 0.05, 0.64), (0, y, 0.25), "red", (0, 0.72, 0), 0.01)
@@ -409,8 +409,8 @@ def person_officer():
             x = 0.09 + i * 0.065
             m.box((0.045, 0.02, 0.06), (x, -0.245, 0.4), color, bevel=0.0)
             m.rod((x, -0.24, 0.345), (x, -0.262, 0.345), 0.03, "gold", seg=8)
-    p.arms("feather_dark", "feather_dark", "white")
-    p.legs("feather_dark", "rubber", (0.115, 0.078, 0.07))
+    p.arms("denim", "denim", "white")
+    p.legs("denim", "rubber", (0.115, 0.078, 0.07))
 
     def jackboot(m, side):
         m.box((0.16, 0.34, 0.045), (0, -0.06, -0.068), "timber", bevel=0.01)

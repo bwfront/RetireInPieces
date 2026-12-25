@@ -41,11 +41,14 @@ def slippers(m, y, spread=0.13):
         m.ball(0.035, (side * spread, y - 0.2, 0.135), "white", sub=1)
 
 
-def minigun(m):
-    """Barrels along -Y, centered on the housing."""
+def minigun_housing(m):
     m.rod((0, 0.2, 0), (0, -0.2, 0), 0.14, "gunmetal", seg=12, bevel=0.02)
     m.rod((0, 0.28, 0), (0, 0.2, 0), 0.09, "red", seg=12, bevel=0.01)
     m.box((0.12, 0.26, 0.1), (0, 0.02, 0.16), "army")
+
+
+def minigun_barrels(m):
+    """Around the Y axis."""
     for i in range(6):
         angle = i * math.tau / 6
         x, z = 0.075 * math.cos(angle), 0.075 * math.sin(angle)
@@ -53,6 +56,12 @@ def minigun(m):
         m.rod((x, -0.95, z), (x, -1.0, z), 0.032, "gunmetal", seg=6)
     for y in (-0.42, -0.85):
         m.rod((0, y, 0), (0, y - 0.04, 0), 0.12, "gunmetal", seg=12, bevel=0.01)
+
+
+def minigun(m):
+    """Barrels along -Y, centered on the housing."""
+    minigun_housing(m)
+    minigun_barrels(m)
 
 
 def ammo_belt(m):
