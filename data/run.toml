@@ -17,10 +17,10 @@ usual_level = 2
 # The team picks a care level for every run. Harder levels pay better.
 [[care_level]]
 id = "coach_trip"
-enemies_percent = -55.0
-health_percent = -35.0
-damage_percent = -80.0
-speed_percent = -15.0
+enemies_percent = -80.0
+health_percent = -65.0
+damage_percent = -600.0
+speed_percent = -20.0
 head_start_minutes = -2.0
 elites_percent = -200.0
 episodes_percent = -20.0
@@ -54,8 +54,8 @@ bottles_percent = 60
 [[care_level]]
 id = "eighty"
 enemies_percent = 16.0
-health_percent = 28.0
-damage_percent = 10.0
+health_percent = 30.0
+damage_percent = 12.0
 speed_percent = 0.0
 episodes_percent = 20.0
 droppings_percent = 15.0
@@ -65,9 +65,9 @@ bottles_percent = 100
 
 [[care_level]]
 id = "basic_insurance"
-enemies_percent = 24.0
-health_percent = 44.0
-damage_percent = 16.0
+enemies_percent = 25.0
+health_percent = 55.0
+damage_percent = 20.0
 speed_percent = 0.0
 episodes_percent = 30.0
 droppings_percent = 30.0
@@ -77,9 +77,9 @@ bottles_percent = 150
 
 [[care_level]]
 id = "nursing_shortage"
-enemies_percent = 30.0
-health_percent = 60.0
-damage_percent = 22.0
+enemies_percent = 34.0
+health_percent = 90.0
+damage_percent = 30.0
 speed_percent = 1.0
 episodes_percent = 40.0
 droppings_percent = 45.0
@@ -89,9 +89,9 @@ bottles_percent = 210
 
 [[care_level]]
 id = "intensive_care"
-enemies_percent = 35.0
-health_percent = 78.0
-damage_percent = 28.0
+enemies_percent = 40.0
+health_percent = 115.0
+damage_percent = 36.0
 speed_percent = 1.0
 episodes_percent = 50.0
 droppings_percent = 60.0
@@ -101,9 +101,9 @@ bottles_percent = 290
 
 [[care_level]]
 id = "near_death"
-enemies_percent = 40.0
-health_percent = 98.0
-damage_percent = 34.0
+enemies_percent = 47.0
+health_percent = 150.0
+damage_percent = 43.0
 speed_percent = 2.0
 episodes_percent = 65.0
 droppings_percent = 80.0
@@ -113,9 +113,9 @@ bottles_percent = 380
 
 [[care_level]]
 id = "retire_in_pieces"
-enemies_percent = 45.0
-health_percent = 120.0
-damage_percent = 40.0
+enemies_percent = 60.0
+health_percent = 700.0
+damage_percent = 70.0
 speed_percent = 2.0
 episodes_percent = 80.0
 droppings_percent = 100.0
