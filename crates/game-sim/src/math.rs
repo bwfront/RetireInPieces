@@ -17,11 +17,13 @@ impl Vec2 {
     }
 
     pub fn length(self) -> f32 {
-        self.x.hypot(self.y)
+        self.dot(self).sqrt()
     }
 
     pub fn dot(self, other: Self) -> f32 {
-        self.x.mul_add(other.x, self.y * other.y)
+        // Hot code: without the parts, this would call a slow function for one rounding step less.
+        let (along_x, along_y) = (self.x * other.x, self.y * other.y);
+        along_x + along_y
     }
 
     pub fn distance(self, other: Self) -> f32 {

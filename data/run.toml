@@ -54,9 +54,9 @@ bottles_percent = 30
 
 [[care_level]]
 id = "sixty_seven"
-enemies_percent = 18.0
-health_percent = 15.0
-damage_percent = 6.0
+enemies_percent = 30.0
+health_percent = 16.0
+damage_percent = 14.0
 guards_percent = 10.0
 elites_percent = 30.0
 head_start_minutes = 1.0
@@ -64,9 +64,9 @@ bottles_percent = 60
 
 [[care_level]]
 id = "eighty"
-enemies_percent = 36.0
-health_percent = 30.0
-damage_percent = 13.0
+enemies_percent = 65.0
+health_percent = 36.0
+damage_percent = 32.0
 speed_percent = 2.0
 guards_percent = 20.0
 droppings_percent = 15.0
@@ -77,9 +77,9 @@ offers = 1
 
 [[care_level]]
 id = "basic_insurance"
-enemies_percent = 55.0
-health_percent = 46.0
-damage_percent = 21.0
+enemies_percent = 110.0
+health_percent = 62.0
+damage_percent = 58.0
 speed_percent = 4.0
 guards_percent = 35.0
 droppings_percent = 30.0
@@ -90,9 +90,9 @@ offers = 1
 
 [[care_level]]
 id = "nursing_shortage"
-enemies_percent = 75.0
-health_percent = 64.0
-damage_percent = 31.0
+enemies_percent = 165.0
+health_percent = 95.0
+damage_percent = 90.0
 speed_percent = 6.0
 guards_percent = 50.0
 droppings_percent = 45.0
@@ -103,9 +103,9 @@ offers = 1
 
 [[care_level]]
 id = "intensive_care"
-enemies_percent = 100.0
-health_percent = 85.0
-damage_percent = 55.0
+enemies_percent = 230.0
+health_percent = 130.0
+damage_percent = 125.0
 speed_percent = 8.0
 guards_percent = 70.0
 droppings_percent = 60.0
@@ -116,9 +116,9 @@ offers = 2
 
 [[care_level]]
 id = "near_death"
-enemies_percent = 130.0
-health_percent = 110.0
-damage_percent = 85.0
+enemies_percent = 300.0
+health_percent = 165.0
+damage_percent = 160.0
 speed_percent = 11.0
 guards_percent = 90.0
 droppings_percent = 80.0
@@ -129,9 +129,9 @@ offers = 2
 
 [[care_level]]
 id = "retire_in_pieces"
-enemies_percent = 165.0
-health_percent = 140.0
-damage_percent = 120.0
+enemies_percent = 380.0
+health_percent = 200.0
+damage_percent = 200.0
 speed_percent = 14.0
 guards_percent = 120.0
 droppings_percent = 100.0

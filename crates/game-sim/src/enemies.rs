@@ -425,13 +425,13 @@ pub(crate) fn bury(world: &mut World) {
                 position: enemy.position,
                 velocity: enemy.velocity,
             });
-            if let Some(player) = enemy.hurt_by.and_then(|by| world.players.get_mut(by)) {
-                player.heal(player.loadout.kill_heal);
-            }
-            loot::count_kill(world, enemy.position);
             let Some(stats) = world.balance.enemies.get(enemy.kind).cloned() else {
                 continue;
             };
+            if let Some(player) = enemy.hurt_by.and_then(|by| world.players.get_mut(by)) {
+                player.heal(player.loadout.kill_heal * stats.threat);
+            }
+            loot::count_kill(world, enemy.position, stats.threat);
             elites::bequeath(world, &enemy, &stats);
             if world.rng.percent(stats.blast_percent) {
                 let blast = Blast {

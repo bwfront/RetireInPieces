@@ -67,7 +67,7 @@ pub struct Loot {
     pub heal: f32,
     pub recruits: u32,
     pub weapon_percent: u8,
-    pub pills_percent: u8,
+    pub pills_percent: f32,
     pub pills_heal: f32,
 }
 
@@ -89,6 +89,7 @@ impl Mission {
                 ("loot.open_seconds", self.loot.open_seconds),
                 ("loot.heal", self.loot.heal),
                 ("loot.read_seconds", self.loot.read_seconds),
+                ("loot.pills_percent", self.loot.pills_percent),
                 ("loot.pills_heal", self.loot.pills_heal),
             ],
         )

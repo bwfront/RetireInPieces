@@ -51,8 +51,8 @@ pub(crate) fn bequeath(world: &mut World, enemy: &Enemy, stats: &Stats) {
         position: enemy.position,
         bottles: elites.bottles,
     });
-    let kills = elites.kills;
-    loot::count_kills(world, enemy.position, kills);
+    let threat = stats.threat * elites.threat_percent / 100.0; // not-balance: percent
+    loot::count_kill(world, enemy.position, threat);
     if elite.blast_seconds > 0.0 {
         let left = Parcel::left_by(&elite, enemy.position, enemy.hurt_by);
         world.parcels.push(left);

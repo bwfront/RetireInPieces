@@ -4,7 +4,6 @@ percent = 1.6
 from_minute = 1.0
 threat_percent = 300.0
 bottles = 8
-kills = 12.0
 
 # 100 is twice as much and -100 is half as much. armor_percent of the damage does not get through.
 

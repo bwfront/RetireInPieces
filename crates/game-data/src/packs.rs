@@ -44,8 +44,6 @@ pub struct Elites {
     pub threat_percent: f32,
     /// Deposit bottles in the bag it drops.
     pub bottles: u32,
-    /// It counts as this many kills on the way to the next upgrade.
-    pub kills: f32,
     #[serde(rename = "elite")]
     pub list: Vec<Elite>,
 }
@@ -106,13 +104,7 @@ impl Tide {
 impl Elites {
     pub(crate) fn validate(&self) -> Result<(), DataError> {
         let file = "elites.toml";
-        positive(
-            file,
-            &[
-                ("threat_percent", self.threat_percent),
-                ("kills", self.kills),
-            ],
-        )?;
+        positive(file, &[("threat_percent", self.threat_percent)])?;
         not_negative(
             file,
             &[("percent", self.percent), ("from_minute", self.from_minute)],

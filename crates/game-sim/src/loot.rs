@@ -140,17 +140,14 @@ pub(crate) fn drop_offer(world: &mut World, center: Vec2, goods: Goods) {
     world.events.push(Event::OfferDropped { position: center });
 }
 
-/// Every so many kills, upgrades drop. Bigger teams kill more and need more.
-pub(crate) fn count_kill(world: &mut World, position: Vec2) {
-    if world.rng.percent(world.balance.mission.loot.pills_percent) {
-        world.pills.push(position);
+/// Upgrades drop after some kills, and dangerous enemies count more. Bigger teams kill more and need
+/// more.
+pub(crate) fn count_kill(world: &mut World, position: Vec2, threat: f32) {
+    let chance = world.balance.mission.loot.pills_percent * threat;
+    if world.rng.range(0.0, 100.0) < chance {
+        world.pills.push(position); // not-balance: percent
     }
-    count_kills(world, position, 1.0);
-}
-
-/// Some enemies count as several.
-pub(crate) fn count_kills(world: &mut World, position: Vec2, kills: f32) {
-    world.kills_until_drop -= kills;
+    world.kills_until_drop -= threat;
     if world.kills_until_drop <= 0.0 {
         world.kills_until_drop += kills_per_drop(&world.balance, world.players.len());
         drop_offer(world, position, Goods::Upgrades);

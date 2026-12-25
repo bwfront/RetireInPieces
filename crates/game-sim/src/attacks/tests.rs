@@ -235,7 +235,7 @@ fn elites_are_tougher_and_leave_a_bag() -> TestResult {
     }
     world.step(&[STILL]);
     assert_eq!(world.bags().len(), 1);
-    assert!(world.kills_until_drop < until - 2.0);
+    assert!(world.kills_until_drop < until - 1.5);
     for player in &mut world.players {
         player.position = place;
     }
