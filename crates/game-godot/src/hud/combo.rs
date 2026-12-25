@@ -32,6 +32,12 @@ struct Streak {
     left: f32,
 }
 
+/// Giants are enemies, too: their `GiantDied` comes on top of an `EnemyDied` and does not count.
+fn dead(events: &[Event]) -> u32 {
+    let is_dead = |event: &&Event| matches!(event, Event::EnemyDied { .. });
+    u32::try_from(events.iter().filter(is_dead).count()).unwrap_or(u32::MAX)
+}
+
 /// How many titles this many kills are worth.
 fn rank(kills: u32) -> usize {
     RANKS.iter().filter(|goal| kills >= **goal).count()
@@ -106,10 +112,7 @@ impl Combo {
 
     /// Returns the number of the title when there is a new one.
     pub(super) fn react(&mut self, world: &World) -> Option<usize> {
-        let dead =
-            |event: &&Event| matches!(event, Event::EnemyDied { .. } | Event::GiantDied { .. });
-        let kills = world.events().iter().filter(dead).count();
-        let kills = u32::try_from(kills).unwrap_or(u32::MAX);
+        let kills = dead(world.events());
         if kills > 0 {
             self.jump = 1.0;
         }
@@ -165,7 +168,21 @@ impl Combo {
 
 #[cfg(test)]
 mod tests {
-    use super::{FADE_SECONDS, RANKS, Streak, patience, rank};
+    use super::{FADE_SECONDS, RANKS, Streak, dead, patience, rank};
+    use game_sim::{Event, Vec2};
+
+    #[test]
+    fn a_giant_counts_once() {
+        let position = Vec2::ZERO;
+        let died = Event::EnemyDied {
+            id: 1,
+            kind: 0,
+            elite: None,
+            position,
+            velocity: position,
+        };
+        assert_eq!(dead(&[died, Event::GiantDied { position }]), 1);
+    }
 
     #[test]
     fn streaks_end_without_kills() {
