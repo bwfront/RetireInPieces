@@ -221,6 +221,8 @@ pub struct World {
     /// Pensioners the team may still use up.
     pub(crate) reserves: u32,
     pub(crate) kills_until_drop: f32,
+    /// What the last upgrade has cost, in the threat of dead enemies.
+    pub(crate) drop_price: f32,
     pub(crate) score: Score,
     pub(crate) events: Vec<Event>,
     pub(crate) next_id: u32,
@@ -293,6 +295,7 @@ impl World {
             pills: Vec::new(),
             reserves: team.reserves,
             kills_until_drop: loot::kills_per_drop(&balance, count),
+            drop_price: loot::kills_per_drop(&balance, count),
             town,
             score: team.score,
             events: Vec::new(),

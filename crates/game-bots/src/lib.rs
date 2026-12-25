@@ -56,9 +56,12 @@ impl Bot {
         };
         let movement = match (danger, enemy) {
             (Some(place), _) => (here - place).direction().unwrap_or(Vec2::new(1.0, 0.0)),
-            // Circle around whatever comes too close.
+            // Circle around whatever comes too close, the more the closer it is, but keep going:
+            // there is always another one. After the job, the only way out is the bus.
             (None, Some(offset)) if distance < 6.0 => {
-                Vec2::new(offset.y, -offset.x) * -0.4 - offset + onward
+                let away = Vec2::new(offset.y, -offset.x) * -0.4 - offset;
+                let caution = if world.mission().is_done() { 0.25 } else { 0.5 };
+                away.direction().unwrap_or_default() * (6.0 - distance) * caution + onward
             }
             _ => onward,
         };

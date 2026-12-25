@@ -5,7 +5,9 @@ reserves_per_extra_player = 2
 use_radius = 2.8
 pickup_radius = 1.8
 # After so many kills, one upgrade per player drops. An enemy counts as much as its `threat`.
-kills_per_drop = 105.0
+kills_per_drop = 88.0
+# Every upgrade of a trip costs so much more than the one before, so nobody lives off the horde.
+drop_growth_percent = 7.0
 
 [bus]
 call_seconds = 1.5

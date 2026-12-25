@@ -346,3 +346,21 @@ fn guards_are_worth_their_points() -> TestResult {
     assert!(world.enemies.iter().all(|enemy| !enemy.awake));
     Ok(())
 }
+
+#[test]
+fn every_upgrade_of_a_trip_costs_more_than_the_last() -> TestResult {
+    let mut world = quiet(1)?;
+    let mut prices = Vec::new();
+    let mut spent = 0;
+    while prices.len() < 4 {
+        crate::loot::count_kill(&mut world, Vec2::ZERO, 1.0);
+        spent += 1;
+        let count = world.offers().len();
+        if count > prices.len() {
+            prices.push(spent);
+            spent = 0;
+        }
+    }
+    assert!(prices.is_sorted_by(|a, b| a < b), "{prices:?}");
+    Ok(())
+}

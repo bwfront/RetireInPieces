@@ -2,6 +2,7 @@ use game_data::Balance;
 
 use crate::Vec2;
 use crate::director::player_factor;
+use crate::loadout::factor;
 use crate::math::Rng;
 use crate::world::{Event, World};
 
@@ -149,7 +150,8 @@ pub(crate) fn count_kill(world: &mut World, position: Vec2, threat: f32) {
     }
     world.kills_until_drop -= threat;
     if world.kills_until_drop <= 0.0 {
-        world.kills_until_drop += kills_per_drop(&world.balance, world.players.len());
+        world.drop_price *= factor(world.balance.mission.drop_growth_percent);
+        world.kills_until_drop += world.drop_price;
         drop_offer(world, position, Goods::Upgrades);
     }
 }

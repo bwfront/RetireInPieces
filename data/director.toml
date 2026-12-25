@@ -7,7 +7,7 @@ interval = 2.0
 # enemy costs its `threat`.
 rate = 1.13
 growth_percent_per_minute = 14.0
-extra_percent_per_player = 158.0
+extra_percent_per_player = 183.0
 # While the bomb ticks or the bus is on its way. Then there are no quiet moments either.
 alarm_percent = 200.0
 # Distance to the closest pensioner, in meters.

@@ -13,6 +13,8 @@ pub struct Mission {
     pub use_radius: f32,
     pub pickup_radius: f32,
     pub kills_per_drop: f32,
+    /// How much more the next upgrade of a trip costs.
+    pub drop_growth_percent: f32,
     pub bus: Bus,
     pub loot: Loot,
 }
@@ -79,6 +81,7 @@ impl Mission {
                 ("use_radius", self.use_radius),
                 ("pickup_radius", self.pickup_radius),
                 ("kills_per_drop", self.kills_per_drop),
+                ("drop_growth_percent", self.drop_growth_percent),
                 ("bus.call_seconds", self.bus.call_seconds),
                 ("bus.arrive_seconds", self.bus.arrive_seconds),
                 ("bus.wait_seconds", self.bus.wait_seconds),
