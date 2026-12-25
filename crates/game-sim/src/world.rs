@@ -213,10 +213,18 @@ impl World {
     /// # Errors
     /// When the balance data is invalid or the number of players is not supported.
     pub fn new(balance: Balance, seed: u64, player_count: usize) -> Result<Self, StartError> {
-        balance.validate()?;
         // Never more setups than needed to notice that there are too many.
         let setups = vec![Setup::default(); player_count.min(MAX_PLAYERS + 1)];
-        let team = Team::new(&balance, &setups)?;
+        Self::starring(balance, seed, &setups)
+    }
+
+    /// The same for a team of certain people.
+    ///
+    /// # Errors
+    /// Like [`World::new`], and when one of them does not exist.
+    pub fn starring(balance: Balance, seed: u64, setups: &[Setup]) -> Result<Self, StartError> {
+        balance.validate()?;
+        let team = Team::new(&balance, setups)?;
         Self::enter(balance, seed, &team, Trip::default())
     }
 

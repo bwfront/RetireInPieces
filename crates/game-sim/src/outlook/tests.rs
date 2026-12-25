@@ -1,0 +1,110 @@
+use std::error::Error;
+
+use game_data::Balance;
+
+use super::{Topic, loadout, way_to};
+use crate::{Input, Profile, Run, Setup, Source, Vec2, Vote, Ware};
+
+#[test]
+fn news_are_only_new_once() -> Result<(), Box<dyn Error>> {
+    let balance = Balance::builtin()?;
+    let mut profile = Profile::default();
+    assert_eq!(profile.news(&balance, Topic::Perks).len(), 0);
+    let cheapest = balance.perks.list.first().ok_or("no perks")?;
+    let price = cheapest.levels.first().ok_or("no level")?.price;
+    profile.bottles = price;
+    let first = format!("{}:1", cheapest.id);
+    assert!(profile.news(&balance, Topic::Perks).contains(&first));
+    profile.look_at(&balance, Topic::Perks);
+    assert_eq!(profile.news(&balance, Topic::Perks).len(), 0);
+    // The next level is something else.
+    profile.bottles = price;
+    profile.buy(&balance, Ware::Perk, &cheapest.id)?;
+    profile.bottles = u32::MAX;
+    let second = format!("{}:2", cheapest.id);
+    assert!(profile.news(&balance, Topic::Perks).contains(&second));
+    assert!(!profile.news(&balance, Topic::Perks).contains(&first));
+    Ok(())
+}
+
+#[test]
+fn whoever_is_earned_is_news_and_says_how() -> Result<(), Box<dyn Error>> {
+    let balance = Balance::builtin()?;
+    let mut profile = Profile::default();
+    for character in balance.characters.iter().filter(|item| item.earned) {
+        assert!(way_to(&balance, &character.id).is_some());
+    }
+    let officer = way_to(&balance, "officer").ok_or("nobody unlocks him")?;
+    assert!(matches!(officer, Source::Rank { .. }));
+    assert!(!profile.has_done(&balance, &officer));
+    profile.experience = u32::MAX;
+    assert!(profile.has_done(&balance, &officer));
+    let news = profile.news(&balance, Topic::Characters);
+    assert_eq!(news, ["officer"]);
+    assert_eq!(profile.news(&balance, Topic::Rank).len(), 1);
+    assert_eq!(profile.ways_to_slots(&balance), []);
+    let fresh = Profile::default();
+    let slots = fresh.slots(&balance) + fresh.ways_to_slots(&balance).len();
+    assert_eq!(slots, balance.perks.most_slots);
+    Ok(())
+}
+
+#[test]
+fn there_is_always_something_to_save_for() -> Result<(), Box<dyn Error>> {
+    let balance = Balance::builtin()?;
+    let mut profile = Profile::default();
+    let dream = profile.temptation(&balance).ok_or("nothing")?;
+    assert!(dream.price > 0);
+    profile.bottles = dream.price;
+    let bargain = profile.temptation(&balance).ok_or("nothing")?;
+    assert_eq!(bargain.price, dream.price);
+    profile.bottles = u32::MAX;
+    let best = profile.temptation(&balance).ok_or("nothing")?;
+    let mut open = profile.articles(&balance).into_iter();
+    assert!(open.all(|article| !article.is_open || article.price <= best.price));
+    Ok(())
+}
+
+#[test]
+fn someone_is_always_on_duty() -> Result<(), Box<dyn Error>> {
+    let balance = Balance::builtin()?;
+    let mut profile = Profile::default();
+    let (first, weapon) = profile.on_duty(&balance).ok_or("nobody")?;
+    assert_eq!(Some(first), balance.characters.first());
+    assert_eq!(weapon.id, balance.pensioner.weapon);
+    profile.choose_character(&balance, "grandma")?;
+    let (grandma, weapon) = profile.on_duty(&balance).ok_or("nobody")?;
+    assert_eq!((&grandma.id[..], &weapon.id[..]), ("grandma", "shotgun"));
+    profile.choose_weapon(&balance, "fireworks")?;
+    let (_, weapon) = profile.on_duty(&balance).ok_or("nobody")?;
+    assert_eq!(weapon.id, "fireworks");
+    assert_eq!(profile.grave_text(&balance), Some("standard"));
+    let fragile = loadout(&balance, "grandma", "fireworks").ok_or("unknown")?;
+    assert!(fragile.health < balance.pensioner.health);
+    assert!(loadout(&balance, "nobody", "fireworks").is_none());
+    Ok(())
+}
+
+#[test]
+fn a_run_shows_how_far_it_is_before_it_ends() -> Result<(), Box<dyn Error>> {
+    let balance = Balance::builtin()?;
+    let mut profile = Profile::default();
+    profile.refresh(&balance);
+    let mut run = Run::new(balance.clone(), 1, &[Setup::default()], 0, &[])?;
+    assert_eq!(profile.so_far(&balance, &run, 0), []);
+    run.vote(0, Vote::Go { place: 0, level: 0 })?;
+    let walk = Input {
+        movement: Vec2::AHEAD,
+        ..Input::default()
+    };
+    for _ in 0..300 {
+        run.step(&[walk]);
+    }
+    let before = profile.clone();
+    let meters = profile.so_far(&balance, &run, 0).into_iter();
+    let meters = meters.filter(|advance| advance.id == "long_walk");
+    assert!(meters.map(|advance| advance.after).sum::<u32>() > 1);
+    assert_eq!(profile, before);
+    assert!(run.ending().is_none() && run.world().is_some());
+    Ok(())
+}
