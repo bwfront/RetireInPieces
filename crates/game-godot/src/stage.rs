@@ -24,6 +24,8 @@ const FLIGHT_SECONDS: f32 = 5.0;
 const FLIGHT_REACH: f32 = 90.0;
 
 pub(crate) struct Stage {
+    /// Holds everything that belongs to the figures.
+    crowd: Gd<Node3D>,
     figures: Vec<Figure>,
     map: Map,
     things: Things,
@@ -73,21 +75,30 @@ fn dropping_mesh() -> Gd<Mesh> {
     ball.upcast()
 }
 
+/// The pensioners, below a node of their own.
+fn cast(root: &Gd<Node3D>, world: &World) -> Option<(Gd<Node3D>, Vec<Figure>)> {
+    let mut crowd = Node3D::new_alloc();
+    root.clone().add_child(&crowd);
+    let players = world.players().iter().enumerate();
+    let figures = players.map(|(index, player)| {
+        let person = world.balance().characters.get(player.character)?;
+        Figure::new(&mut crowd, (index, person.id.as_str()), player.position)
+    });
+    let figures = figures.collect::<Option<Vec<_>>>();
+    if figures.is_none() {
+        crowd.queue_free();
+    }
+    figures.map(|figures| (crowd, figures))
+}
+
 impl Stage {
     /// Loads everything a run shows, or `None` when a model is missing.
     pub(crate) fn new(root: &Gd<Node3D>, world: &World) -> Option<Self> {
         let map = Map::new(root, world)?;
         let mut root = root.clone();
-        let figures = world
-            .players()
-            .iter()
-            .enumerate()
-            .map(|(index, player)| {
-                let person = world.balance().characters.get(player.character)?;
-                Figure::new(&mut root, (index, person.id.as_str()), player.position)
-            })
-            .collect::<Option<Vec<_>>>()?;
+        let (crowd, figures) = cast(&root, world)?;
         Some(Self {
+            crowd,
             figures,
             map,
             things: Things::new(&mut root)?,
@@ -104,6 +115,15 @@ impl Stage {
             effects: Effects::new(&mut root)?,
             age: 0.0,
         })
+    }
+
+    /// Shows other people in the same town.
+    pub(crate) fn recast(&mut self, root: &Gd<Node3D>, world: &World) {
+        if let Some((crowd, figures)) = cast(root, world) {
+            self.figures = figures;
+            std::mem::replace(&mut self.crowd, crowd).queue_free();
+        }
+        self.horde.forget();
     }
 
     /// Takes over the state after a simulation step.
@@ -211,7 +231,12 @@ impl Stage {
             | Event::Refused { .. }
             | Event::BusArrived
             | Event::BusLeft
-            | Event::LastStand { .. } => {}
+            | Event::LastStand { .. }
+            | Event::LevelUp { .. }
+            | Event::CardsPicked
+            | Event::PointTaken { .. }
+            | Event::Evolved { .. }
+            | Event::Wounded { .. } => {}
         }
     }
 

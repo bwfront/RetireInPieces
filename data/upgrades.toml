@@ -70,7 +70,7 @@ id = "prune_juice"
 rarity = "rare"
 weight = 6
 dash_blast = true
-dash_cooldown_percent = -10.0
+dash_cooldown_percent = -11.1
 
 [[upgrade]]
 id = "pacemaker"
@@ -179,7 +179,7 @@ habit.steady_damage_percent = 60.0
 [[upgrade]]
 id = "handbag_pockets"
 weight = 8
-gadget_cooldown_percent = -43.0
+gadget_cooldown_percent = -42.9
 
 [[upgrade]]
 id = "espresso"

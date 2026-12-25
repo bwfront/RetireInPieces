@@ -95,6 +95,12 @@ impl Horde {
         })
     }
 
+    /// Everything starts anew, without any deaths.
+    pub(crate) fn forget(&mut self) {
+        self.tracks.clear();
+        self.remains.clear();
+    }
+
     /// Takes over the state after a simulation step.
     pub(crate) fn advance(&mut self, world: &World, effects: &mut Effects) {
         for event in world.events() {

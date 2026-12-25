@@ -95,6 +95,8 @@ impl Bot {
             interact: (busy && self.goal.distance(here) < reach)
                 || (can_take && !player.interacting),
             gadget: !busy && wants_gadget(world, player),
+            pick: None,
+            reroll: false,
         }
     }
 }

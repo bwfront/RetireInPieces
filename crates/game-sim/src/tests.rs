@@ -19,6 +19,8 @@ const USE: Input = Input {
     dash: false,
     interact: true,
     gadget: false,
+    pick: None,
+    reroll: false,
 };
 
 fn world(players: usize) -> Result<World, Box<dyn Error>> {
@@ -98,6 +100,8 @@ fn scripted(tick: u16, player: u8) -> Input {
         dash: tick.is_multiple_of(90),
         interact: tick % 400 > 300,
         gadget: tick % 500 > 480,
+        pick: None,
+        reroll: false,
     }
 }
 
@@ -163,6 +167,8 @@ fn broken_inputs_do_no_harm() -> TestResult {
         dash: true,
         interact: true,
         gadget: true,
+        pick: None,
+        reroll: false,
     };
     run(&mut world, input, 60);
     let fast = Input {

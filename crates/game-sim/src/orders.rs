@@ -10,10 +10,6 @@ const fn seconds(minutes: u32) -> u32 {
     minutes * 60 // not-balance: seconds per minute
 }
 
-pub(crate) fn duration(run: &Run) -> u32 {
-    whole(run.log().iter().map(|trip| trip.seconds).sum())
-}
-
 /// Whether there is no limit, or the amount stays below it.
 fn within(amount: u32, limit: Option<u32>) -> bool {
     limit.is_none_or(|limit| amount <= limit)
@@ -38,7 +34,7 @@ fn is_run_right(filter: &RunFilter, run: &Run, player: usize) -> bool {
         && team.members.len() >= filter.fewest_players
         && team.score.bottles >= filter.fewest_bottles
         && within(run.tally(player).deaths, filter.most_deaths)
-        && within(duration(run), filter.most_minutes.map(seconds))
+        && within(run.duration(), filter.most_minutes.map(seconds))
         && filter.most_perks.is_none_or(|most| perks.len() <= most)
 }
 

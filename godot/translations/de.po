@@ -471,6 +471,51 @@ msgstr "Schnauze voll? Die Haltestelle geht jederzeit."
 msgid "bus.waiting"
 msgstr "Alle einsteigen! Abfahrt in {n} s"
 
+msgid "care.buy"
+msgstr "{confirm} für {n} {bottle} verschreiben"
+
+msgid "care.equip"
+msgstr "{confirm} mitnehmen"
+
+msgid "care.equipped"
+msgstr "Im Plan"
+
+msgid "care.free_slot"
+msgstr "Platz frei. Von allein wird es nicht besser."
+
+msgid "care.full"
+msgstr "Der Pflegeplan ist voll. Nimm erst etwas heraus."
+
+msgid "care.improve"
+msgstr "{extra} Dosis erhöhen: {n} {bottle}"
+
+msgid "care.locked_slot"
+msgstr "Öffnet bei {way}"
+
+msgid "care.next_level"
+msgstr "Stufe {n}:"
+
+msgid "care.owned"
+msgstr "Im Schrank"
+
+msgid "care.rank"
+msgstr "Rang {n}"
+
+msgid "care.remove"
+msgstr "{confirm} herausnehmen"
+
+msgid "care.text"
+msgstr "Einmal verschrieben, gilt bis zum Tod und darüber hinaus. Mit kommt nur, was einen Platz hat."
+
+msgid "care.title"
+msgstr "Pflegeplan"
+
+msgid "career.assignment"
+msgstr "Auftrag „{name}“: {task}"
+
+msgid "career.rank"
+msgstr "Rang {n}: {name}"
+
 msgid "character.bowler"
 msgstr "Rosi, Kegelkönigin"
 
@@ -774,6 +819,84 @@ msgstr "Garantie gerade abgelaufen."
 msgid "epitaph.wifi"
 msgstr "Endlich offline."
 
+msgid "file.bottles"
+msgstr "Pfandflaschen gesammelt"
+
+msgid "file.deaths"
+msgstr "Erben verbraucht"
+
+msgid "file.fastest_run"
+msgstr "Schnellster ganzer Run"
+
+msgid "file.finished"
+msgstr "Ganze Runs überlebt"
+
+msgid "file.form"
+msgstr "Personalakte · Vertraulich · Kaffeeflecken: 1"
+
+msgid "file.highest_level"
+msgstr "Höchste Pflegestufe"
+
+msgid "file.jobs"
+msgstr "Aufträge erledigt"
+
+msgid "file.kills"
+msgstr "Ärgernisse beseitigt"
+
+msgid "file.last_rank"
+msgstr "Darüber kommt nichts mehr. Nur noch die Taube."
+
+msgid "file.longest_streak"
+msgstr "Gegner in einem Leben"
+
+msgid "file.lost"
+msgstr "Runs ohne Überlebende"
+
+msgid "file.meters"
+msgstr "Gegangen, trotz ärztlichem Rat"
+
+msgid "file.most_bottles"
+msgstr "Flaschen in einem Run"
+
+msgid "file.most_kills"
+msgstr "Gegner in einem Run"
+
+msgid "file.next_rank"
+msgstr "Noch {n} Erfahrung bis: {name}"
+
+msgid "file.none"
+msgstr "noch keine"
+
+msgid "file.points"
+msgstr "{n} Erfahrung"
+
+msgid "file.rank"
+msgstr "Rang {n}"
+
+msgid "file.records"
+msgstr "Rekorde"
+
+msgid "file.runs"
+msgstr "Runs begonnen"
+
+msgid "file.saved"
+msgstr "Dem Staat an Rente gespart"
+
+msgid "file.sums"
+msgstr "Bisher insgesamt"
+
+msgid "file.text"
+msgstr "Jeder Run bringt Erfahrung, auch ein verlorener. Das Ministerium nennt es lebenslanges Lernen."
+
+msgid "file.time"
+msgstr "Zeit im Dienst"
+
+msgid "file.title"
+msgstr "Personalakte"
+
+msgid "file.went_home"
+msgstr "Zum Abendbrot daheim"
+
 msgid "gadget.cuckoo_clock"
 msgstr "Kuckucksuhr"
 
@@ -816,6 +939,24 @@ msgstr "logo_de"
 msgid "game.title"
 msgstr "Frühableben"
 
+msgid "graves.carve"
+msgstr "{confirm} in Stein meißeln"
+
+msgid "graves.carved"
+msgstr "Gemeißelt"
+
+msgid "graves.dates"
+msgstr "1944 – gerade eben"
+
+msgid "graves.text"
+msgstr "Wird bei jedem Tod verlesen und steht im Abschlussbericht. Also oft.\n\nNeue Ränge bringen neue letzte Worte."
+
+msgid "graves.title"
+msgstr "Letzte Worte"
+
+msgid "graves.unknown"
+msgstr "(wird noch getippt)"
+
 msgid "hud.banner_arrived"
 msgstr "{name} erbt: {weapon}"
 
@@ -841,7 +982,7 @@ msgid "hud.meters"
 msgstr "{n} m"
 
 msgid "hud.name"
-msgstr "{name}, Rentner Nr. {n}"
+msgstr "{name}, Erbfall Nr. {n}"
 
 msgid "hud.reserves"
 msgstr "Rentner auf Lager: {n}"
@@ -912,26 +1053,47 @@ msgstr "Die paar Jahre bringen euch nicht um. Statistisch gesehen doch."
 msgid "menu.bottles"
 msgstr "Pfandflaschen: {n}"
 
+msgid "menu.care"
+msgstr "Pflegeplan"
+
 msgid "menu.choose_destination"
 msgstr "Wohin geht die Fahrt? Einsatz {n} von {all}"
 
 msgid "menu.controls"
 msgstr "{heights} wählen   {confirm} bestätigen   {back} zurück"
 
+msgid "menu.controls_care"
+msgstr "{choose} wählen   {confirm} rein / raus   {extra} Dosis erhöhen   {back} zurück"
+
+msgid "menu.controls_file"
+msgstr "{heights} Ränge   {back} zurück"
+
 msgid "menu.controls_first"
 msgstr "{heights} wählen   {confirm} bestätigen"
 
+msgid "menu.controls_orders"
+msgstr "{heights} wählen   {confirm} tauschen   {back} zurück"
+
+msgid "menu.controls_personnel"
+msgstr "{tabs} Seite   {choose} wählen   {turn} drehen   {confirm} bestätigen   {back} zurück"
+
 msgid "menu.controls_report"
-msgstr "{confirm} zu den Akten"
+msgstr "{confirm} weiter"
 
 msgid "menu.controls_settings"
 msgstr "{heights} wählen   {sides} ändern   {back} zurück"
 
-msgid "menu.controls_shop"
+msgid "menu.controls_shelves"
 msgstr "{tabs} Regal   {choose} wählen   {confirm} kaufen   {back} zurück"
+
+msgid "menu.controls_shop"
+msgstr "{choose} wählen   {confirm} kaufen   {back} zurück"
 
 msgid "menu.controls_trip"
 msgstr "{sides} Ziel   {heights} Pflegestufe   {confirm} abfahren   {back} zurück"
+
+msgid "menu.file"
+msgstr "Personalakte"
 
 msgid "menu.form"
 msgstr "Formular FA-67 · Nur ein Kreuz!"
@@ -951,11 +1113,17 @@ msgstr "Upgrade-Kisten extra für den Job: {n}."
 msgid "menu.level_opens"
 msgstr "Schafft hier einen Auftrag, dann öffnet sich Stufe {n}."
 
+msgid "menu.next_in_line"
+msgstr "Als Nächstes dran"
+
+msgid "menu.orders"
+msgstr "Dienstaufträge"
+
+msgid "menu.personnel"
+msgstr "Rentner"
+
 msgid "menu.play"
 msgstr "In den Krieg"
-
-msgid "menu.price"
-msgstr "{n} Pfandflaschen"
 
 msgid "menu.quit"
 msgstr "Feierabend"
@@ -1110,6 +1278,27 @@ msgstr "Im Fenster kann man nebenbei die Straße beobachten."
 msgid "options.window.window"
 msgstr "Im Fenster"
 
+msgid "orders.career"
+msgstr "Auf Lebenszeit"
+
+msgid "orders.done"
+msgstr "Erledigt"
+
+msgid "orders.none"
+msgstr "Alles erledigt. Das Ministerium ist sprachlos."
+
+msgid "orders.swap"
+msgstr "{confirm} zurückgeben und einen anderen holen"
+
+msgid "orders.swapped"
+msgstr "Schon getauscht. Der Sachbearbeiter ist nach dem nächsten Run zurück."
+
+msgid "orders.text"
+msgstr "Unterschrieben, gestempelt, gestern fällig. Sie zählen in jedem Run, egal wen du schickst."
+
+msgid "orders.title"
+msgstr "Dienstaufträge"
+
 msgid "pause.continue"
 msgstr "Zurück an die Front"
 
@@ -1257,6 +1446,42 @@ msgstr "Omas Thermoskanne"
 msgid "perk.thermos.effect"
 msgstr "Alles, was dich heilt, wirkt {healing_percent} % besser. Frag nicht, was drin ist."
 
+msgid "personnel.brings"
+msgstr "Bringt mit: {weapon}"
+
+msgid "personnel.graves"
+msgstr "Grabstein"
+
+msgid "personnel.hire"
+msgstr "{confirm} für {n} {bottle} einziehen"
+
+msgid "personnel.hire.text"
+msgstr "Sofort einsatzbereit. Die Tasche steht seit 1987 gepackt im Flur."
+
+msgid "personnel.on_duty"
+msgstr "Im Dienst"
+
+msgid "personnel.people"
+msgstr "Rentner"
+
+msgid "personnel.pocket"
+msgstr "Helferlein"
+
+msgid "personnel.rack"
+msgstr "Waffenschrank"
+
+msgid "personnel.ready"
+msgstr "Bereit"
+
+msgid "personnel.send"
+msgstr "{confirm} an die Front schicken"
+
+msgid "personnel.text"
+msgstr "Wähl jemanden für die Front. Danach kommen die Erben, also Augen auf bei der Familienwahl."
+
+msgid "personnel.title"
+msgstr "Rentner"
+
 msgid "place.bottles"
 msgstr "Altglas"
 
@@ -1287,11 +1512,44 @@ msgstr "Verstärkung"
 msgid "place.urn"
 msgstr "Deine Urne"
 
+msgid "pocket.price.text"
+msgstr "Einmal gekauft, für immer deins. Ab dann liegt es auch unterwegs herum."
+
+msgid "pocket.ready"
+msgstr "Deins"
+
+msgid "pocket.text"
+msgstr "Damit startet die Familie in jeden Run. Die Erben finden es im selben Mantel."
+
 msgid "poster.program"
 msgstr "Operation Abendrot. Ihr Land braucht Ihre Rente."
 
 msgid "poster.thanks_for_leaving"
 msgstr "Danke, dass Sie gehen!"
+
+msgid "price.earned"
+msgstr "{lock} verdienen"
+
+msgid "price.missing"
+msgstr "Es fehlen noch {n} Pfandflaschen."
+
+msgid "price.needs"
+msgstr "Kommt mit {way}"
+
+msgid "price.or"
+msgstr "Oder umsonst: {way}"
+
+msgid "price.tag"
+msgstr "{n} {bottle}"
+
+msgid "prize.epitaph"
+msgstr "„{text}“"
+
+msgid "prize.level"
+msgstr "Pflegestufe {n} ist offen"
+
+msgid "prize.slot"
+msgstr "Ein Platz mehr im Pflegeplan"
 
 msgid "prompt.boarding"
 msgstr "Alle steigen ein …"
@@ -1340,6 +1598,24 @@ msgstr "Mitten im Krieg aufhören?"
 
 msgid "question.stay"
 msgstr "An der Front bleiben"
+
+msgid "rack.buy"
+msgstr "{confirm} für {n} {bottle} kaufen"
+
+msgid "rack.packed"
+msgstr "Eingepackt"
+
+msgid "rack.price.text"
+msgstr "Einmal gekauft, für immer deins. Ab dann liegt sie auch unterwegs herum."
+
+msgid "rack.ready"
+msgstr "Deine"
+
+msgid "rack.take"
+msgstr "{confirm} einpacken"
+
+msgid "rack.text"
+msgstr "Damit startet die Familie in jeden Run. Die Erben nehmen, was übrig ist."
 
 msgid "rank.bingo"
 msgstr "Bingo-Stammgast"
@@ -1425,6 +1701,21 @@ msgstr "Meiste Flaschen heimgebracht: {n}"
 msgid "record.most_kills"
 msgstr "Meiste Abschüsse in einem Run: {n}"
 
+msgid "report.affordable"
+msgstr "Jetzt drin: {name}"
+
+msgid "report.again"
+msgstr "Gleich nochmal in den Krieg"
+
+msgid "report.allowance"
+msgstr "Davon {n} Sterbegeld vom Amt"
+
+msgid "report.assignment"
+msgstr "Dienstauftrag erledigt"
+
+msgid "report.assignment.text"
+msgstr "Das Ministerium dankt. Damit hatte es nicht gerechnet."
+
 msgid "report.bottles"
 msgstr "Pfandflaschen heimgebracht"
 
@@ -1440,6 +1731,9 @@ msgstr "Fahnenflucht"
 msgid "report.deserted.text"
 msgstr "Zu Fuß, an der Haltestelle vorbei. Einen Teil vom Pfand hat das Ministerium behalten."
 
+msgid "report.experience"
+msgstr "+{n} Erfahrung"
+
 msgid "report.finished"
 msgstr "Den ganzen Run überlebt"
 
@@ -1452,11 +1746,17 @@ msgstr "Alle Einsätze geschafft. Die Rentenkasse bittet Sie, das zu überdenken
 msgid "report.form"
 msgstr "Formular FA-99 · Abschlussbericht, dreifach"
 
-msgid "report.fund"
-msgstr "Jetzt in der Kaffeekasse"
+msgid "report.home"
+msgstr "Zum Hauptmenü"
 
 msgid "report.kills"
 msgstr "Ärgernisse beseitigt"
+
+msgid "report.level"
+msgstr "Neue Pflegestufe"
+
+msgid "report.level.text"
+msgstr "Härter, besser bezahlt und kürzer. In jeder Hinsicht."
 
 msgid "report.lost"
 msgstr "Niemand kam zurück"
@@ -1467,8 +1767,31 @@ msgstr "Kasse gerettet"
 msgid "report.lost.text"
 msgstr "Alles lief nach Plan. Einen Teil vom Pfand hat die Erbschaftssteuer geholt."
 
+msgid "report.mourning"
+msgstr "Wir trauern um {names}. Kurz."
+
+msgid "report.mourning_more"
+msgid_plural "report.mourning_more"
+msgstr[0] "Wir trauern um {names} und {n} weiteren Fall. Kurz."
+msgstr[1] "Wir trauern um {names} und {n} weitere. Kurz."
+
+msgid "report.nobody_died"
+msgstr "Niemand zu betrauern. Die Buchhaltung ist besorgt."
+
+msgid "report.promoted"
+msgstr "Beförderung auf Rang {n}"
+
+msgid "report.promoted.text"
+msgstr "Mit Urkunde und Händedruck. Ohne mehr Rente."
+
+msgid "report.save_up"
+msgstr "Noch {n} Flaschen bis: {name}"
+
 msgid "report.saved"
 msgstr "Rente gespart"
+
+msgid "report.time"
+msgstr "Zeit an der Front"
 
 msgid "report.trips"
 msgstr "Einsätze überstanden"
@@ -1495,13 +1818,10 @@ msgid "reward.weapons"
 msgstr "eine neue Waffe"
 
 msgid "shop.buy"
-msgstr "{confirm} einwerfen"
+msgstr "{confirm} {n} {bottle} einwerfen"
 
-msgid "shop.gadgets"
-msgstr "Helferlein"
-
-msgid "shop.missing"
-msgstr "{n} Pfandflaschen. Es fehlen noch {missing}."
+msgid "shop.effect"
+msgstr "Einmal bezahlt, kann es ab dann in jedem Run auftauchen."
 
 msgid "shop.ours"
 msgstr "Ausgegeben"
@@ -1516,19 +1836,16 @@ msgid "shop.standard"
 msgstr "Gehört zur Grundausstattung"
 
 msgid "shop.text"
-msgstr "Was ihr hier kauft, kann ab jetzt in jedem Run auftauchen."
+msgstr "Was du hier kaufst, kann ab jetzt in jedem Run auftauchen."
 
 msgid "shop.thanks"
 msgstr "Im Umlauf"
 
 msgid "shop.title"
-msgstr "Kaffeekasse: {n} Pfandflaschen"
+msgstr "Kaffeekasse"
 
 msgid "shop.upgrades"
 msgstr "Hausmittel"
-
-msgid "shop.weapons"
-msgstr "Waffen"
 
 msgid "task.bottles"
 msgstr "Plündert die Altglascontainer"
@@ -1550,6 +1867,45 @@ msgstr "Zieht eine Nummer beim Rentenamt"
 
 msgid "task.stay"
 msgstr "Noch {n} s bis zum Aufruf. Bleibt im blauen Ring!"
+
+msgid "trait.cooldown"
+msgstr "Sekunden bis zum nächsten"
+
+msgid "trait.damage"
+msgstr "Schaden"
+
+msgid "trait.dash"
+msgstr "Sprint"
+
+msgid "trait.harm"
+msgstr "Schaden"
+
+msgid "trait.heal"
+msgstr "Leben für alle in der Nähe"
+
+msgid "trait.health"
+msgstr "Leben"
+
+msgid "trait.punch"
+msgstr "Schaden pro Schuss"
+
+msgid "trait.radius"
+msgstr "Radius in Metern"
+
+msgid "trait.range"
+msgstr "Reichweite in Metern"
+
+msgid "trait.rate"
+msgstr "Schüsse pro Sekunde"
+
+msgid "trait.speed"
+msgstr "Tempo"
+
+msgid "trait.stun"
+msgstr "Sekunden Verwirrung"
+
+msgid "trait.wall"
+msgstr "Meter Mauer"
 
 msgid "upgrade.angora_underwear"
 msgstr "Angora-Unterwäsche"

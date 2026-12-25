@@ -134,6 +134,8 @@ impl Trip {
         if let Some(run) = desk.run {
             show_level(root, run, &mut cards);
         }
+        let slip = theme::rect(34.0, 118.0, 440.0, 256.0);
+        super::orders::slip(&mut sheet.page, desk, slip, false);
         let hint = hint(&mut sheet.page);
         Self {
             sheet,
@@ -163,7 +165,9 @@ impl Screen for Trip {
         let act = self.cards.update(nav);
         let level = self.cards.level();
         // Coming back from the pause menu must not forget the level.
-        desk.progress.change(|profile| profile.level = Some(level));
+        if desk.progress.level() != level {
+            desk.progress.change(|profile| profile.level = Some(level));
+        }
         match act {
             Some(Act::Chose(index)) if self.age > READY_SECONDS => {
                 let place = self.places.get(index).copied();

@@ -29,6 +29,7 @@ fn veteran() -> Profile {
         active: ids(&["small_change", "open_house"]),
         postponed: ids(&["bungee"]),
         swapped: true,
+        seen: ["goody_bag:2".to_owned()].into(),
         records: Records {
             highest_level: 5,
             fastest_run: Some(1500),

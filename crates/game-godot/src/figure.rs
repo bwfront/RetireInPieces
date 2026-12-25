@@ -11,10 +11,6 @@ mod marker;
 mod motion;
 mod people;
 mod pose;
-#[expect(
-    dead_code,
-    reason = "the character selection of the next change uses it"
-)]
 pub(crate) mod preview;
 mod remains;
 mod rig;

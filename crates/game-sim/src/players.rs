@@ -3,7 +3,9 @@ use game_data::Balance;
 use crate::loadout::factor;
 use crate::targets::Force;
 use crate::world::{Event, MAX_PLAYERS, Member, World};
-use crate::{Arms, Loadout, Puddle, Tally, Town, Urn, Vec2, arms, blasts, gadgets, people, swings};
+use crate::{
+    Armed, Arms, Loadout, Puddle, Tally, Town, Urn, Vec2, arms, blasts, gadgets, people, swings,
+};
 
 /// What one player wants to do in one tick.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
@@ -21,6 +23,10 @@ pub struct Input {
     pub interact: bool,
     /// Throws the gadget.
     pub gadget: bool,
+    /// The card to pick while the world waits.
+    pub pick: Option<u8>,
+    /// Swaps the cards while the world waits.
+    pub reroll: bool,
 }
 
 impl Input {
@@ -73,6 +79,8 @@ pub struct Player {
     pub loadout: Loadout,
     /// Index into the weapons of the balance data. The heirs keep it.
     pub weapon: usize,
+    /// Every weapon that fires on its own, in the order they were found.
+    pub armed: Vec<Armed>,
     /// From 0 (still) to 1 (fires).
     pub spin: f32,
     pub firing: bool,
@@ -111,6 +119,11 @@ impl Player {
         let effects: Vec<_> = people::effects(balance, character, perks, upgrades).collect();
         let loadout = Loadout::new(balance, balance.weapons.get(weapon)?, &effects);
         Some(Self {
+            armed: vec![Armed {
+                weapon,
+                level: 1,
+                evolved: false,
+            }],
             position,
             velocity: Vec2::ZERO,
             aim: Vec2::AHEAD,

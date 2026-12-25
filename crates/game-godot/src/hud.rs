@@ -7,9 +7,12 @@ use godot::prelude::*;
 
 use crate::device::Device;
 use crate::gadget_slot::GadgetSlot;
+use crate::names::heir;
 use crate::texts::{fill, grouped};
 use crate::things::{item_effect, item_key, offer_near};
 use crate::ui::text::IconText;
+use crate::ui::theme::Font;
+use crate::ui::words::fitting;
 
 const BANNER_SECONDS: f32 = 3.0;
 const CONTROLS_SECONDS: f32 = 22.0;
@@ -18,30 +21,13 @@ const CONTROLS_AGAIN_SECONDS: f32 = 8.0;
 /// The height of an upgrade in the list, and where signposts may cover the list.
 const STATUS_LINE: f32 = 32.0;
 const STATUS_MOST: f32 = 640.0;
+/// The name of the pensioner ends where the gadget begins.
+const NAME_ROOM: Vector2 = Vector2::new(372.0, 46.0);
+const NAME_SIZE: i32 = 30;
 /// Whoever still dashes when the result appears must not skip it.
 const READ_SECONDS: f32 = 1.2;
 /// The bus drives off before the result appears.
 const END_DELAY: f32 = 1.6;
-
-/// Proper names are the same in every language.
-const NAMES: [&str; 16] = [
-    "Horst",
-    "Günther",
-    "Erwin",
-    "Heinz",
-    "Manfred",
-    "Willi",
-    "Egon",
-    "Siegfried",
-    "Kurt",
-    "Detlef",
-    "Alfred",
-    "Rudi",
-    "Herbert",
-    "Karl-Heinz",
-    "Otto",
-    "Eberhard",
-];
 
 pub(crate) struct Hud {
     layer: Gd<CanvasLayer>,
@@ -64,6 +50,8 @@ pub(crate) struct Hud {
     again: IconText,
     gadget: GadgetSlot,
     device: Device,
+    /// What stands on the graves of the player at this computer.
+    epitaph: GString,
     banner_left: f32,
     age: f32,
     ended: f32,
@@ -71,13 +59,12 @@ pub(crate) struct Hud {
     counted: u64,
 }
 
-fn name(generation: u32) -> &'static str {
-    let index = usize::try_from(generation).unwrap_or(0);
-    NAMES
-        .iter()
-        .cycle()
-        .nth(index % NAMES.len())
-        .unwrap_or(&"Horst")
+/// The full name of the pensioner somebody plays right now.
+fn name(world: &World, player: usize) -> String {
+    let player = world.players().get(player);
+    let character = player.and_then(|own| world.balance().characters.get(own.character));
+    let character = character.map_or("", |character| character.id.as_str());
+    heir(character, player.map_or(0, |player| player.generation))
 }
 
 fn whole_seconds(left: f32) -> String {
@@ -125,6 +112,7 @@ impl Hud {
             again: icons("Hud/End/Again", 28)?,
             gadget: GadgetSlot::new(root)?,
             device,
+            epitaph: GString::new(),
             banner_left: 0.0,
             age: 0.0,
             ended: 0.0,
@@ -149,6 +137,13 @@ impl Hud {
             self.age = self.age.min(CONTROLS_SECONDS - CONTROLS_AGAIN_SECONDS);
             self.translate();
         }
+    }
+
+    /// What the player wants to have on their graves.
+    pub(crate) fn set_epitaph(&mut self, id: Option<&str>) {
+        let words = id.map(|id| self.layer.tr(&format!("epitaph.{id}")).to_string());
+        let text = self.layer.tr("prize.epitaph");
+        self.epitaph = fill(&text, "text", &words.unwrap_or_default());
     }
 
     /// Gets ready for a trip.
@@ -193,10 +188,7 @@ impl Hud {
     }
 
     pub(crate) fn react(&mut self, world: &World, local: usize) {
-        let generation = world
-            .players()
-            .get(local)
-            .map_or(0, |player| player.generation);
+        let name = name(world, local);
         for event in world.events() {
             match event {
                 Event::PlayerDied { player, .. } if *player == local => {
@@ -206,7 +198,9 @@ impl Hud {
                     } else {
                         self.layer.tr("hud.banner_died")
                     };
-                    self.announce(&fill(&text, "name", name(generation)));
+                    let text = fill(&text, "name", &name).to_string();
+                    let text = format!("{text}\n{}", self.epitaph);
+                    self.announce(&GString::from(text.as_str()));
                 }
                 Event::PlayerArrived { player } if *player == local => {
                     let text = self.layer.tr("hud.banner_arrived");
@@ -215,7 +209,7 @@ impl Hud {
                     let key = weapon.and_then(|item| item_key(world.balance(), item));
                     let weapon = key.map(|(key, _)| self.layer.tr(&key).to_string());
                     let text = fill(&text, "weapon", &weapon.unwrap_or_default());
-                    self.announce(&fill(&text, "name", name(generation)));
+                    self.announce(&fill(&text, "name", &name));
                 }
                 Event::UrnTaken { player } if *player == local => {
                     self.announce_key("banner.urn");
@@ -345,8 +339,13 @@ impl Hud {
             return;
         };
         let number = (player.generation + 1).to_string();
-        let text = fill(&self.name.tr("hud.name"), "name", name(player.generation));
-        self.name.set_text(&fill(&text, "n", &number));
+        let text = fill(&self.name.tr("hud.name"), "name", &name(world, local));
+        let text = fill(&text, "n", &number);
+        if self.name.get_text() != text {
+            let size = fitting(Font::Text, &text, NAME_SIZE, NAME_ROOM, false);
+            self.name.add_theme_font_size_override("font_size", size);
+            self.name.set_text(&text);
+        }
         let share = player.health / player.loadout.health;
         self.health.set_value(f64::from(share * 100.0));
 
@@ -441,17 +440,5 @@ impl Hud {
         let text = fill(&text, "bottles", &score.bottles.to_string());
         let euros = self.euros(score.pension_saved).to_string();
         self.end_text.set_text(&fill(&text, "euros", &euros));
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::{NAMES, name};
-
-    #[test]
-    fn names_repeat_when_everyone_is_dead() {
-        assert_eq!(name(0), "Horst");
-        assert_eq!(name(1), "Günther");
-        assert_eq!(u32::try_from(NAMES.len()).map(name), Ok("Horst"));
     }
 }

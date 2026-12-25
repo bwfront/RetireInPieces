@@ -177,6 +177,8 @@ pub struct Profile {
     pub postponed: Vec<String>,
     /// Whether an assignment was swapped since the last run.
     pub swapped: bool,
+    /// Names of what the player has looked at, so that it is not announced again.
+    pub seen: BTreeSet<String>,
     pub records: Records,
 }
 
@@ -515,7 +517,14 @@ impl Profile {
         let place = self.active.iter().position(|open| open == id);
         let place = place.ok_or(Refusal::Unknown)?;
         self.postponed.push(self.active.remove(place));
+        let others = self.active.clone();
         self.refresh(balance);
+        // The new one lies where the old one was.
+        let new = self.active.iter().position(|id| !others.contains(id));
+        if let Some(new) = new {
+            let id = self.active.remove(new);
+            self.active.insert(place.min(self.active.len()), id);
+        }
         self.swapped = true;
         Ok(())
     }
@@ -654,7 +663,7 @@ impl Records {
     fn add(&mut self, run: &Run, player: usize, ending: Ending) -> Vec<Record> {
         let old = self.clone();
         let tally = run.tally(player);
-        let seconds = orders::duration(run);
+        let seconds = run.duration();
         let score = run.team().score;
         let done = || run.log().iter().filter(|trip| trip.is_job_done());
         let kills = tally.all_kills();

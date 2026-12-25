@@ -99,12 +99,19 @@ fn register_menus() {
             vec![Key::ENTER, Key::KP_ENTER, Key::SPACE],
         ),
         ("back", JoyButton::B, vec![Key::ESCAPE, Key::BACKSPACE]),
+        ("extra", JoyButton::X, vec![Key::F]),
         ("pause", JoyButton::START, vec![Key::ESCAPE]),
         ("tab_left", JoyButton::LEFT_SHOULDER, vec![Key::Q]),
         ("tab_right", JoyButton::RIGHT_SHOULDER, vec![Key::E]),
     ] {
         let events = std::iter::once(button(pad)).chain(keys.into_iter().map(key));
         add(name, TRIGGER_DEADZONE, events.collect());
+    }
+    for (name, wheel) in [
+        ("wheel_up", MouseButton::WHEEL_UP),
+        ("wheel_down", MouseButton::WHEEL_DOWN),
+    ] {
+        add(name, TRIGGER_DEADZONE, vec![mouse(wheel)]);
     }
 }
 
@@ -231,6 +238,8 @@ impl Controls {
             dash: self.dash,
             interact: input.is_action_pressed("interact"),
             gadget: self.gadget,
+            pick: None,
+            reroll: false,
         }
     }
 

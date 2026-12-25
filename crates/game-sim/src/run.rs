@@ -3,6 +3,7 @@
 use game_data::Balance;
 
 use crate::math::Rng;
+use crate::tally::whole;
 use crate::world::{StartError, Team, Trip, World};
 use crate::{Input, Item, Outcome, Past, Setup, Tally, loot, twist};
 
@@ -347,6 +348,32 @@ impl Run {
         self.ending = Some(ending);
     }
 
+    /// How the run would look if it ended right now, with everything that has happened on the
+    /// current trip.
+    pub(crate) fn interrupted(&self) -> Self {
+        let mut run = self.clone();
+        if let Some(trip) = &self.trip
+            && trip.world.mission().outcome.is_none()
+        {
+            let world = &trip.world;
+            let bottles = world.score().bottles;
+            run.log.push(Past {
+                destination: trip.destination,
+                level: trip.level,
+                outcome: Outcome::Lost,
+                seconds: world.elapsed(),
+                bottles: bottles.saturating_sub(self.team.score.bottles),
+                tallies: world
+                    .players()
+                    .iter()
+                    .map(|player| player.tally.clone())
+                    .collect(),
+            });
+        }
+        run.abandon();
+        run
+    }
+
     /// The trip the team is on.
     pub fn world(&self) -> Option<&World> {
         self.trip.as_ref().map(|trip| &trip.world)
@@ -384,6 +411,11 @@ impl Run {
     /// What happened on every trip so far, also on the last one of a lost run.
     pub fn log(&self) -> &[Past] {
         &self.log
+    }
+
+    /// How long all trips have taken together, in whole seconds.
+    pub fn duration(&self) -> u32 {
+        whole(self.log.iter().map(|trip| trip.seconds).sum())
     }
 
     /// Everything a player did on the trips so far.

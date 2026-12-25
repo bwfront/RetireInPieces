@@ -65,6 +65,9 @@ impl Pause {
         let entries = entries.map(|text| Entry { text, value: None });
         let area = theme::rect(26.0, 268.0, 628.0, 0.0);
         let list = List::new(&mut paper, area, &entries, BIG, cursor);
+        // What is still worth doing before somebody goes home.
+        let slip = theme::rect(1346.0, 250.0, 500.0, 480.0);
+        super::orders::slip(page, desk, slip, true);
         let hint = hint(page);
         Self {
             sheet,

@@ -26,12 +26,20 @@ pub(crate) struct Nav {
     pub(crate) tab: i8,
     pub(crate) confirm: bool,
     pub(crate) back: bool,
+    /// The second thing to do with what is selected.
+    pub(crate) extra: bool,
     /// The button that also opens the pause menu.
     pub(crate) pause: bool,
     pub(crate) mouse: Vector2,
     /// Only a mouse that moves may select something, or it would fight with the stick.
     pub(crate) mouse_moved: bool,
     pub(crate) click: bool,
+    /// How far the mouse went with its button held, in pixels.
+    pub(crate) drag: Vector2,
+    /// The right stick to the side, from -1 to 1.
+    pub(crate) spin: f32,
+    /// -1 when the mouse wheel goes up, 1 when it goes down.
+    pub(crate) wheel: i8,
     pub(crate) seconds: f32,
 }
 
@@ -107,10 +115,18 @@ impl Navigator {
             tab: i8::from(just("tab_right")) - i8::from(just("tab_left")),
             confirm: just("confirm"),
             back: just("back"),
+            extra: just("extra"),
             pause: just("pause"),
             mouse,
             mouse_moved: mouse != self.mouse,
             click: pressed && !self.pressed,
+            drag: if pressed && self.pressed {
+                mouse - self.mouse
+            } else {
+                Vector2::ZERO
+            },
+            spin: input.get_axis("aim_left", "aim_right"),
+            wheel: i8::from(just("wheel_down")) - i8::from(just("wheel_up")),
             seconds,
         };
         self.mouse = mouse;

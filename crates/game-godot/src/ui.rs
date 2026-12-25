@@ -8,21 +8,35 @@
 //!   which always measures 1920 × 1080 and stays in the middle of wider windows.
 //! - [`nav`]: what the player does in a menu, no matter with which device.
 //! - [`list`]: entries below each other, with or without a value to change.
-//! - [`catalog`]: a grid of items with tabs, prices, a detail panel, and a turning 3D model.
-//! - [`preview`]: the 3D model on its own.
+//! - [`grid`]: cells next to and below each other that scroll. The screen paints them.
+//! - [`header`]: the title of a screen, and how many deposit bottles are left.
+//! - [`tabs`]: the index cards of a screen with several pages.
+//! - [`dossier`]: the paper about the selected thing, and [`action`]: what a button does with it.
+//! - [`meter`]: how far something is.
+//! - [`words`]: text that gets smaller instead of running over the edge.
+//! - [`preview`] and [`podium`]: a 3D model, and a pensioner who poses.
+//! - [`goods`]: the picture of everything that can be bought or earned.
 //! - [`curtain`]: hides the screen while a new town is built.
 //!
 //! How to add a screen is explained in [`crate::menus`].
 
-pub(crate) mod catalog;
+pub(crate) mod action;
 pub(crate) mod curtain;
+pub(crate) mod dossier;
+pub(crate) mod goods;
+pub(crate) mod grid;
+pub(crate) mod header;
 pub(crate) mod icons;
 pub(crate) mod list;
+pub(crate) mod meter;
 pub(crate) mod nav;
+pub(crate) mod podium;
 pub(crate) mod preview;
 pub(crate) mod sheet;
+pub(crate) mod tabs;
 pub(crate) mod text;
 pub(crate) mod theme;
+pub(crate) mod words;
 
 /// A small number of things as a measure.
 pub(crate) fn many(count: usize) -> f32 {

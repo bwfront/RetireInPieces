@@ -32,7 +32,7 @@ pub(crate) struct Preview {
 }
 
 /// The box around everything visible in a model.
-fn bounds(node: &Gd<Node>, place: Transform3D) -> Option<Aabb> {
+pub(super) fn bounds(node: &Gd<Node>, place: Transform3D) -> Option<Aabb> {
     let own = node.clone().try_cast::<Node3D>();
     let place = own.map_or(place, |own| place * own.get_transform());
     let mesh = node.clone().try_cast::<MeshInstance3D>().ok();

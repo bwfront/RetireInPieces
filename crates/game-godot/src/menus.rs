@@ -3,8 +3,8 @@
 //! # How to add a screen
 //!
 //! 1. Write a module in `menus/` with a struct that holds a [`Sheet`](crate::ui::sheet::Sheet)
-//!    and the widgets on its page. `shop.rs` shows a grid with tabs, prices, and a 3D model,
-//!    `settings.rs` a list with values, `question.rs` the smallest possible screen.
+//!    and the widgets on its page. `shop.rs` shows a grid with prices and a paper about the
+//!    selected thing, `settings.rs` a list with values, `question.rs` the smallest possible screen.
 //! 2. Implement [`Screen`] for it. `update` gets what the player does ([`Nav`]) and what the
 //!    screen may read and change ([`Desk`]), and says where to go next ([`Step`]). Set
 //!    [`Desk::cue`] for the sound, and answer `nav.back` with [`Step::Back`].
@@ -18,21 +18,27 @@
 //! Texts with buttons in them go into an [`IconText`], and
 //! [`hint`] writes the line at the bottom.
 
+mod care;
+mod file;
+mod orders;
 mod pause;
+mod personnel;
 mod question;
 mod report;
 mod settings;
 mod shop;
+mod tiles;
 mod title;
 mod trip;
 
 use game_data::Balance;
-use game_sim::{Ending, Run, Score, Vote};
+use game_sim::{Run, Vote};
 use godot::classes::Control;
 use godot::prelude::*;
 
 pub(crate) use self::pause::Reason;
 pub(crate) use self::question::Question;
+pub(crate) use self::report::RunResult;
 pub(crate) use self::trip::level_name;
 use crate::device::Device;
 use crate::options::Options;
@@ -41,13 +47,8 @@ use crate::ui::nav::Nav;
 use crate::ui::text::IconText;
 use crate::ui::theme;
 
-/// The result of a run.
-#[derive(Clone, Copy, Debug)]
-pub(crate) struct RunResult {
-    pub(crate) ending: Ending,
-    pub(crate) score: Score,
-    pub(crate) trips: u8,
-}
+/// The player at this computer.
+const LOCAL: usize = 0;
 
 /// Every screen there is.
 #[derive(Clone, Copy, Debug)]
@@ -61,7 +62,15 @@ pub(crate) enum Page {
     Trip,
     Pause(Reason),
     Question(Question),
-    Report(RunResult),
+    /// What the last run has brought: [`Desk::result`].
+    Report,
+    /// Characters (0), the weapon locker (1), and the gravestone (2).
+    Personnel(usize),
+    /// The perks.
+    Care,
+    Orders,
+    /// The rank and the records.
+    File,
 }
 
 /// What a menu wants from the game.
@@ -94,6 +103,14 @@ pub(crate) enum Cue {
     Accept,
     Back,
     Refuse,
+    /// Bottles change hands.
+    Buy,
+    /// Something is counted or written down.
+    Count,
+    /// Something good has happened.
+    Reward,
+    /// Something very good has happened.
+    Fanfare,
 }
 
 /// What screens may look at and change.
@@ -102,6 +119,8 @@ pub(crate) struct Desk<'a> {
     pub(crate) balance: &'a Balance,
     /// The current run, if there is one.
     pub(crate) run: Option<&'a Run>,
+    /// What the last run has brought.
+    pub(crate) result: Option<&'a RunResult>,
     pub(crate) progress: &'a mut Progress,
     /// Changes take effect in the same frame and are saved.
     pub(crate) options: &'a mut Options,
@@ -127,13 +146,32 @@ pub(crate) trait Screen {
 fn open(page: Page, cursor: usize, desk: &Desk<'_>) -> Box<dyn Screen> {
     match page {
         Page::Title => Box::new(title::Title::new(desk, cursor)),
-        Page::Shop => Box::new(shop::Shop::new(desk)),
+        Page::Shop => Box::new(shop::Shop::new(desk, cursor)),
         Page::Settings => Box::new(settings::Settings::new(desk, cursor)),
         Page::Trip => Box::new(trip::Trip::new(desk, cursor)),
         Page::Pause(reason) => Box::new(pause::Pause::new(desk, reason, cursor)),
         Page::Question(question) => Box::new(question::Ask::new(desk, question)),
-        Page::Report(result) => Box::new(report::Report::new(desk, &result)),
+        Page::Report => match desk.result {
+            Some(result) => Box::new(report::Report::new(desk, result, cursor)),
+            None => Box::new(title::Title::new(desk, 0)),
+        },
+        Page::Personnel(tab) => {
+            // A fresh screen has no cursor yet.
+            let cursor = if cursor == 0 { tab } else { cursor };
+            Box::new(personnel::Personnel::new(desk, cursor))
+        }
+        Page::Care => Box::new(care::Care::new(desk, cursor)),
+        Page::Orders => Box::new(orders::Orders::new(desk, cursor)),
+        Page::File => Box::new(file::File::new(desk)),
     }
+}
+
+/// How much of a goal is reached, from 0 to 1.
+fn share(count: u32, goal: u32) -> f32 {
+    let share = f64::from(count.min(goal)) / f64::from(goal.max(1));
+    #[expect(clippy::cast_possible_truncation, reason = "between 0 and 1")]
+    let share = share as f32;
+    share
 }
 
 /// The line at the bottom that explains the buttons.

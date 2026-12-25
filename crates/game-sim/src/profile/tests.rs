@@ -375,8 +375,14 @@ fn only_possible_assignments_open_and_one_can_be_swapped() -> TestResult {
 
     let mut fresh = profile(&balance);
     let first = fresh.active.first().cloned().ok_or("no assignment")?;
+    let others = fresh.active.clone();
     fresh.postpone(&balance, &first)?;
     assert!(fresh.active.len() == count && !fresh.active.contains(&first));
+    assert_eq!(
+        fresh.active.get(1..),
+        others.get(1..),
+        "the new one takes the place of the old one"
+    );
     let second = fresh.active.first().cloned().ok_or("no assignment")?;
     assert_eq!(
         fresh.postpone(&balance, &second),

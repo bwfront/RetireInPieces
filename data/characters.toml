@@ -36,7 +36,7 @@ effect.habit.healing_percent = 50.0
 id = "officer"
 earned = true
 weapon = "stairlift"
-effect.speed_percent = -11.0
+effect.speed_percent = -11.1
 effect.habit.steady_damage_percent = 45.0
 
 [[character]]

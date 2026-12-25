@@ -12,6 +12,8 @@ const STILL: Input = Input {
     dash: false,
     interact: false,
     gadget: false,
+    pick: None,
+    reroll: false,
 };
 const FIRE: Input = Input {
     movement: Vec2::ZERO,
@@ -20,6 +22,8 @@ const FIRE: Input = Input {
     dash: false,
     interact: false,
     gadget: false,
+    pick: None,
+    reroll: false,
 };
 const RIGHT: Input = Input {
     movement: Vec2::new(1.0, 0.0),
@@ -28,6 +32,8 @@ const RIGHT: Input = Input {
     dash: false,
     interact: false,
     gadget: false,
+    pick: None,
+    reroll: false,
 };
 
 fn enemy(world: &World) -> Result<&Enemy, Box<dyn Error>> {

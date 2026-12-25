@@ -78,6 +78,7 @@ pub(super) fn write(saved: &Saved) -> String {
         active,
         postponed,
         swapped,
+        seen,
         records,
     } = &saved.profile;
     let mut lines = vec![
@@ -94,6 +95,7 @@ pub(super) fn write(saved: &Saved) -> String {
         ("active".into(), list(active)),
         ("postponed".into(), list(postponed)),
         ("swapped".into(), swapped.to_string()),
+        ("seen".into(), list(seen)),
     ];
     lines.extend(level.map(|level| ("care_level".into(), level.to_string())));
     let perks = perks.iter();
@@ -162,6 +164,7 @@ fn read_line(saved: &mut Saved, key: &str, value: &str) -> Option<bool> {
         "bought" => profile.bought = items(value),
         "equipped" => profile.equipped = items(value),
         "active" => profile.active = items(value),
+        "seen" => profile.seen = items(value),
         "postponed" => profile.postponed = items(value),
         _ => {
             if let Some(id) = key.strip_prefix("perk.") {

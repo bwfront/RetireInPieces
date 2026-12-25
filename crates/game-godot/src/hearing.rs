@@ -61,10 +61,13 @@ impl Hearing {
         }
         if let Some(cue) = cue {
             self.sounds.play_flat(match cue {
-                Cue::Move => Sound::UiMove,
+                Cue::Move | Cue::Count => Sound::UiMove,
                 Cue::Accept => Sound::UiAccept,
                 Cue::Back => Sound::UiBack,
                 Cue::Refuse => Sound::UiRefuse,
+                Cue::Buy => Sound::BottlesClink,
+                Cue::Reward => Sound::Upgrade,
+                Cue::Fanfare => Sound::ObjectiveDone,
             });
         }
         self.sounds.update(seconds, 0.0);
@@ -129,6 +132,11 @@ impl Hearing {
                 Event::BusArrived | Event::BusLeft => {
                     Some((Sound::BusHorn, near(world.town().bus_stop())))
                 }
+                Event::LevelUp { .. }
+                | Event::CardsPicked
+                | Event::PointTaken { .. }
+                | Event::Evolved { .. }
+                | Event::Wounded { .. } => None,
                 Event::PigeonCame => {
                     self.sounds.play_flat(Sound::PigeonCoo);
                     None
@@ -157,12 +165,17 @@ impl Hearing {
                 self.sounds.play(sound, position);
             }
         }
+        self.announce(world);
+    }
+
+    /// What just began to fall, and the end.
+    fn announce(&mut self, world: &World) {
         let warning = world.balance().droppings.warning_seconds;
         for dropping in world.droppings() {
             // It has just appeared.
             if dropping.fall > world.seconds_per_tick().mul_add(-1.5, warning) {
                 self.sounds
-                    .play(Sound::DroppingFall, near(dropping.position));
+                    .play(Sound::DroppingFall, ground(dropping.position, 1.0));
             }
         }
         if let Some(outcome) = world.mission().outcome.filter(|_| !self.ended) {

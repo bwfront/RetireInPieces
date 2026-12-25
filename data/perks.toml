@@ -144,11 +144,11 @@ id = "nearsighted"
 rank = 5
 [[perk.level]]
 price = 400
-effect.damage_percent = -11.0
+effect.damage_percent = -11.1
 effect.habit.close_damage_percent = 35.0
 [[perk.level]]
 price = 1100
-effect.damage_percent = -11.0
+effect.damage_percent = -11.1
 effect.habit.close_damage_percent = 50.0
 
 [[perk]]
@@ -157,7 +157,7 @@ rank = 5
 [[perk.level]]
 price = 440
 effect.gnomes = 1
-effect.damage_percent = -11.0
+effect.damage_percent = -11.1
 effect.speed_percent = -5.3
 
 [[perk]]

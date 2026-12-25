@@ -3,7 +3,7 @@
 use crate::device::Device;
 
 /// Texts write these names in braces. Pictures for Xbox, `PlayStation`, and the keyboard.
-const BUTTONS: [(&str, [&[&str]; 3]); 15] = [
+const BUTTONS: [(&str, [&[&str]; 3]); 17] = [
     (
         "move",
         [
@@ -28,6 +28,8 @@ const BUTTONS: [(&str, [&[&str]; 3]); 15] = [
     ),
     ("confirm", [&["xbox_a"], &["ps_cross"], &["key_enter"]]),
     ("back", [&["xbox_b"], &["ps_circle"], &["key_escape"]]),
+    ("extra", [&["xbox_x"], &["ps_square"], &["key_f"]]),
+    ("turn", [&["stick_r"], &["stick_r"], &["mouse_left"]]),
     ("pause", [&["xbox_menu"], &["ps_options"], &["key_escape"]]),
     ("tab_left", [&["xbox_lb"], &["ps_l1"], &["key_q"]]),
     ("tab_right", [&["xbox_rb"], &["ps_r1"], &["key_e"]]),
@@ -41,14 +43,20 @@ const BUTTONS: [(&str, [&[&str]; 3]); 15] = [
     ),
 ];
 
+/// The same for signs that look alike everywhere.
+const SIGNS: [(&str, &[&str]); 2] = [("bottle", &["sign_bottle"]), ("lock", &["sign_lock"])];
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Piece<'a> {
     Text(&'a str),
     Icon(&'static str),
 }
 
-/// The pictures for the name of a button, or nothing when it is no button.
+/// The pictures for the name of a button or a sign, or nothing when it is neither.
 fn icons(name: &str, device: Device) -> Option<&'static [&'static str]> {
+    if let Some((_, pictures)) = SIGNS.iter().find(|(known, _)| *known == name) {
+        return Some(pictures);
+    }
     let (_, [xbox, playstation, keyboard]) = BUTTONS.iter().find(|(known, _)| *known == name)?;
     Some(match device {
         Device::Xbox => xbox,
@@ -89,7 +97,7 @@ pub(crate) fn pieces(template: &str, device: Device) -> Vec<Piece<'_>> {
 mod tests {
     use std::path::Path;
 
-    use super::{BUTTONS, Piece, pieces};
+    use super::{BUTTONS, Piece, SIGNS, pieces};
     use crate::device::Device;
 
     #[test]
@@ -124,6 +132,7 @@ mod tests {
             .iter()
             .flat_map(|(_, lists)| lists)
             .copied()
+            .chain(SIGNS.map(|(_, pictures)| pictures))
             .flatten()
         {
             assert!(folder.join(format!("{icon}.png")).exists(), "{icon}");

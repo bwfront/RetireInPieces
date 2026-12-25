@@ -1,7 +1,7 @@
 //! Runs the simulation in fixed steps and shows it.
 
 use game_data::Balance;
-use game_sim::{Event, Run, StartError, Vec2, Vote, World};
+use game_sim::{Event, Run, Setup, StartError, Vec2, Vote, World};
 use godot::classes::input::MouseMode;
 use godot::classes::{Camera3D, INode3D, Input, InputEvent, Node3D, Time};
 use godot::prelude::*;
@@ -45,6 +45,8 @@ struct Session {
     options: Options,
     /// `None` in the main menu and everything that belongs to it.
     run: Option<Run>,
+    /// What the last run has brought.
+    result: Option<RunResult>,
     /// The town behind the main menu, until the first trip replaces it.
     backdrop: Option<Backdrop>,
     /// Everything that belongs to the current town.
@@ -92,6 +94,13 @@ fn seed() -> u64 {
     Time::singleton().get_ticks_usec()
 }
 
+/// Who stands in the road behind the main menu. The care plan does not matter there.
+fn star(progress: &Progress, balance: &Balance) -> Setup {
+    let mut setup = progress.profile().setup(balance);
+    setup.perks.clear();
+    setup
+}
+
 /// Builds a town below a new node.
 fn build(root: &Gd<Node3D>, world: &World) -> Option<(Gd<Node3D>, Stage)> {
     let scenery = Node3D::new_alloc();
@@ -108,7 +117,9 @@ impl Session {
     fn new(root: &Gd<Node3D>) -> Result<Self, String> {
         theme::install();
         let balance = Balance::builtin().map_err(|error| error.to_string())?;
-        let backdrop = Backdrop::new(balance.clone(), seed()).map_err(|error| error.to_string())?;
+        let progress = Progress::load(&balance);
+        let backdrop = Backdrop::new(balance.clone(), seed(), star(&progress, &balance))
+            .map_err(|error| error.to_string())?;
         let marker = |path: &str| {
             root.try_get_node_as::<Node3D>(path)
                 .map(|node| node.get_transform())
@@ -149,8 +160,9 @@ impl Session {
             ahead: 0.0,
             root: root.clone(),
             run: None,
+            result: None,
             backdrop: Some(backdrop),
-            progress: Progress::load(&balance),
+            progress,
             balance,
             options,
         };
@@ -178,6 +190,7 @@ impl Session {
             root: &self.root,
             balance: &self.balance,
             run: self.run.as_ref(),
+            result: self.result.as_ref(),
             progress: &mut self.progress,
             options: &mut self.options,
             device,
@@ -305,19 +318,29 @@ impl Session {
     fn pay_out(&mut self) -> Option<RunResult> {
         let run = self.run.take()?;
         let balance = &self.balance;
-        self.progress
+        let before = self.progress.profile().clone();
+        let earnings = self
+            .progress
             .change(|profile| profile.finish_run(balance, &run, LOCAL));
+        let member = run.team().members.get(LOCAL);
+        let character = member.and_then(|own| run.balance().characters.get(own.character));
         Some(RunResult {
             ending: run.ending()?,
             score: run.team().score,
             trips: run.trips(),
+            seconds: run.duration(),
+            deaths: run.tally(LOCAL).deaths,
+            character: character.map_or_else(String::new, |own| own.id.clone()),
+            earnings,
+            before,
         })
     }
 
     fn end_run(&mut self) {
         self.hud.hide();
-        if let Some(result) = self.pay_out() {
-            self.show(Page::Report(result));
+        self.result = self.pay_out();
+        if self.result.is_some() {
+            self.show(Page::Report);
         }
     }
 
@@ -338,6 +361,7 @@ impl Session {
         let before = self.options.clone();
         let (command, cue) = self.with_menus(|menus, desk| menus.update(desk, nav));
         self.hearing.rest(nav.seconds, cue);
+        self.recast()?;
         if self.options != before {
             self.options.apply(&before, &self.root);
             self.options.store();
@@ -405,13 +429,25 @@ impl Session {
     fn return_to_title(&mut self) -> Result<(), StartError> {
         self.run = None;
         if self.backdrop.is_none() {
-            let backdrop = Backdrop::new(self.balance.clone(), seed())?;
+            let star = star(&self.progress, &self.balance);
+            let backdrop = Backdrop::new(self.balance.clone(), seed(), star)?;
             if let Some((scenery, stage)) = build(&self.root, &backdrop.world) {
                 self.replace_town(scenery, stage);
                 self.backdrop = Some(backdrop);
             }
         }
         self.show(Page::Title);
+        Ok(())
+    }
+
+    /// Whoever is chosen holds the road behind the menu.
+    fn recast(&mut self) -> Result<(), StartError> {
+        let star = star(&self.progress, &self.balance);
+        if let Some(backdrop) = &mut self.backdrop
+            && backdrop.recast(star)?
+        {
+            self.stage.recast(&self.scenery, &backdrop.world);
+        }
         Ok(())
     }
 
@@ -443,6 +479,8 @@ impl Session {
         let level = menus::level_name(&self.root, run.balance(), run.level().unwrap_or(0));
         self.hud
             .start(&level, condition.map(|condition| condition.id.as_str()));
+        let grave = self.progress.profile().grave_text(&self.balance);
+        self.hud.set_epitaph(grave);
         self.hearing.start();
         self.follow = Follow::new(
             self.camera.clone(),
