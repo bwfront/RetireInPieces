@@ -418,15 +418,6 @@ msgstr "BINGO! {n} seconds of double fire rate."
 msgid "banner.bottles"
 msgstr "Pension supplement: 25 cents."
 
-msgid "banner.bus_arrived"
-msgstr "The bus is here!"
-
-msgid "banner.bus_called"
-msgstr "The bus is coming. So is everyone else."
-
-msgid "banner.bus_left"
-msgstr "The bus left without you. On time, for once."
-
 msgid "banner.callcenter"
 msgstr "The bomb is ticking. Louder than your pacemaker."
 
@@ -443,16 +434,13 @@ msgid "banner.gear"
 msgstr "Everyone may take one. Be reasonable."
 
 msgid "banner.job_done"
-msgstr "Job done! The bus stop is waiting."
+msgstr "Bonus earned! Extra cards for everyone."
 
 msgid "banner.last_stand"
 msgstr "Living will: You are dead, but not finished!"
 
 msgid "banner.medicine"
 msgstr "Side effects? That's what we came for."
-
-msgid "banner.offer"
-msgstr "Free upgrades! Stand on one crate and press {use}."
 
 msgid "banner.pension_office"
 msgstr "You are number 4,711. Now serving: 12."
@@ -471,9 +459,6 @@ msgstr "Two more pensioners have volunteered. Sort of."
 
 msgid "banner.refused"
 msgstr "Clerical error: this death is invalid!"
-
-msgid "banner.urn"
-msgstr "Inheritance collected. Tax-free."
 
 msgid "boost.arc_degrees"
 msgstr "Swing +{arc_degrees}°"
@@ -510,18 +495,6 @@ msgstr "Size +{size_percent}%"
 
 msgid "boost.split"
 msgstr "Splits into +{split}"
-
-msgid "bus.call"
-msgstr "Call the bus at the stop"
-
-msgid "bus.coming"
-msgstr "Senior outing arrives in {n} s"
-
-msgid "bus.optional"
-msgstr "Had enough? The bus stop works at any time."
-
-msgid "bus.waiting"
-msgstr "All aboard! The bus leaves in {n} s"
 
 msgid "care.buy"
 msgstr "{confirm} prescribe for {n} {bottle}"
@@ -703,29 +676,17 @@ msgstr "Special delivery!"
 msgid "draft.title_super"
 msgstr "SUPER WEAPON!"
 
-msgid "end.again"
-msgstr "{confirm} continue"
-
-msgid "end.fled"
-msgstr "Gone home early"
-
-msgid "end.fled_text"
-msgstr "You took the bus and left the job undone. Forty years in public service, and it shows."
-
 msgid "end.lost"
 msgstr "Pension fund saved"
 
 msgid "end.lost_text"
 msgstr "Nobody came back. The ministry calls it a complete success."
 
-msgid "end.stats"
-msgstr "Nuisances removed: {kills}\nPensioners used up: {deaths}\nPension saved: {euros}\nDeposit bottles: {bottles}"
-
 msgid "end.won"
-msgstr "Mission accomplished"
+msgstr "Still alive?!"
 
 msgid "end.won_text"
-msgstr "Job done, and some of you are even still alive. The ministry is slightly disappointed."
+msgstr "The night is over, and the ministry has run out of excuses. It will keep paying."
 
 msgid "epitaph.bottles"
 msgstr "Please return the empties."
@@ -917,13 +878,10 @@ msgid "graves.unknown"
 msgstr "(still being typed)"
 
 msgid "hud.banner_arrived"
-msgstr "{name} inherits: {weapon}"
+msgstr "{name} takes over. Same gear, other hip."
 
 msgid "hud.banner_died"
 msgstr "{name} no longer needs a pension."
-
-msgid "hud.banner_died_rich"
-msgstr "{name} needs no pension anymore. The upgrades are in the urn: follow the green arrow!"
 
 msgid "hud.bingo"
 msgstr "Bingo: {n}/{all}"
@@ -932,22 +890,13 @@ msgid "hud.bingo_now"
 msgstr "BINGO!"
 
 msgid "hud.controls"
-msgstr "{move} walk   {aim} aim   {fire} fire\n{dash} walker dash   {gadget} gadget   hold {use}: use   {pause} break"
+msgstr "{move} walk   {aim} aim   {dash} walker dash\n{gadget} gadget   hold {use}: use   {pause} break\nThe weapons fire on their own."
 
 msgid "hud.euros"
 msgstr "€{amount}"
 
 msgid "hud.meters"
 msgstr "{n} m"
-
-msgid "hud.name"
-msgstr "{name}, pensioner no. {n}"
-
-msgid "hud.reserves"
-msgstr "Pensioners in stock: {n}"
-
-msgid "hud.saved_caption"
-msgstr "Pensions saved"
 
 msgid "level.basic_insurance"
 msgstr "Basic Insurance"
@@ -1086,24 +1035,6 @@ msgstr "."
 
 msgid "number.thousands_separator"
 msgstr ","
-
-msgid "offer.bottles"
-msgstr "Deposit Bottles"
-
-msgid "offer.bottles.effect"
-msgstr "{n} bottles for the coffee fund instead of an upgrade"
-
-msgid "offer.owned"
-msgstr "You already have {n} of these."
-
-msgid "offer.replaces"
-msgstr "Swaps out: {weapon}"
-
-msgid "offer.reroll"
-msgstr "Second Opinion"
-
-msgid "offer.reroll.effect"
-msgstr "Swaps the crates above for others. You may still choose."
 
 msgid "options.effects"
 msgstr "Effects"
@@ -1489,32 +1420,14 @@ msgstr "Pensioners"
 msgid "place.bottles"
 msgstr "Bottle Bank"
 
-msgid "place.bus_stop"
-msgstr "Bus stop"
-
 msgid "place.callcenter"
 msgstr "Call center"
 
 msgid "place.charging"
 msgstr "Scooter Charger"
 
-msgid "place.gear"
-msgstr "Gear"
-
-msgid "place.medicine"
-msgstr "Pharmacy"
-
-msgid "place.offer"
-msgstr "Free upgrades"
-
 msgid "place.pension_office"
 msgstr "Pension Office"
-
-msgid "place.recruit"
-msgstr "Reinforcements"
-
-msgid "place.urn"
-msgstr "Your urn"
 
 msgid "pocket.price.text"
 msgstr "Bought once, yours for good. From then on, it also turns up on trips."
@@ -1552,14 +1465,8 @@ msgstr "“{text}”"
 msgid "prize.level"
 msgstr "Care level {n} is open"
 
-msgid "prompt.boarding"
-msgstr "Everyone is getting on …"
-
 msgid "prompt.bottles"
 msgstr "Hold {use}: fish out the bottles"
-
-msgid "prompt.bus_stop"
-msgstr "Hold {use}: call the bus"
 
 msgid "prompt.callcenter"
 msgstr "Hold {use}: hand in the bomb"
@@ -1575,9 +1482,6 @@ msgstr "First aid. You are not hurt. Yet."
 
 msgid "prompt.medicine"
 msgstr "Hold {use}: collect without a prescription"
-
-msgid "prompt.offer"
-msgstr "{use}: take this one"
 
 msgid "prompt.pension_office"
 msgstr "Hold {use}: take a number"
@@ -1903,7 +1807,10 @@ msgid "task.charging"
 msgstr "Blow up the scooter chargers"
 
 msgid "task.done"
-msgstr "Job done. Off to the bus!"
+msgstr "Overtime done. Now just survive."
+
+msgid "task.extra"
+msgstr "Overtime: {task}"
 
 msgid "task.fuse"
 msgstr "Boom in {n} s. Shuffle away!"
@@ -2186,9 +2093,6 @@ msgstr "Twin Pack"
 
 msgid "upgrade.twin_pack.effect"
 msgstr "You carry one more gadget"
-
-msgid "ware.gadget"
-msgstr "Gadget"
 
 msgid "ware.weapon"
 msgstr "Weapon"

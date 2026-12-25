@@ -12,11 +12,10 @@ use crate::controls::{self, Controls};
 use crate::device::Device;
 use crate::draft::{Answer, Drafting};
 use crate::hearing::Hearing;
-use crate::hud::Hud;
+use crate::hud::{Hud, Scene};
 use crate::looks::look;
 use crate::markers::Markers;
 use crate::menus::{Command, Cue, Desk, Menus, Page, Reason, RunResult};
-use crate::offers::Offers;
 use crate::options::{Options, Setting};
 use crate::pace::Pace;
 use crate::progress::Progress;
@@ -62,7 +61,6 @@ struct Session {
     hud: Hud,
     markers: Markers,
     threats: Threats,
-    offers: Offers,
     drafting: Drafting,
     gallery: Gallery,
     pace: Pace,
@@ -161,7 +159,6 @@ impl Session {
             hud: Hud::new(root, options.icons(controls.device())).ok_or_else(incomplete)?,
             markers: Markers::new(root).ok_or_else(incomplete)?,
             threats: Threats::new(root).ok_or_else(incomplete)?,
-            offers: Offers::new(root).ok_or_else(incomplete)?,
             drafting: Drafting::new(),
             gallery: Gallery::new(root, models(&balance)),
             pace: Pace::new(),
@@ -308,19 +305,25 @@ impl Session {
             self.pace.react(world.events());
         }
         let world = run.world();
-        self.stage.draw(world, LOCAL, self.ahead / step, shown);
-        self.hud.show_device(device);
-        self.hud.draw(world, LOCAL, real);
+        let share = self.ahead / step;
+        self.stage.draw(world, LOCAL, share, shown);
         let player = world.players().get(LOCAL);
         let aim = player.map_or(Vec2::AHEAD, |player| player.aim);
         self.follow.update(local_position(world), aim, shown);
-        let status = self.hud.status_end();
-        self.markers
-            .draw(world, LOCAL, self.follow.camera(), status);
-        self.offers.draw(world, LOCAL);
+        self.hud.show_device(device);
+        self.hud.draw(&Scene {
+            world,
+            local: LOCAL,
+            feet: self.stage.feet(LOCAL, share),
+            camera: self.follow.camera(),
+            gallery: &self.gallery,
+            seconds: real,
+        });
+        self.markers.draw(world, LOCAL, self.follow.camera());
         self.threats.draw(world, LOCAL, self.follow.camera(), shown);
         self.hearing.update(world, LOCAL, real);
-        self.hud.shows_end() && Input::singleton().is_action_just_pressed("confirm")
+        let is_impatient = Input::singleton().is_action_just_pressed("confirm");
+        self.hud.is_over(is_impatient)
     }
 
     /// Puts the deposit bottles into the coffee fund.
@@ -420,10 +423,7 @@ impl Session {
             return Ok(());
         };
         self.menus.close();
-        let conditions = &self.balance.run.conditions;
-        let condition = place.condition.and_then(|index| conditions.get(index));
-        self.hud
-            .start(place.level, condition.map(|item| item.id.as_str()));
+        self.hud.start();
         self.hud.set_epitaph(profile.grave_text(&self.balance));
         self.hearing.start();
         self.follow = Follow::new(

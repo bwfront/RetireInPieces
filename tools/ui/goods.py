@@ -1,7 +1,7 @@
 """Pictures of everything without a 3D model: perks, upgrades, and signs. `build.py` saves them.
 
 Every drawing fills a square of 128 with thick dark lines, like stickers from a pharmacy calendar.
-Names: `perk_<id>` and `upgrade_<id>` for the IDs in data/, `sign_<name>` for symbols in texts.
+Names: `perk_<id>`, `upgrade_<id>`, and `district_<id>` for the IDs in data/, `sign_<name>` for symbols in texts.
 """
 
 INK, PAPER, OLD, GOLD, RED, ORANGE = "#2A1D18", "#F6F1E4", "#D9CDB4", "#FFC61A", "#C8362C", "#F2702A"
@@ -126,6 +126,18 @@ PERKS = {
     "assortment": o(64, 84, 54, BLUE, 6, 34) + o(64, 74, 54, STEEL, 6, 34) + o(64, 74, 43, PAPER, 5, 25) + o(44, 66, 17, WOOD, 5, 13) + o(80, 62, 17, "#E8C08A", 5, 13) + o(80, 62, 6, RED, 4, 4) + r(52, 74, 32, 19, "#D99A5B", 3, 5) + "".join(o(x, y, 2.6, BROWN, 0) for x, y in ((38, 62), (48, 70), (50, 61), (60, 80), (68, 86), (76, 80))),
     "hypertension": o(64, 66, 52, PAPER) + "".join(f'<path d="M {64 + 40 * a} {66 + 40 * b} A 40 40 0 0 1 {64 + 40 * c} {66 + 40 * e}" fill="none" stroke="{color}" stroke-width="13"/>' for a, b, c, e, color in ((-0.87, 0.5, -0.5, -0.87, GREEN), (-0.5, -0.87, 0.5, -0.87, GOLD), (0.5, -0.87, 0.87, 0.5, RED))) + d("M 64 66 L 96 52", line=9) + o(64, 66, 9, INK, 0) + heart(64, 98, 0.4) + d("M 112 8 L 104 22 H 116 L 106 38", stroke=RED, line=6),
     "right_of_withdrawal": d("M 14 52 L 64 34 L 114 52 V 100 L 64 122 L 14 100 Z", WOOD) + d("M 14 52 L 64 70 L 114 52 M 64 70 V 122", line=6) + d("M 38 43 L 88 61 V 78 L 76 73 V 57", GOLD, line=5) + d("M 30 28 C 40 6 84 4 98 26", line=15) + d("M 30 28 C 40 6 84 4 98 26", stroke=RED, line=7) + d("M 16 14 L 24 42 L 48 28 Z", RED, line=5),
+    "vitamin_shots": turn(45, r(46, 34, 36, 58, SKY, 6) + r(46, 62, 36, 30, ORANGE, 4) + r(38, 24, 52, 12, STEEL, 4) + d("M 64 24 V 6 M 50 6 H 78", line=8) + d("M 64 92 V 122", line=7) + d("M 46 48 H 58 M 46 62 H 58", line=4)),
+    "second_breakfast": o(64, 78, 52, PAPER, 6, 34) + o(64, 78, 37, OLD, 3, 23) + d("M 34 78 C 30 58 52 52 60 60 C 72 50 96 60 92 78 C 90 92 40 94 34 78 Z", "#FFFFFF", line=5) + o(62, 73, 12, GOLD, 4) + d("M 40 38 C 34 28 46 24 40 12 M 64 36 C 58 26 70 22 64 10 M 88 38 C 82 28 94 24 88 12", stroke=STEEL, line=6),
+    "wool_vest": d("M 34 14 L 14 34 L 26 56 V 114 H 102 V 56 L 114 34 L 94 14 C 90 40 72 58 64 62 C 56 58 38 40 34 14 Z", RED) + d("M 64 62 V 114", line=5) + d("M 32 74 L 40 66 L 48 74 L 56 66 M 72 66 L 80 74 L 88 66 L 96 74 M 32 96 L 40 88 L 48 96 L 56 88 M 72 88 L 80 96 L 88 88 L 96 96", stroke=GOLD, line=5) + "".join(o(64, y, 4, PAPER, 3) for y in (74, 90, 106)),
+    "strong_coffee": d("M 26 46 H 92 V 84 C 92 108 80 116 59 116 C 38 116 26 108 26 84 Z", PAPER) + d("M 92 56 C 120 52 118 92 90 90", line=8) + o(59, 46, 33, BROWN, 6, 11) + d("M 62 60 L 44 88 H 58 L 52 108 L 78 78 H 62 L 72 60 Z", GOLD, line=5) + d("M 44 28 C 38 20 50 16 44 6 M 72 28 C 66 20 78 16 72 6", stroke=STEEL, line=6),
+    "chicken_soup": d("M 10 58 H 118 C 116 96 92 114 64 114 C 36 114 12 96 10 58 Z", BLUE) + o(64, 58, 54, GOLD, 6, 17) + o(46, 57, 9, ORANGE, 4, 5) + o(80, 61, 9, ORANGE, 4, 5) + d("M 56 52 C 62 46 68 58 74 50", stroke=PAPER, line=5) + d("M 46 34 C 40 24 52 20 46 8 M 82 34 C 76 24 88 20 82 8", stroke=STEEL, line=6) + heart(64, 90, 0.5),
+    "wide_gestures": o(64, 32, 20, SKIN) + d("M 40 116 V 74 C 40 58 88 58 88 74 V 116 Z", GREEN) + d("M 44 72 L 10 48 M 84 72 L 118 48", line=17) + d("M 44 72 L 10 48 M 84 72 L 118 48", stroke=GREEN, line=7) + d("M 30 20 C 18 24 12 28 8 36 M 98 20 C 110 24 116 28 120 36", stroke=ORANGE, line=6) + d("M 56 38 C 60 44 68 44 72 38", line=4),
+    "tailwind": d("M 8 44 H 78 C 104 44 100 14 80 18 C 72 20 72 30 78 32 M 8 66 H 104 C 128 66 124 98 104 94 C 96 92 96 82 102 80 M 8 88 H 62 C 82 88 80 114 64 112 C 56 110 56 102 62 100", line=15) + d("M 8 44 H 78 C 104 44 100 14 80 18 C 72 20 72 30 78 32 M 8 66 H 104 C 128 66 124 98 104 94 C 96 92 96 82 102 80 M 8 88 H 62 C 82 88 80 114 64 112 C 56 110 56 102 62 100", stroke=SKY, line=7),
+    "good_eye": d("M 6 64 C 30 24 98 24 122 64 C 98 104 30 104 6 64 Z", "#FFFFFF", line=7) + o(64, 64, 25, BLUE) + o(64, 64, 11, INK, 0) + o(72, 55, 5, PAPER, 0) + d("M 64 6 V 28 M 64 100 V 122 M 64 64 H 64", stroke=RED, line=8),
+    "magnet_bracelet": o(64, 64, 50, "none", 24) + d("M 64 14 A 50 50 0 0 1 114 64 A 50 50 0 0 1 64 114", stroke=RED, line=13) + d("M 64 14 A 50 50 0 0 0 14 64 A 50 50 0 0 0 64 114", stroke=BLUE, line=13) + coin(64, 64, 19) + d("M 64 34 V 38 M 34 64 H 38 M 90 64 H 94 M 64 90 V 94", line=6),
+    "contribution_years": r(12, 20, 104, 96, PAPER, 8) + r(12, 20, 104, 26, RED, 8) + d("M 36 10 V 30 M 92 10 V 30", line=9) + "".join(d(f"M {x} {y} l 5 6 l 10 -13", stroke=GREEN, line=5) for x in (24, 54, 84) for y in (66, 94)),
+    "lottery_ticket": turn(-10, r(8, 30, 112, 70, GOLD, 6) + d("M 34 30 V 100", line=4, extra='stroke-dasharray="7 9"') + "".join(o(x, y, 8, PAPER, 4) for x in (54, 77, 100) for y in (50, 80)) + d("M 70 43 L 84 57 M 84 43 L 70 57 M 93 73 L 107 87 M 107 73 L 93 87", stroke=RED, line=5) + d("M 21 46 V 84", stroke=RED, line=8)),
+    "deep_pockets": d("M 18 22 H 110 V 62 C 110 98 90 118 64 118 C 38 118 18 98 18 62 Z", BLUE) + d("M 26 34 H 102", stroke=GOLD, line=4, extra='stroke-dasharray="7 7"') + d("M 28 62 C 30 90 44 108 64 108 C 84 108 98 90 100 62", stroke=GOLD, line=4, extra='stroke-dasharray="7 7"') + bottle(48, 24, 0.55) + coin(82, 18, 13),
 }
 
 UPGRADES = {
@@ -166,6 +178,8 @@ UPGRADES = {
     "crematorium": d("M 22 116 V 56 L 64 34 L 106 56 V 116 Z", OLD) + d("M 14 60 L 64 32 L 114 60", line=9) + d("M 78 40 V 8 H 96 V 50", RED) + d("M 46 116 V 84 A 18 18 0 0 1 82 84 V 116 Z", DARK) + flame(64, 98, 0.45) + d("M 88 4 C 104 -4 112 8 124 2", stroke=PAPER, line=7),
     "clerical_error": paper(-5, d("M 40 40 H 86 M 40 56 H 76", stroke="#8C7F70", line=6)) + heart(66, 88, 0.85) + d("M 66 68 L 58 86 L 74 90 L 64 110", stroke=PAPER, line=5),
     "inheritance": d("M 64 118 V 82 M 64 82 L 26 46 M 64 82 L 102 46 M 64 82 V 38", line=15) + d("M 64 118 V 82 M 64 82 L 26 46 M 64 82 L 102 46 M 64 82 V 38", stroke=GOLD, line=6) + o(24, 36, 17, RED) + o(104, 36, 17, RED) + o(64, 26, 18, RED) + o(64, 106, 14, GOLD),
+    "shopping_trolley": d("M 6 18 H 24 L 40 82 H 104", line=8) + d("M 28 32 H 118 L 106 72 H 38 Z", SKY) + d("M 50 32 L 56 72 M 72 32 V 72 M 95 32 L 89 72 M 33 52 H 112", line=4) + o(50, 102, 12, STEEL) + o(94, 102, 12, STEEL) + coin(62, 22, 15) + coin(88, 20, 15),
+    "loyalty_stamps": r(10, 22, 108, 84, PAPER, 8) + d("M 10 48 H 118", line=5) + d("M 22 35 H 74", stroke=RED, line=7) + "".join(o(x, y, 10, GOLD if n < 5 else OLD, 4) for n, (x, y) in enumerate((x, y) for y in (64, 90) for x in (28, 52, 76, 100))) + "".join(d(f"M {x - 5} {y} l 4 5 l 7 -9", stroke=RED, line=4) for x, y in ((28, 64), (52, 64), (76, 64), (100, 64), (28, 90))),
 }
 
 SIGNS = {
@@ -177,10 +191,20 @@ SIGNS = {
     "level": r(14, 72, 30, 42, GREEN, 6, 8) + r(49, 44, 30, 70, GOLD, 6, 8) + r(84, 14, 30, 100, RED, 6, 8),
     "record": d("M 32 26 C 4 24 10 66 42 62 M 96 26 C 124 24 118 66 86 62", line=9) + d("M 30 14 H 98 C 98 62 88 78 64 80 C 40 78 30 62 30 14 Z", GOLD, line=8) + d("M 64 80 V 98", line=15) + r(38, 96, 52, 18, RED, 5, 8),
     "rank": d("M 42 8 L 58 58 L 36 66 L 18 12 Z M 86 8 L 70 58 L 92 66 L 110 12 Z", RED, line=7) + o(64, 80, 36, GOLD, 8) + d("M 64 58 L 70 73 L 86 74 L 74 84 L 78 100 L 64 91 L 50 100 L 54 84 L 42 74 L 58 73 Z", PAPER, line=5),
+    "life": heart(64, 62, 1.45),
+    "kill": d("M 64 10 C 22 10 12 40 18 66 C 20 78 32 80 34 88 V 108 H 94 V 88 C 96 80 108 78 110 66 C 116 40 106 10 64 10 Z", PAPER, line=8) + o(44, 54, 13, INK, 0) + o(84, 54, 13, INK, 0) + d("M 64 70 L 57 82 H 71 Z", INK, line=3) + d("M 52 92 V 108 M 64 92 V 108 M 76 92 V 108", line=5),
+}
+
+DISTRICTS = {
+    "suburb": o(98, 30, 17, GOLD, 5) + d("M 26 60 V 112 H 90 V 60", PAPER) + d("M 14 64 L 58 24 L 102 64 Z", RED) + r(50, 82, 20, 30, WOOD, 3, 5) + r(34, 70, 14, 14, SKY, 2, 4) + r(74, 70, 12, 14, SKY, 2, 4) + r(88, 90, 34, 24, GREEN, 8, 5) + d("M 4 114 H 124", line=8),
+    "allotments": r(14, 56, 58, 56, WOOD, 3) + d("M 6 60 L 43 28 L 80 60 Z", GREEN) + r(34, 76, 20, 36, BROWN, 2, 5) + d("M 100 112 V 76", line=7) + o(100, 58, 17, GOLD, 5) + o(100, 58, 7, BROWN, 3) + d("M 100 94 C 112 84 122 88 122 88 C 120 100 108 102 100 100 Z", GREEN, line=4) + d("M 58 28 V 6 L 82 14 L 58 22", RED, line=5) + d("M 4 114 H 124", line=8),
+    "estate": r(12, 14, 46, 100, STEEL, 3) + r(66, 36, 50, 78, OLD, 3) + "".join(r(x, y, 12, 11, GOLD if (x + y) % 3 else DARK, 1, 3) for x in (19, 39) for y in (24, 43, 62, 81)) + "".join(r(x, y, 13, 11, SKY if (x + y) % 3 else GOLD, 1, 3) for x in (74, 95) for y in (47, 66, 85)) + d("M 4 114 H 124", line=8),
+    "cemetery": o(94, 32, 20, PAPER, 5) + move(46, 72, d("M -30 40 V -10 C -30 -56 30 -56 30 -10 V 40 Z", STEEL) + d("M 0 -30 V 12 M -14 -15 H 14", line=8)) + move(96, 86, d("M -18 26 V -6 C -18 -32 18 -32 18 -6 V 26 Z", OLD) + d("M -8 -8 H 8 M -8 4 H 8", line=4)) + d("M 4 114 C 30 100 98 100 124 114 Z", GREEN),
 }
 
 GOODS = {
     **{f"perk_{name}": body for name, body in PERKS.items()},
     **{f"upgrade_{name}": body for name, body in UPGRADES.items()},
     **{f"sign_{name}": body for name, body in SIGNS.items()},
+    **{f"district_{name}": body for name, body in DISTRICTS.items()},
 }

@@ -1,7 +1,6 @@
 //! The gadget next to the health bar: what it is, which button uses it, and when it is ready.
 
 use game_sim::{World, gadget_progress};
-use godot::builtin::Side;
 use godot::classes::sub_viewport::UpdateMode;
 use godot::classes::{
     Camera3D, Control, DirectionalLight3D, Label, Panel, ProgressBar, StyleBoxFlat, SubViewport,
@@ -10,10 +9,12 @@ use godot::classes::{
 use godot::global::HorizontalAlignment;
 use godot::prelude::*;
 
+use super::Scene;
 use crate::batch::model;
 use crate::device::Device;
 use crate::texts::fill;
 use crate::ui::text::IconText;
+use crate::ui::theme;
 
 const SIZE: f32 = 104.0;
 /// From the left and from the bottom of the screen.
@@ -23,8 +24,7 @@ const PIXELS: i32 = 208;
 const READY: Color = Color::from_rgb(0.5, 0.92, 0.55);
 const WAITING: Color = Color::from_rgb(0.42, 0.36, 0.34);
 
-pub(crate) struct GadgetSlot {
-    panel: Gd<Panel>,
+pub(super) struct GadgetSlot {
     frame: Gd<StyleBoxFlat>,
     picture: Gd<TextureRect>,
     studio: Gd<SubViewport>,
@@ -32,7 +32,6 @@ pub(crate) struct GadgetSlot {
     progress: Gd<ProgressBar>,
     button: IconText,
     stock: Gd<Label>,
-    name: Gd<Label>,
     /// Kills until the weapon goes wild.
     bingo: Gd<Label>,
     /// Seconds since the gadget became ready, for a little jump.
@@ -75,24 +74,17 @@ fn studio(parent: &mut Gd<Panel>) -> Gd<SubViewport> {
 }
 
 impl GadgetSlot {
-    pub(crate) fn new(root: &Gd<Node3D>) -> Option<Self> {
-        let mut layer = root.try_get_node_as::<Control>("Hud/Markers")?;
+    /// Next to the health bar, in the lower left corner.
+    pub(super) fn new(corner: &mut Gd<Control>) -> Self {
         let mut frame = StyleBoxFlat::new_gd();
         frame.set_bg_color(Color::from_rgba(0.12, 0.07, 0.08, 0.8));
         frame.set_corner_radius_all(14);
-        let mut panel = Panel::new_alloc();
-        panel.add_theme_stylebox_override("panel", &frame);
-        for side in [Side::TOP, Side::BOTTOM] {
-            panel.set_anchor(side, 1.0);
-        }
-        for (side, offset) in [
-            (Side::LEFT, LEFT),
-            (Side::RIGHT, LEFT + SIZE),
-            (Side::BOTTOM, -BOTTOM),
-            (Side::TOP, -BOTTOM - SIZE),
-        ] {
-            panel.set_offset(side, offset);
-        }
+        let mut panel = theme::panel(&frame);
+        theme::place(
+            corner,
+            &panel,
+            theme::rect(LEFT, -BOTTOM - SIZE, SIZE, SIZE),
+        );
         let studio = studio(&mut panel);
         let mut picture = TextureRect::new_alloc();
         picture.set_expand_mode(godot::classes::texture_rect::ExpandMode::IGNORE_SIZE);
@@ -121,21 +113,13 @@ impl GadgetSlot {
             Rect2::new(Vector2::new(SIZE - 52.0, 0.0), Vector2::new(44.0, 34.0)),
         );
         stock.set_horizontal_alignment(HorizontalAlignment::RIGHT);
-        let beside = SIZE + 14.0;
-        let name = label(
-            &mut panel,
-            22,
-            Rect2::new(Vector2::new(beside, SIZE - 34.0), Vector2::new(360.0, 30.0)),
-        );
         let mut bingo = label(
             &mut panel,
-            22,
-            Rect2::new(Vector2::new(beside, SIZE - 66.0), Vector2::new(360.0, 30.0)),
+            24,
+            Rect2::new(Vector2::new(0.0, -62.0), Vector2::new(360.0, 32.0)),
         );
         bingo.set_modulate(Color::from_rgb(1.0, 0.66, 0.08));
-        layer.add_child(&panel);
-        Some(Self {
-            panel,
+        Self {
             frame,
             picture,
             studio,
@@ -143,10 +127,9 @@ impl GadgetSlot {
             progress,
             button,
             stock,
-            name,
             bingo,
             ready: 1.0,
-        })
+        }
     }
 
     /// Takes a new picture.
@@ -164,8 +147,6 @@ impl GadgetSlot {
         let Some(stats) = world.balance().gadgets.get(gadget) else {
             return;
         };
-        let name = self.name.tr(&format!("gadget.{}", stats.id));
-        self.name.set_text(&name);
         if let Some(mut node) = model(&format!("gadget_{}", stats.id)) {
             let size = if stats.wall_length > 0.0 { 0.3 } else { 1.0 };
             node.set_scale(Vector3::splat(size));
@@ -176,11 +157,11 @@ impl GadgetSlot {
         }
     }
 
-    pub(crate) fn draw(&mut self, world: &World, local: usize, device: Device, seconds: f32) {
-        let Some(player) = world.players().get(local) else {
+    pub(super) fn draw(&mut self, scene: &Scene<'_>, device: Device) {
+        let (world, seconds) = (scene.world, scene.seconds);
+        let Some(player) = scene.player() else {
             return;
         };
-        self.panel.set_visible(world.mission().outcome.is_none());
         self.portray(world, player.arms.gadget);
         let ready = player.arms.stock > 0;
         if ready {

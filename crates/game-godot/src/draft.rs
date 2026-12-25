@@ -14,7 +14,7 @@ use godot::prelude::*;
 
 use self::card::{CardView, Fate, SIZE};
 use self::looks::{Light, Looks};
-pub(crate) use self::words::GOLD;
+pub(crate) use self::words::{GOLD, upgrade_picture, weapon_picture};
 use crate::device::Device;
 use crate::texts::fill;
 use crate::ui::gallery::Gallery;

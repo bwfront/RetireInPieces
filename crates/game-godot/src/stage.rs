@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use game_sim::{Event, Vec2, World};
+use game_sim::{Event, Outcome, Vec2, World};
 use godot::classes::base_material_3d::{ShadingMode, Transparency};
 use godot::classes::{CylinderMesh, Mesh, SphereMesh, StandardMaterial3D};
 use godot::prelude::*;
@@ -279,6 +279,12 @@ impl Stage {
         }
     }
 
+    /// Where the feet of a player are in the picture.
+    pub(crate) fn feet(&self, player: usize, share: f32) -> Vec2 {
+        let figure = self.figures.get(player);
+        figure.map_or(Vec2::ZERO, |figure| figure.place(share))
+    }
+
     fn wreck(&mut self, kind: usize, position: Vec2, velocity: Vec2) {
         let size = self.hordes.get(kind).map_or(1.0, |horde| horde.size);
         let mut wreck = Piece::new(ground(position, 0.4), random(1.2, 2.2), (size, size));
@@ -295,9 +301,13 @@ impl Stage {
     /// Draws one frame for the local player. `share` is how much of the next step has passed.
     pub(crate) fn draw(&mut self, world: &World, local: usize, share: f32, seconds: f32) {
         self.age += seconds;
+        let outcome = world.mission().outcome;
+        let has_won = matches!(outcome, Some(Outcome::Escaped { .. }));
         for (index, (figure, player)) in self.figures.iter_mut().zip(world.players()).enumerate() {
             figure.expect(world.landing_place(index));
-            figure.climb(self.things.roof(index));
+            if has_won {
+                figure.celebrate();
+            }
             figure.update(player, share, seconds);
             for (place, count, size) in figure.take_dust() {
                 self.effects.dust(place, count, size);
@@ -306,7 +316,7 @@ impl Stage {
         if let Some(player) = world.players().get(local) {
             self.map.update(player.position, seconds);
         }
-        self.things.draw(world, local, seconds);
+        self.things.draw(world, seconds);
         self.draw_hordes(world, share, seconds);
         let behind = (1.0 - share) * world.seconds_per_tick();
         self.points.draw(world, behind, seconds);

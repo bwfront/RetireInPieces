@@ -1,7 +1,7 @@
 //! Decides what the simulation sounds like.
 
 use game_data::{Attack, SpotKind};
-use game_sim::{Bus, Event, Item, Outcome, Stage, Vec2, World};
+use game_sim::{Event, Item, Outcome, Stage, Vec2, World};
 use godot::prelude::*;
 
 use crate::draft::DraftCue;
@@ -201,12 +201,17 @@ impl Hearing {
                 self.sounds.play(sound, position);
             }
         }
+        self.announce(world);
+    }
+
+    /// What just began to fall, and the end.
+    fn announce(&mut self, world: &World) {
         let warning = world.balance().droppings.warning_seconds;
         for dropping in world.droppings() {
             // It has just appeared.
             if dropping.fall > world.seconds_per_tick().mul_add(-1.5, warning) {
                 self.sounds
-                    .play(Sound::DroppingFall, near(dropping.position));
+                    .play(Sound::DroppingFall, ground(dropping.position, 1.0));
             }
         }
         if let Some(outcome) = world.mission().outcome.filter(|_| !self.ended) {
@@ -259,14 +264,6 @@ impl Hearing {
             .map(|site| volume(site.position).max(0.25))
             .fold(0.0, f32::max);
         self.sounds.set_loop(LoopSound::BombTick, tick);
-
-        let driving = match mission.bus {
-            Bus::Coming(left) => (1.0 - left / 8.0).max(0.0),
-            Bus::Waiting(_) => 1.0,
-            Bus::Away => 0.0,
-        };
-        let engine = driving * volume(world.town().bus_stop());
-        self.sounds.set_loop(LoopSound::BusEngine, engine);
 
         let stock = world
             .players()

@@ -1,44 +1,28 @@
-//! Signposts at the edge of the screen: where to go and how far it is.
+//! Signposts to the places of the extra job: where they are and how far away.
 
-use game_data::SpotKind;
-use game_sim::{Bus, Spot, Stage, Vec2, World};
+use game_sim::{Spot, Stage, Vec2, World};
 use godot::classes::{Camera3D, Control, Label, Polygon2D};
 use godot::prelude::*;
 
 use crate::space::ground;
-use crate::things::open_offers;
 
-const MOST: usize = 12;
-/// Distance to the edges of the screen: left and right, top, and bottom.
-const EDGE: Vector2 = Vector2::new(130.0, 165.0);
-/// The width of the status of the team in the upper left corner.
-const STATUS_WIDTH: f32 = 420.0;
-/// The size of the texts about the task in the upper right corner.
-const TASK: Vector2 = Vector2::new(480.0, 225.0);
+/// More signposts than this would only confuse.
+const MOST: usize = 2;
+/// Distance to the edges of the screen: left and right, and top.
+const EDGE: Vector2 = Vector2::new(130.0, 120.0);
+/// What the player carries, in the upper left corner.
+const BELT: Vector2 = Vector2::new(590.0, 290.0);
+/// The numbers and the job in the upper right corner.
+const TEAM: Vector2 = Vector2::new(580.0, 270.0);
 const BOTTOM: f32 = 240.0;
-/// Optional places and upgrades appear in this distance.
-const CURIOUS: f32 = 95.0;
-/// More open sites than this would only confuse.
-const MOST_SITES: usize = 2;
-const LOOT_REACH: f32 = 60.0;
-/// Closer upgrades are on the screen and have their own signs.
-const LOOT_VISIBLE: f32 = 24.0;
 /// So close, a signpost only hides the view.
 const ARRIVED: f32 = 9.0;
 
 const GOLD: Color = Color::from_rgb(1.0, 0.78, 0.1);
-const WHITE: Color = Color::from_rgb(0.96, 0.94, 0.89);
-const GREEN: Color = Color::from_rgb(0.55, 0.9, 0.45);
 
 struct Marker {
     label: Gd<Label>,
     arrow: Gd<Polygon2D>,
-}
-
-struct Target {
-    key: String,
-    place: Vec2,
-    color: Color,
 }
 
 pub(crate) struct Markers {
@@ -46,57 +30,14 @@ pub(crate) struct Markers {
     markers: Vec<Marker>,
 }
 
-fn spot_key(world: &World, kind: SpotKind) -> String {
-    let key = match kind {
-        SpotKind::Target => return format!("place.{}", world.mission().objective.id),
-        SpotKind::Gear => "place.gear",
-        SpotKind::Medicine => "place.medicine",
-        SpotKind::Recruit => "place.recruit",
-        SpotKind::BusStop => "place.bus_stop",
-    };
-    key.to_owned()
-}
-
-/// The most important targets come first.
-fn targets(world: &World, local: usize, here: Vec2) -> Vec<Target> {
-    let mission = world.mission();
-    let mut found = Vec::new();
-    let mut add = |key, place, color| found.push(Target { key, place, color });
-    let hurry = mission.is_done() || mission.bus != Bus::Away;
-    for urn in world.urns().iter().filter(|urn| urn.owner == local) {
-        add("place.urn".to_owned(), urn.position, GREEN);
-    }
-    let is_wanted = |spot: &Spot| {
-        spot.kind == SpotKind::Target && matches!(spot.stage, Stage::Open | Stage::Staying(_))
-    };
-    let mut spots: Vec<&Spot> = mission.spots.iter().collect();
-    spots.sort_by(|a, b| {
-        let distance = |spot: &Spot| spot.position.distance(here);
-        distance(a).total_cmp(&distance(b))
-    });
-    let mut sites = 0;
-    for spot in spots {
-        let important = match spot.kind {
-            SpotKind::Target => is_wanted(spot) && sites < MOST_SITES,
-            SpotKind::BusStop => hurry,
-            _ => false,
-        };
-        let near = spot.position.distance(here) < CURIOUS;
-        sites += usize::from(is_wanted(spot));
-        if important {
-            add(spot_key(world, spot.kind), spot.position, GOLD);
-        } else if near && mission.is_open(spot) && spot.kind != SpotKind::Target {
-            add(spot_key(world, spot.kind), spot.position, WHITE);
-        }
-    }
-    for offer in open_offers(world, local) {
-        if let Some(choice) = offer.choices.get(1).or_else(|| offer.choices.first())
-            && (LOOT_VISIBLE..LOOT_REACH).contains(&choice.position.distance(here))
-        {
-            add("place.offer".to_owned(), choice.position, GREEN);
-        }
-    }
-    found
+/// The closest open sites come first.
+fn targets(world: &World, here: Vec2) -> Vec<Vec2> {
+    let is_wanted = |spot: &&Spot| matches!(spot.stage, Stage::Open | Stage::Staying(_));
+    let sites = world.mission().sites().filter(is_wanted);
+    let mut places: Vec<Vec2> = sites.map(|spot| spot.position).collect();
+    places.sort_by(|a, b| a.distance(here).total_cmp(&b.distance(here)));
+    places.truncate(MOST);
+    places
 }
 
 /// Moves a point to the edge of the area when it lies outside. Returns whether it did.
@@ -148,21 +89,19 @@ impl Markers {
         Some(Self { layer, markers })
     }
 
-    /// `status` is where the status of the team in the upper left corner ends.
-    pub(crate) fn draw(&mut self, world: &World, local: usize, camera: &Gd<Camera3D>, status: f32) {
-        let here = world
-            .players()
-            .get(local)
-            .map_or(Vec2::ZERO, |player| player.position);
+    pub(crate) fn draw(&mut self, world: &World, local: usize, camera: &Gd<Camera3D>) {
+        let player = world.players().get(local);
+        let here = player.map_or(Vec2::ZERO, |player| player.position);
         let running = world.mission().outcome.is_none();
         let found = if running {
-            targets(world, local, here)
+            targets(world, here)
         } else {
             Vec::new()
         };
+        let key = format!("place.{}", world.mission().objective.id);
         let mut found = found
             .into_iter()
-            .filter(|target| target.place.distance(here) > ARRIVED);
+            .filter(|place| place.distance(here) > ARRIVED);
         let size = self.layer.get_size();
         let player = camera.unproject_position(ground(here, 1.0));
         // Directions start in the middle of the screen: the player may be close to an edge.
@@ -176,23 +115,23 @@ impl Markers {
             let Some(target) = target else {
                 continue;
             };
-            let distance = target.place.distance(here);
+            let distance = target.distance(here);
             // Points behind the camera cannot be projected, so go there only a part of the way.
-            let step = (target.place - here) * (10.0 / distance).min(1.0);
+            let step = (target - here) * (10.0 / distance).min(1.0);
             let near = camera.unproject_position(ground(here + step, 1.0));
             let direction = (near - player).normalized();
             let point = if distance < 28.0 {
-                camera.unproject_position(ground(target.place, 3.0))
+                camera.unproject_position(ground(target, 3.0))
             } else {
                 middle + direction * size.length()
             };
             let (point, outside) = clamp(point, middle, EDGE, high);
             let mut point = point;
             // Signposts in the same direction stand on top of each other.
-            if point.x < STATUS_WIDTH && point.y < status {
-                point.y = status;
-            } else if point.x > size.x - TASK.x && point.y < TASK.y {
-                point.y = TASK.y;
+            if point.x < BELT.x && point.y < BELT.y {
+                point.y = BELT.y;
+            } else if point.x > size.x - TEAM.x && point.y < TEAM.y {
+                point.y = TEAM.y;
             }
             let step = if point.y > middle.y { -64.0 } else { 64.0 };
             for _ in 0..MOST {
@@ -208,11 +147,11 @@ impl Markers {
             used.push(point);
             let meters = format!("{distance:.0}");
             let text = marker.label.tr("hud.meters").to_string();
-            let name = marker.label.tr(&target.key);
+            let name = marker.label.tr(&key);
             let text = format!("{name}\n{}", text.replace("{n}", &meters));
             marker.label.set_text(&text);
-            marker.label.set_modulate(target.color);
-            marker.arrow.set_color(target.color);
+            marker.label.set_modulate(GOLD);
+            marker.arrow.set_color(GOLD);
             marker.label.set_position(point - Vector2::new(120.0, 30.0));
             let below = Vector2::new(0.0, 48.0);
             let (place, angle) = if outside {

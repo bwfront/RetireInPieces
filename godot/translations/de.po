@@ -418,15 +418,6 @@ msgstr "BINGO! {n} Sekunden doppelte Feuerrate."
 msgid "banner.bottles"
 msgstr "Rente aufgestockt: 25 Cent."
 
-msgid "banner.bus_arrived"
-msgstr "Der Bus ist da!"
-
-msgid "banner.bus_called"
-msgstr "Der Bus kommt. Alle anderen leider auch."
-
-msgid "banner.bus_left"
-msgstr "Der Bus ist weg. Ein Mal pünktlich."
-
 msgid "banner.callcenter"
 msgstr "Die Bombe tickt. Lauter als der Herzschrittmacher."
 
@@ -443,16 +434,13 @@ msgid "banner.gear"
 msgstr "Jeder nur eins. Reißt euch zusammen."
 
 msgid "banner.job_done"
-msgstr "Auftrag erledigt! Ab zur Haltestelle."
+msgstr "Bonus verdient! Extrakarten für alle."
 
 msgid "banner.last_stand"
 msgstr "Patientenverfügung: Du bist tot, aber noch nicht fertig!"
 
 msgid "banner.medicine"
 msgstr "Nebenwirkungen? Dafür sind wir hier."
-
-msgid "banner.offer"
-msgstr "Upgrades umsonst! Stell dich auf eine Kiste und drück {use}."
 
 msgid "banner.pension_office"
 msgstr "Sie haben die 4711. Aufgerufen wird die 12."
@@ -471,9 +459,6 @@ msgstr "Zwei weitere Rentner melden sich freiwillig. So ungefähr."
 
 msgid "banner.refused"
 msgstr "Formfehler: Dieser Tod ist ungültig!"
-
-msgid "banner.urn"
-msgstr "Erbe angetreten. Steuerfrei."
 
 msgid "boost.arc_degrees"
 msgstr "Schwung +{arc_degrees}°"
@@ -510,18 +495,6 @@ msgstr "Größe +{size_percent} %"
 
 msgid "boost.split"
 msgstr "Teilt sich in +{split}"
-
-msgid "bus.call"
-msgstr "Ruft an der Haltestelle den Bus"
-
-msgid "bus.coming"
-msgstr "Kaffeefahrt kommt in {n} s"
-
-msgid "bus.optional"
-msgstr "Schnauze voll? Die Haltestelle geht jederzeit."
-
-msgid "bus.waiting"
-msgstr "Alle einsteigen! Abfahrt in {n} s"
 
 msgid "care.buy"
 msgstr "{confirm} für {n} {bottle} verschreiben"
@@ -703,29 +676,17 @@ msgstr "Sonderzustellung!"
 msgid "draft.title_super"
 msgstr "SUPERWAFFE!"
 
-msgid "end.again"
-msgstr "{confirm} weiter"
-
-msgid "end.fled"
-msgstr "Früher heimgegangen"
-
-msgid "end.fled_text"
-msgstr "Mit dem Bus nach Hause, Arbeit liegen gelassen. Vierzig Jahre Behörde merkt man eben."
-
 msgid "end.lost"
 msgstr "Rentenkasse gerettet"
 
 msgid "end.lost_text"
 msgstr "Niemand ist zurückgekommen. Das Ministerium spricht von einem vollen Erfolg."
 
-msgid "end.stats"
-msgstr "Ärgernisse beseitigt: {kills}\nRentner verbraucht: {deaths}\nRente gespart: {euros}\nPfandflaschen: {bottles}"
-
 msgid "end.won"
-msgstr "Einsatz erledigt"
+msgstr "Immer noch da?!"
 
 msgid "end.won_text"
-msgstr "Auftrag erledigt, und einige von euch leben sogar noch. Das Ministerium ist leicht enttäuscht."
+msgstr "Die Nacht ist vorbei, und dem Ministerium fällt nichts mehr ein. Es zahlt weiter."
 
 msgid "epitaph.bottles"
 msgstr "Leergut bitte zurückbringen."
@@ -917,13 +878,10 @@ msgid "graves.unknown"
 msgstr "(wird noch getippt)"
 
 msgid "hud.banner_arrived"
-msgstr "{name} erbt: {weapon}"
+msgstr "{name} übernimmt. Gleiche Ausrüstung, andere Hüfte."
 
 msgid "hud.banner_died"
 msgstr "{name} braucht keine Rente mehr."
-
-msgid "hud.banner_died_rich"
-msgstr "{name} braucht keine Rente mehr. Die Upgrades liegen in der Urne: folg dem grünen Pfeil!"
 
 msgid "hud.bingo"
 msgstr "Bingo: {n}/{all}"
@@ -932,22 +890,13 @@ msgid "hud.bingo_now"
 msgstr "BINGO!"
 
 msgid "hud.controls"
-msgstr "{move} gehen   {aim} zielen   {fire} feuern\n{dash} Rollator-Sprint   {gadget} Helferlein   {use} halten: benutzen   {pause} Pause"
+msgstr "{move} laufen   {aim} zielen   {dash} Rollator-Sprint\n{gadget} Helferlein   {use} halten: benutzen   {pause} Pause\nDie Waffen schießen von allein."
 
 msgid "hud.euros"
 msgstr "{amount} €"
 
 msgid "hud.meters"
 msgstr "{n} m"
-
-msgid "hud.name"
-msgstr "{name}, Erbfall Nr. {n}"
-
-msgid "hud.reserves"
-msgstr "Rentner auf Lager: {n}"
-
-msgid "hud.saved_caption"
-msgstr "Gesparte Rente"
 
 msgid "level.basic_insurance"
 msgstr "Kassenpatient"
@@ -1086,24 +1035,6 @@ msgstr ","
 
 msgid "number.thousands_separator"
 msgstr "."
-
-msgid "offer.bottles"
-msgstr "Pfandflaschen"
-
-msgid "offer.bottles.effect"
-msgstr "{n} Flaschen für die Kaffeekasse statt eines Upgrades"
-
-msgid "offer.owned"
-msgstr "Davon hast du schon {n}."
-
-msgid "offer.replaces"
-msgstr "Ersetzt: {weapon}"
-
-msgid "offer.reroll"
-msgstr "Zweitmeinung"
-
-msgid "offer.reroll.effect"
-msgstr "Tauscht die Kisten darüber aus. Du darfst danach noch wählen."
 
 msgid "options.effects"
 msgstr "Geräusche"
@@ -1489,32 +1420,14 @@ msgstr "Rentner"
 msgid "place.bottles"
 msgstr "Altglas"
 
-msgid "place.bus_stop"
-msgstr "Haltestelle"
-
 msgid "place.callcenter"
 msgstr "Callcenter"
 
 msgid "place.charging"
 msgstr "Ladesäule"
 
-msgid "place.gear"
-msgstr "Ausrüstung"
-
-msgid "place.medicine"
-msgstr "Apotheke"
-
-msgid "place.offer"
-msgstr "Upgrades umsonst"
-
 msgid "place.pension_office"
 msgstr "Rentenamt"
-
-msgid "place.recruit"
-msgstr "Verstärkung"
-
-msgid "place.urn"
-msgstr "Deine Urne"
 
 msgid "pocket.price.text"
 msgstr "Einmal gekauft, für immer deins. Ab dann liegt es auch unterwegs herum."
@@ -1552,14 +1465,8 @@ msgstr "„{text}“"
 msgid "prize.level"
 msgstr "Pflegestufe {n} ist offen"
 
-msgid "prompt.boarding"
-msgstr "Alle steigen ein …"
-
 msgid "prompt.bottles"
 msgstr "{use} halten: Flaschen rausangeln"
-
-msgid "prompt.bus_stop"
-msgstr "{use} halten: Bus rufen"
 
 msgid "prompt.callcenter"
 msgstr "{use} halten: Bombe abgeben"
@@ -1575,9 +1482,6 @@ msgstr "Verbandskasten. Noch tut nichts weh."
 
 msgid "prompt.medicine"
 msgstr "{use} halten: ohne Rezept abholen"
-
-msgid "prompt.offer"
-msgstr "{use}: das hier nehmen"
 
 msgid "prompt.pension_office"
 msgstr "{use} halten: Nummer ziehen"
@@ -1903,7 +1807,10 @@ msgid "task.charging"
 msgstr "Sprengt die Roller-Ladesäulen"
 
 msgid "task.done"
-msgstr "Erledigt. Ab zum Bus!"
+msgstr "Überstunden erledigt. Jetzt nur noch überleben."
+
+msgid "task.extra"
+msgstr "Überstunde: {task}"
 
 msgid "task.fuse"
 msgstr "Rumms in {n} s. Wegschlurfen!"
@@ -2186,9 +2093,6 @@ msgstr "Doppelpack"
 
 msgid "upgrade.twin_pack.effect"
 msgstr "Du trägst ein Helferlein mehr"
-
-msgid "ware.gadget"
-msgstr "Helferlein"
 
 msgid "ware.weapon"
 msgstr "Waffe"

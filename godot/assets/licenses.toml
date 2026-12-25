@@ -1483,6 +1483,30 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "ui/district_allotments.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/district_cemetery.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/district_estate.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/district_suburb.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "ui/dpad.png"
 source = "tools/ui/build.py"
 author = "Retire in Pieces team"
@@ -1717,7 +1741,25 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "ui/perk_chicken_soup.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_contribution_years.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "ui/perk_death_benefit.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_deep_pockets.png"
 source = "tools/ui/build.py"
 author = "Retire in Pieces team"
 license = "own"
@@ -1742,6 +1784,12 @@ license = "own"
 
 [[asset]]
 path = "ui/perk_gnome_sitter.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_good_eye.png"
 source = "tools/ui/build.py"
 author = "Retire in Pieces team"
 license = "own"
@@ -1777,6 +1825,18 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "ui/perk_lottery_ticket.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_magnet_bracelet.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "ui/perk_nearsighted.png"
 source = "tools/ui/build.py"
 author = "Retire in Pieces team"
@@ -1801,6 +1861,12 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "ui/perk_second_breakfast.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "ui/perk_second_opinion.png"
 source = "tools/ui/build.py"
 author = "Retire in Pieces team"
@@ -1813,7 +1879,37 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "ui/perk_strong_coffee.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_tailwind.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "ui/perk_thermos.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_vitamin_shots.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_wide_gestures.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_wool_vest.png"
 source = "tools/ui/build.py"
 author = "Retire in Pieces team"
 license = "own"
@@ -1891,7 +1987,19 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "ui/sign_kill.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "ui/sign_level.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/sign_life.png"
 source = "tools/ui/build.py"
 author = "Retire in Pieces team"
 license = "own"
@@ -2083,6 +2191,12 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "ui/upgrade_loyalty_stamps.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "ui/upgrade_mothballs.png"
 source = "tools/ui/build.py"
 author = "Retire in Pieces team"
@@ -2126,6 +2240,12 @@ license = "own"
 
 [[asset]]
 path = "ui/upgrade_second_barrel.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_shopping_trolley.png"
 source = "tools/ui/build.py"
 author = "Retire in Pieces team"
 license = "own"

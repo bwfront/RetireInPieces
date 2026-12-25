@@ -29,7 +29,7 @@ use crate::space::{ease, ground, mix, random, turn, yaw};
 use actor::{Actor, Cues};
 use grips::{Grip, HEIGHT};
 use marker::Marker;
-use motion::{smooth, yawed};
+use motion::yawed;
 use pose::Pose;
 use remains::Remains;
 use rig::{Rig, SIZE};
@@ -46,8 +46,6 @@ const DESCENT_SPEED: f32 = 6.0;
 const FIRST_DESCENT_SECONDS: f32 = 1.0;
 const CHUTE_FLIES_SECONDS: f32 = 0.9;
 const CHEER_SECONDS: f32 = 3.4;
-/// The jump onto the roof of the bus.
-const LEAP_SECONDS: f32 = 0.7;
 const MOST_REMAINS: usize = 3;
 /// A weapon that jumps back this many meters kicks with full strength.
 const HEAVY_RECOIL: f32 = 0.42;
@@ -150,9 +148,6 @@ pub(crate) struct Figure {
     /// Where the chute was left, and for how long it has been flying since.
     chute_gone: (Vector3, f32),
     landing: Option<Vec2>,
-    /// A place on the roof of the bus and its direction, and how long ago the jump began.
-    perch: Option<(Vector3, f32)>,
-    leapt: f32,
     dust: Vec<Dust>,
 }
 
@@ -185,8 +180,6 @@ impl Figure {
             was_aloft: false,
             chute_gone: (Vector3::ZERO, CHUTE_FLIES_SECONDS),
             landing: None,
-            perch: None,
-            leapt: 0.0,
             dust: Vec::new(),
         })
     }
@@ -258,9 +251,14 @@ impl Figure {
         self.landing = landing;
     }
 
-    /// Celebrates on the roof of the bus.
-    pub(crate) const fn climb(&mut self, perch: Option<(Vector3, f32)>) {
-        self.perch = perch;
+    /// It is over, and somebody is still alive.
+    pub(crate) const fn celebrate(&mut self) {
+        self.body.actor.cheer(1.0);
+    }
+
+    /// Where the feet are in the picture. `share` is how much of the next step has passed.
+    pub(crate) fn place(&self, share: f32) -> Vec2 {
+        mix(self.track.before, self.track.now, share)
     }
 
     pub(crate) fn take_dust(&mut self) -> Vec<Dust> {
@@ -271,7 +269,7 @@ impl Figure {
         self.mourn(seconds);
         self.track.yaw = turn(self.track.yaw, yaw(player.aim), ease(TURN_SPEED, seconds));
         self.first_descent -= seconds;
-        let place = mix(self.track.before, self.track.now, share);
+        let place = self.place(share);
         let descent = match player.life {
             Life::Alive => Some((place, self.first_descent)),
             Life::Waiting(left) => {
@@ -289,25 +287,12 @@ impl Figure {
             return;
         };
         let altitude = left.max(0.0) * DESCENT_SPEED;
-        let mut feet = ground(place, altitude);
-        let mut aim = self.track.yaw;
-        if let Some((roof, direction)) = self.perch {
-            self.leapt += seconds;
-            let share = (self.leapt / LEAP_SECONDS).min(1.0);
-            let arc = (share * std::f32::consts::PI).sin() * 2.6;
-            feet = feet.lerp(roof, smooth(share)) + Vector3::UP * arc;
-            aim = turn(aim, direction, share);
-            self.body.actor.cheer(1.0);
-        }
+        let feet = ground(place, altitude);
         self.settle(altitude, feet);
         let cues = Cues {
             place: Vector3::new(feet.x, 0.0, feet.z) / SIZE,
-            velocity: if self.perch.is_some() {
-                Vector3::ZERO
-            } else {
-                ground(player.velocity, 0.0) / SIZE
-            },
-            aim,
+            velocity: ground(player.velocity, 0.0) / SIZE,
+            aim: self.track.yaw,
             health: player.health / player.loadout.health,
             spin: player.spin,
             firing: player.firing,
@@ -316,11 +301,9 @@ impl Figure {
             altitude,
         };
         self.body.update(feet, &cues, seconds);
-        let ring = self.perch.is_none().then(|| {
-            let size = (altitude / DESCENT_SPEED).mul_add(1.0, 1.0);
-            (ground(place, 0.0), self.track.yaw, size)
-        });
-        self.marker.show(ring);
+        let size = altitude / DESCENT_SPEED + 1.0;
+        self.marker
+            .show(Some((ground(place, 0.0), self.track.yaw, size)));
         self.tint(player, seconds);
         self.held.update(self.muzzle(), charge(player), seconds);
         let neck = self.body.pose.hips.origin.y + 0.5;
