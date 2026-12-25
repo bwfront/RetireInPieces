@@ -30,7 +30,6 @@ mod pace;
 mod pockets;
 mod progress;
 mod reports;
-mod savings;
 mod sound;
 mod space;
 mod stage;

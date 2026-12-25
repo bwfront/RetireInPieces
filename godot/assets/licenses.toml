@@ -331,12 +331,6 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
-path = "models/magnet.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
 path = "models/mailbox.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
@@ -446,24 +440,6 @@ license = "own"
 
 [[asset]]
 path = "models/plume.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "models/point_big.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "models/point_huge.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "models/point_small.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"
