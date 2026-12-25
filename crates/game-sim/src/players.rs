@@ -4,7 +4,7 @@ use crate::loadout::factor;
 use crate::targets::Force;
 use crate::world::{Event, MAX_PLAYERS, Member, World};
 use crate::{
-    Armed, Arms, Loadout, Puddle, Tally, Town, Urn, Vec2, arms, blasts, gadgets, people, swings,
+    Armed, Arms, Card, Gun, Loadout, Puddle, Tally, Town, Vec2, arms, blasts, gadgets, people,
 };
 
 /// What one player wants to do in one tick.
@@ -15,9 +15,8 @@ use crate::{
 )]
 pub struct Input {
     pub movement: Vec2,
-    /// Where to aim. Without a direction, the pensioner looks where they walk.
+    /// Where to aim the first weapon. Without a direction, it finds somebody on its own.
     pub aim: Vec2,
-    pub fire: bool,
     pub dash: bool,
     /// Held while planting, opening, or calling.
     pub interact: bool,
@@ -31,7 +30,7 @@ pub struct Input {
 
 impl Input {
     /// Inputs may come from other computers, so nothing in them is trusted.
-    fn sanitized(self) -> Self {
+    pub(crate) fn sanitized(self) -> Self {
         let usable = |v: Vec2| {
             if v.length().is_finite() {
                 v
@@ -73,25 +72,23 @@ pub struct Player {
     pub perks: Vec<usize>,
     /// What this player did on this trip.
     pub tally: Tally,
-    /// Indexes into the upgrades of the balance data. Lost at death until the urn is found.
+    /// Indexes into the upgrades of the balance data, once per level. The heirs keep them.
     pub upgrades: Vec<usize>,
-    /// Follows from the weapon and the upgrades.
+    /// Follows from the weapons and the upgrades.
     pub loadout: Loadout,
-    /// Index into the weapons of the balance data. The heirs keep it.
-    pub weapon: usize,
-    /// Every weapon that fires on its own, in the order they were found.
+    /// Every weapon that fires on its own, in the order they were found. The first one is in the
+    /// hands. The heirs keep them.
     pub armed: Vec<Armed>,
-    /// From 0 (still) to 1 (fires).
+    /// What each of them is doing.
+    pub guns: Vec<Gun>,
+    /// The first weapon, from 0 (still) to 1 (fires).
     pub spin: f32,
     pub firing: bool,
     pub interacting: bool,
-    /// The button went down in this tick.
-    pub(crate) pressed: bool,
     pub protection: f32,
     pub dash_left: f32,
     pub dash_cooldown: f32,
     dash_direction: Vec2,
-    shot_delay: f32,
     /// Leaf blowers push people around. Lasts one tick.
     pub(crate) wind: Vec2,
     /// The gadget, and everything that builds up in a fight.
@@ -104,6 +101,9 @@ pub struct Player {
     pub stubborn: Option<f32>,
     /// IDs of the enemies this dash already hit.
     pub(crate) rammed: Vec<u32>,
+    /// How often the player may still swap cards, and whether the button is still down.
+    pub(crate) rerolls: u8,
+    pub(crate) swapping: bool,
 }
 
 impl Player {
@@ -117,13 +117,17 @@ impl Player {
             gadget,
         } = *member;
         let effects: Vec<_> = people::effects(balance, character, perks, upgrades).collect();
-        let loadout = Loadout::new(balance, balance.weapons.get(weapon)?, &effects);
+        let armed = vec![Armed::new(weapon)];
+        let loadout = Loadout::new(balance, &armed, &effects)?;
         Some(Self {
-            armed: vec![Armed {
-                weapon,
-                level: 1,
-                evolved: false,
-            }],
+            armed,
+            guns: vec![Gun::default()],
+            rerolls: balance
+                .growth
+                .cards
+                .rerolls
+                .saturating_add(loadout.habit.rerolls),
+            swapping: false,
             position,
             velocity: Vec2::ZERO,
             aim: Vec2::AHEAD,
@@ -136,16 +140,13 @@ impl Player {
             upgrades: upgrades.clone(),
             returns: loadout.habit.free_returns,
             loadout,
-            weapon,
             spin: 0.0,
             firing: false,
             interacting: false,
-            pressed: false,
             protection: balance.pensioner.arrival_protection_seconds,
             dash_left: 0.0,
             dash_cooldown: 0.0,
             dash_direction: Vec2::ZERO,
-            shot_delay: 0.0,
             wind: Vec2::ZERO,
             arms: Arms::new(gadget),
             grave: None,
@@ -158,34 +159,68 @@ impl Player {
         self.life == Life::Alive
     }
 
-    /// Adds upgrades. More health arrives filled.
+    /// Adds upgrades. For tests.
+    #[cfg(test)]
     pub(crate) fn equip(&mut self, balance: &Balance, upgrades: &[usize]) {
         self.upgrades.extend_from_slice(upgrades);
         self.refresh(balance);
     }
 
-    /// Swaps the weapon. It starts cold.
-    pub(crate) fn arm(&mut self, balance: &Balance, weapon: usize) {
-        self.weapon = weapon;
-        self.spin = 0.0;
+    /// Has these weapons and nothing else. For tests.
+    #[cfg(test)]
+    pub(crate) fn arm(&mut self, balance: &Balance, armed: &[Armed]) {
+        self.armed = armed.to_vec();
         self.refresh(balance);
     }
 
-    /// What came back can be thrown again at once.
-    pub(crate) const fn reload(&mut self) {
-        self.shot_delay = 0.0;
+    /// Index of the weapon in the hands.
+    pub fn weapon(&self) -> usize {
+        self.armed.first().map_or(0, |armed| armed.weapon)
+    }
+
+    /// Which level this upgrade has. 0 for none.
+    pub fn level_of(&self, upgrade: usize) -> u8 {
+        let own = self.upgrades.iter().filter(|own| **own == upgrade);
+        u8::try_from(own.count()).unwrap_or(u8::MAX)
+    }
+
+    /// Everything a card says about the player happens.
+    pub(crate) fn take(&mut self, balance: &Balance, card: Card) {
+        match card {
+            Card::Weapon(weapon) => self.armed.push(Armed::new(weapon)),
+            Card::WeaponLevel(weapon, level) => {
+                for armed in self.armed.iter_mut().filter(|own| own.weapon == weapon) {
+                    armed.level = level;
+                }
+            }
+            Card::Evolution(weapon) => {
+                for armed in self.armed.iter_mut().filter(|own| own.weapon == weapon) {
+                    armed.evolved = true;
+                }
+            }
+            Card::Upgrade(upgrade, level) => {
+                let missing = level.saturating_sub(self.level_of(upgrade));
+                self.upgrades.extend((0..missing).map(|_| upgrade));
+                self.tally.upgrades += 1;
+            }
+            Card::Heal => self.heal(balance.growth.cards.heal),
+            // The team keeps them.
+            Card::Bottles(_) => {}
+        }
+        self.refresh(balance);
     }
 
     fn refresh(&mut self, balance: &Balance) {
-        let Some(weapon) = balance.weapons.get(self.weapon) else {
-            return;
-        };
         let effects: Vec<_> =
             people::effects(balance, self.character, &self.perks, &self.upgrades).collect();
-        let loadout = Loadout::new(balance, weapon, &effects);
+        let Some(loadout) = Loadout::new(balance, &self.armed, &effects) else {
+            return;
+        };
+        // More health arrives filled.
         if self.stubborn.is_none() {
             self.health += (loadout.health - self.loadout.health).max(0.0);
         }
+        self.guns.resize_with(self.armed.len(), Gun::default);
         self.loadout = loadout;
     }
 
@@ -202,22 +237,25 @@ impl Player {
         Member {
             generation: self.generation + u32::from(!same),
             character: self.character,
-            weapon: self.weapon,
+            weapon: self.weapon(),
             perks: self.perks.clone(),
             upgrades: self.upgrades.clone(),
             gadget: self.arms.gadget,
         }
     }
 
+    /// The next one takes over everything, or the same one gets up again.
     fn arrive(&mut self, balance: &Balance, position: Vec2) {
-        if let Some(heir) = Self::new(balance, &self.member(), position) {
-            *self = Self {
-                aim: self.aim,
-                tally: std::mem::take(&mut self.tally),
-                returns: self.returns,
-                ..heir
-            };
-        }
+        self.generation = self.member().generation;
+        self.position = position;
+        self.velocity = Vec2::ZERO;
+        self.health = self.loadout.health;
+        self.life = Life::Alive;
+        self.protection = balance.pensioner.arrival_protection_seconds;
+        self.dash_left = 0.0;
+        self.dash_cooldown = 0.0;
+        self.grave = None;
+        self.arms = Arms::new(self.arms.gadget);
     }
 
     /// Returns whether a dash started and whether one ended.
@@ -238,12 +276,7 @@ impl Player {
             ended = self.dash_left <= 0.0;
             self.velocity = self.dash_direction * stats.dash_speed;
         } else {
-            let factor = if self.firing {
-                stats.firing_speed_factor
-            } else {
-                1.0
-            };
-            let wanted = input.movement * (self.loadout.speed * factor);
+            let wanted = input.movement * self.loadout.speed;
             self.velocity = self.velocity.approach(wanted, stats.acceleration * seconds);
         }
         let push = if self.dash_left > 0.0 {
@@ -257,42 +290,6 @@ impl Player {
         self.tally.meters += target.distance(self.position);
         self.position = target;
         (dashed, ended)
-    }
-
-    /// Spins the weapon up or down and says whether it is time for a shot.
-    fn pull_trigger(&mut self, balance: &Balance, trigger: bool, seconds: f32) -> bool {
-        let combo = &balance.upgrades.combo;
-        let quick = seconds * self.arms.pace(&self.loadout.tricks, combo);
-        let weapon = &self.loadout.weapon;
-        if weapon.charge_seconds > 0.0 {
-            self.firing = trigger;
-            self.spin = self.arms.charge;
-            self.shot_delay = (self.shot_delay - quick).max(0.0);
-            if self.shot_delay > 0.0 {
-                return false;
-            }
-            let least = balance.mechanics.charge_least_percent / 100.0; // not-balance: percent
-            let step = quick / weapon.charge_seconds;
-            let shoots = self.arms.charge_up(trigger, least, step);
-            if shoots {
-                self.shot_delay = weapon.shots_per_second.recip();
-            }
-            return shoots;
-        }
-        self.arms.power = 1.0;
-        let change = seconds / weapon.spin_up_seconds;
-        self.spin = if trigger {
-            (self.spin + change).min(1.0)
-        } else {
-            (self.spin - change).max(0.0)
-        };
-        self.firing = trigger && self.spin >= 1.0;
-        self.shot_delay = (self.shot_delay - quick).max(-quick);
-        let shoots = self.firing && self.shot_delay <= 0.0;
-        if shoots {
-            self.shot_delay += weapon.shots_per_second.recip();
-        }
-        shoots
     }
 }
 
@@ -369,13 +366,10 @@ pub(crate) fn step(world: &mut World, inputs: &[Input], seconds: f32) {
         town,
         players,
         enemies,
-        bullets,
-        rng,
         events,
         ..
     } = world;
     let combo = &balance.upgrades.combo;
-    let mut swinging = Vec::new();
     let mut throwing = Vec::new();
     let mut spills = Vec::new();
     for (index, player) in players.iter_mut().enumerate() {
@@ -386,11 +380,9 @@ pub(crate) fn step(world: &mut World, inputs: &[Input], seconds: f32) {
         player.protection = (player.protection - seconds).max(0.0);
         player.heal(player.loadout.regeneration * seconds);
         player.stubborn = player.stubborn.map(|left| left - seconds);
-        player.pressed = input.interact && !player.interacting;
         player.interacting = input.interact;
-        if let Some(aim) = input.aim.direction().or_else(|| input.movement.direction()) {
-            player.aim = aim;
-        }
+        let ahead = input.movement.direction().filter(|_| !player.firing);
+        player.aim = input.aim.direction().or(ahead).unwrap_or(player.aim);
         let (dashed, ended) = player.walk(balance, town, input, seconds);
         if let Some(gadget) = balance.gadgets.get(player.arms.gadget) {
             player.arms.rest(&player.loadout.tricks, gadget, seconds);
@@ -410,6 +402,8 @@ pub(crate) fn step(world: &mut World, inputs: &[Input], seconds: f32) {
             player.arms.spilled = player.position;
             let force = Force {
                 owner: index,
+                weapon: None,
+                critical: false,
                 damage: player.loadout.tricks.dash_puddle,
                 knockback: 0.0,
                 glue: player.loadout.glue,
@@ -444,23 +438,12 @@ pub(crate) fn step(world: &mut World, inputs: &[Input], seconds: f32) {
             };
             blast.hit(enemies, events);
         }
-        if player.pull_trigger(balance, input.fire && !input.interact, seconds) {
-            events.push(Event::Shot { player: index });
-            if player.loadout.weapon.arc_degrees > 0.0 {
-                swinging.push(index);
-            } else {
-                bullets.extend(player.shoot(balance, index, town, rng));
-            }
-        }
     }
     for puddle in spills {
         puddle.pour(world);
     }
     for index in throwing {
         gadgets::throw(world, index);
-    }
-    for index in swinging {
-        swings::swing(world, index);
     }
 }
 
@@ -479,7 +462,7 @@ pub(crate) fn hurt(player: &mut Player, index: usize, damage: f32, events: &mut 
     }
 }
 
-/// Buries the dead. Their upgrades stay behind in an urn.
+/// Buries the dead.
 pub(crate) fn bury(world: &mut World) {
     let mut farewells = Vec::new();
     for (index, player) in world.players.iter_mut().enumerate() {
@@ -521,15 +504,6 @@ pub(crate) fn bury(world: &mut World) {
         };
         player.tally.die();
         world.score.bottles += u32::from(habit.death_bottles);
-        let kept = usize::from(habit.kept_upgrades).min(player.upgrades.len());
-        let upgrades = player.upgrades.split_off(kept);
-        if !upgrades.is_empty() {
-            world.urns.push(Urn {
-                position: player.position,
-                owner: index,
-                upgrades,
-            });
-        }
         world.score.deaths += 1;
         world.score.pension_saved += world.balance.rules.pension_saved;
         world.events.push(Event::PlayerDied {

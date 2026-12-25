@@ -43,6 +43,16 @@ pub struct Armed {
     pub evolved: bool,
 }
 
+impl Armed {
+    pub(crate) const fn new(weapon: usize) -> Self {
+        Self {
+            weapon,
+            level: 1,
+            evolved: false,
+        }
+    }
+}
+
 /// What a card brings. Numbers are indexes into the balance data.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Card {
@@ -78,4 +88,8 @@ pub struct Draft {
     pub left: f32,
     /// One per player.
     pub hands: Vec<Hand>,
+    /// A reward: the cards are better than usual.
+    pub is_bonus: bool,
+    /// Seconds until a card can be picked, so that nobody takes one by accident.
+    pub fresh: f32,
 }

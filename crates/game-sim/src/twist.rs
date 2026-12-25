@@ -11,7 +11,10 @@ pub(crate) fn apply(balance: &mut Balance, twist: &Twist) {
     let enemies = factor(twist.enemies_percent);
     director.rate *= enemies;
     // More enemies must not mean more upgrades.
-    balance.mission.kills_per_drop *= enemies;
+    // More enemies must not mean more levels.
+    let curve = &mut balance.growth.level;
+    curve.first *= enemies;
+    curve.more *= enemies;
     director.guards *= factor(twist.guards_percent);
     for entry in &mut director.entries {
         entry.from_minute = (entry.from_minute - twist.head_start_minutes).max(0.0);

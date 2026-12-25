@@ -3,7 +3,6 @@
 use game_data::{Balance, Habit, Upgrade};
 
 use crate::bullets::contact;
-use crate::loadout::factor;
 use crate::world::{Member, StartError, World};
 
 /// What one player picked before the run.
@@ -143,13 +142,6 @@ pub(crate) fn step(world: &mut World, seconds: f32) {
             }
         }
     }
-}
-
-/// The best of the team counts, so nobody has to do everything on their own.
-pub(crate) fn best(world: &World, percent: fn(&Habit) -> f32) -> f32 {
-    let players = world.players.iter();
-    let most = players.map(|player| percent(&player.loadout.habit));
-    factor(most.fold(0.0, f32::max))
 }
 
 #[cfg(test)]

@@ -54,7 +54,6 @@ fn hold_the_road(world: &World, home: Vec2) -> Input {
             Vec2::ZERO
         },
         aim: target.unwrap_or(Vec2::AHEAD),
-        fire: target.is_some(),
         dash: false,
         interact: false,
         gadget: false,
@@ -69,8 +68,6 @@ impl Backdrop {
         balance.director.spawn_arc_degrees = FRONT_DEGREES;
         balance.director.first_delay = FIRST_DELAY;
         balance.director.rate *= CROWD;
-        // Nobody is there to pick anything up.
-        balance.mission.kills_per_drop = f32::MAX;
         Ok(Self {
             world: World::starring(balance.clone(), seed, std::slice::from_ref(&star))?,
             used_up: 0,

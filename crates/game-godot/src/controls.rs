@@ -226,7 +226,9 @@ impl Controls {
         let stick = input.get_vector("aim_left", "aim_right", "aim_down", "aim_up");
         self.dash |= input.is_action_just_pressed("dash");
         self.gadget |= input.is_action_just_pressed("gadget");
-        let aim = if stick == Vector2::ZERO && self.device == Device::Keyboard {
+        // Everything fires on its own. Holding the button points the first weapon at the mouse.
+        let by_mouse = stick == Vector2::ZERO && self.device == Device::Keyboard;
+        let aim = if by_mouse && input.is_action_pressed("fire") {
             mouse_target(camera).map_or(Vec2::ZERO, |target| target - from)
         } else {
             Vec2::new(stick.x, stick.y)
@@ -234,7 +236,6 @@ impl Controls {
         Wish {
             movement: Vec2::new(walk.x, walk.y),
             aim,
-            fire: input.is_action_pressed("fire"),
             dash: self.dash,
             interact: input.is_action_pressed("interact"),
             gadget: self.gadget,

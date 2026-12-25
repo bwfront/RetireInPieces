@@ -1,0 +1,34 @@
+# How players get stronger during a run: weapons, pension points, and the cards of a team level.
+most_weapons = 5
+most_upgrades = 6
+
+[points]
+pickup_radius = 3.2
+fly_speed = 22.0
+merge_radius = 1.4
+most = 350
+# Every so often, the next dead enemy leaves a magnet or medicine behind.
+magnet_seconds = 95.0
+pills_seconds = 28.0
+
+# Pension points for the next level.
+[level]
+first = 5.0
+more = 6.0
+growth_percent = 4.0
+
+[cards]
+count = 3
+# How often each kind turns up.
+weapon_level = 45
+weapon = 20
+upgrade = 35
+# What a player already has, or needs for a super weapon.
+wanted_percent = 120
+weapons_wanted = 3
+rerolls = 2
+read_seconds = 0.35
+pick_seconds = 15.0
+protection_seconds = 1.0
+heal = 50.0
+bottles = 5

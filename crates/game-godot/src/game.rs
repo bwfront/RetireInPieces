@@ -501,8 +501,14 @@ fn feel(follow: &mut Follow, world: &World, strength: f32) {
     };
     for event in world.events() {
         match event {
-            Event::Shot { player: LOCAL } => {
-                if let Some(player) = world.players().get(LOCAL) {
+            Event::Shot {
+                player: LOCAL,
+                weapon,
+                ..
+            } => {
+                let shooter = world.players().get(LOCAL);
+                // Five weapons at once must not turn the picture into an earthquake.
+                if let Some(player) = shooter.filter(|shooter| shooter.weapon() == *weapon) {
                     let look = look(&player.loadout.weapon.id);
                     follow.shake(look.shake);
                     follow.kick(player.aim * -look.kick);

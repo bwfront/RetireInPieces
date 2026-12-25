@@ -49,6 +49,13 @@ pub struct Habit {
     pub dash_damage: f32,
     /// The pigeon aims at enemies instead.
     pub pigeon_friend: bool,
+    /// Pension points are worth more.
+    pub points_percent: f32,
+    /// Pension points come from farther away.
+    pub magnet_percent: f32,
+    /// Rare cards turn up more often.
+    pub luck_percent: f32,
+    pub bullet_speed_percent: f32,
 }
 
 impl Habit {
@@ -78,11 +85,15 @@ impl Habit {
             steady_damage_percent: self.steady_damage_percent + other.steady_damage_percent,
             dash_damage: self.dash_damage + other.dash_damage,
             pigeon_friend: self.pigeon_friend || other.pigeon_friend,
+            points_percent: self.points_percent + other.points_percent,
+            magnet_percent: self.magnet_percent + other.magnet_percent,
+            luck_percent: self.luck_percent + other.luck_percent,
+            bullet_speed_percent: self.bullet_speed_percent + other.bullet_speed_percent,
         }
     }
 
     /// Everything with an amount, by the name that texts use as a placeholder.
-    fn numbers(&self) -> [(&'static str, f32); 19] {
+    fn numbers(&self) -> [(&'static str, f32); 23] {
         [
             ("start_upgrades", self.start_upgrades.into()),
             ("start_weapon_offers", self.start_weapon_offers.into()),
@@ -103,6 +114,10 @@ impl Habit {
             ("close_damage_percent", self.close_damage_percent),
             ("steady_damage_percent", self.steady_damage_percent),
             ("dash_damage", self.dash_damage),
+            ("points_percent", self.points_percent),
+            ("magnet_percent", self.magnet_percent),
+            ("luck_percent", self.luck_percent),
+            ("bullet_speed_percent", self.bullet_speed_percent),
         ]
     }
 
@@ -120,6 +135,7 @@ impl Upgrade {
             id: _,
             price: _,
             weight: _,
+            most: _,
             damage_percent,
             wounded_damage_percent,
             fire_rate_percent,

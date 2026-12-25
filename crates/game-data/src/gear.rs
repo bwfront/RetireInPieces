@@ -3,6 +3,7 @@
 use serde::Deserialize;
 
 use crate::arsenal::{Combo, Rarities, Rarity};
+use crate::growth::{Aim, Boost, Evolution};
 use crate::model::{DataError, invalid, not_negative, positive, unique};
 use crate::people::Habit;
 
@@ -39,7 +40,7 @@ pub struct Weapon {
     /// weapon fires projectiles.
     #[serde(default)]
     pub arc_degrees: f32,
-    /// Seconds until a shot has its full force. Letting go earlier fires a weaker one.
+    /// Seconds a shot has to be charged.
     #[serde(default)]
     pub charge_seconds: f32,
     /// How often a projectile jumps on to another enemy or off a wall.
@@ -78,6 +79,15 @@ pub struct Weapon {
     /// How much better the owner withstands hits, for weapons that only work up close.
     #[serde(default)]
     pub armor_percent: f32,
+    /// Projectiles that come out of the first enemy a projectile hits.
+    #[serde(default)]
+    pub split: u8,
+    #[serde(default)]
+    pub aim: Aim,
+    /// What the second level and every one after it bring.
+    #[serde(default, rename = "level")]
+    pub levels: Vec<Boost>,
+    pub evolution: Option<Evolution>,
 }
 
 const fn one() -> u8 {
@@ -87,6 +97,8 @@ const fn one() -> u8 {
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Upgrades {
+    /// The highest level of upgrades that do not say it themselves.
+    pub most: u8,
     pub explosion_radius: f32,
     pub explosion_damage: f32,
     pub dash_blast_radius: f32,
@@ -116,6 +128,8 @@ pub struct Upgrade {
     pub price: u32,
     /// How often it turns up compared to others.
     pub weight: u32,
+    /// How often a player can take it. 0 is as often as most others.
+    pub most: u8,
     pub damage_percent: f32,
     /// More damage below half of the health.
     pub wounded_damage_percent: f32,
@@ -243,6 +257,15 @@ impl Weapon {
 }
 
 impl Upgrades {
+    /// How often a player can take this upgrade.
+    pub const fn highest_level(&self, upgrade: &Upgrade) -> u8 {
+        if upgrade.most == 0 {
+            self.most
+        } else {
+            upgrade.most
+        }
+    }
+
     pub(crate) fn validate(&self) -> Result<(), DataError> {
         let file = "upgrades.toml";
         positive(
@@ -264,6 +287,9 @@ impl Upgrades {
                 ("farewell_damage", self.farewell_damage),
             ],
         )?;
+        if self.most == 0 {
+            return Err(invalid(file, "most must be greater than 0"));
+        }
         self.rarity.validate()?;
         self.combo.validate()?;
         unique(file, self.list.iter().map(|upgrade| upgrade.id.as_str()))?;
@@ -276,6 +302,7 @@ impl Upgrades {
                 id: upgrade.id.clone(),
                 price: upgrade.price,
                 weight: upgrade.weight,
+                most: upgrade.most,
                 rarity: upgrade.rarity,
                 ..Upgrade::default()
             };

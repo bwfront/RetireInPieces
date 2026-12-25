@@ -2,9 +2,8 @@ use game_data::{Balance, Objective, SpotKind};
 
 use crate::blasts::Blast;
 use crate::loadout::factor;
-use crate::loot::Goods;
 use crate::world::{Event, World};
-use crate::{Town, Vec2, loot, people, players};
+use crate::{Town, Vec2, players};
 
 /// How far a place is dealt with.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -29,7 +28,7 @@ pub enum Bus {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Outcome {
-    /// Someone got away. The task may still be open: leaving early is always allowed.
+    /// The team has survived everything.
     Escaped { task_done: bool },
     /// Nobody is left.
     Lost,
@@ -81,7 +80,7 @@ impl Mission {
     /// Everyone in town knows where the pensioners are.
     pub fn is_alarmed(&self) -> bool {
         let busy = |spot: &Spot| matches!(spot.stage, Stage::Staying(_) | Stage::Fuse(_));
-        self.spots.iter().any(busy) || self.bus != Bus::Away
+        self.spots.iter().any(busy)
     }
 
     /// The sites of the objective.
@@ -98,7 +97,7 @@ impl Mission {
 
     /// Whether something can be done here right now.
     pub fn is_open(&self, spot: &Spot) -> bool {
-        spot.stage == Stage::Open && (spot.kind != SpotKind::BusStop || self.bus == Bus::Away)
+        spot.stage == Stage::Open && spot.kind != SpotKind::BusStop
     }
 
     /// The closest place in reach where something can be done.
@@ -117,8 +116,9 @@ const fn use_seconds(balance: &Balance, objective: &Objective, kind: SpotKind) -
     let mission = &balance.mission;
     match kind {
         SpotKind::Target => objective.use_seconds,
-        SpotKind::BusStop => mission.bus.call_seconds,
-        SpotKind::Gear | SpotKind::Medicine | SpotKind::Recruit => mission.loot.open_seconds,
+        SpotKind::BusStop | SpotKind::Gear | SpotKind::Medicine | SpotKind::Recruit => {
+            mission.loot.open_seconds
+        }
     }
 }
 
@@ -165,8 +165,6 @@ fn use_spots(world: &mut World, seconds: f32) {
             spot.progress = 0.0;
             spot.stage = match spot.kind {
                 SpotKind::Target => after_use(objective),
-                // The bus can be called again after it left empty.
-                SpotKind::BusStop => Stage::Open,
                 _ => Stage::Done,
             };
             finished.push((spot.kind, spot.position));
@@ -179,22 +177,16 @@ fn use_spots(world: &mut World, seconds: f32) {
 
 fn finish(world: &mut World, kind: SpotKind, position: Vec2) {
     world.events.push(Event::SpotUsed { kind, position });
-    // Right in front of the building, so it is easy to see.
-    let ground = (world.town.start() - position).limited(1.0) + position;
     match kind {
-        // Its next stage has already begun.
-        SpotKind::Target => {}
-        SpotKind::BusStop => {
-            let speed = people::best(world, |habit| habit.bus_percent);
-            world.mission.bus = Bus::Coming(world.balance.mission.bus.arrive_seconds / speed);
-        }
-        SpotKind::Gear => loot::drop_offer(world, ground, Goods::Mixed),
+        // Its next stage has already begun, and the bus does not come anymore.
+        SpotKind::Target | SpotKind::BusStop => {}
+        // Better cards than usual.
+        SpotKind::Gear => world.due.push_back(None),
         SpotKind::Medicine => {
             let amount = world.balance.mission.loot.heal;
             for player in &mut world.players {
                 player.heal(amount);
             }
-            loot::drop_offer(world, ground, Goods::Upgrades);
         }
         SpotKind::Recruit => players::recruit(world, world.balance.mission.loot.recruits),
     }
@@ -249,45 +241,16 @@ fn finish_job(world: &mut World) {
         world.mission.paid = true;
         world.score.pension_saved += world.mission.objective.reward;
         world.score.bottles += world.mission.objective.bottles;
+        world.due.push_back(None);
         world.events.push(Event::JobDone);
     }
 }
 
-fn drive_bus(world: &mut World, seconds: f32) {
-    let stats = &world.balance.mission.bus;
-    match world.mission.bus {
-        Bus::Away => {}
-        Bus::Coming(left) if left > seconds => world.mission.bus = Bus::Coming(left - seconds),
-        Bus::Coming(_) => {
-            world.mission.bus = Bus::Waiting(stats.wait_seconds);
-            world.town.park_bus(stats);
-            world.events.push(Event::BusArrived);
-        }
-        Bus::Waiting(left) => {
-            let stop = world.town.bus_stop();
-            let alive = || world.players.iter().filter(|player| player.is_alive());
-            let near = alive()
-                .filter(|player| player.position.distance(stop) < stats.board_radius)
-                .count();
-            let everyone = near > 0 && near == alive().count();
-            let change = seconds / stats.board_seconds;
-            world.mission.boarding = if everyone {
-                world.mission.boarding + change
-            } else {
-                (world.mission.boarding - change).max(0.0)
-            };
-            world.mission.bus = Bus::Waiting(left - seconds);
-            if world.mission.boarding >= 1.0 || (left <= seconds && near > 0) {
-                world.mission.outcome = Some(Outcome::Escaped {
-                    task_done: world.mission.is_done(),
-                });
-            } else if left <= seconds {
-                world.mission.bus = Bus::Away;
-                world.mission.boarding = 0.0;
-                world.town.release_bus();
-                world.events.push(Event::BusLeft);
-            }
-        }
+/// When the time is up, nobody new comes. Whoever finishes off the rest has made it.
+fn end_shift(world: &mut World) {
+    let is_over = world.minutes() >= world.balance.mission.minutes;
+    if is_over && !world.enemies.iter().any(|enemy| enemy.awake) {
+        world.mission.outcome = Some(Outcome::Escaped { task_done: true });
     }
 }
 
@@ -295,7 +258,7 @@ pub(crate) fn step(world: &mut World, seconds: f32) {
     use_spots(world, seconds);
     advance_sites(world, seconds);
     finish_job(world);
-    drive_bus(world, seconds);
+    end_shift(world);
 }
 
 /// The run is over when nobody is left and nobody is on the way.

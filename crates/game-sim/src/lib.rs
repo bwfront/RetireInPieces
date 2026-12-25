@@ -3,9 +3,11 @@
 //! [`World::step`] advances everything by one tick. The same balance, seed, and inputs always give
 //! the same run. Positions are in meters around the middle of the map: x points east, y north.
 
+mod aim;
 mod arms;
 mod blasts;
 mod bullets;
+mod cards;
 mod director;
 mod draft;
 mod droppings;
@@ -13,6 +15,7 @@ mod enemies;
 mod gadgets;
 mod gnomes;
 mod grid;
+mod guns;
 mod impact;
 mod layout;
 mod loadout;
@@ -23,6 +26,7 @@ mod orders;
 mod outlook;
 mod people;
 mod players;
+mod points;
 mod profile;
 mod puddles;
 mod routes;
@@ -45,6 +49,7 @@ pub use droppings::Dropping;
 pub use enemies::Enemy;
 pub use gadgets::{Prop, Vehicle, gadget_progress};
 pub use gnomes::gnome_places;
+pub use guns::Gun;
 pub use loadout::Loadout;
 pub use loot::{Choice, Item, Offer, Urn};
 pub use math::Vec2;

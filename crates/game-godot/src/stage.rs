@@ -183,7 +183,7 @@ impl Stage {
             }
             self.react(world, event);
             let muzzle = match event {
-                Event::Shot { player } => self.figures.get(*player).and_then(Figure::muzzle),
+                Event::Shot { player, .. } => self.figures.get(*player).and_then(Figure::muzzle),
                 _ => None,
             };
             self.arsenal.react(world, event, muzzle, &mut self.effects);
@@ -192,8 +192,9 @@ impl Stage {
 
     fn react(&mut self, world: &World, event: &Event) {
         match event {
-            Event::Shot { player } => {
+            Event::Shot { player, weapon, .. } => {
                 let shooter = world.players().get(*player);
+                let shooter = shooter.filter(|shooter| shooter.weapon() == *weapon);
                 if let Some((figure, shooter)) = self.figures.get_mut(*player).zip(shooter) {
                     figure.fire(shooter);
                 }
@@ -267,6 +268,7 @@ impl Stage {
             | Event::BusLeft
             | Event::LastStand { .. }
             | Event::LevelUp { .. }
+            | Event::MagnetTaken { .. }
             | Event::CardsPicked
             | Event::PointTaken { .. }
             | Event::Evolved { .. }

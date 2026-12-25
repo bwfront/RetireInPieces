@@ -11,6 +11,8 @@ use crate::{Enemy, Town, Vec2};
 pub(crate) struct Force {
     /// The player who gets the credit.
     pub(crate) owner: usize,
+    /// Index of the weapon, unless it was something else.
+    pub(crate) weapon: Option<usize>,
     pub(crate) damage: f32,
     pub(crate) knockback: f32,
     /// Speed factor for whoever is hit, and damage per second.
@@ -20,6 +22,7 @@ pub(crate) struct Force {
     pub(crate) stun: f32,
     /// Damage factor against those who are slowed or stunned.
     pub(crate) mean: f32,
+    pub(crate) critical: bool,
 }
 
 /// Everyone who can be hit. Targets have the IDs of the enemies.
@@ -144,6 +147,8 @@ impl Targets<'_> {
         };
         let mean = if enemy.is_glued() { force.mean } else { 1.0 };
         enemy.hurt(force.damage * mean, Some(force.owner));
+        enemy.weapon = force.weapon.or(enemy.weapon);
+        enemy.critical |= force.critical;
         if force.glue < 1.0 {
             enemy.slow(upgrades.slow_seconds, force.glue);
         }

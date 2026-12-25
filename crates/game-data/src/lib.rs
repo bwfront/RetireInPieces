@@ -4,6 +4,7 @@ mod arsenal;
 mod career;
 mod foes;
 mod gear;
+mod growth;
 mod mission;
 mod model;
 mod people;
@@ -19,6 +20,7 @@ pub use career::{
 };
 pub use foes::{Attack, Director, Droppings, Enemy, Entry};
 pub use gear::{Upgrade, Upgrades, Weapon};
+pub use growth::{Aim, Boost, Cards, Evolution, Growth, LevelCurve, Points};
 pub use mission::{Bus, Loot, Mission, Objective};
 pub use model::{Balance, DataError, Pensioner, Rules};
 pub use people::{Character, Habit, Perk, PerkLevel, Perks};

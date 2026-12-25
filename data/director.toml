@@ -1,16 +1,16 @@
 # Decides when and where enemies appear.
-max_alive = 230
-first_delay = 5.0
+max_alive = 900
+first_delay = 1.0
 # Seconds between groups.
-interval = 4.0
+interval = 1.0
 # Each group comes from another direction.
-group_size = 7
+group_size = 6
 # Enemies per second at the start, and how much is added every minute (percent of the start).
-rate = 0.64
-growth_percent_per_minute = 18.0
-extra_percent_per_player = 130.0
+rate = 4.5
+growth_percent_per_minute = 55.0
+extra_percent_per_player = 35.0
 # While the bomb ticks or the bus is on its way.
-alarm_percent = 230.0
+alarm_percent = 130.0
 # Distance to the closest pensioner, in meters.
 spawn_near = 27.0
 spawn_far = 40.0
@@ -18,7 +18,7 @@ spawn_far = 40.0
 spawn_arc_degrees = 200.0
 give_up_distance = 80.0
 # Guards wait at places worth visiting.
-guards = 9.0
+guards = 3.0
 guard_distance = 24.0
 guard_spread = 11.0
 

@@ -121,6 +121,7 @@ impl Hearing {
                 }
                 Event::LevelUp { .. }
                 | Event::CardsPicked
+                | Event::MagnetTaken { .. }
                 | Event::PointTaken { .. }
                 | Event::Evolved { .. }
                 | Event::Wounded { .. } => None,

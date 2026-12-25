@@ -146,7 +146,7 @@ impl Bullet {
         if first && self.punch.split > 0 {
             field.split(self, contact.id, place, direction);
         }
-        let weapon = field.balance.weapons.get(self.weapon);
+        let weapon = field.weapon_of(self.punch.force.owner, self.weapon);
         let carries = weapon.is_some_and(|weapon| weapon.pin_seconds > 0.0);
         if carries && field.targets.is_light(contact.id) {
             self.carried.push(contact.id);
@@ -224,18 +224,16 @@ impl Bullet {
     /// The end of the flight, on a wall or on the ground.
     fn settle(&mut self, field: &mut Field<'_>, wall: bool) {
         self.explode(field);
-        let Some(weapon) = field.balance.weapons.get(self.weapon) else {
+        let Some(weapon) = field.weapon_of(self.punch.force.owner, self.weapon) else {
             return;
         };
         if weapon.puddle_radius > 0.0 {
-            // The puddle is as big as the upgrades of the owner make it.
-            let own = field.weapon_of(self.punch.force.owner).unwrap_or(weapon);
             let force = Force {
-                damage: own.puddle_damage,
+                damage: weapon.puddle_damage,
                 knockback: 0.0,
                 ..self.punch.force
             };
-            let puddle = puddles::Puddle::new(self.position, own.puddle_radius, force)
+            let puddle = puddles::Puddle::new(self.position, weapon.puddle_radius, force)
                 .lasting(weapon.puddle_seconds);
             field.puddles.push(puddle);
         }
@@ -264,7 +262,7 @@ impl Bullet {
 
     /// The flight is over, unless it lies down as a mine or comes back. Says whether it stays.
     fn land(&mut self, field: &mut Field<'_>, wall: bool) -> bool {
-        let Some(weapon) = field.balance.weapons.get(self.weapon) else {
+        let Some(weapon) = field.weapon_of(self.punch.force.owner, self.weapon) else {
             return false;
         };
         if weapon.returns && !self.returning && field.owner(self.punch.force.owner).is_some() {
@@ -343,7 +341,7 @@ impl Bullet {
         if self.returning {
             return self.come_home(field);
         }
-        let weapon = field.balance.weapons.get(self.weapon);
+        let weapon = field.weapon_of(self.punch.force.owner, self.weapon);
         let ghost = weapon.is_some_and(|weapon| weapon.through_walls);
         if !ghost && field.town.is_blocked(self.position, self.radius) {
             field.events.push(Event::Hit {
@@ -366,7 +364,7 @@ impl Bullet {
             return false;
         };
         if home.distance(self.position) < field.balance.mechanics.catch_radius {
-            field.caught.push(owner);
+            field.events.push(Event::Caught { player: owner });
             return false;
         }
         true

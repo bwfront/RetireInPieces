@@ -204,7 +204,7 @@ impl Hud {
                 }
                 Event::PlayerArrived { player } if *player == local => {
                     let text = self.layer.tr("hud.banner_arrived");
-                    let weapon = world.players().get(local).map(|player| player.weapon);
+                    let weapon = world.players().get(local).map(|player| player.weapon());
                     let weapon = weapon.map(Item::Weapon);
                     let key = weapon.and_then(|item| item_key(world.balance(), item));
                     let weapon = key.map(|(key, _)| self.layer.tr(&key).to_string());
