@@ -136,7 +136,7 @@ def material(name):
 
 
 class Model:
-    """Collects shapes into one mesh."""
+    """Collects shapes into one mesh, or into several named ones that can move on their own."""
 
     def __init__(self, name, seed=1):
         self.name = name
@@ -144,6 +144,7 @@ class Model:
         self.mesh = bmesh.new()
         self.colors = []
         self.base = Matrix.Identity(4)
+        self.parts = {}
 
     @contextmanager
     def at(self, loc=(0, 0, 0), rot=(0, 0, 0), scale=1.0):
@@ -153,6 +154,24 @@ class Model:
         self.base = previous @ Matrix.LocRotScale(Vector(loc), Euler(rot), Vector(size))
         yield self
         self.base = previous
+
+    @contextmanager
+    def part(self, name, pivot=(0, 0, 0)):
+        """Everything built inside becomes its own node, placed at the pivot and built around it."""
+        if name in self.parts:
+            raise KeyError(f"{self.name}: there are two parts called {name}")
+        self.parts[name] = (Vector(pivot), bmesh.new(), [])
+        with self.more(name):
+            yield self
+
+    @contextmanager
+    def more(self, name):
+        """Adds to a part that is already there."""
+        previous = self.mesh, self.colors, self.base
+        _, self.mesh, self.colors = self.parts[name]
+        self.base = Matrix.Identity(4)
+        yield self
+        self.mesh, self.colors, self.base = previous
 
     def _slot(self, color):
         if color not in PALETTE:
@@ -350,21 +369,36 @@ class Model:
             part.faces.new((front[i], front[j], back[j], back[i]))
         self._add(part, color, Matrix.Translation(point) @ turn @ lift)
 
-    def export(self, folder):
-        mesh = bpy.data.meshes.new(self.name)
-        self.mesh.to_mesh(mesh)
-        self.mesh.free()
-        for color in self.colors:
+    @staticmethod
+    def _thing(name, shapes, colors, pivot):
+        mesh = bpy.data.meshes.new(name)
+        shapes.to_mesh(mesh)
+        shapes.free()
+        for color in colors:
             mesh.materials.append(material(color))
-        thing = bpy.data.objects.new(self.name, mesh)
+        thing = bpy.data.objects.new(name, mesh)
+        thing.location = pivot
         bpy.context.scene.collection.objects.link(thing)
+        return thing
+
+    def export(self, folder):
+        things = []
+        if self.mesh.verts or not self.parts:
+            things.append(self._thing(self.name, self.mesh, self.colors, Vector()))
+        for name, (pivot, shapes, colors) in self.parts.items():
+            things.append(self._thing(name, shapes, colors, pivot))
         bpy.ops.object.select_all(action="DESELECT")
-        thing.select_set(True)
-        bpy.context.view_layer.objects.active = thing
+        for thing in things:
+            thing.select_set(True)
+        bpy.context.view_layer.objects.active = things[0]
         bpy.ops.export_scene.gltf(
             filepath=str(folder / f"{self.name}.glb"), export_format="GLB", use_selection=True,
             export_yup=True, export_apply=True, export_animations=False,
         )
-        size = " x ".join(f"{value:.1f}" for value in thing.dimensions)
-        print(f"MODEL {self.name}: {len(mesh.polygons)} faces, {size} m")
-        bpy.data.objects.remove(thing)
+        corners = [thing.location + vert.co for thing in things for vert in thing.data.vertices]
+        spans = (max(c[axis] for c in corners) - min(c[axis] for c in corners) for axis in range(3))
+        size = " x ".join(f"{span:.1f}" for span in spans)
+        faces = sum(len(thing.data.polygons) for thing in things)
+        print(f"MODEL {self.name}: {faces} faces, {size} m, {len(things)} nodes")
+        for thing in things:
+            bpy.data.objects.remove(thing)

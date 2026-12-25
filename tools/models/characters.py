@@ -64,7 +64,13 @@ def ammo_belt(m):
         m.box((0.05, 0.12, 0.022), (x, -0.36, z), "brass", (0, angle - math.pi / 2, 0), bevel=0.006)
 
 
-def rollator(m, armed=True):
+def rollator_wheel(m):
+    """Around its axle."""
+    m.rod((-0.03, 0, 0), (0.03, 0, 0), 0.13, "rubber", seg=14, bevel=0.015)
+    m.rod((-0.037, 0, 0), (0.037, 0, 0), 0.06, "brass", seg=8)
+
+
+def rollator_frame(m):
     for side in (-1, 1):
         x = side * 0.3
         m.tube([(x, 0.1, 0.99), (x, -0.08, 0.99), (x, -0.2, 0.86), (x, -0.62, 0.14)], 0.022, "metal")
@@ -72,9 +78,6 @@ def rollator(m, armed=True):
         m.tube([(x, -0.06, 0.4), (x, -0.47, 0.4)], 0.018, "metal")
         m.rod((x, 0.12, 0.99), (x, -0.04, 0.99), 0.034, "rubber", seg=8, bevel=0.008)
         m.rod((x, 0.06, 0.94), (x, -0.08, 0.95), 0.01, "red", seg=5)
-        for y in (-0.62, 0.0):
-            m.rod((x - 0.03, y, 0.13), (x + 0.03, y, 0.13), 0.13, "rubber", seg=14, bevel=0.015)
-            m.rod((x - 0.037, y, 0.13), (x + 0.037, y, 0.13), 0.06, "brass", seg=8)
     for y, z in ((-0.2, 0.86), (-0.47, 0.4), (-0.06, 0.4)):
         m.rod((-0.3, y, z), (0.3, y, z), 0.018, "metal", seg=6)
     # Shopping basket full of ammunition.
@@ -82,14 +85,22 @@ def rollator(m, armed=True):
     m.box((0.5, 0.36, 0.05), (0, -0.3, 0.65), "gunmetal", bevel=0.01)
     m.box((0.2, 0.01, 0.12), (0, -0.475, 0.52), "mail", bevel=0.0)
     m.rod((0, -0.34, 0.64), (0, -0.34, 0.86), 0.05, "gunmetal", seg=8)
-    if armed:
-        with m.at(WEAPON):
-            minigun(m)
-        ammo_belt(m)
     # Bicycle bell and safety flag: rules are rules.
     m.ball(0.04, (-0.3, -0.13, 1.02), "brass", sub=1)
     m.rod((0.3, -0.02, 0.4), (0.33, 0.12, 1.95), 0.008, "white", seg=5)
     m.prism([(0, 0), (0.34, 0.1), (0, 0.2)], 0.012, (0.33, 0.115, 1.74), "red")
+
+
+def rollator(m, armed=True):
+    rollator_frame(m)
+    for x in (-0.3, 0.3):
+        for y in (-0.62, 0.0):
+            with m.at((x, y, 0.13)):
+                rollator_wheel(m)
+    if armed:
+        with m.at(WEAPON):
+            minigun(m)
+        ammo_belt(m)
 
 
 def grandfather(name, armed):
