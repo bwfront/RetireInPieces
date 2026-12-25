@@ -15,7 +15,7 @@
 //! Screens are built new whenever the player comes back to them, so they never show old numbers.
 //! Everything that touches the running game is a [`Command`] and happens in `game.rs`.
 //!
-//! Texts with buttons in them go into an [`IconText`](crate::ui::text::IconText), and
+//! Texts with buttons in them go into an [`IconText`], and
 //! [`hint`] writes the line at the bottom.
 
 mod pause;
