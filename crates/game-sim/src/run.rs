@@ -339,6 +339,32 @@ impl Run {
         self.ending = Some(ending);
     }
 
+    /// How the run would look if it ended right now, with everything that has happened on the
+    /// current trip.
+    pub(crate) fn interrupted(&self) -> Self {
+        let mut run = self.clone();
+        if let Some(trip) = &self.trip
+            && trip.world.mission().outcome.is_none()
+        {
+            let world = &trip.world;
+            let bottles = world.score().bottles;
+            run.log.push(Past {
+                destination: trip.destination,
+                level: trip.level,
+                outcome: Outcome::Lost,
+                seconds: world.elapsed(),
+                bottles: bottles.saturating_sub(self.team.score.bottles),
+                tallies: world
+                    .players()
+                    .iter()
+                    .map(|player| player.tally.clone())
+                    .collect(),
+            });
+        }
+        run.abandon();
+        run
+    }
+
     /// The trip the team is on.
     pub fn world(&self) -> Option<&World> {
         self.trip.as_ref().map(|trip| &trip.world)

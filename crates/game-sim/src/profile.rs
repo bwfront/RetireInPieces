@@ -174,6 +174,8 @@ pub struct Profile {
     pub postponed: Vec<String>,
     /// Whether an assignment was swapped since the last run.
     pub swapped: bool,
+    /// Names of what the player has looked at, so that it is not announced again.
+    pub seen: BTreeSet<String>,
     pub records: Records,
 }
 

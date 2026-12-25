@@ -16,6 +16,7 @@ mod loot;
 mod math;
 mod mission;
 mod orders;
+mod outlook;
 mod people;
 mod players;
 mod profile;
@@ -37,6 +38,7 @@ pub use loadout::Loadout;
 pub use loot::{Choice, Item, Offer, Urn};
 pub use math::Vec2;
 pub use mission::{Bus, Mission, Outcome, Spot, Stage};
+pub use outlook::{Topic, way_to};
 pub use people::Setup;
 pub use players::{Input, Life, Player};
 pub use profile::{

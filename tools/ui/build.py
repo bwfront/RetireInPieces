@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the button icons and the logos: uv run --with fonttools python -B tools/ui/build.py
+"""Draws the button icons, the logos, and the pictures of goods: uv run --with fonttools python -B tools/ui/build.py
 
 The results go to godot/assets/ui/ and are committed. Everything is drawn here as SVG and turned into
 PNG by rsvg-convert, so nothing is downloaded. Only the letters come from the fonts in godot/assets/fonts/.
@@ -13,6 +13,8 @@ from pathlib import Path
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
+
+from goods import GOODS
 
 ASSETS = Path(__file__).resolve().parents[2] / "godot/assets"
 OUT = ASSETS / "ui"
@@ -57,9 +59,10 @@ def svg(width, height, body, defs=""):
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}"><defs>{defs}</defs>{body}</svg>'
 
 
-def save(name, picture):
+def save(name, picture, zoom=1):
     OUT.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["rsvg-convert", "-o", OUT / f"{name}.png"], input=picture.encode(), check=True)
+    command = ["rsvg-convert", "-z", str(zoom), "-o", OUT / f"{name}.png"]
+    subprocess.run(command, input=picture.encode(), check=True)
 
 
 def box(x, y, width, height, radius, fill, stroke=INK, line=6):
@@ -243,12 +246,14 @@ def main():
     pictures = {name: svg(SIZE, SIZE, body) for name, body in ICONS.items()}
     pictures |= {name: svg(width, SIZE, body) for name, (width, body) in WIDE.items()}
     pictures |= {name: logo(lines) for name, lines in LOGOS.items()}
+    pictures |= {name: svg(SIZE, SIZE, body) for name, body in GOODS.items()}
     unknown = wanted - pictures.keys()
     if unknown:
         raise SystemExit(f"Unknown pictures: {', '.join(sorted(unknown))}")
     for name, picture in pictures.items():
         if not wanted or name in wanted:
-            save(name, picture)
+            # Goods are also shown large.
+            save(name, picture, 2 if name in GOODS else 1)
 
 
 if __name__ == "__main__":
