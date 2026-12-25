@@ -1,11 +1,17 @@
 use game_data::{Attack, Enemy as Stats};
 
+use crate::attacks::Act;
 use crate::blasts::Blast;
+use crate::parcels::Parcel;
 use crate::world::{Event, World};
-use crate::{Player, Routes, Throw, Town, Vec2, loot, players};
+use crate::{Player, Routes, Throw, Town, Vec2, elites, loot, players};
 
 /// Enemies recognize pensioners up to this distance; farther away they follow the routes.
 const SIGHT: f32 = 30.0; // not-balance: saves work, routes lead to the same place
+/// Looking for walls in between is slow, so everyone does it only every few ticks.
+const LOOK_TICKS: u32 = 6; // not-balance: search effort
+/// So close, nobody bothers with a zigzag, and everyone faces their victim.
+const CLOSE: f32 = 10.0; // not-balance: looks and feel
 
 #[derive(Debug, Clone)]
 pub struct Enemy {
@@ -18,6 +24,25 @@ pub struct Enemy {
     pub health: f32,
     /// Guards sleep until someone comes close.
     pub awake: bool,
+    /// Where it looks. Always has length 1.
+    pub facing: Vec2,
+    /// What it is busy with.
+    pub act: Act,
+    /// Index into the elites of the balance data.
+    pub elite: Option<usize>,
+    /// Compared to an ordinary one of its kind.
+    pub size: f32,
+    pub full_health: f32,
+    /// Speed factor from someone else's music.
+    pub hurry: f32,
+    /// Someone is patching it up.
+    pub healing: bool,
+    /// Factors for its speed, for the damage it does, and for the damage it takes.
+    pub(crate) pace: f32,
+    pub(crate) strength: f32,
+    pub(crate) toughness: f32,
+    /// Whether nothing was between it and its victim when it last looked.
+    sees: bool,
     pub(crate) attack_delay: f32,
     /// Seconds and speed factor of the glue on it.
     pub(crate) slowed: (f32, f32),
@@ -38,6 +63,17 @@ impl Enemy {
             velocity: Vec2::ZERO,
             health: stats.health,
             awake: true,
+            facing: Vec2::AHEAD,
+            act: Act::Free,
+            elite: None,
+            size: 1.0,
+            full_health: stats.health,
+            hurry: 1.0,
+            healing: false,
+            pace: 1.0,
+            strength: 1.0,
+            toughness: 1.0,
+            sees: false,
             attack_delay: 0.0,
             slowed: (0.0, 1.0),
             burning: (0.0, 0.0),
@@ -47,7 +83,7 @@ impl Enemy {
     }
 
     pub(crate) fn hurt(&mut self, damage: f32, by: Option<usize>) {
-        self.health -= damage;
+        self.health = damage.mul_add(-self.toughness, self.health);
         self.awake = true;
         self.hurt_by = by.or(self.hurt_by);
     }
@@ -73,12 +109,39 @@ impl Enemy {
     }
 
     /// Where to go: straight ahead when the way is free, otherwise around the buildings.
-    fn heading(&self, target: Vec2, clear: bool, routes: &Routes) -> Vec2 {
-        let straight = (target - self.position).direction().unwrap_or(Vec2::AHEAD);
-        if clear {
+    fn heading(&self, stats: &Stats, target: Vec2, clear: bool, scene: &Scene<'_>) -> Vec2 {
+        let offset = target - self.position;
+        let straight = offset.direction().unwrap_or(Vec2::AHEAD);
+        let heading = if clear {
             straight
         } else {
-            routes.direction(self.position).unwrap_or(straight)
+            let route = scene.routes.direction(self.position);
+            route.unwrap_or(straight)
+        };
+        let Some(weave) = stats.weave.filter(|_| offset.length() > CLOSE * 0.5) else {
+            return heading;
+        };
+        // Everyone swings at another moment.
+        let turns = scene.elapsed / weave.seconds + scatter(self.id);
+        let swing = (turns * std::f32::consts::TAU).sin();
+        heading.rotated(weave.degrees.to_radians() * swing)
+    }
+
+    /// Turns towards its victim when it is close, and otherwise to where it goes.
+    fn look(&mut self, stats: &Stats, target: Option<Vec2>, seconds: f32) {
+        let offset = target.map(|target| target - self.position);
+        let wanted = match self.act {
+            Act::Dazed { .. } => return,
+            Act::Rush { direction, .. } => Some(direction),
+            Act::WindUp { aim, .. } => Some(aim - self.position),
+            Act::Free => offset
+                .filter(|offset| offset.length() < CLOSE)
+                .or_else(|| Some(self.velocity).filter(|velocity| velocity.length() > 1.0))
+                .or(offset),
+        };
+        if let Some(wanted) = wanted.and_then(Vec2::direction) {
+            let most = stats.turn_degrees.to_radians() * seconds;
+            self.facing = self.facing.turned(wanted, most);
         }
     }
 
@@ -93,7 +156,7 @@ impl Enemy {
         let offset = player.position - self.position;
         let distance = offset.length();
         let direction = offset.direction().unwrap_or(Vec2::AHEAD);
-        let heading = self.heading(player.position, clear, scene.routes);
+        let heading = self.heading(stats, player.position, clear, scene);
         let ready = self.attack_delay <= 0.0;
         match stats.attack {
             Attack::Ram {
@@ -101,35 +164,19 @@ impl Enemy {
                 cooldown,
                 recoil,
             } => {
-                if ready && distance < stats.radius + scene.player_radius {
+                if ready && distance < self.size.mul_add(stats.radius, scene.player_radius) {
                     self.attack_delay = cooldown;
                     self.velocity = direction * -recoil;
-                    players::hurt(player, index, damage, scene.events);
+                    players::hurt(player, index, damage * self.strength, scene.events);
                 }
                 heading * stats.speed
             }
-            Attack::Throw {
-                damage,
-                cooldown,
-                range,
-                speed,
-                radius,
-            } => {
+            Attack::Throw { range, .. } | Attack::Lob { range, .. } => {
                 if !clear || distance > range {
                     return heading * stats.speed;
                 }
                 if ready {
-                    self.attack_delay = cooldown;
-                    scene.throws.push(Throw {
-                        position: self.position,
-                        velocity: direction * speed,
-                        radius,
-                        range_left: range * 2.0,
-                        damage,
-                    });
-                    scene.events.push(Event::Thrown {
-                        position: self.position,
-                    });
+                    self.wind_up(stats, player, scene);
                 }
                 if distance < range * 0.5 {
                     direction * -stats.speed
@@ -149,10 +196,31 @@ impl Enemy {
                 player.wind = (player.wind + direction * push).limited(push);
                 if ready {
                     self.attack_delay = cooldown;
-                    players::hurt(player, index, damage, scene.events);
+                    players::hurt(player, index, damage * self.strength, scene.events);
                 }
                 if distance > range * 0.5 {
                     heading * stats.speed
+                } else {
+                    Vec2::ZERO
+                }
+            }
+            Attack::Charge { range, .. } => {
+                if ready && clear && distance < range {
+                    self.wind_up(stats, player, scene);
+                    return Vec2::ZERO;
+                }
+                // Circles while it cannot attack yet.
+                if clear && distance < range * 0.5 {
+                    direction * -stats.speed
+                } else {
+                    heading * stats.speed
+                }
+            }
+            Attack::Support { range } => {
+                if !clear || distance > range {
+                    heading * stats.speed
+                } else if distance < range * 0.5 {
+                    direction * -stats.speed
                 } else {
                     Vec2::ZERO
                 }
@@ -161,12 +229,21 @@ impl Enemy {
     }
 }
 
+/// A number from 0 to 1 that belongs to an enemy.
+fn scatter(id: u32) -> f32 {
+    let [low, ..] = id.wrapping_mul(97).to_le_bytes(); // not-balance: any odd number will do
+    f32::from(low) / f32::from(u8::MAX)
+}
+
 /// What enemies need to know about the world while they move.
-struct Scene<'a> {
-    routes: &'a Routes,
-    throws: &'a mut Vec<Throw>,
-    events: &'a mut Vec<Event>,
-    player_radius: f32,
+pub(crate) struct Scene<'a> {
+    pub(crate) town: &'a Town,
+    pub(crate) routes: &'a Routes,
+    pub(crate) throws: &'a mut Vec<Throw>,
+    pub(crate) parcels: &'a mut Vec<Parcel>,
+    pub(crate) events: &'a mut Vec<Event>,
+    pub(crate) player_radius: f32,
+    pub(crate) elapsed: f32,
 }
 
 fn closest(players: &mut [Player], position: Vec2) -> Option<(usize, &mut Player)> {
@@ -178,20 +255,65 @@ fn closest(players: &mut [Player], position: Vec2) -> Option<(usize, &mut Player
         .min_by(|(_, a), (_, b)| distance(a).total_cmp(&distance(b)))
 }
 
-/// How far to move so that nobody stands inside someone else.
-fn keep_apart(enemy: &Enemy, radius: f32, crowd: &[(u32, Vec2, f32)]) -> Vec2 {
-    let mut shift = Vec2::ZERO;
-    for (id, other, other_radius) in crowd {
-        let gap = enemy.position - *other;
-        let overlap = radius + other_radius - gap.length();
-        if *id != enemy.id && overlap > 0.0 {
-            // Two on the same spot part sideways, in a fixed order.
-            let sideways = if enemy.id > *id { 1.0 } else { -1.0 };
-            let away = gap.direction().unwrap_or_else(|| Vec2::new(sideways, 0.0));
-            shift += away * (overlap * 0.5);
-        }
+/// Someone who takes up space.
+struct Body {
+    id: u32,
+    position: Vec2,
+    radius: f32,
+    flies: bool,
+}
+
+/// Everybody from west to east, so neighbors are easy to find.
+struct Crowd {
+    bodies: Vec<Body>,
+    widest: f32,
+}
+
+impl Crowd {
+    fn new(enemies: &[Enemy], kinds: &[Stats]) -> Self {
+        let mut bodies: Vec<Body> = enemies
+            .iter()
+            .filter_map(|enemy| {
+                let stats = kinds.get(enemy.kind)?;
+                Some(Body {
+                    id: enemy.id,
+                    position: enemy.position,
+                    radius: stats.radius * enemy.size,
+                    flies: stats.flies,
+                })
+            })
+            .collect();
+        bodies.sort_by(|a, b| {
+            let west = a.position.x.total_cmp(&b.position.x);
+            west.then(a.id.cmp(&b.id))
+        });
+        let widest = bodies.iter().map(|body| body.radius).fold(0.0, f32::max);
+        Self { bodies, widest }
     }
-    shift
+
+    /// How far to move so that nobody stands inside someone else.
+    fn keep_apart(&self, enemy: &Enemy, radius: f32, flies: bool) -> Vec2 {
+        let mut shift = Vec2::ZERO;
+        let reach = radius + self.widest;
+        let (west, east) = (enemy.position.x - reach, enemy.position.x + reach);
+        let first = self.bodies.partition_point(|body| body.position.x < west);
+        let neighbors = self.bodies.iter().skip(first);
+        for other in neighbors.take_while(|body| body.position.x <= east) {
+            let gap = enemy.position - other.position;
+            let near = radius + other.radius;
+            if other.id == enemy.id || other.flies != flies || gap.y.abs() > near {
+                continue;
+            }
+            let overlap = near - gap.length();
+            if overlap > 0.0 {
+                // Two on the same spot part sideways, in a fixed order.
+                let sideways = if enemy.id > other.id { 1.0 } else { -1.0 };
+                let away = gap.direction().unwrap_or_else(|| Vec2::new(sideways, 0.0));
+                shift += away * (overlap * 0.5);
+            }
+        }
+        shift
+    }
 }
 
 /// Enemies chase the closest pensioner, keep apart from each other, and attack.
@@ -203,51 +325,77 @@ pub(crate) fn step(world: &mut World, seconds: f32) {
         players,
         enemies,
         throws,
+        parcels,
         events,
+        elapsed,
+        tick,
         ..
     } = world;
     let director = &balance.director;
-    let crowd: Vec<(u32, Vec2, f32)> = enemies
-        .iter()
-        .filter_map(|enemy| {
-            let radius = balance.enemies.get(enemy.kind)?.radius;
-            Some((enemy.id, enemy.position, radius))
-        })
-        .collect();
+    let crowd = Crowd::new(enemies, &balance.enemies);
+    let tick = u32::try_from(*tick % u64::from(LOOK_TICKS)).unwrap_or(0);
     let mut scene = Scene {
+        town,
         routes,
         throws,
+        parcels,
         events,
         player_radius: balance.pensioner.radius,
+        elapsed: *elapsed,
     };
     enemies.retain_mut(|enemy| {
         let Some(stats) = balance.enemies.get(enemy.kind) else {
             return false;
         };
-        let pace = enemy.suffer(seconds);
+        let pace = enemy.suffer(seconds) * enemy.pace * enemy.hurry;
         let target = closest(players, enemy.position);
-        let distance = target.as_ref().map_or(f32::MAX, |(_, player)| {
-            player.position.distance(enemy.position)
-        });
+        let goal = target.as_ref().map(|(_, player)| player.position);
+        let distance = goal.map_or(f32::MAX, |goal| goal.distance(enemy.position));
         enemy.awake |= distance < director.guard_distance;
         if !enemy.awake {
             return true;
         }
-        let wanted = match target {
-            // Those left far behind give up.
-            Some(_) if distance > director.give_up_distance => return false,
-            Some((index, player)) => {
-                let clear = distance < SIGHT && sees(town, enemy.position, player.position, stats);
-                enemy.act(stats, (index, player), clear, &mut scene)
-            }
-            None => Vec2::ZERO,
+        // Those left far behind give up.
+        if goal.is_some() && distance > director.give_up_distance {
+            return false;
+        }
+        if let Some(goal) = goal
+            && enemy.id % LOOK_TICKS == tick
+        {
+            enemy.sees =
+                distance < SIGHT && (stats.flies || sees(town, enemy.position, goal, stats));
+        }
+        // What flies does not care about walls.
+        let clear = enemy.sees || stats.flies;
+        let busy = enemy.act != Act::Free;
+        let wanted = if busy {
+            let velocity = enemy.carry_on(stats, target, &mut scene, seconds);
+            velocity.unwrap_or(Vec2::ZERO)
+        } else {
+            target.map_or(Vec2::ZERO, |target| {
+                enemy.act(stats, target, clear, &mut scene) * pace
+            })
         };
         enemy.velocity = enemy
             .velocity
-            .approach(wanted * pace, stats.acceleration * seconds);
-        let moved =
-            enemy.position + enemy.velocity * seconds + keep_apart(enemy, stats.radius, &crowd);
-        enemy.position = town.keep_free(moved, stats.radius);
+            .approach(wanted, stats.acceleration * seconds);
+        enemy.look(stats, goal, seconds);
+        let radius = stats.radius * enemy.size;
+        let rushes = matches!(enemy.act, Act::Rush { .. });
+        let apart = if rushes {
+            Vec2::ZERO
+        } else {
+            crowd.keep_apart(enemy, radius, stats.flies)
+        };
+        let moved = enemy.position + enemy.velocity * seconds + apart;
+        enemy.position = if stats.flies {
+            town.keep_inside(moved, radius)
+        } else {
+            town.keep_free(moved, radius)
+        };
+        if rushes && moved.distance(enemy.position) > seconds {
+            enemy.crash(stats, scene.events);
+        }
         true
     });
 }
@@ -271,7 +419,9 @@ pub(crate) fn bury(world: &mut World) {
         for enemy in dead {
             world.score.kills += 1;
             world.events.push(Event::EnemyDied {
+                id: enemy.id,
                 kind: enemy.kind,
+                elite: enemy.elite,
                 position: enemy.position,
                 velocity: enemy.velocity,
             });
@@ -279,9 +429,10 @@ pub(crate) fn bury(world: &mut World) {
                 player.heal(player.loadout.kill_heal);
             }
             loot::count_kill(world, enemy.position);
-            let Some(stats) = world.balance.enemies.get(enemy.kind) else {
+            let Some(stats) = world.balance.enemies.get(enemy.kind).cloned() else {
                 continue;
             };
+            elites::bequeath(world, &enemy, &stats);
             if world.rng.percent(stats.blast_percent) {
                 let blast = Blast {
                     position: enemy.position,

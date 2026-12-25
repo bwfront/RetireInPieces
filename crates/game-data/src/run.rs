@@ -12,6 +12,8 @@ pub struct RunPlan {
     pub options: usize,
     pub lost_percent: u32,
     pub condition_percent: u8,
+    /// Stronger enemies come this much earlier with every trip.
+    pub head_start_per_trip: f32,
     pub fresh_reserves: u32,
     pub fresh_reserves_per_extra_player: u32,
     /// Care levels that are open from the start.
@@ -35,6 +37,8 @@ pub struct Twist {
     pub damage_percent: f32,
     pub speed_percent: f32,
     pub guards_percent: f32,
+    /// How often enemies are something special.
+    pub elites_percent: f32,
     pub droppings_percent: f32,
     /// Stronger enemies come this much earlier.
     pub head_start_minutes: f32,
@@ -67,6 +71,7 @@ impl Twist {
             self.damage_percent,
             self.speed_percent,
             self.guards_percent,
+            self.elites_percent,
             self.droppings_percent,
         ];
         if percentages.iter().any(|value| !value.is_finite()) {

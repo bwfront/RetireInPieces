@@ -1,0 +1,45 @@
+# Now and then, an enemy is something special: larger, with a colored aura, and with a bag of deposit
+# bottles. Care levels change how often (elites_percent).
+percent = 1.6
+from_minute = 1.0
+threat_percent = 300.0
+bottles = 8
+kills = 12.0
+
+# 100 is twice as much and -100 is half as much. armor_percent of the damage does not get through.
+
+# Private health insurance: a single room, the chief physician, and no waiting.
+[[elite]]
+id = "private_patient"
+weight = 3
+size_percent = 40.0
+health_percent = 250.0
+armor_percent = 40.0
+damage_percent = 25.0
+speed_percent = -10.0
+
+[[elite]]
+id = "espresso"
+weight = 3
+size_percent = 15.0
+health_percent = 120.0
+speed_percent = 55.0
+
+# The battery comes from the internet.
+[[elite]]
+id = "swollen_battery"
+weight = 3
+size_percent = 35.0
+health_percent = 160.0
+blast_seconds = 1.1
+blast_radius = 5.0
+blast_damage = 28.0
+
+# Where there is an inheritance, there are heirs.
+[[elite]]
+id = "heirs"
+weight = 3
+size_percent = 45.0
+health_percent = 180.0
+heirs = 4
+heir_health_percent = 60.0

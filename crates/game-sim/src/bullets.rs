@@ -66,13 +66,17 @@ pub(crate) fn step(world: &mut World, seconds: f32) {
             .iter_mut()
             .filter(|enemy| enemy.health > 0.0 && bullet.last_hit != Some(enemy.id))
             .filter_map(|enemy| {
-                let radius = balance.enemies.get(enemy.kind)?.radius + bullet.radius;
+                let radius = enemy
+                    .size
+                    .mul_add(balance.enemies.get(enemy.kind)?.radius, bullet.radius);
                 let share = contact(bullet.position, path, enemy.position, radius)?;
                 Some((share, enemy))
             })
             .min_by(|(a, _), (b, _)| a.total_cmp(b));
         if let Some((share, enemy)) = hit {
-            enemy.hurt(bullet.damage, Some(bullet.owner));
+            let stats = balance.enemies.get(enemy.kind);
+            let exposure = stats.map_or(1.0, |stats| enemy.exposure(stats, path));
+            enemy.hurt(bullet.damage * exposure, Some(bullet.owner));
             if bullet.glue < 1.0 {
                 enemy.slowed = (balance.upgrades.slow_seconds, bullet.glue);
             }
@@ -83,7 +87,11 @@ pub(crate) fn step(world: &mut World, seconds: f32) {
                 enemy.velocity += direction * bullet.knockback;
             }
             let position = bullet.position + path * share;
-            events.push(Event::Hit { position });
+            events.push(if exposure < 0.5 {
+                Event::ArmorHit { position }
+            } else {
+                Event::Hit { position }
+            });
             if bullet.explosive {
                 let upgrades = &balance.upgrades;
                 explosions.push(Blast {

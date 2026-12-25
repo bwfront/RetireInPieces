@@ -1,17 +1,21 @@
-use game_data::{Balance, SpotKind};
+use game_data::{Balance, SpotKind, Squad};
 
 use crate::math::Rng;
-use crate::world::World;
-use crate::{Enemy, Vec2};
+use crate::world::{Event, World};
+use crate::{Enemy, Vec2, elites};
 
 /// Places tried for each group before waiting for the next chance.
 const TRIES: u8 = 12; // not-balance: search effort
+/// Squads stay close together.
+const SQUAD_SPREAD: f32 = 2.5; // not-balance: must be small compared to spawn_near
 
 #[derive(Debug, Clone)]
 pub(crate) struct Director {
     pub(crate) delay: f32,
-    /// Enemies that are due, also in fractions.
+    /// Points to spend on enemies. Expensive ones come on credit.
     due: f32,
+    /// Seconds since the last quiet moment began.
+    pub(crate) clock: f32,
 }
 
 impl Director {
@@ -19,6 +23,7 @@ impl Director {
         Self {
             delay: first_delay,
             due: 0.0,
+            clock: 0.0,
         }
     }
 }
@@ -30,7 +35,7 @@ pub(crate) fn player_factor(balance: &Balance, players: usize) -> f32 {
     share.mul_add(extra, 1.0)
 }
 
-/// Enemies per second.
+/// Points per second, on average.
 pub(crate) fn rate(balance: &Balance, minutes: f32, players: usize, alarm: bool) -> f32 {
     let stats = &balance.director;
     let percent = |value: f32| value / 100.0; // not-balance: percent
@@ -43,39 +48,65 @@ pub(crate) fn rate(balance: &Balance, minutes: f32, players: usize, alarm: bool)
     stats.rate * growth * player_factor(balance, players) * alarm
 }
 
-/// Picks a kind that may already appear, by weight.
-fn pick_kind(balance: &Balance, minutes: f32, rng: &mut Rng) -> Option<usize> {
-    let mut lots = Vec::new();
-    for entry in &balance.director.entries {
-        let kind = balance
-            .enemies
-            .iter()
-            .position(|enemy| enemy.id == entry.enemy)?;
-        if entry.from_minute <= minutes {
-            lots.extend((0..entry.weight).map(|_| kind));
-        }
-    }
-    rng.pick(&lots)
+/// The share of the average rate at this moment, and whether it is a wave.
+fn tide(balance: &Balance, clock: f32) -> (f32, bool) {
+    let tide = &balance.director.tide;
+    let is_wave = clock >= tide.calm_seconds;
+    let percent = if is_wave {
+        tide.wave_percent
+    } else {
+        tide.calm_percent
+    };
+    (percent / 100.0, is_wave) // not-balance: percent
 }
 
-fn add(world: &mut World, minutes: f32, center: Vec2, spread: f32, awake: bool) {
-    let Some(kind) = pick_kind(&world.balance, minutes, &mut world.rng) else {
-        return;
-    };
-    let Some(stats) = world.balance.enemies.get(kind) else {
-        return;
-    };
+/// Picks a squad that may already come, by weight.
+fn pick_squad(balance: &Balance, minutes: f32, rng: &mut Rng) -> Option<Squad> {
+    let mut lots = Vec::new();
+    for (index, squad) in balance.director.squads.iter().enumerate() {
+        if squad.from_minute <= minutes {
+            lots.extend((0..squad.weight).map(|_| index));
+        }
+    }
+    let index = rng.pick(&lots)?;
+    balance.director.squads.get(index).cloned()
+}
+
+/// Sends a whole squad to a place. Returns what it costs.
+fn send(world: &mut World, squad: &Squad, minutes: f32, (center, spread): (Vec2, f32)) -> f32 {
+    let mut cost = 0.0;
+    for member in &squad.members {
+        let mut kinds = world.balance.enemies.iter();
+        let Some(kind) = kinds.position(|enemy| enemy.id == member.enemy) else {
+            continue;
+        };
+        for _ in 0..member.count {
+            cost += add(world, kind, minutes, center, spread).unwrap_or(0.0);
+        }
+    }
+    cost
+}
+
+/// Adds one enemy and returns what it costs.
+fn add(world: &mut World, kind: usize, minutes: f32, center: Vec2, spread: f32) -> Option<f32> {
+    let stats = world.balance.enemies.get(kind)?;
     let shift = Vec2::new(
         world.rng.range(-spread, spread),
         world.rng.range(-spread, spread),
     );
     let position = world.town.keep_free(center + shift, stats.radius);
-    let id = world.next_id;
+    let mut enemy = Enemy::new(world.next_id, kind, stats, position);
     world.next_id = world.next_id.wrapping_add(1);
-    world.enemies.push(Enemy {
-        awake,
-        ..Enemy::new(id, kind, stats, position)
-    });
+    let mut cost = stats.threat;
+    let elites = &world.balance.elites;
+    if let Some(index) = elites::roll(&world.balance, minutes, &mut world.rng)
+        && let Some(elite) = elites.list.get(index)
+    {
+        enemy.promote(index, elite);
+        cost *= elites.threat_percent / 100.0; // not-balance: percent
+    }
+    world.enemies.push(enemy);
+    Some(cost)
 }
 
 /// Puts sleeping guards at every place worth visiting.
@@ -87,20 +118,27 @@ pub(crate) fn place_guards(world: &mut World) {
         .filter(|spot| spot.kind != SpotKind::BusStop)
         .map(|spot| spot.position)
         .collect();
-    let latest = world
-        .balance
-        .director
-        .entries
-        .iter()
-        .map(|entry| entry.from_minute)
-        .fold(0.0, f32::max);
-    let spread = world.balance.director.guard_spread;
-    let guards = world.balance.director.guards;
+    let director = &world.balance.director;
+    let (points, minutes, spread) = (
+        director.guards,
+        director.guard_minute,
+        director.guard_spread,
+    );
+    let first = world.enemies.len();
     for place in places {
-        for _ in (0..u8::MAX).take_while(|count| f32::from(*count) < guards) {
-            // Guards come from the whole range, so the strong ones wait at a place.
-            add(world, latest * 0.5, place, spread, false);
+        let mut spent = 0.0;
+        for _ in (0..TRIES).take_while(|_| points > 0.0) {
+            if spent >= points {
+                break;
+            }
+            let Some(squad) = pick_squad(&world.balance, minutes, &mut world.rng) else {
+                break;
+            };
+            spent += send(world, &squad, minutes, (place, spread));
         }
+    }
+    for guard in world.enemies.iter_mut().skip(first) {
+        guard.awake = false;
     }
 }
 
@@ -136,7 +174,19 @@ fn find_place(world: &mut World) -> Option<Vec2> {
 pub(crate) fn step(world: &mut World, seconds: f32) {
     let minutes = world.minutes();
     let alarm = world.mission.is_alarmed();
-    let rate = rate(&world.balance, minutes, world.players.len(), alarm);
+    let mut share = 1.0;
+    if !alarm {
+        let tide = &world.balance.director.tide;
+        let cycle = tide.calm_seconds + tide.wave_seconds;
+        let was_wave = world.director.clock >= tide.calm_seconds;
+        world.director.clock = (world.director.clock + seconds) % cycle;
+        let (percent, is_wave) = self::tide(&world.balance, world.director.clock);
+        share = percent;
+        if is_wave && !was_wave {
+            world.events.push(Event::WaveCame);
+        }
+    }
+    let rate = rate(&world.balance, minutes, world.players.len(), alarm) * share;
     world.director.delay -= seconds;
     if world.director.delay > 0.0 {
         return;
@@ -144,26 +194,23 @@ pub(crate) fn step(world: &mut World, seconds: f32) {
     world.director.delay += world.balance.director.interval;
     let interval = world.balance.director.interval;
     world.director.due = rate.mul_add(interval, world.director.due);
-    let mut place = None;
-    let mut group = 0;
     for _ in 0..world.balance.director.max_alive {
-        if world.director.due < 1.0 {
+        if world.director.due <= 0.0 {
             break;
         }
-        // Several small groups come from several directions.
-        if group == 0 {
-            place = find_place(world);
-            group = world.balance.director.group_size;
-        }
-        let Some(place) = place else {
-            break;
-        };
-        group -= 1;
-        world.director.due -= 1.0;
         // Guards that still sleep do not count, or they would keep the streets quiet.
         let awake = world.enemies.iter().filter(|enemy| enemy.awake).count();
-        if awake < world.balance.director.max_alive {
-            add(world, minutes, place, 2.0, true);
+        if awake >= world.balance.director.max_alive {
+            world.director.due = 0.0;
+            break;
         }
+        // Every squad comes from another direction.
+        let Some(place) = find_place(world) else {
+            break;
+        };
+        let Some(squad) = pick_squad(&world.balance, minutes, &mut world.rng) else {
+            break;
+        };
+        world.director.due -= send(world, &squad, minutes, (place, SQUAD_SPREAD));
     }
 }

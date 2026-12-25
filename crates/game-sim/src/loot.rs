@@ -145,7 +145,12 @@ pub(crate) fn count_kill(world: &mut World, position: Vec2) {
     if world.rng.percent(world.balance.mission.loot.pills_percent) {
         world.pills.push(position);
     }
-    world.kills_until_drop -= 1.0;
+    count_kills(world, position, 1.0);
+}
+
+/// Some enemies count as several.
+pub(crate) fn count_kills(world: &mut World, position: Vec2, kills: f32) {
+    world.kills_until_drop -= kills;
     if world.kills_until_drop <= 0.0 {
         world.kills_until_drop += kills_per_drop(&world.balance, world.players.len());
         drop_offer(world, position, Goods::Upgrades);

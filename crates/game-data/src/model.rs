@@ -4,6 +4,7 @@ use serde::de::DeserializeOwned;
 use crate::foes::{Director, Droppings, Enemy};
 use crate::gear::{Upgrades, Weapon};
 use crate::mission::{Mission, Objective};
+use crate::packs::Elites;
 use crate::run::RunPlan;
 use crate::town::TownPlan;
 
@@ -14,6 +15,7 @@ pub struct Balance {
     pub pensioner: Pensioner,
     pub weapons: Vec<Weapon>,
     pub enemies: Vec<Enemy>,
+    pub elites: Elites,
     pub upgrades: Upgrades,
     pub director: Director,
     pub droppings: Droppings,
@@ -144,6 +146,7 @@ impl Balance {
             )?,
             weapons: weapons.weapon,
             enemies: enemies.enemy,
+            elites: parse("elites.toml", include_str!("../../../data/elites.toml"))?,
             upgrades: parse("upgrades.toml", include_str!("../../../data/upgrades.toml"))?,
             director: parse("director.toml", include_str!("../../../data/director.toml"))?,
             mission: parse("mission.toml", include_str!("../../../data/mission.toml"))?,
@@ -189,11 +192,12 @@ impl Balance {
             self.enemies.iter().map(|enemy| enemy.id.as_str()),
         )?;
         self.enemies.iter().try_for_each(Enemy::validate)?;
+        self.elites.validate()?;
         self.director.validate(&self.enemies)?;
         self.droppings.validate()?;
         self.upgrades.validate()?;
         self.mission.validate()?;
-        self.town.validate()?;
+        self.town.validate(&self.enemies)?;
         self.run.validate(&self.enemies)?;
         let ids = self.objectives.iter().map(|item| item.id.as_str());
         unique("objectives.toml", ids)?;

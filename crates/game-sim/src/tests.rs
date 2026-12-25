@@ -7,9 +7,9 @@ use crate::{
     director, loot,
 };
 
-type TestResult = Result<(), Box<dyn Error>>;
+pub(crate) type TestResult = Result<(), Box<dyn Error>>;
 
-const UP: Vec2 = Vec2::AHEAD;
+pub(crate) const UP: Vec2 = Vec2::AHEAD;
 const USE: Input = Input {
     movement: Vec2::ZERO,
     aim: Vec2::ZERO,
@@ -23,7 +23,7 @@ fn world(players: usize) -> Result<World, Box<dyn Error>> {
 }
 
 /// A world in which nothing attacks on its own.
-fn quiet(players: usize) -> Result<World, Box<dyn Error>> {
+pub(crate) fn quiet(players: usize) -> Result<World, Box<dyn Error>> {
     let mut balance = Balance::builtin()?;
     balance.director.first_delay = f32::MAX;
     balance.director.guards = 0.0;
@@ -32,7 +32,7 @@ fn quiet(players: usize) -> Result<World, Box<dyn Error>> {
     Ok(World::new(balance, 7, players)?)
 }
 
-fn player(world: &World) -> Result<&Player, Box<dyn Error>> {
+pub(crate) fn player(world: &World) -> Result<&Player, Box<dyn Error>> {
     Ok(world.players.first().ok_or("no player")?)
 }
 
@@ -40,7 +40,7 @@ fn add_enemy(world: &mut World, position: Vec2) {
     add_kind(world, "scooter", position);
 }
 
-fn add_kind(world: &mut World, id: &str, position: Vec2) {
+pub(crate) fn add_kind(world: &mut World, id: &str, position: Vec2) {
     let kinds = world.balance.enemies.iter().enumerate();
     for (kind, stats) in kinds.filter(|(_, stats)| stats.id == id) {
         let enemy = Enemy::new(world.next_id, kind, stats, position);
@@ -76,7 +76,7 @@ fn equip(world: &mut World, id: &str) -> TestResult {
     Ok(())
 }
 
-fn run(world: &mut World, input: Input, ticks: u32) -> Vec<Event> {
+pub(crate) fn run(world: &mut World, input: Input, ticks: u32) -> Vec<Event> {
     let mut events = Vec::new();
     for _ in 0..ticks {
         world.step(&[input]);
@@ -229,11 +229,16 @@ fn walls_stop_bullets() -> TestResult {
     // Too short for the enemy to drive around the shed.
     run(&mut world, aim, 30);
     assert_eq!(world.enemies().len(), 1);
-    assert!(world.enemies().iter().all(|enemy| enemy.health >= 40.0));
+    assert!(
+        world
+            .enemies()
+            .iter()
+            .all(|enemy| enemy.health >= enemy.full_health)
+    );
     Ok(())
 }
 
-fn tile_with(world: &World, id: &str) -> Result<Vec2, Box<dyn Error>> {
+pub(crate) fn tile_with(world: &World, id: &str) -> Result<Vec2, Box<dyn Error>> {
     let mut tiles = world.town.tiles().iter();
     let is = |index: usize| {
         let mut structure = world.balance.town.structures.iter().skip(index);

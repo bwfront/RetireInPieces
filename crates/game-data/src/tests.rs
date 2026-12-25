@@ -39,7 +39,7 @@ fn broken_values_name_the_file() -> Result<(), DataError> {
     assert!(problem(|b| b.pensioner.health = 0.0)?.contains("pensioner.toml: health"));
     assert!(problem(|b| b.pensioner.speed = f32::NAN)?.contains("speed"));
     assert!(problem(|b| b.pensioner.weapon = "stick".into())?.contains("unknown weapon stick"));
-    assert!(problem(|b| b.director.entries.clear())?.contains("director.toml"));
+    assert!(problem(|b| b.director.squads.clear())?.contains("director.toml"));
     assert!(problem(|b| b.town.structures.clear())?.contains("town.toml"));
     assert!(problem(|b| b.town.districts.iter_mut().for_each(|d| d.rows = 5))?.contains("tiles"));
     assert!(problem(|b| b.objectives.clear())?.contains("objectives.toml"));

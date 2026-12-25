@@ -104,7 +104,8 @@ spot = "target"
 
 # `block` is the smallest and largest number of tiles between two streets. `closed_percent` of the
 # street pieces are missing, as long as everything stays connected. `fill` puts weighted structures
-# along the streets; an entry without a structure is a small wood.
+# along the streets; an entry without a structure is a small wood. `locals` are enemies that come more
+# often here.
 [[district]]
 id = "suburb"
 columns = 13
@@ -115,6 +116,7 @@ cars_percent = 14
 gear = 3
 medicine = 1
 recruits = 2
+locals = ["mower", "dog", "salesman"]
 fill = [
     { structure = "house", weight = 12 },
     { structure = "garden_shed", weight = 1 },
@@ -133,6 +135,7 @@ cars_percent = 4
 gear = 3
 medicine = 1
 recruits = 3
+locals = ["leaf_blower", "mower", "dog"]
 fill = [
     { structure = "garden_shed", weight = 10 },
     { structure = "house", weight = 1 },
@@ -150,6 +153,7 @@ cars_percent = 26
 gear = 3
 medicine = 2
 recruits = 2
+locals = ["skater", "boombox", "courier", "drone"]
 fill = [
     { structure = "apartment", weight = 12 },
     { structure = "playground", weight = 3 },
@@ -167,6 +171,7 @@ cars_percent = 6
 gear = 3
 medicine = 1
 recruits = 2
+locals = ["city_pigeon", "receptionist", "scammer"]
 fill = [
     { structure = "gravestones", weight = 9 },
     { structure = "chapel", weight = 2 },

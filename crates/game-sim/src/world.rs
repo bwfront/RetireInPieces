@@ -9,13 +9,16 @@ use crate::layout::Layout;
 use crate::loot::Goods;
 use crate::math::Rng;
 use crate::{
-    Bullet, Dropping, Enemy, Input, Item, Mission, Offer, Player, Routes, Throw, Town, Urn, Vec2,
-    bullets, enemies, gnomes, loot, mission, players, throws,
+    Bag, Bullet, Dropping, Enemy, Input, Item, Mission, Offer, Parcel, Player, Routes, Throw, Town,
+    Urn, Vec2, auras, bullets, elites, enemies, gnomes, loot, mission, parcels, players, throws,
+    twist,
 };
 
 pub const MAX_PLAYERS: usize = 6; // not-balance: the game supports 1 to 6 players
 /// Often enough that nobody notices, rarely enough to be cheap.
 const ROUTE_SECONDS: f32 = 0.25; // not-balance: search effort
+/// How much more often the enemies of a district come.
+const LOCALS: u32 = 3; // not-balance: "typical for here", the number of enemies stays the same
 
 /// Something the presentation wants to show or play. Lives for one tick.
 #[derive(Debug, Clone, PartialEq)]
@@ -40,7 +43,10 @@ pub enum Event {
         position: Vec2,
     },
     EnemyDied {
+        id: u32,
         kind: usize,
+        /// Index into the elites of the balance data.
+        elite: Option<usize>,
         position: Vec2,
         velocity: Vec2,
     },
@@ -87,6 +93,34 @@ pub enum Event {
     BusArrived,
     /// The bus left without anyone.
     BusLeft,
+    /// A shot that armor stopped.
+    ArmorHit {
+        position: Vec2,
+    },
+    /// An enemy starts to take aim.
+    WindUp {
+        kind: usize,
+        position: Vec2,
+    },
+    /// An enemy ran into a wall.
+    Crashed {
+        kind: usize,
+        position: Vec2,
+    },
+    /// You were not at home.
+    ParcelLanded {
+        position: Vec2,
+    },
+    /// It explodes in a moment.
+    ParcelBeeped {
+        position: Vec2,
+    },
+    BagTaken {
+        player: usize,
+        bottles: u32,
+    },
+    /// The quiet moment is over.
+    WaveCame,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -172,6 +206,8 @@ pub struct World {
     pub(crate) bullets: Vec<Bullet>,
     pub(crate) droppings: Vec<Dropping>,
     pub(crate) throws: Vec<Throw>,
+    pub(crate) parcels: Vec<Parcel>,
+    pub(crate) bags: Vec<Bag>,
     pub(crate) pigeon: Pigeon,
     pub(crate) town: Town,
     pub(crate) routes: Routes,
@@ -219,6 +255,9 @@ impl World {
             .ok_or(StartError::Unknown)?;
         let layout = Layout::new(plan, district, (target, objective.sites), &mut rng);
         let town = Town::new(plan, layout, &mut rng);
+        let locals = district.locals.clone();
+        let mut balance = balance;
+        twist::prefer(&mut balance.director, &locals, LOCALS);
         let count = team.members.len();
         let players = team
             .members
@@ -242,6 +281,8 @@ impl World {
             bullets: Vec::new(),
             droppings: Vec::new(),
             throws: Vec::new(),
+            parcels: Vec::new(),
+            bags: Vec::new(),
             pigeon: Pigeon::new(balance.droppings.first_visit),
             routes: Routes::new(&town),
             routes_delay: 0.0,
@@ -318,8 +359,11 @@ impl World {
         self.update_routes(seconds);
         bullets::step(self, seconds);
         gnomes::step(self);
+        parcels::step(self, seconds);
+        auras::step(self, seconds);
         enemies::step(self, seconds);
         throws::step(self, seconds);
+        elites::step(self);
         droppings::step(self, seconds);
         loot::step(self, seconds);
         mission::step(self, seconds);
@@ -371,6 +415,16 @@ impl World {
 
     pub fn throws(&self) -> &[Throw] {
         &self.throws
+    }
+
+    /// Everything that was sent to a place and has not exploded yet.
+    pub fn parcels(&self) -> &[Parcel] {
+        &self.parcels
+    }
+
+    /// Bags of deposit bottles from special enemies.
+    pub fn bags(&self) -> &[Bag] {
+        &self.bags
     }
 
     pub fn offers(&self) -> &[Offer] {

@@ -185,6 +185,8 @@ impl Run {
         let mut balance = self.balance.clone();
         let care = plan.care_levels.get(level).ok_or(StartError::Unknown)?;
         twist::apply(&mut balance, care);
+        let earlier = plan.head_start_per_trip * f32::from(self.trips);
+        twist::hurry(&mut balance, earlier);
         let condition = destination.condition;
         let condition = condition.and_then(|index| plan.conditions.get(index));
         if let Some(condition) = condition {

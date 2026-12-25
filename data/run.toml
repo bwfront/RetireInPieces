@@ -6,6 +6,8 @@ options = 3
 lost_percent = 50
 # Chance that a destination has a condition from the list below.
 condition_percent = 60
+# Later enemies come this many minutes earlier with every trip.
+head_start_per_trip = 0.8
 # Pensioners that join after every trip, on top of those who are left.
 fresh_reserves = 3
 fresh_reserves_per_extra_player = 1
@@ -16,8 +18,9 @@ open_levels = 3
 # What a care level or a condition changes. 50 is half as much again, 100 is twice as much, -100 is
 # half as much, and -200 is a third.
 #   enemies_percent    how many come         health_percent, damage_percent, speed_percent   of enemies
+#   elites_percent     how often one is something special
 #   guards_percent     how many guard        droppings_percent   how often the pigeon visits
-#   head_start_minutes stronger enemies come this much earlier
+#   head_start_minutes later enemies come this much earlier; below 0, later
 #   crowd              this enemy comes far more often
 #   bottles_percent    more deposit bottles for the job
 #   offers             more choices of upgrades for the job, at the start of the next trip
@@ -29,6 +32,8 @@ enemies_percent = -60.0
 health_percent = -25.0
 damage_percent = -60.0
 speed_percent = -15.0
+head_start_minutes = -3.0
+elites_percent = -200.0
 guards_percent = -50.0
 droppings_percent = -50.0
 
@@ -38,6 +43,7 @@ enemies_percent = -25.0
 health_percent = -10.0
 damage_percent = -25.0
 speed_percent = -6.0
+head_start_minutes = -1.5
 guards_percent = -20.0
 droppings_percent = -20.0
 bottles_percent = 15
@@ -52,6 +58,7 @@ enemies_percent = 18.0
 health_percent = 15.0
 damage_percent = 6.0
 guards_percent = 10.0
+elites_percent = 30.0
 head_start_minutes = 1.0
 bottles_percent = 60
 
@@ -63,6 +70,7 @@ damage_percent = 13.0
 speed_percent = 2.0
 guards_percent = 20.0
 droppings_percent = 15.0
+elites_percent = 65.0
 head_start_minutes = 2.0
 bottles_percent = 100
 offers = 1
@@ -75,6 +83,7 @@ damage_percent = 21.0
 speed_percent = 4.0
 guards_percent = 35.0
 droppings_percent = 30.0
+elites_percent = 100.0
 head_start_minutes = 3.0
 bottles_percent = 150
 offers = 1
@@ -87,6 +96,7 @@ damage_percent = 31.0
 speed_percent = 6.0
 guards_percent = 50.0
 droppings_percent = 45.0
+elites_percent = 150.0
 head_start_minutes = 4.0
 bottles_percent = 210
 offers = 1
@@ -99,6 +109,7 @@ damage_percent = 55.0
 speed_percent = 8.0
 guards_percent = 70.0
 droppings_percent = 60.0
+elites_percent = 210.0
 head_start_minutes = 5.0
 bottles_percent = 290
 offers = 2
@@ -111,6 +122,7 @@ damage_percent = 85.0
 speed_percent = 11.0
 guards_percent = 90.0
 droppings_percent = 80.0
+elites_percent = 290.0
 head_start_minutes = 6.0
 bottles_percent = 380
 offers = 2
@@ -123,6 +135,7 @@ damage_percent = 120.0
 speed_percent = 14.0
 guards_percent = 120.0
 droppings_percent = 100.0
+elites_percent = 400.0
 head_start_minutes = 7.0
 bottles_percent = 500
 offers = 3
@@ -153,6 +166,32 @@ bottles_percent = 45
 id = "neighborhood_watch"
 guards_percent = 90.0
 bottles_percent = 40
+
+[[condition]]
+id = "breadcrumbs"
+crowd = "city_pigeon"
+enemies_percent = 20.0
+bottles_percent = 35
+
+[[condition]]
+id = "off_leash"
+crowd = "dog"
+bottles_percent = 45
+
+[[condition]]
+id = "block_party"
+crowd = "boombox"
+bottles_percent = 45
+
+[[condition]]
+id = "cyber_week"
+crowd = "courier"
+bottles_percent = 45
+
+[[condition]]
+id = "private_patients"
+elites_percent = 500.0
+bottles_percent = 50
 
 [[condition]]
 id = "full_moon"

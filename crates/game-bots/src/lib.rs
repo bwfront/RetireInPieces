@@ -36,10 +36,7 @@ impl Bot {
 
     fn decide(&self, world: &World, index: usize, player: &Player) -> Input {
         let here = player.position;
-        let danger = world
-            .droppings()
-            .iter()
-            .find(|dropping| dropping.position.distance(here) < dropping.radius + 1.0);
+        let danger = danger(world, here);
         let enemy = world
             .enemies()
             .iter()
@@ -58,9 +55,7 @@ impl Bot {
                 .unwrap_or_default()
         };
         let movement = match (danger, enemy) {
-            (Some(dropping), _) => (here - dropping.position)
-                .direction()
-                .unwrap_or(Vec2::new(1.0, 0.0)),
+            (Some(place), _) => (here - place).direction().unwrap_or(Vec2::new(1.0, 0.0)),
             // Circle around whatever comes too close.
             (None, Some(offset)) if distance < 6.0 => {
                 Vec2::new(offset.y, -offset.x) * -0.4 - offset + onward
@@ -86,6 +81,29 @@ impl Bot {
                 || (can_take && !player.interacting),
         }
     }
+}
+
+/// The middle of a place that gets hit in a moment, if the bot stands on it. Bots only know what
+/// is marked on the ground for everyone.
+fn danger(world: &World, here: Vec2) -> Option<Vec2> {
+    let inside = |place: &Vec2, radius: f32| place.distance(here) < radius + 1.0;
+    let droppings = world.droppings().iter();
+    let warnings = world.warnings();
+    droppings
+        .map(|dropping| (dropping.position, dropping.radius))
+        .chain(
+            warnings
+                .iter()
+                .map(|warning| (warning.closest(here), warning.radius)),
+        )
+        .chain(
+            world
+                .parcels()
+                .iter()
+                .map(|parcel| (parcel.position, parcel.radius * 0.5)),
+        )
+        .find(|(place, radius)| inside(place, *radius))
+        .map(|(place, _)| place)
 }
 
 /// The next thing worth walking to.

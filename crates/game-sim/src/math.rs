@@ -51,6 +51,18 @@ impl Vec2 {
         )
     }
 
+    /// Turns towards a direction by at most this angle. Both have length 1.
+    pub(crate) fn turned(self, to: Self, most: f32) -> Self {
+        let cross = self.x.mul_add(to.y, -(self.y * to.x));
+        let angle = cross.atan2(self.dot(to));
+        if angle.abs() <= most {
+            to
+        } else {
+            let turned = self.rotated(most.copysign(angle));
+            turned.direction().unwrap_or(to)
+        }
+    }
+
     /// Moves towards `target` by at most `step`.
     pub(crate) fn approach(self, target: Self, step: f32) -> Self {
         self + (target - self).limited(step)

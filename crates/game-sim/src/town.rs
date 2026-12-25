@@ -285,6 +285,11 @@ impl Town {
         for solid in self.solids_at(point) {
             point = solid.push_out(point, radius);
         }
+        self.keep_inside(point, radius)
+    }
+
+    /// Moves a circle back onto the map, whatever stands there.
+    pub(crate) fn keep_inside(&self, point: Vec2, radius: f32) -> Vec2 {
         let reach = self.reach();
         let (side, end) = (reach.x - radius, reach.y - radius);
         Vec2::new(point.x.clamp(-side, side), point.y.clamp(-end, end))
