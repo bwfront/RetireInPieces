@@ -69,6 +69,7 @@ pub struct Loot {
     pub heal: f32,
     pub recruits: u32,
     pub weapon_percent: u8,
+    pub gadget_percent: u8,
     pub pills_percent: f32,
     pub pills_heal: f32,
 }

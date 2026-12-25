@@ -159,7 +159,7 @@ pub(crate) fn step(world: &mut World, seconds: f32) {
             });
             if let Some(bullet) = shot {
                 bullet.range_left = 0.0;
-                parcel.hit_by = Some(bullet.owner);
+                parcel.hit_by = Some(bullet.punch.force.owner);
                 due.push(parcel.clone());
                 return false;
             }

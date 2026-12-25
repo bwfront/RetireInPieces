@@ -11,6 +11,7 @@ const STILL: Input = Input {
     fire: false,
     dash: false,
     interact: false,
+    gadget: false,
 };
 const FIRE: Input = Input {
     movement: Vec2::ZERO,
@@ -18,6 +19,7 @@ const FIRE: Input = Input {
     fire: true,
     dash: false,
     interact: false,
+    gadget: false,
 };
 const RIGHT: Input = Input {
     movement: Vec2::new(1.0, 0.0),
@@ -25,6 +27,7 @@ const RIGHT: Input = Input {
     fire: false,
     dash: false,
     interact: false,
+    gadget: false,
 };
 
 fn enemy(world: &World) -> Result<&Enemy, Box<dyn Error>> {
@@ -137,7 +140,7 @@ fn delivered() -> Result<World, Box<dyn Error>> {
     let mut world = duel("courier", 10.0)?;
     for _ in 0..200 {
         world.step(&[STILL]);
-        if world.parcels().first().is_some() {
+        if !world.parcels().is_empty() {
             break;
         }
     }
@@ -240,7 +243,7 @@ fn elites_are_tougher_and_leave_a_bag() -> TestResult {
         player.position = place;
     }
     world.step(&[STILL]);
-    assert!(world.bags().is_empty());
+    assert_eq!(world.bags(), []);
     assert_eq!(world.score().bottles, world.balance.elites.bottles);
     Ok(())
 }
@@ -362,5 +365,120 @@ fn every_upgrade_of_a_trip_costs_more_than_the_last() -> TestResult {
         }
     }
     assert!(prices.is_sorted_by(|a, b| a < b), "{prices:?}");
+    Ok(())
+}
+
+/// The only pensioner throws this gadget to the front, and it lands.
+fn throw(world: &mut World, id: &str) -> TestResult {
+    let gadget = world.balance.gadgets.iter().position(|item| item.id == id);
+    let player = world.players.first_mut().ok_or("no player")?;
+    player.arms.pocket(gadget.ok_or("no such gadget")?);
+    let input = Input {
+        fire: false,
+        gadget: true,
+        ..FIRE
+    };
+    run(world, input, 1);
+    Ok(())
+}
+
+#[test]
+fn folding_chairs_stop_a_charge() -> TestResult {
+    let mut world = duel("dog", 6.0)?;
+    let start = player(&world)?.position;
+    throw(&mut world, "folding_chairs")?;
+    let ticks = run(&mut world, STILL, 90);
+    let hurt = Event::PlayerHurt { player: 0 };
+    assert!(ticks.iter().any(|e| matches!(e, Event::Crashed { .. })));
+    assert!(!ticks.contains(&hurt), "it never gets past the chairs");
+    assert!(enemy(&world)?.position.distance(start) > 2.0);
+    Ok(())
+}
+
+#[test]
+fn pigeons_fly_over_folding_chairs_and_puddles() -> TestResult {
+    let hurt = Event::PlayerHurt { player: 0 };
+    let mut world = duel("city_pigeon", 8.0)?;
+    throw(&mut world, "folding_chairs")?;
+    assert!(run(&mut world, STILL, 180).contains(&hurt));
+
+    for (kind, is_hurt) in [("scooter", true), ("city_pigeon", false)] {
+        let mut world = duel(kind, 12.0)?;
+        let place = enemy(&world)?.position;
+        let force = crate::targets::Force {
+            owner: 0,
+            damage: 5.0,
+            knockback: 0.0,
+            glue: 1.0,
+            burn: 0.0,
+            stun: 0.0,
+            mean: 1.0,
+        };
+        crate::Puddle::new(place, 4.0, force)
+            .lasting(1.0)
+            .pour(&mut world);
+        run(&mut world, STILL, 5);
+        let enemy = enemy(&world)?;
+        assert_eq!(enemy.health < enemy.full_health, is_hurt, "{kind}");
+    }
+    Ok(())
+}
+
+#[test]
+fn a_stun_ends_an_attack_and_pills_are_more_interesting() -> TestResult {
+    let mut world = duel("dog", 6.0)?;
+    let events = run(&mut world, STILL, 20);
+    assert!(events.iter().any(|e| matches!(e, Event::WindUp { .. })));
+    for enemy in &mut world.enemies {
+        enemy.stun(1.0);
+    }
+    assert_eq!(world.warnings().len(), 0);
+    let hurt = Event::PlayerHurt { player: 0 };
+    assert!(!run(&mut world, STILL, 50).contains(&hurt));
+
+    let mut world = duel("dog", 6.0)?;
+    throw(&mut world, "pill_dispenser")?;
+    let events = run(&mut world, STILL, 200);
+    assert!(!events.contains(&hurt), "it eats");
+    Ok(())
+}
+
+#[test]
+fn armor_stops_a_stick_and_large_elites_are_easier_to_hit() -> TestResult {
+    let mut world = duel("mower", 2.5)?;
+    let stick = world
+        .balance
+        .weapons
+        .iter()
+        .position(|weapon| weapon.id == "walking_stick")
+        .ok_or("no stick")?;
+    let World {
+        players, balance, ..
+    } = &mut world;
+    let player = players.first_mut().ok_or("no player")?;
+    player.arm(balance, stick);
+    for enemy in &mut world.enemies {
+        enemy.facing = UP * -1.0;
+    }
+    let events = run(&mut world, FIRE, 60);
+    assert!(events.iter().any(|e| matches!(e, Event::ArmorHit { .. })));
+
+    let mut world = duel("scooter", 5.0)?;
+    let reach = |world: &mut World| {
+        let place = world.enemies.first().map_or(Vec2::ZERO, |e| e.position);
+        let targets = crate::targets::Targets {
+            balance: &world.balance,
+            enemies: &mut world.enemies,
+        };
+        let beside = place
+            + Vec2::new(
+                targets.balance.enemies.first().map_or(0.0, |e| e.radius),
+                0.0,
+            );
+        targets.within(beside, 0.1).len() + targets.within(beside + Vec2::new(0.2, 0.0), 0.1).len()
+    };
+    let before = reach(&mut world);
+    promote(&mut world, "heirs")?;
+    assert!(reach(&mut world) > before);
     Ok(())
 }

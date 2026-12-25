@@ -28,6 +28,8 @@ heal = 60.0
 recruits = 2
 # Chance that gear places hold a weapon among the upgrades.
 weapon_percent = 60
+# Chance that it is a gadget instead.
+gadget_percent = 35
 # Enemies sometimes drop somebody else's medicine. Times `threat`.
 pills_percent = 2.5
 pills_heal = 20.0

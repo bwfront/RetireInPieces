@@ -1,15 +1,14 @@
 //! Shows the simulation: pensioners, enemies, bullets, and what falls from the sky.
 
-use std::collections::BTreeMap;
-
 use game_sim::{Event, Vec2, World};
 use godot::classes::base_material_3d::{ShadingMode, Transparency};
 use godot::classes::{CylinderMesh, Mesh, SphereMesh, StandardMaterial3D};
 use godot::prelude::*;
 
+use crate::arsenal::Arsenal;
 use crate::batch::{Batch, mesh};
 use crate::effects::{Effects, Piece};
-use crate::figure::{BARREL_HEIGHT, Figure};
+use crate::figure::Figure;
 use crate::horde::Horde;
 use crate::map::Map;
 use crate::space::{ground, random, upright, yaw};
@@ -19,9 +18,6 @@ use crate::things::Things;
 const SKY: f32 = 45.0;
 const PHONE_SIZE: f32 = 2.4;
 const GNOME_SIZE: f32 = 2.6;
-const PROJECTILE_SIZE: f32 = 1.15;
-/// Bowling balls roll.
-const ROLLING_HEIGHT: f32 = 0.42;
 const FLAMES_PER_SECOND: f32 = 7.0;
 /// The pigeon's shadow crosses the town in this many seconds.
 const FLIGHT_SECONDS: f32 = 5.0;
@@ -32,8 +28,7 @@ pub(crate) struct Stage {
     map: Map,
     things: Things,
     horde: Horde,
-    /// One per kind of projectile.
-    projectiles: BTreeMap<String, Batch>,
+    arsenal: Arsenal,
     gnomes: Batch,
     /// What is left of a site after the explosion.
     ruin: Option<String>,
@@ -87,21 +82,17 @@ impl Stage {
             .players()
             .iter()
             .enumerate()
-            .map(|(index, player)| Figure::new(&mut root, index, player.position))
+            .map(|(index, player)| {
+                let person = world.balance().characters.get(player.character)?;
+                Figure::new(&mut root, (index, person.id.as_str()), player.position)
+            })
             .collect::<Option<Vec<_>>>()?;
-        let mut projectiles = BTreeMap::new();
-        for weapon in &world.balance().weapons {
-            if !projectiles.contains_key(&weapon.projectile) {
-                let batch = Batch::new(&mut root, &mesh(&weapon.projectile)?, 900, false);
-                projectiles.insert(weapon.projectile.clone(), batch);
-            }
-        }
         Some(Self {
             figures,
             map,
             things: Things::new(&mut root)?,
             horde: Horde::new(&mut root, world)?,
-            projectiles,
+            arsenal: Arsenal::new(&mut root, world)?,
             gnomes: Batch::new(&mut root, &mesh("gnome")?, 60, true),
             ruin: world.mission().objective.ruin.clone(),
             site_blast: world.mission().objective.blast_radius,
@@ -122,15 +113,24 @@ impl Stage {
         }
         self.horde.advance(world, &mut self.effects);
         for event in world.events() {
-            self.react(event);
+            for (index, figure) in self.figures.iter_mut().enumerate() {
+                figure.notice(index, event);
+            }
+            self.react(world, event);
+            let muzzle = match event {
+                Event::Shot { player } => self.figures.get(*player).and_then(Figure::muzzle),
+                _ => None,
+            };
+            self.arsenal.react(world, event, muzzle, &mut self.effects);
         }
     }
 
-    fn react(&mut self, event: &Event) {
+    fn react(&mut self, world: &World, event: &Event) {
         match event {
             Event::Shot { player } => {
-                if let Some(figure) = self.figures.get_mut(*player) {
-                    figure.fire();
+                let shooter = world.players().get(*player);
+                if let Some((figure, shooter)) = self.figures.get_mut(*player).zip(shooter) {
+                    figure.fire(shooter);
                 }
             }
             Event::Dashed { player } => {
@@ -143,7 +143,7 @@ impl Stage {
                 let piece = Piece::new(ground(*position, 0.9), 0.09, (0.5, 1.1));
                 self.effects.sparks.add(piece);
             }
-            Event::Blast { position, radius } => self.blast(*position, *radius, 0.45),
+            Event::Blast { position, radius } => self.effects.blast(*position, *radius, 0.45),
             Event::SiteExploded { position } => {
                 if let Some(ruin) = &self.ruin {
                     self.map.blow_up(*position, ruin);
@@ -152,7 +152,8 @@ impl Stage {
                 for _ in 0..12 {
                     let shift = Vec2::new(random(-0.7, 0.7), random(-0.35, 0.85)) * reach;
                     let size = random(0.4, 1.0) * reach;
-                    self.blast(*position + shift, size, random(0.5, 1.8));
+                    self.effects
+                        .blast(*position + shift, size, random(0.5, 1.8));
                 }
                 self.effects.dust(ground(*position, 2.0), 30, reach * 0.17);
             }
@@ -197,23 +198,33 @@ impl Stage {
             | Event::PillsTaken { .. }
             | Event::QueueOver { .. }
             | Event::JobDone
+            | Event::Struck { .. }
+            | Event::Splash { .. }
+            | Event::Zapped { .. }
+            | Event::Stuck { .. }
+            | Event::Caught { .. }
+            | Event::Batted { .. }
+            | Event::GadgetUsed { .. }
+            | Event::GadgetBurst { .. }
+            | Event::FireSpread { .. }
+            | Event::Frenzy { .. }
+            | Event::Refused { .. }
             | Event::BusArrived
-            | Event::BusLeft => {}
+            | Event::BusLeft
+            | Event::LastStand { .. } => {}
         }
-    }
-
-    fn blast(&mut self, position: Vec2, radius: f32, life: f32) {
-        let size = radius / 2.4;
-        let piece = Piece::new(ground(position, 0.0), life, (size * 0.3, size));
-        self.effects.blasts.add(piece);
-        self.effects.dust(ground(position, 1.0), 5, 0.6);
     }
 
     /// Draws one frame for the local player. `share` is how much of the next step has passed.
     pub(crate) fn draw(&mut self, world: &World, local: usize, share: f32, seconds: f32) {
         self.age += seconds;
-        for (figure, player) in self.figures.iter_mut().zip(world.players()) {
+        for (index, (figure, player)) in self.figures.iter_mut().zip(world.players()).enumerate() {
+            figure.expect(world.landing_place(index));
+            figure.climb(self.things.roof(index));
             figure.update(player, share, seconds);
+            for (place, count, size) in figure.take_dust() {
+                self.effects.dust(place, count, size);
+            }
         }
         if let Some(player) = world.players().get(local) {
             self.map.update(player.position, seconds);
@@ -221,21 +232,7 @@ impl Stage {
         self.things.draw(world, local, seconds);
         self.horde.draw(world, share, seconds, &mut self.effects);
         let behind = (1.0 - share) * world.seconds_per_tick();
-        for (projectile, batch) in &mut self.projectiles {
-            let shown = world.bullets().iter().filter(|bullet| {
-                let weapon = world.balance().weapons.get(bullet.weapon);
-                weapon.is_some_and(|weapon| weapon.projectile == *projectile)
-            });
-            batch.show(shown.map(|bullet| {
-                let place = bullet.position - bullet.velocity * behind;
-                let height = if projectile == "bowling_ball" {
-                    ROLLING_HEIGHT
-                } else {
-                    BARREL_HEIGHT
-                };
-                upright(ground(place, height), yaw(bullet.velocity), PROJECTILE_SIZE)
-            }));
-        }
+        self.arsenal.draw(world, behind, seconds);
         let gnomes = (0..world.players().len()).flat_map(|index| {
             let places = game_sim::gnome_places(world, index).into_iter();
             places.map(move |place| (index, place))

@@ -4,7 +4,7 @@ use game_data::Balance;
 
 use crate::math::Rng;
 use crate::world::{StartError, Team, Trip, World};
-use crate::{Input, Outcome, twist};
+use crate::{Input, Item, Outcome, Past, Setup, Tally, loot, twist};
 
 /// A trip the team can choose. Everything is an index into the balance data.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -33,6 +33,8 @@ pub enum Ending {
     WentHome,
     /// Nobody is left.
     Lost,
+    /// The team gave up in the middle of a trip, without waiting for the bus.
+    Deserted,
 }
 
 /// The trip the team is on.
@@ -51,13 +53,14 @@ pub struct Run {
     open_levels: usize,
     rng: Rng,
     trips: u8,
-    team: Team,
+    pub(crate) team: Team,
     destinations: Vec<Destination>,
     votes: Vec<Option<Vote>>,
     trip: Option<Underway>,
     /// Choices of upgrades and weapons from the last trip.
     earned: (u32, u32),
-    ending: Option<Ending>,
+    pub(crate) log: Vec<Past>,
+    pub(crate) ending: Option<Ending>,
 }
 
 /// Takes a random number out of the list.
@@ -73,44 +76,72 @@ const fn plus_percent(amount: u32, percent: u32) -> u32 {
 }
 
 impl Run {
-    /// Starts a run. `unlocked` holds the IDs of weapons and upgrades someone in the team has paid
-    /// for, and `open_levels` how many care levels someone in the team has opened.
+    /// Starts a run. `unlocked` holds the IDs of weapons, gadgets, and upgrades someone in the team has paid
+    /// for (nobody has to pay for what they start with), and `open_levels` how many care levels someone
+    /// in the team has opened.
     ///
     /// # Errors
     /// When the balance data is invalid or the number of players is not supported.
     pub fn new(
         mut balance: Balance,
         seed: u64,
-        player_count: usize,
+        setups: &[Setup],
         open_levels: usize,
         unlocked: &[String],
     ) -> Result<Self, StartError> {
         balance.validate()?;
         let is_open = |price: u32, id: &String| price == 0 || unlocked.contains(id);
-        let start = balance.pensioner.weapon.clone();
+        let starts = setups.iter().map(|setup| setup.start_weapon(&balance));
+        let starts: Vec<String> = starts.map(str::to_owned).collect();
         balance
             .weapons
-            .retain(|weapon| weapon.id == start || is_open(weapon.price, &weapon.id));
+            .retain(|weapon| starts.contains(&weapon.id) || is_open(weapon.price, &weapon.id));
         balance
             .upgrades
             .list
             .retain(|upgrade| is_open(upgrade.price, &upgrade.id));
+        let pockets = setups.iter().map(|setup| setup.start_gadget(&balance));
+        let pockets: Vec<String> = pockets.map(str::to_owned).collect();
+        balance
+            .gadgets
+            .retain(|gadget| pockets.contains(&gadget.id) || is_open(gadget.price, &gadget.id));
         let plan = &balance.run;
         let open_levels = open_levels.clamp(plan.open_levels, plan.care_levels.len());
         let mut run = Self {
-            team: Team::new(&balance, player_count)?,
+            team: Team::new(&balance, setups)?,
             open_levels,
             rng: Rng::new(seed),
             trips: 0,
             destinations: Vec::new(),
-            votes: vec![None; player_count],
+            votes: vec![None; setups.len()],
             trip: None,
             earned: (0, 0),
+            log: Vec::new(),
             ending: None,
             balance,
         };
+        run.pack();
         run.look_around(None);
         Ok(run)
+    }
+
+    /// Hands out what the care plan promises for the start.
+    fn pack(&mut self) {
+        for member in &mut self.team.members {
+            let habit = member.habit(&self.balance);
+            let count = usize::from(habit.start_upgrades);
+            if count > 0 {
+                let items = loot::pick_upgrades(&self.balance, &mut self.rng, count);
+                member.upgrades = items
+                    .into_iter()
+                    .filter_map(|item| match item {
+                        Item::Upgrade(upgrade) => Some(upgrade),
+                        _ => None,
+                    })
+                    .collect();
+            }
+            self.earned.1 = self.earned.1.max(habit.start_weapon_offers.into());
+        }
     }
 
     /// Finds new destinations. The same job does not come twice in a row.
@@ -248,12 +279,25 @@ impl Run {
         else {
             return;
         };
+        let before = self.team.score.bottles;
         self.team = world.team();
+        self.log.extend(world.mission().outcome.map(|outcome| {
+            Past {
+                destination,
+                level,
+                outcome,
+                seconds: world.elapsed(),
+                bottles: self.team.score.bottles.saturating_sub(before),
+                tallies: world
+                    .players()
+                    .iter()
+                    .map(|player| player.tally.clone())
+                    .collect(),
+            }
+        }));
         let plan = &self.balance.run;
-        let score = &mut self.team.score;
         if world.mission().outcome == Some(Outcome::Lost) {
-            score.bottles -= score.bottles * plan.lost_percent / 100; // not-balance: percent
-            self.ending = Some(Ending::Lost);
+            self.lose(Ending::Lost);
             return;
         }
         self.trips += 1;
@@ -281,6 +325,26 @@ impl Run {
             return;
         }
         self.look_around(Some(destination));
+    }
+
+    /// Gives up. In the middle of a trip, that costs as many bottles as dying out: whoever wants to
+    /// keep all of them has to take the bus. Between trips, the team simply goes home.
+    pub fn abandon(&mut self) {
+        // What is decided already stays decided.
+        self.leave();
+        if let Some(trip) = self.trip.take() {
+            self.team = trip.world.team();
+            self.lose(Ending::Deserted);
+        } else if self.ending.is_none() {
+            self.ending = Some(Ending::WentHome);
+        }
+    }
+
+    /// Ends the run and takes away a part of the bottles.
+    const fn lose(&mut self, ending: Ending) {
+        let score = &mut self.team.score;
+        score.bottles -= score.bottles * self.balance.run.lost_percent / 100; // not-balance: percent
+        self.ending = Some(ending);
     }
 
     /// The trip the team is on.
@@ -315,6 +379,20 @@ impl Run {
     /// The team as it was before the current trip.
     pub const fn team(&self) -> &Team {
         &self.team
+    }
+
+    /// What happened on every trip so far, also on the last one of a lost run.
+    pub fn log(&self) -> &[Past] {
+        &self.log
+    }
+
+    /// Everything a player did on the trips so far.
+    pub fn tally(&self, player: usize) -> Tally {
+        let mut all = Tally::default();
+        for tally in self.log.iter().filter_map(|trip| trip.tallies.get(player)) {
+            all.add(tally);
+        }
+        all
     }
 
     /// Trips the team has behind it.

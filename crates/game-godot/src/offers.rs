@@ -8,19 +8,28 @@ use godot::global::{HorizontalAlignment, VerticalAlignment};
 use godot::prelude::*;
 
 use crate::texts::fill;
-use crate::things::{item_key, offer_near, open_offers};
+use crate::things::{item_effect, item_key, offer_near, open_offers};
+use crate::wares::{Class, class};
 
 /// Crates in this distance are explained.
 const NEAR: f32 = 6.0;
-const PANELS: usize = 3;
-const SIZE: Vector2 = Vector2::new(400.0, 158.0);
+/// Six fit in one offer: four things to choose from, bottles, and a swap.
+const PANELS: usize = 6;
+const SIZE: Vector2 = Vector2::new(400.0, 208.0);
+/// What the care plan adds needs less explanation.
+const EXTRA_HEIGHT: f32 = 132.0;
+const MARGIN: f32 = 16.0;
 const GAP: f32 = 22.0;
+/// Two rows are smaller, so that the pensioner stays visible above them.
+const SMALL: f32 = 0.85;
 /// From the bottom of the screen to the bottom of the panels.
 const BOTTOM: f32 = 204.0;
 
 struct Board {
     panel: Gd<Panel>,
     frame: Gd<StyleBoxFlat>,
+    /// How rare it is, or what kind of thing.
+    class: Gd<Label>,
     name: Gd<Label>,
     effect: Gd<Label>,
     shown: Option<(Item, usize)>,
@@ -30,9 +39,18 @@ pub(crate) struct Offers {
     boards: Vec<Board>,
 }
 
+/// Bottles and a swap have a row of their own.
+const fn is_extra(item: Item) -> bool {
+    matches!(item, Item::Bottles(_) | Item::Reroll)
+}
+
+const fn height(item: Item) -> f32 {
+    if is_extra(item) { EXTRA_HEIGHT } else { SIZE.y }
+}
+
 fn label(size: i32, top: f32, height: f32) -> Gd<Label> {
     let mut label = Label::new_alloc();
-    label.set_position(Vector2::new(16.0, top));
+    label.set_position(Vector2::new(MARGIN, top));
     label.set_size(Vector2::new(SIZE.x - 32.0, height));
     label.set_horizontal_alignment(HorizontalAlignment::CENTER);
     label.set_vertical_alignment(VerticalAlignment::CENTER);
@@ -58,14 +76,17 @@ impl Board {
         ] {
             panel.set_anchor(side, anchor);
         }
-        let name = label(27, 8.0, 50.0);
-        let effect = label(22, 58.0, SIZE.y - 66.0);
+        let class = label(17, 8.0, 24.0);
+        let name = label(27, 32.0, 50.0);
+        let effect = label(22, 82.0, SIZE.y - 90.0);
+        panel.add_child(&class);
         panel.add_child(&name);
         panel.add_child(&effect);
         layer.add_child(&panel);
         Self {
             panel,
             frame,
+            class,
             name,
             effect,
             shown: None,
@@ -80,6 +101,8 @@ impl Board {
         let state = match item {
             Item::Upgrade(index) => player.upgrades.iter().filter(|own| **own == index).count(),
             Item::Weapon(_) => player.weapon,
+            Item::Gadget(_) => player.arms.gadget,
+            Item::Bottles(_) | Item::Reroll => 0,
         };
         if self.shown == Some((item, state)) {
             return;
@@ -91,15 +114,33 @@ impl Board {
         let name = self.name.tr(&key);
         self.name.set_text(&name);
         self.name.set_modulate(color);
+        self.frame.set_border_color(color);
+        let class = class(world.balance(), item).and_then(Class::key);
+        let class = class.map_or_else(GString::new, |key| self.class.tr(&key));
+        self.class.set_text(&class);
+        self.class.set_modulate(color);
+        let shift = if class.is_empty() { 24.0 } else { 0.0 };
+        self.name.set_position(Vector2::new(MARGIN, 32.0 - shift));
+        self.effect.set_position(Vector2::new(MARGIN, 82.0 - shift));
+        self.effect.set_size(Vector2::new(
+            2.0f32.mul_add(-MARGIN, SIZE.x),
+            shift - 90.0 + height(item),
+        ));
         let effect = self.effect.tr(&format!("{key}.effect"));
+        let effect = item_effect(world.balance(), &effect, item);
         let note = match item {
             Item::Upgrade(_) if state > 0 => {
                 let text = self.effect.tr("offer.owned");
                 Some(fill(&text, "n", &state.to_string()))
             }
-            Item::Upgrade(_) => None,
-            Item::Weapon(_) => {
-                let held = item_key(world.balance(), Item::Weapon(player.weapon));
+            Item::Upgrade(_) | Item::Bottles(_) | Item::Reroll => None,
+            Item::Weapon(_) | Item::Gadget(_) => {
+                let held = if matches!(item, Item::Weapon(_)) {
+                    Item::Weapon(player.weapon)
+                } else {
+                    Item::Gadget(player.arms.gadget)
+                };
+                let held = item_key(world.balance(), held);
                 let held = held.map(|(key, _)| self.effect.tr(&key).to_string());
                 let text = self.effect.tr("offer.replaces");
                 held.map(|held| fill(&text, "weapon", &held))
@@ -136,10 +177,22 @@ impl Offers {
                 .min_by(|(_, a), (_, b)| a.total_cmp(b))
         });
         let mut choices: Vec<_> = offer.iter().flat_map(|(offer, _)| &offer.choices).collect();
-        // From left to right, as on the screen.
-        choices.sort_by(|a, b| a.position.x.total_cmp(&b.position.x));
-        let count = u8::try_from(choices.len()).map_or(0.0, f32::from);
-        let mut left = count.mul_add(SIZE.x + GAP, -GAP) * -0.5;
+        // From left to right, as on the screen. What the care plan adds has a row of its own below.
+        choices.sort_by(|a, b| {
+            let rows = is_extra(a.item).cmp(&is_extra(b.item));
+            rows.then(a.position.x.total_cmp(&b.position.x))
+        });
+        let extras = choices
+            .iter()
+            .filter(|choice| is_extra(choice.item))
+            .count();
+        let fit = if extras > 0 { SMALL } else { 1.0 };
+        let size = SIZE * fit;
+        let middle = |count: usize| {
+            let count = u8::try_from(count).map_or(0.0, f32::from);
+            count.mul_add(size.x + GAP, -GAP) * -0.5
+        };
+        let (mut first, mut second) = (middle(choices.len() - extras), middle(extras));
         let close = offer_near(world, local);
         let mut choices = choices.into_iter();
         for board in &mut self.boards {
@@ -150,22 +203,32 @@ impl Offers {
             };
             board.explain(world, local, choice.item);
             let chosen = close == Some(choice);
-            board.frame.set_border_width_all(if chosen { 6 } else { 0 });
+            board.frame.set_border_width_all(if chosen { 7 } else { 2 });
             board.panel.set_modulate(if chosen || close.is_none() {
                 Color::WHITE
             } else {
                 Color::from_rgba(1.0, 1.0, 1.0, 0.62)
             });
+            let extra = is_extra(choice.item);
+            let raised = if extras > 0 && !extra {
+                EXTRA_HEIGHT.mul_add(fit, GAP)
+            } else {
+                0.0
+            };
+            let left = if extra { &mut second } else { &mut first };
+            let height = height(choice.item);
+            let top = height.mul_add(-fit, -BOTTOM - raised);
+            board.panel.set_scale(Vector2::splat(fit));
             // The right and lower sides first: a panel cannot be smaller than nothing.
             for (side, offset) in [
-                (Side::RIGHT, left + SIZE.x),
-                (Side::LEFT, left),
-                (Side::BOTTOM, -BOTTOM),
-                (Side::TOP, -BOTTOM - SIZE.y),
+                (Side::RIGHT, *left + SIZE.x),
+                (Side::LEFT, *left),
+                (Side::BOTTOM, top + height),
+                (Side::TOP, top),
             ] {
                 board.panel.set_offset(side, offset);
             }
-            left += SIZE.x + GAP;
+            *left += size.x + GAP;
         }
     }
 }

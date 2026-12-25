@@ -64,3 +64,74 @@ fn broken_values_name_the_file() -> Result<(), DataError> {
     assert!(problem(|b| b.enemies.iter_mut().for_each(|e| e.blast_percent = 101))?.contains("100"));
     Ok(())
 }
+
+#[test]
+fn broken_progression_names_the_file() -> Result<(), DataError> {
+    let career = |change: &dyn Fn(&mut Balance)| -> Result<String, DataError> {
+        let mut balance = Balance::builtin()?;
+        change(&mut balance);
+        let error = balance.validate_career().err();
+        Ok(error.map_or_else(String::new, |error| error.to_string()))
+    };
+    let order = |change: &dyn Fn(&mut crate::Assignment)| {
+        career(&|b| b.assignments.list.iter_mut().take(1).for_each(change))
+    };
+    assert_eq!(career(&|_| {})?, "");
+    assert!(order(&|a| a.enemy = Some("bus".into()))?.contains("only kills"));
+    assert!(order(&|a| a.trip.objective = Some("bank".into()))?.contains("bank does not exist"));
+    assert!(order(&|a| a.trip.from_level = 99)?.contains("care level"));
+    assert!(order(&|a| a.steps.clear())?.contains("goal"));
+    assert!(
+        order(&|a| a
+            .steps
+            .iter_mut()
+            .for_each(|s| s.unlock = Some("minigun".into())))?
+        .contains("nothing to unlock is called minigun")
+    );
+    assert!(career(&|b| b.career.ranks.reverse())?.contains("ranks.toml"));
+    assert!(career(&|b| b.perks.most_slots = 9)?.contains("most_slots"));
+    assert!(career(&|b| b.assignments.list.clear())?.contains("nothing unlocks nurse"));
+    assert!(
+        career(&|b| b
+            .characters
+            .iter_mut()
+            .for_each(|c| c.id = "bowling".into()))?
+        .contains("defined twice")
+    );
+
+    assert!(problem(|b| b.characters.clear())?.contains("the first character"));
+    assert!(
+        problem(|b| b
+            .characters
+            .iter_mut()
+            .for_each(|c| c.weapon = Some("stick".into())))?
+        .contains("unknown weapon stick")
+    );
+    assert!(problem(|b| b.perks.slots = 0)?.contains("slots"));
+    assert!(problem(|b| b.perks.list.iter_mut().for_each(|p| p.levels.clear()))?.contains("level"));
+    let mut negative = Balance::builtin()?;
+    for upgrade in &mut negative.upgrades.list {
+        upgrade.habit.bus_percent = -5.0;
+    }
+    assert!(negative.validate().is_err());
+    Ok(())
+}
+
+#[test]
+fn numbers_for_texts_say_how_much_less() {
+    let effect = crate::Upgrade {
+        speed_percent: -25.0,
+        damage_percent: 25.0,
+        health: -12.0,
+        ..crate::Upgrade::default()
+    };
+    let numbers = effect.numbers();
+    assert_eq!(
+        numbers,
+        [
+            ("damage_percent", 25.0),
+            ("speed_percent", 20.0),
+            ("health", 12.0)
+        ]
+    );
+}

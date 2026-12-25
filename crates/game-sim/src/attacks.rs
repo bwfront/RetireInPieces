@@ -106,6 +106,13 @@ impl Enemy {
         }
     }
 
+    /// Whoever cannot move does not attack either.
+    pub(crate) const fn interrupt(&mut self) {
+        if matches!(self.act, Act::WindUp { .. } | Act::Rush { .. }) {
+            self.act = Act::Free;
+        }
+    }
+
     /// Starts to take aim.
     pub(crate) fn wind_up(&mut self, stats: &Stats, player: &Player, scene: &mut Scene<'_>) {
         self.act = Act::WindUp {

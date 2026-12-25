@@ -41,11 +41,14 @@ def slippers(m, y, spread=0.13):
         m.ball(0.035, (side * spread, y - 0.2, 0.135), "white", sub=1)
 
 
-def minigun(m):
-    """Barrels along -Y, centered on the housing."""
+def minigun_housing(m):
     m.rod((0, 0.2, 0), (0, -0.2, 0), 0.14, "gunmetal", seg=12, bevel=0.02)
     m.rod((0, 0.28, 0), (0, 0.2, 0), 0.09, "red", seg=12, bevel=0.01)
     m.box((0.12, 0.26, 0.1), (0, 0.02, 0.16), "army")
+
+
+def minigun_barrels(m):
+    """Around the Y axis."""
     for i in range(6):
         angle = i * math.tau / 6
         x, z = 0.075 * math.cos(angle), 0.075 * math.sin(angle)
@@ -53,6 +56,12 @@ def minigun(m):
         m.rod((x, -0.95, z), (x, -1.0, z), 0.032, "gunmetal", seg=6)
     for y in (-0.42, -0.85):
         m.rod((0, y, 0), (0, y - 0.04, 0), 0.12, "gunmetal", seg=12, bevel=0.01)
+
+
+def minigun(m):
+    """Barrels along -Y, centered on the housing."""
+    minigun_housing(m)
+    minigun_barrels(m)
 
 
 def ammo_belt(m):
@@ -64,7 +73,13 @@ def ammo_belt(m):
         m.box((0.05, 0.12, 0.022), (x, -0.36, z), "brass", (0, angle - math.pi / 2, 0), bevel=0.006)
 
 
-def rollator(m, armed=True):
+def rollator_wheel(m):
+    """Around its axle."""
+    m.rod((-0.03, 0, 0), (0.03, 0, 0), 0.13, "rubber", seg=14, bevel=0.015)
+    m.rod((-0.037, 0, 0), (0.037, 0, 0), 0.06, "brass", seg=8)
+
+
+def rollator_frame(m):
     for side in (-1, 1):
         x = side * 0.3
         m.tube([(x, 0.1, 0.99), (x, -0.08, 0.99), (x, -0.2, 0.86), (x, -0.62, 0.14)], 0.022, "metal")
@@ -72,9 +87,6 @@ def rollator(m, armed=True):
         m.tube([(x, -0.06, 0.4), (x, -0.47, 0.4)], 0.018, "metal")
         m.rod((x, 0.12, 0.99), (x, -0.04, 0.99), 0.034, "rubber", seg=8, bevel=0.008)
         m.rod((x, 0.06, 0.94), (x, -0.08, 0.95), 0.01, "red", seg=5)
-        for y in (-0.62, 0.0):
-            m.rod((x - 0.03, y, 0.13), (x + 0.03, y, 0.13), 0.13, "rubber", seg=14, bevel=0.015)
-            m.rod((x - 0.037, y, 0.13), (x + 0.037, y, 0.13), 0.06, "brass", seg=8)
     for y, z in ((-0.2, 0.86), (-0.47, 0.4), (-0.06, 0.4)):
         m.rod((-0.3, y, z), (0.3, y, z), 0.018, "metal", seg=6)
     # Shopping basket full of ammunition.
@@ -82,19 +94,26 @@ def rollator(m, armed=True):
     m.box((0.5, 0.36, 0.05), (0, -0.3, 0.65), "gunmetal", bevel=0.01)
     m.box((0.2, 0.01, 0.12), (0, -0.475, 0.52), "mail", bevel=0.0)
     m.rod((0, -0.34, 0.64), (0, -0.34, 0.86), 0.05, "gunmetal", seg=8)
-    if armed:
-        with m.at(WEAPON):
-            minigun(m)
-        ammo_belt(m)
     # Bicycle bell and safety flag: rules are rules.
     m.ball(0.04, (-0.3, -0.13, 1.02), "brass", sub=1)
     m.rod((0.3, -0.02, 0.4), (0.33, 0.12, 1.95), 0.008, "white", seg=5)
     m.prism([(0, 0), (0.34, 0.1), (0, 0.2)], 0.012, (0.33, 0.115, 1.74), "red")
 
 
-def grandfather(name, armed):
-    m = Model(name)
-    rollator(m, armed)
+def rollator(m):
+    rollator_frame(m)
+    for x in (-0.3, 0.3):
+        for y in (-0.62, 0.0):
+            with m.at((x, y, 0.13)):
+                rollator_wheel(m)
+    with m.at(WEAPON):
+        minigun(m)
+    ammo_belt(m)
+
+
+def opa():
+    m = Model("opa")
+    rollator(m)
     slippers(m, 0.42)
     for side in (-1, 1):
         m.rod((side * 0.13, 0.42, 0.08), (side * 0.12, 0.42, 0.74), 0.085, "trousers", 0.13)
@@ -126,15 +145,6 @@ def grandfather(name, armed):
         m.rod((0.06, -0.2, -0.125), (0.13, -0.33, -0.14), 0.013, "white", seg=6)
         m.ball(0.017, (0.13, -0.335, -0.14), "headlight", sub=1)
     return m
-
-
-def opa():
-    return grandfather("opa", True)
-
-
-def opa_bare():
-    """The rollator is ready for any weapon of weapons.py."""
-    return grandfather("opa_bare", False)
 
 
 def grandmother_body(m):
@@ -183,21 +193,6 @@ def oma():
         m.ring((0, 0.68, -0.06), 0.08, 0.022, "metal", seg=8)
         m.rod((0, 0.05, -0.05), (0, 0.05, -0.18), 0.025, "rubber", seg=6)
     handbag(m)
-    return m
-
-
-def oma_bare():
-    """Both hands are ready for any weapon of weapons.py."""
-    m = Model("oma_bare")
-    # She stands further back, because the weapons are bigger than her crutch.
-    with m.at((0, 0.3, 0)):
-        grandmother_body(m)
-        grandmother_head(m)
-        handbag(m)
-    arm(m, -1, "cardigan_oma", (0.25, 0.22, 1.2), (0.4, 0.0, 0.95), (0.14, -0.42, 0.88))
-    arm(m, 1, "cardigan_oma", (0.25, 0.22, 1.2), (0.42, 0.22, 0.94), (0.16, -0.12, 0.92))
-    # The strap of the handbag she no longer needs both hands for.
-    m.cable([(-0.12, -0.3, 0.98), (-0.2, -0.02, 1.16), (-0.17, 0.12, 1.33), (-0.05, 0.36, 1.3), (0.16, 0.42, 1.0)], 0.026, "timber", seg=6)
     return m
 
 
@@ -336,4 +331,4 @@ def pigeon():
     return m
 
 
-ALL = [opa, opa_bare, oma, oma_bare, flash, tracer, pigeon]
+ALL = [opa, oma, flash, tracer, pigeon]

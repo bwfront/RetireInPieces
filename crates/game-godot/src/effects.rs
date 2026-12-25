@@ -1,9 +1,10 @@
 //! Short-lived things that only look good: sparks, wrecks, fireballs, and stains.
 
+use game_sim::Vec2;
 use godot::prelude::*;
 
 use crate::batch::{Batch, mesh};
-use crate::space::random;
+use crate::space::{ground, random};
 
 const GRAVITY: f32 = 22.0;
 
@@ -78,7 +79,12 @@ pub(crate) struct Layer {
 }
 
 impl Layer {
-    fn new(parent: &mut Gd<Node3D>, model: &str, limit: u8, shadow: bool) -> Option<Self> {
+    pub(crate) fn new(
+        parent: &mut Gd<Node3D>,
+        model: &str,
+        limit: u8,
+        shadow: bool,
+    ) -> Option<Self> {
         Some(Self {
             batch: Batch::new(parent, &mesh(model)?, i32::from(limit), shadow),
             pieces: Vec::new(),
@@ -94,7 +100,7 @@ impl Layer {
         self.pieces.push(piece);
     }
 
-    fn update(&mut self, seconds: f32) {
+    pub(crate) fn update(&mut self, seconds: f32) {
         self.pieces.retain_mut(|piece| piece.update(seconds));
         self.batch.show(self.pieces.iter().map(Piece::place));
     }
@@ -126,6 +132,14 @@ impl Effects {
         ] {
             layer.update(seconds);
         }
+    }
+
+    /// A fireball.
+    pub(crate) fn blast(&mut self, position: Vec2, radius: f32, life: f32) {
+        let size = radius / 2.4;
+        let piece = Piece::new(ground(position, 0.0), life, (size * 0.3, size));
+        self.blasts.add(piece);
+        self.dust(ground(position, 1.0), 5, 0.6);
     }
 
     /// Small clouds drifting apart.

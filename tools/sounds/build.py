@@ -9,6 +9,7 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+import arsenal
 import combat
 import foes
 import jingles
@@ -64,6 +65,34 @@ ONE_SHOTS = (
     (foes.feathers, -21.0, 2),
     (foes.topple, -18.0, 4),
     (foes.wave_horn, -15.0, 0),
+    (arsenal.stick_swing, -17.0, 3),
+    (arsenal.stick_hit, -15.0, 3),
+    (arsenal.teeth_shot, -16.0, 3),
+    (arsenal.teeth_bite, -19.0, 3),
+    (arsenal.soup_shot, -15.0, 2),
+    (arsenal.soup_splat, -16.0, 2),
+    (arsenal.slipper_throw, -17.0, 2),
+    (arsenal.slipper_slap, -17.0, 2),
+    (arsenal.slipper_catch, -20.0, 0),
+    (arsenal.tablet_drop, -19.0, 2),
+    (arsenal.needle_shot, -15.0, 3),
+    (arsenal.needle_pin, -17.0, 0),
+    (arsenal.budgie_shot, -17.0, 3),
+    (arsenal.remote_zap, -16.0, 3),
+    (arsenal.feedback_shot, -14.0, 2),
+    (arsenal.stairlift_shot, -12.0, 2),
+    (arsenal.gadget_throw, -18.0, 0),
+    (arsenal.gadget_ready, -22.0, 0),
+    (arsenal.chairs_unfold, -16.0, 0),
+    (arsenal.cork_pop, -17.0, 0),
+    (arsenal.pill_alarm, -18.0, 0),
+    (arsenal.cuckoo, -16.0, 0),
+    (arsenal.siren, -14.0, 0),
+    (arsenal.bingo, -15.0, 0),
+    (arsenal.refusal, -15.0, 0),
+    (arsenal.bat_back, -15.0, 0),
+    (jingles.ui_back, -22.0, 0),
+    (jingles.ui_refuse, -20.0, 0),
 )
 LOOPS = (
     (combat.minigun_spin, -20.0),
@@ -73,6 +102,8 @@ LOOPS = (
     (town.bus_engine, -20.0),
     (foes.boombox_loop, -18.0),
     (foes.drone_loop, -20.0),
+    (arsenal.flame_loop, -19.0),
+    (arsenal.charge_loop, -22.0),
 )
 MUSIC = ((music.music_calm, -18.0), (music.music_fight, -16.0))
 

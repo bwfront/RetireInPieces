@@ -7,6 +7,8 @@ use crate::{
     director, loot,
 };
 
+mod arsenal;
+
 pub(crate) type TestResult = Result<(), Box<dyn Error>>;
 
 pub(crate) const UP: Vec2 = Vec2::AHEAD;
@@ -16,6 +18,7 @@ const USE: Input = Input {
     fire: false,
     dash: false,
     interact: true,
+    gadget: false,
 };
 
 fn world(players: usize) -> Result<World, Box<dyn Error>> {
@@ -94,6 +97,7 @@ fn scripted(tick: u16, player: u8) -> Input {
         fire: tick % 200 < 150,
         dash: tick.is_multiple_of(90),
         interact: tick % 400 > 300,
+        gadget: tick % 500 > 480,
     }
 }
 
@@ -158,6 +162,7 @@ fn broken_inputs_do_no_harm() -> TestResult {
         fire: true,
         dash: true,
         interact: true,
+        gadget: true,
     };
     run(&mut world, input, 60);
     let fast = Input {
@@ -189,7 +194,7 @@ fn the_minigun_spins_up_and_then_kills() -> TestResult {
     assert!(
         events
             .iter()
-            .any(|event| matches!(event, Event::Hit { .. }))
+            .any(|event| matches!(event, Event::Struck { .. }))
     );
     assert!(world.enemies().is_empty());
     assert_eq!(world.score().kills, 1);
@@ -480,7 +485,7 @@ fn piercing_bullets_hit_each_enemy_once() -> TestResult {
     let events = run(&mut world, Input::default(), 60);
     let hits = events
         .iter()
-        .filter(|event| matches!(event, Event::Hit { .. }));
+        .filter(|event| matches!(event, Event::Struck { .. }));
     assert_eq!(hits.count(), 2, "one hit and one pierced");
     Ok(())
 }
@@ -705,6 +710,25 @@ fn the_next_pensioner_gets_some_room() -> TestResult {
     Ok(())
 }
 
+#[test]
+fn pensioners_arrive_where_they_were_announced() -> TestResult {
+    let mut world = quiet(2)?;
+    assert_eq!(world.landing_place(0), None);
+    assert_eq!(world.landing_place(9), None);
+    if let Some(player) = world.players.first_mut() {
+        player.life = Life::Waiting(0.5);
+    }
+    let mut announced = None;
+    while !player(&world)?.is_alive() {
+        announced = world.landing_place(0);
+        assert!(announced.is_some());
+        world.step(&[]);
+    }
+    assert_eq!(announced, Some(player(&world)?.position));
+    assert_eq!(world.landing_place(0), None);
+    Ok(())
+}
+
 /// Shoots at a tough enemy and returns the events.
 fn duel(world: &mut World, distance: f32, ticks: u32) -> Result<Vec<Event>, Box<dyn Error>> {
     let start = player(world)?.position;
@@ -731,7 +755,7 @@ fn every_weapon_hurts_and_rockets_explode() -> TestResult {
         players.first_mut().ok_or("no player")?.arm(balance, weapon);
         let events = duel(&mut world, 9.0, 120)?;
         assert!(world.enemies().iter().all(|enemy| enemy.health < 1.0e6));
-        let blast = |event: &Event| matches!(event, Event::Blast { .. });
+        let blast = |event: &Event| matches!(event, Event::Splash { .. });
         assert_eq!(events.iter().any(blast), explodes);
     }
     Ok(())

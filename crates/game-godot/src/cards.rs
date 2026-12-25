@@ -1,43 +1,41 @@
-//! Cards to choose from, with a controller, the keyboard, or the mouse.
+//! Travel brochures next to each other, and a row of care levels above them.
 
-use godot::builtin::Side;
-use godot::classes::control::LayoutPreset;
-use godot::classes::{CanvasLayer, ColorRect, Control, Input, Label, Panel, StyleBoxFlat};
-use godot::global::{HorizontalAlignment, VerticalAlignment};
+use godot::classes::{Control, Label, Panel, StyleBoxFlat};
 use godot::prelude::*;
 
-use crate::device::Device;
+use crate::ui::many;
+use crate::ui::nav::{Nav, cycle};
+use crate::ui::theme::{self, Font};
 
-const CARD: Vector2 = Vector2::new(440.0, 520.0);
-const GAP: f32 = 36.0;
+const CARD: Vector2 = Vector2::new(430.0, 540.0);
+const GAP: f32 = 34.0;
+const TOP: f32 = 398.0;
 /// Titles with longer words are smaller, so that no word breaks.
-const LONG_WORD: usize = 16;
-/// The room for all cards next to each other.
-const WIDEST: f32 = 1840.0;
+const LONG_WORD: usize = 14;
 /// One care level in the row above the cards.
-const PIP: Vector2 = Vector2::new(74.0, 24.0);
+const PIP: Vector2 = Vector2::new(78.0, 46.0);
 const PIP_GAP: f32 = 12.0;
-const PIP_TOP: f32 = 140.0;
-/// Cards make room for that row.
-const LOWERED: f32 = 58.0;
-const INK: Color = Color::from_rgb(0.16, 0.11, 0.09);
-const PAPER: Color = Color::from_rgb(0.96, 0.94, 0.89);
-const GOLD: Color = Color::from_rgb(1.0, 0.78, 0.1);
+const PIP_TOP: f32 = 152.0;
+const WIDTH: f32 = 1920.0;
 
 /// What stands on a card, already translated.
 pub(crate) struct Card {
     pub(crate) title: GString,
+    /// The job there.
+    pub(crate) task: GString,
     pub(crate) text: GString,
-    /// Can be read, but not chosen.
-    pub(crate) locked: bool,
+    /// What is special about it.
+    pub(crate) stamp: Option<GString>,
 }
 
 struct Shown {
     panel: Gd<Panel>,
     text: Gd<Label>,
     frame: Gd<StyleBoxFlat>,
+    tilt: f32,
+    /// Follows the selection, from 0 to 1.
+    lift: f32,
     place: Vector2,
-    locked: bool,
 }
 
 /// A row of care levels above the cards.
@@ -50,81 +48,96 @@ struct Dial {
 }
 
 pub(crate) struct Cards {
-    canvas: Gd<CanvasLayer>,
-    layer: Gd<Control>,
-    heading: Gd<Label>,
-    hint: Gd<Label>,
     shown: Vec<Shown>,
+    dial: Dial,
     selected: usize,
     age: f32,
-    /// Many cards get smaller to fit on the screen.
-    fit: f32,
-    dial: Option<Dial>,
-    /// Whether another card or level was selected in this frame.
-    pub(crate) moved: bool,
 }
 
-fn label(size: i32, color: Color) -> Gd<Label> {
-    let mut label = Label::new_alloc();
-    label.set_horizontal_alignment(HorizontalAlignment::CENTER);
-    label.set_vertical_alignment(VerticalAlignment::CENTER);
-    label.set_autowrap_mode(godot::classes::text_server::AutowrapMode::WORD_SMART);
-    label.add_theme_font_size_override("font_size", size);
-    label.add_theme_color_override("font_color", color);
-    label
+/// What the player did.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Act {
+    Moved,
+    Chose(usize),
 }
 
-fn card(card: &Card, frame: &Gd<StyleBoxFlat>) -> (Gd<Panel>, Gd<Label>) {
-    let mut panel = Panel::new_alloc();
-    panel.set_size(CARD);
+fn card(page: &mut Gd<Control>, card: &Card, index: usize, place: Vector2) -> Shown {
+    let mut frame = theme::paper();
+    frame.set_border_color(theme::GOLD);
+    let mut panel = theme::panel(&frame);
     panel.set_pivot_offset(CARD * 0.5);
-    panel.add_theme_stylebox_override("panel", frame);
+    theme::place(page, &panel, Rect2::new(place, CARD));
+    let mut inside = panel.clone().upcast::<Control>();
+    let strip = theme::panel(&theme::surface(theme::ORANGE, 4));
+    let area = theme::rect(16.0, 16.0, CARD.x - 32.0, 116.0);
+    theme::place(&mut inside, &strip, area);
     let words = card.title.to_string();
     let longest = words
         .split([' ', '-'])
         .map(|word| word.chars().count())
         .max();
     let long = longest.unwrap_or(0) > LONG_WORD;
-    let mut title = label(if long { 31 } else { 38 }, INK);
-    title.set_position(Vector2::new(24.0, 20.0));
-    title.set_size(Vector2::new(CARD.x - 48.0, 110.0));
+    let mut title = theme::label(Font::Slab, if long { 30 } else { 36 }, theme::PAPER);
+    theme::center(&mut title);
+    theme::outline(&mut title, 10);
     title.set_text(&card.title);
-    let mut text = label(25, INK);
-    text.set_position(Vector2::new(28.0, 140.0));
-    text.set_size(Vector2::new(CARD.x - 56.0, CARD.y - 165.0));
+    theme::place(&mut inside, &title, area.grow(-6.0));
+    let mut text = theme::label(Font::Text, 27, theme::INK);
     text.set_text(&card.text);
-    panel.add_child(&title);
-    panel.add_child(&text);
-    (panel, text)
+    let top = if card.task.is_empty() { 152.0 } else { 252.0 };
+    let room = theme::rect(32.0, top, CARD.x - 64.0, CARD.y - top - 20.0);
+    theme::place(&mut inside, &text, room);
+    let mut task = theme::label(Font::Slab, 28, theme::RED);
+    task.set_text(&card.task);
+    let area = theme::rect(32.0, 146.0, CARD.x - 64.0, 86.0);
+    theme::place(&mut inside, &task, area);
+    if !card.task.is_empty() {
+        theme::rule(&mut inside, 32.0, 240.0, CARD.x - 64.0);
+    }
+    if let Some(words) = &card.stamp {
+        let area = theme::rect(CARD.x - 290.0, CARD.y - 84.0, 280.0, 62.0);
+        theme::stamp(&mut inside, words, 26, theme::RED, area);
+    }
+    Shown {
+        panel,
+        text,
+        frame,
+        tilt: if index.is_multiple_of(2) { -1.2 } else { 0.9 },
+        lift: 0.0,
+        place,
+    }
 }
 
 /// From harmless green to angry red.
 fn heat(level: usize, count: usize) -> Color {
-    let part = |number: usize| u8::try_from(number).map_or(0.0, f32::from);
-    let share = part(level) / part(count.saturating_sub(1)).max(1.0);
+    let share = many(level) / many(count.saturating_sub(1)).max(1.0);
     Color::from_hsv(f64::from((1.0 - share) * 0.31), 0.78, 0.92)
 }
 
 impl Dial {
-    fn new(layer: &mut Gd<Control>, count: usize, open: usize, level: usize) -> Self {
-        let mut line = |size, color, top: f32, height: f32| {
-            let mut label = label(size, color);
-            label.set_anchors_and_offsets_preset(LayoutPreset::TOP_WIDE);
-            label.set_anchor_and_offset(Side::BOTTOM, 0.0, top + height);
-            label.set_anchor_and_offset(Side::TOP, 0.0, top);
-            layer.add_child(&label);
+    fn new(page: &mut Gd<Control>, count: usize, open: usize, level: usize) -> Self {
+        let mut line = |kind, size, top: f32, height: f32| {
+            let mut label = theme::label(kind, size, theme::PAPER);
+            theme::center(&mut label);
+            theme::outline(&mut label, 10);
+            theme::place(page, &label, theme::rect(160.0, top, WIDTH - 320.0, height));
             label
         };
-        let title = line(38, PAPER, 172.0, 50.0);
-        let text = line(25, PAPER, 220.0, 72.0);
-        let pips = (0..count).map(|_| {
-            let mut frame = StyleBoxFlat::new_gd();
-            frame.set_corner_radius_all(7);
-            frame.set_border_color(PAPER);
-            let mut panel = Panel::new_alloc();
-            panel.add_theme_stylebox_override("panel", &frame);
-            panel.set_size(PIP);
-            layer.add_child(&panel);
+        let title = line(Font::Slab, 40, 208.0, 60.0);
+        let text = line(Font::Text, 28, 268.0, 84.0);
+        let mut left = (WIDTH - many(count).mul_add(PIP.x + PIP_GAP, -PIP_GAP)) * 0.5;
+        let pips = (0..count).map(|index| {
+            let mut frame = theme::surface(theme::INK, 8);
+            frame.set_border_color(theme::INK);
+            let panel = theme::panel(&frame);
+            theme::place(page, &panel, theme::rect(left, PIP_TOP, PIP.x, PIP.y));
+            left += PIP.x + PIP_GAP;
+            let mut number = theme::label(Font::Slab, 24, theme::PAPER);
+            theme::center(&mut number);
+            theme::outline(&mut number, 7);
+            number.set_text(&(index + 1).to_string());
+            let mut inside = panel.clone().upcast::<Control>();
+            theme::place(&mut inside, &number, Rect2::new(Vector2::ZERO, PIP));
             (panel, frame)
         });
         Self {
@@ -136,126 +149,75 @@ impl Dial {
         }
     }
 
-    fn update(&mut self, width: f32, mouse: Vector2, clicked: bool) {
-        let input = Input::singleton();
-        if input.is_action_just_pressed("ui_up") {
-            self.level = (self.level + 1).min(self.open.saturating_sub(1));
-        } else if input.is_action_just_pressed("ui_down") {
+    fn update(&mut self, nav: &Nav) {
+        let last = self.open.saturating_sub(1);
+        if nav.y < 0 {
+            self.level = (self.level + 1).min(last);
+        } else if nav.y > 0 {
             self.level = self.level.saturating_sub(1);
         }
         let count = self.pips.len();
-        let all = u8::try_from(count).map_or(1.0, f32::from);
-        let mut left = (width - all.mul_add(PIP.x + PIP_GAP, -PIP_GAP)) * 0.5;
         for (index, (panel, frame)) in self.pips.iter_mut().enumerate() {
-            let place = Vector2::new(left, PIP_TOP);
-            left += PIP.x + PIP_GAP;
-            panel.set_position(place);
             let open = index < self.open;
-            if clicked && open && Rect2::new(place, PIP).grow(6.0).contains_point(mouse) {
+            let area = panel.get_global_rect().grow(6.0);
+            if nav.click && open && area.contains_point(nav.mouse) {
                 self.level = index;
             }
             let color = heat(index, count);
             frame.set_bg_color(if index <= self.level {
                 color
             } else if open {
-                color.darkened(0.5)
+                color.darkened(0.55)
             } else {
-                Color::from_rgb(0.36, 0.33, 0.36)
+                Color::from_rgb(0.3, 0.26, 0.29)
             });
-            frame.set_border_width_all(if index == self.level { 4 } else { 0 });
+            let chosen = index == self.level;
+            frame.set_border_width_all(if chosen { 6 } else { 3 });
+            frame.set_border_color(if chosen { theme::PAPER } else { theme::INK });
+            let faded = if open { 1.0 } else { 0.55 };
+            panel.set_modulate(Color::from_rgba(1.0, 1.0, 1.0, faded));
         }
-        self.title.set_modulate(heat(self.level, count));
+        self.title
+            .set_modulate(heat(self.level, count).lightened(0.25));
     }
 }
 
 impl Cards {
-    /// Shows cards over everything else.
+    /// `count` care levels, of which the first `open` ones can be picked.
     pub(crate) fn new(
-        parent: &mut Gd<Node3D>,
-        title: &GString,
+        page: &mut Gd<Control>,
         cards: &[Card],
         selected: usize,
+        (count, open, level): (usize, usize, usize),
     ) -> Self {
-        let mut layer = Control::new_alloc();
-        let mut canvas = CanvasLayer::new_alloc();
-        canvas.add_child(&layer);
-        parent.add_child(&canvas);
-        layer.set_anchors_and_offsets_preset(LayoutPreset::FULL_RECT);
-        let mut shade = ColorRect::new_alloc();
-        shade.set_color(Color::from_rgba(0.09, 0.05, 0.08, 0.72));
-        shade.set_anchors_and_offsets_preset(LayoutPreset::FULL_RECT);
-        layer.add_child(&shade);
-        let lines = [(66, GOLD, 0.05, 0.22), (26, PAPER, 0.86, 0.96)];
-        let [mut heading, hint] = lines.map(|(size, color, top, bottom)| {
-            let mut label = label(size, color);
-            label.set_anchor_and_offset(Side::RIGHT, 0.94, 0.0);
-            label.set_anchor_and_offset(Side::LEFT, 0.06, 0.0);
-            // An anchor cannot pass the opposite one, so the lower one goes first.
-            label.set_anchor_and_offset(Side::BOTTOM, bottom, 0.0);
-            label.set_anchor_and_offset(Side::TOP, top, 0.0);
-            layer.add_child(&label);
-            label
+        let width = many(cards.len()).mul_add(CARD.x + GAP, -GAP);
+        let first = (WIDTH - width) * 0.5;
+        let shown = cards.iter().enumerate().map(|(index, content)| {
+            let left = many(index).mul_add(CARD.x + GAP, first);
+            card(page, content, index, Vector2::new(left, TOP))
         });
-        heading.set_text(title);
-        let count = u8::try_from(cards.len()).map_or(1.0, f32::from);
-        let width = count.mul_add(CARD.x + GAP, -GAP);
-        let fit = (WIDEST / width).min(1.0);
-        let mut left = width * -0.5 * fit;
-        let shown = cards
-            .iter()
-            .map(|content| {
-                let mut frame = StyleBoxFlat::new_gd();
-                frame.set_bg_color(PAPER);
-                frame.set_corner_radius_all(18);
-                frame.set_border_color(GOLD);
-                let (panel, text) = card(content, &frame);
-                layer.add_child(&panel);
-                // Panels grow from their middle, so they keep their full size here.
-                let place = Vector2::new((CARD.x * 0.5).mul_add(fit - 1.0, left), CARD.y * -0.5);
-                left = (CARD.x + GAP).mul_add(fit, left);
-                Shown {
-                    panel,
-                    text,
-                    frame,
-                    place,
-                    locked: content.locked,
-                }
-            })
-            .collect();
-        Self {
-            canvas,
-            layer,
-            heading,
-            hint,
-            shown,
-            selected,
+        let mut cards = Self {
+            shown: shown.collect(),
+            dial: Dial::new(page, count, open, level),
+            selected: selected.min(cards.len().saturating_sub(1)),
             age: 0.0,
-            fit,
-            dial: None,
-            moved: false,
-        }
-    }
-
-    /// Adds a row of care levels, of which the first `open` ones can be picked.
-    pub(crate) fn add_dial(&mut self, count: usize, open: usize, level: usize) {
-        self.dial = Some(Dial::new(&mut self.layer, count, open, level));
-        for card in &mut self.shown {
-            card.place.y += LOWERED;
-        }
-        self.heading.set_anchor_and_offset(Side::TOP, 0.02, 0.0);
-        self.heading.set_anchor_and_offset(Side::BOTTOM, 0.12, 0.0);
+        };
+        cards.draw(1.0);
+        cards
     }
 
     /// The care level, counted from 0.
-    pub(crate) fn level(&self) -> usize {
-        self.dial.as_ref().map_or(0, |dial| dial.level)
+    pub(crate) const fn level(&self) -> usize {
+        self.dial.level
+    }
+
+    pub(crate) const fn selected(&self) -> usize {
+        self.selected
     }
 
     pub(crate) fn describe_level(&mut self, title: &GString, text: &GString) {
-        if let Some(dial) = &mut self.dial {
-            dial.title.set_text(title);
-            dial.text.set_text(text);
-        }
+        self.dial.title.set_text(title);
+        self.dial.text.set_text(text);
     }
 
     pub(crate) fn set_text(&mut self, card: usize, text: &GString) {
@@ -264,73 +226,42 @@ impl Cards {
         }
     }
 
-    /// Explains the buttons of the device that the player uses now.
-    pub(crate) fn show_device(&mut self, device: Device) {
-        let key = if self.dial.is_some() {
-            "menu.controls_trip"
-        } else {
-            "menu.controls"
-        };
-        let text = device.name_buttons(&self.hint.tr(key));
-        self.hint.set_text(&text);
-    }
-
-    /// Returns the chosen card.
-    pub(crate) fn update(&mut self, seconds: f32) -> Option<usize> {
-        self.age += seconds;
+    pub(crate) fn update(&mut self, nav: &Nav) -> Option<Act> {
+        self.age += nav.seconds;
         let before = (self.selected, self.level());
-        let input = Input::singleton();
-        let last = self.shown.len().saturating_sub(1);
-        if input.is_action_just_pressed("ui_left") {
-            self.selected = self.selected.saturating_sub(1);
-        } else if input.is_action_just_pressed("ui_right") {
-            self.selected = (self.selected + 1).min(last);
-        }
-        let mouse = self.layer.get_local_mouse_position();
-        let moved = input.get_last_mouse_velocity() != Vector2::ZERO;
-        let middle = self.layer.get_size() * 0.5;
-        let mut pointed = None;
-        for (index, card) in self.shown.iter_mut().enumerate() {
-            let place = middle + card.place;
-            let rest = CARD * (0.5 * (1.0 - self.fit));
-            if Rect2::new(place + rest, CARD * self.fit).contains_point(mouse) {
-                pointed = Some(index);
-            }
-            let chosen = index == self.selected;
-            let pulse = (self.age * 4.0).sin().mul_add(0.008, 1.05);
-            let size = self.fit * if chosen { pulse } else { 0.94 };
-            card.panel.set_scale(Vector2::splat(size));
-            card.panel.set_position(place);
-            card.panel.set_modulate(if card.locked {
-                Color::from_rgb(0.42, 0.4, 0.42)
-            } else if chosen {
-                Color::WHITE
-            } else {
-                Color::from_rgb(0.68, 0.64, 0.62)
-            });
-            card.frame.set_border_width_all(if chosen { 9 } else { 0 });
-        }
-        if let Some(index) = pointed.filter(|_| moved) {
+        self.selected = cycle(self.selected, nav.x, self.shown.len());
+        let mut cards = self.shown.iter();
+        let on = |card: &Shown| card.panel.get_global_rect().contains_point(nav.mouse);
+        let pointed = cards.position(on);
+        if let Some(index) = pointed.filter(|_| nav.mouse_moved || nav.click) {
             self.selected = index;
         }
-        let click = input.is_action_just_pressed("fire");
-        let width = self.layer.get_size().x;
-        if let Some(dial) = &mut self.dial {
-            dial.update(width, mouse, click);
+        self.dial.update(nav);
+        self.draw(crate::space::ease(16.0, nav.seconds));
+        if nav.confirm || (nav.click && pointed.is_some()) {
+            return Some(Act::Chose(self.selected));
         }
-        self.moved = before != (self.selected, self.level());
-        let open = self
-            .shown
-            .get(self.selected)
-            .is_some_and(|card| !card.locked);
-        let clicked = pointed == Some(self.selected) && click;
-        // Whoever still holds the button from the game must not choose by accident.
-        let ready = self.age > 0.3;
-        (ready && open && (clicked || input.is_action_just_pressed("confirm")))
-            .then_some(self.selected)
+        (before != (self.selected, self.level())).then_some(Act::Moved)
     }
 
-    pub(crate) fn close(mut self) {
-        self.canvas.queue_free();
+    /// The selected card comes closer and lies straight.
+    fn draw(&mut self, share: f32) {
+        let pulse = (self.age * 4.0).sin() * 0.006;
+        for (index, card) in self.shown.iter_mut().enumerate() {
+            let chosen = index == self.selected;
+            let wanted = if chosen { 1.0 } else { 0.0 };
+            card.lift = (wanted - card.lift).mul_add(share, card.lift);
+            let size = card.lift.mul_add(0.09 + pulse, 0.94);
+            card.panel.set_scale(Vector2::splat(size));
+            let shift = Vector2::new(0.0, card.lift * -10.0);
+            card.panel.set_position(card.place + shift);
+            card.panel
+                .set_rotation_degrees(card.tilt * (1.0 - card.lift));
+            let resting = Color::from_rgb(0.74, 0.69, 0.68);
+            card.panel
+                .set_modulate(resting.lerp(Color::WHITE, f64::from(card.lift)));
+            card.frame.set_border_width_all(if chosen { 9 } else { 0 });
+            card.panel.set_z_index(i32::from(chosen));
+        }
     }
 }

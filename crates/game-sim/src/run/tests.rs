@@ -2,7 +2,7 @@ use std::error::Error;
 
 use game_data::Balance;
 
-use crate::{Ending, Input, Item, Outcome, Run, Stage, Vote, World, loot};
+use crate::{Ending, Input, Item, Outcome, Run, Setup, Stage, Vote, World, loot};
 
 type TestResult = Result<(), Box<dyn Error>>;
 
@@ -16,7 +16,13 @@ const fn go(place: usize) -> Vote {
 }
 
 fn run(players: usize) -> Result<Run, Box<dyn Error>> {
-    Ok(Run::new(Balance::builtin()?, 3, players, 0, &[])?)
+    Ok(Run::new(
+        Balance::builtin()?,
+        3,
+        &vec![Setup::default(); players],
+        0,
+        &[],
+    )?)
 }
 
 fn world(run: &mut Run) -> Result<&mut World, Box<dyn Error>> {
@@ -117,7 +123,7 @@ fn finished_jobs_pay_and_fleeing_does_not() -> TestResult {
         let offers = world(&mut run)?.offers();
         assert_eq!(offers.len(), wanted);
         let mut choices = offers.iter().flat_map(|offer| &offer.choices);
-        assert!(choices.all(|choice| matches!(choice.item, Item::Weapon(_))));
+        assert!(choices.all(|choice| !matches!(choice.item, Item::Upgrade(_))));
     }
     Ok(())
 }
@@ -159,7 +165,7 @@ fn most_votes_win() -> TestResult {
 #[test]
 fn locked_things_only_turn_up_when_paid_for() -> TestResult {
     let has = |unlocked: &[String]| -> Result<(bool, bool), Box<dyn Error>> {
-        let run = Run::new(Balance::builtin()?, 3, 1, 0, unlocked)?;
+        let run = Run::new(Balance::builtin()?, 3, &[Setup::default()], 0, unlocked)?;
         let mut upgrades = run.balance().upgrades.list.iter();
         let gnome = upgrades.any(|upgrade| upgrade.id == "garden_gnome");
         Ok((run.balance().weapon("bowling").is_some(), gnome))
@@ -176,7 +182,7 @@ fn harder_levels_are_harder_and_pay_better() -> TestResult {
     let levels = data.run.care_levels.len();
     let mut before = (0.0, 0.0, 0.0, 0);
     for level in 0..levels {
-        let mut run = Run::new(data.clone(), 3, 1, levels, &[])?;
+        let mut run = Run::new(data.clone(), 3, &[Setup::default()], levels, &[])?;
         for destination in &mut run.destinations {
             destination.condition = None;
         }
@@ -243,5 +249,41 @@ fn crates_stand_in_a_row_even_next_to_walls() -> TestResult {
         }
     }
     assert!(rows > 60);
+    Ok(())
+}
+
+#[test]
+fn giving_up_costs_as_much_as_dying_out() -> TestResult {
+    let mut ends = Vec::new();
+    for give_up in [false, true] {
+        let mut run = run(1)?;
+        trip(&mut run, Outcome::Escaped { task_done: true })?;
+        let before = run.team().score.bottles;
+        run.vote(0, go(0))?;
+        if give_up {
+            run.abandon();
+            assert_eq!(run.ending(), Some(Ending::Deserted));
+        } else {
+            finish(&mut run, Outcome::Lost)?;
+        }
+        assert!(run.world().is_none() && run.team().score.bottles < before);
+        ends.push(run.team().score.bottles);
+    }
+    assert_eq!(ends.first(), ends.last());
+    Ok(())
+}
+
+#[test]
+fn giving_up_never_undoes_a_result() -> TestResult {
+    let mut run = run(1)?;
+    trip(&mut run, Outcome::Escaped { task_done: true })?;
+    let bottles = run.team().score.bottles;
+    // Between trips, nothing is lost.
+    run.abandon();
+    assert_eq!(run.ending(), Some(Ending::WentHome));
+    assert_eq!(run.team().score.bottles, bottles);
+    // A second time changes nothing.
+    run.abandon();
+    assert_eq!(run.ending(), Some(Ending::WentHome));
     Ok(())
 }

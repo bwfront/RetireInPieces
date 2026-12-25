@@ -1,11 +1,13 @@
 //! Decides what the simulation sounds like.
 
 use game_data::{Attack, SpotKind};
-use game_sim::{Bus, Event, Outcome, Stage, Vec2, World};
+use game_sim::{Bus, Event, Item, Outcome, Stage, Vec2, World};
 use godot::prelude::*;
 
 use crate::figure::BARREL_HEIGHT;
 use crate::foe_sounds;
+use crate::menus::Cue;
+use crate::reports::{lasting, report};
 use crate::sound::{LoopSound, Sound, Sounds};
 use crate::space::{ground, random};
 
@@ -20,22 +22,13 @@ fn weapon_id(world: &World, player: usize) -> &str {
     player.map_or("", |player| player.loadout.weapon.id.as_str())
 }
 
-/// The sound of a single shot. The pressure washer has a lasting sound instead.
-fn shot(weapon: &str) -> Option<Sound> {
-    match weapon {
-        "washer" => None,
-        "shotgun" => Some(Sound::ShotgunShot),
-        "fireworks" => Some(Sound::FireworksLaunch),
-        "bowling" => Some(Sound::BowlingShot),
-        _ => Some(Sound::MinigunShot),
-    }
-}
-
 pub(crate) struct Hearing {
     sounds: Sounds,
     /// Seconds until a scammer says something again.
     chatter: f32,
     ended: bool,
+    /// Gadgets in the pockets of the local player.
+    stock: u8,
 }
 
 impl Hearing {
@@ -44,6 +37,7 @@ impl Hearing {
             sounds: Sounds::new(root)?,
             chatter: 0.0,
             ended: false,
+            stock: 0,
         })
     }
 
@@ -58,17 +52,20 @@ impl Hearing {
     }
 
     /// Nothing but music and the clicks of a menu.
-    pub(crate) fn rest(&mut self, seconds: f32, moved: bool, chosen: bool) {
+    pub(crate) fn rest(&mut self, seconds: f32, cue: Option<Cue>) {
         for index in 0..game_sim::MAX_PLAYERS {
             self.sounds.set_firing(index, 0.0, Vector3::ZERO);
         }
         for id in LoopSound::ALL {
             self.sounds.set_loop(id, 0.0);
         }
-        if chosen {
-            self.sounds.play_flat(Sound::UiAccept);
-        } else if moved {
-            self.sounds.play_flat(Sound::UiMove);
+        if let Some(cue) = cue {
+            self.sounds.play_flat(match cue {
+                Cue::Move => Sound::UiMove,
+                Cue::Accept => Sound::UiAccept,
+                Cue::Back => Sound::UiBack,
+                Cue::Refuse => Sound::UiRefuse,
+            });
         }
         self.sounds.update(seconds, 0.0);
     }
@@ -83,39 +80,29 @@ impl Hearing {
         let (stays, explodes) = (objective.stay_seconds > 0.0, objective.fuse_seconds > 0.0);
         for event in world.events() {
             let sound = match event {
-                Event::Shot { player: index } => {
-                    shot(weapon_id(world, *index)).map(|sound| (sound, player(*index)))
-                }
                 Event::Dashed { player: index } => Some((Sound::Dash, player(*index))),
-                Event::PlayerHurt { player: index } => Some((Sound::Hurt, player(*index))),
+                Event::PlayerHurt { player: index } | Event::LastStand { player: index } => {
+                    Some((Sound::Hurt, player(*index)))
+                }
                 Event::PlayerArrived { player: index } => Some((Sound::Arrive, player(*index))),
+                Event::ItemTaken {
+                    player: index,
+                    item: Item::Bottles(_),
+                } => Some((Sound::BottlesClink, player(*index))),
                 Event::ItemTaken { player: index, .. } => Some((Sound::Upgrade, player(*index))),
                 Event::UrnTaken { player: index } | Event::PillsTaken { player: index } => {
                     Some((Sound::Pickup, player(*index)))
                 }
                 Event::PlayerDied { position, .. } => Some((Sound::Death, near(*position))),
-                Event::Hit { position } => {
-                    let strike = (0..world.players().len())
-                        .any(|index| weapon_id(world, index) == "bowling");
-                    let sound = if strike {
-                        Sound::BowlingStrike
-                    } else {
-                        Sound::HitMetal
-                    };
-                    Some((sound, near(*position)))
-                }
-                Event::EnemyDied { position, kind, .. } => {
-                    Some((foe_sounds::farewell(world, *kind), near(*position)))
-                }
-                Event::WindUp { position, kind } => {
-                    foe_sounds::threat(world, *kind).map(|sound| (sound, near(*position)))
-                }
-                Event::ArmorHit { position } => Some((Sound::ArmorClang, near(*position))),
-                Event::Crashed { position, .. } => Some((Sound::CarCrash, near(*position))),
-                Event::ParcelLanded { position } => Some((Sound::ParcelLand, near(*position))),
-                Event::ParcelBeeped { position } => Some((Sound::ParcelBeep, near(*position))),
-                Event::BagTaken { player: index, .. } => {
-                    Some((Sound::BottlesClink, player(*index)))
+                Event::Hit { position } => Some((Sound::HitMetal, near(*position))),
+                Event::EnemyDied { .. }
+                | Event::WindUp { .. }
+                | Event::ArmorHit { .. }
+                | Event::Crashed { .. }
+                | Event::ParcelLanded { .. }
+                | Event::ParcelBeeped { .. }
+                | Event::BagTaken { .. } => {
+                    foe_sounds::report(world, event).map(|(sound, place)| (sound, near(place)))
                 }
                 Event::WaveCame => {
                     self.sounds.play_flat(Sound::WaveHorn);
@@ -150,6 +137,20 @@ impl Hearing {
                 Event::JobDone => {
                     self.sounds.play_flat(Sound::ObjectiveDone);
                     None
+                }
+                Event::Shot { .. }
+                | Event::Struck { .. }
+                | Event::Splash { .. }
+                | Event::Zapped { .. }
+                | Event::Stuck { .. }
+                | Event::Caught { .. }
+                | Event::Batted { .. }
+                | Event::GadgetUsed { .. }
+                | Event::GadgetBurst { .. }
+                | Event::FireSpread { .. }
+                | Event::Frenzy { .. }
+                | Event::Refused { .. } => {
+                    report(world, event).map(|(sound, position)| (sound, near(position)))
                 }
             };
             if let Some((sound, position)) = sound {
@@ -208,16 +209,9 @@ impl Hearing {
             self.sounds.set_loop(sound, loudness);
         }
 
-        let washing = world
-            .players()
-            .iter()
-            .enumerate()
-            .filter(|(index, player)| {
-                running && player.firing && weapon_id(world, *index) == "washer"
-            });
-        let washing = washing.map(|(_, player)| volume(player.position));
-        self.sounds
-            .set_loop(LoopSound::Washer, washing.fold(0.0, f32::max));
+        for (id, loudness) in lasting(world, volume) {
+            self.sounds.set_loop(id, loudness);
+        }
 
         let tick = mission
             .sites()
@@ -233,6 +227,15 @@ impl Hearing {
         };
         let engine = driving * volume(world.town().bus_stop());
         self.sounds.set_loop(LoopSound::BusEngine, engine);
+
+        let stock = world
+            .players()
+            .get(local)
+            .map_or(0, |player| player.arms.stock);
+        if stock > self.stock && running {
+            self.sounds.play_flat(Sound::GadgetReady);
+        }
+        self.stock = stock;
 
         self.chat(world, here, seconds);
         let close = world
