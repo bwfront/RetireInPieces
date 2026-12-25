@@ -14,6 +14,7 @@ import combat
 import jingles
 import music
 import people
+import rewards
 import town
 from kit import RATE, master, write_ogg, write_wav
 
@@ -54,6 +55,12 @@ ONE_SHOTS = (
     (jingles.travel, -16.0, 0),
     (jingles.ui_move, -26.0, 0),
     (jingles.ui_accept, -20.0, 0),
+    (rewards.point, -24.0, 0),
+    (rewards.magnet, -17.0, 0),
+    (rewards.level_up, -14.0, 0),
+    (rewards.card_pick, -14.0, 0),
+    (rewards.evolve, -12.0, 0),
+    (rewards.combo, -18.0, 0),
     (arsenal.stick_swing, -17.0, 3),
     (arsenal.stick_hit, -15.0, 3),
     (arsenal.teeth_shot, -16.0, 3),

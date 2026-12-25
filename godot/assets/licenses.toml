@@ -331,6 +331,12 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "models/magnet.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "models/mailbox.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
@@ -877,6 +883,12 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "sounds/card_pick.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "sounds/chairs_unfold.ogg"
 source = "tools/sounds/build.py"
 author = "Retire in Pieces team"
@@ -884,6 +896,12 @@ license = "own"
 
 [[asset]]
 path = "sounds/charge_loop.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/combo.wav"
 source = "tools/sounds/build.py"
 author = "Retire in Pieces team"
 license = "own"
@@ -926,6 +944,12 @@ license = "own"
 
 [[asset]]
 path = "sounds/dropping_land.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/evolve.ogg"
 source = "tools/sounds/build.py"
 author = "Retire in Pieces team"
 license = "own"
@@ -1033,6 +1057,18 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "sounds/level_up.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/magnet.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "sounds/minigun_shot_1.wav"
 source = "tools/sounds/build.py"
 author = "Retire in Pieces team"
@@ -1124,6 +1160,12 @@ license = "own"
 
 [[asset]]
 path = "sounds/pill_alarm.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/point.wav"
 source = "tools/sounds/build.py"
 author = "Retire in Pieces team"
 license = "own"
@@ -1921,6 +1963,12 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "ui/upgrade_clerical_error.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "ui/upgrade_crematorium.png"
 source = "tools/ui/build.py"
 author = "Retire in Pieces team"
@@ -1958,6 +2006,12 @@ license = "own"
 
 [[asset]]
 path = "ui/upgrade_flypaper.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_full_pot.png"
 source = "tools/ui/build.py"
 author = "Retire in Pieces team"
 license = "own"
@@ -2029,12 +2083,6 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
-path = "ui/upgrade_clerical_error.png"
-source = "tools/ui/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
 path = "ui/upgrade_mothballs.png"
 source = "tools/ui/build.py"
 author = "Retire in Pieces team"
@@ -2090,12 +2138,6 @@ license = "own"
 
 [[asset]]
 path = "ui/upgrade_support_stockings.png"
-source = "tools/ui/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "ui/upgrade_full_pot.png"
 source = "tools/ui/build.py"
 author = "Retire in Pieces team"
 license = "own"

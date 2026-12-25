@@ -303,7 +303,7 @@ impl Session {
             let world = run.world();
             self.stage.advance(world);
             self.hud.react(world, LOCAL);
-            self.hearing.react(world);
+            self.hearing.react(world, LOCAL);
             feel(&mut self.follow, world, self.options.share(Setting::Rumble));
             self.pace.react(world.events());
         }
