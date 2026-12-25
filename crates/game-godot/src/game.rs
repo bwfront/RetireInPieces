@@ -1,7 +1,7 @@
 //! Runs the simulation in fixed steps and shows it.
 
 use game_data::Balance;
-use game_sim::{Event, Run, Setup, StartError, Vec2, World};
+use game_sim::{Event, Input as Wish, Run, Setup, StartError, Vec2, World};
 use godot::classes::input::MouseMode;
 use godot::classes::{Camera3D, INode3D, Input, InputEvent, Node3D, Time};
 use godot::prelude::*;
@@ -10,6 +10,7 @@ use crate::backdrop::Backdrop;
 use crate::camera::Follow;
 use crate::controls::{self, Controls};
 use crate::device::Device;
+use crate::draft::{Answer, Drafting};
 use crate::hearing::Hearing;
 use crate::hud::Hud;
 use crate::looks::look;
@@ -17,11 +18,14 @@ use crate::markers::Markers;
 use crate::menus::{Command, Cue, Desk, Menus, Page, Reason, RunResult};
 use crate::offers::Offers;
 use crate::options::{Options, Setting};
+use crate::pace::Pace;
 use crate::progress::Progress;
 use crate::space::seconds;
 use crate::stage::Stage;
 use crate::threats::Threats;
 use crate::ui::curtain::Curtain;
+use crate::ui::gallery::Gallery;
+use crate::ui::goods;
 use crate::ui::nav::{Nav, Navigator};
 use crate::ui::theme;
 
@@ -59,6 +63,9 @@ struct Session {
     markers: Markers,
     threats: Threats,
     offers: Offers,
+    drafting: Drafting,
+    gallery: Gallery,
+    pace: Pace,
     hearing: Hearing,
     camera: Gd<Camera3D>,
     views: Views,
@@ -97,6 +104,14 @@ fn star(progress: &Progress, balance: &Balance) -> Setup {
     let mut setup = progress.profile().setup(balance);
     setup.perks.clear();
     setup
+}
+
+/// Everything that is shown on cards and has no drawn picture.
+fn models(balance: &Balance) -> Vec<String> {
+    let weapons = balance.weapons.iter();
+    let weapons = weapons.map(|weapon| goods::model("weapon", &weapon.id));
+    let others = ["crate".to_owned(), "pills".to_owned()];
+    others.into_iter().chain(weapons).collect()
 }
 
 /// Builds a town below a new node.
@@ -147,6 +162,9 @@ impl Session {
             markers: Markers::new(root).ok_or_else(incomplete)?,
             threats: Threats::new(root).ok_or_else(incomplete)?,
             offers: Offers::new(root).ok_or_else(incomplete)?,
+            drafting: Drafting::new(),
+            gallery: Gallery::new(root, models(&balance)),
+            pace: Pace::new(),
             hearing,
             follow: Follow::new(camera.clone(), views.intro, views.play, start),
             camera,
@@ -205,6 +223,7 @@ impl Session {
             .get_window()
             .is_some_and(|window| window.has_focus());
         let distracted = std::mem::replace(&mut self.focused, focused) && !focused;
+        self.gallery.update();
         let hidden = self.controls.device().is_controller();
         Input::singleton().set_mouse_mode(if hidden {
             MouseMode::HIDDEN
@@ -223,7 +242,7 @@ impl Session {
         if self.menus.is_open() {
             return self.choose(&nav).map_err(|error| error.to_string());
         }
-        if self.play(passed) {
+        if self.play(&nav) {
             self.end_run();
         } else if let Some(reason) = self.interruption(&nav, distracted) {
             self.show(Page::Pause(reason));
@@ -247,10 +266,21 @@ impl Session {
     }
 
     /// Returns whether the player has seen how the run has ended.
-    fn play(&mut self, passed: f32) -> bool {
+    fn play(&mut self, nav: &Nav) -> bool {
+        let device = self.options.icons(self.controls.device());
         let Some(run) = &mut self.run else {
             return false;
         };
+        let real = nav.seconds;
+        let view = (run.world(), LOCAL);
+        let cue = self
+            .drafting
+            .update(&self.root, &self.gallery, view, nav, device);
+        if let Some(cue) = cue {
+            self.hearing.draft(cue);
+        }
+        let waits = run.world().draft().is_some();
+        let (passed, shown) = self.pace.pass(real, waits);
         let world = run.world();
         let step = world.seconds_per_tick();
         let wish = self
@@ -262,29 +292,34 @@ impl Session {
                 break;
             }
             self.ahead -= step;
-            run.step(&[wish]);
+            let Answer { pick, reroll } = self.drafting.answer();
+            run.step(&[Wish {
+                pick,
+                reroll,
+                ..wish
+            }]);
+            self.drafting.used();
             self.controls.used();
             let world = run.world();
             self.stage.advance(world);
             self.hud.react(world, LOCAL);
             self.hearing.react(world);
             feel(&mut self.follow, world, self.options.share(Setting::Rumble));
+            self.pace.react(world.events());
         }
         let world = run.world();
-        self.stage.draw(world, LOCAL, self.ahead / step, passed);
-        self.hud
-            .show_device(self.options.icons(self.controls.device()));
-        self.hud.draw(world, LOCAL, passed);
+        self.stage.draw(world, LOCAL, self.ahead / step, shown);
+        self.hud.show_device(device);
+        self.hud.draw(world, LOCAL, real);
         let player = world.players().get(LOCAL);
         let aim = player.map_or(Vec2::AHEAD, |player| player.aim);
-        self.follow.update(local_position(world), aim, passed);
+        self.follow.update(local_position(world), aim, shown);
         let status = self.hud.status_end();
         self.markers
             .draw(world, LOCAL, self.follow.camera(), status);
         self.offers.draw(world, LOCAL);
-        self.threats
-            .draw(world, LOCAL, self.follow.camera(), passed);
-        self.hearing.update(world, LOCAL, passed);
+        self.threats.draw(world, LOCAL, self.follow.camera(), shown);
+        self.hearing.update(world, LOCAL, real);
         self.hud.shows_end() && Input::singleton().is_action_just_pressed("confirm")
     }
 
@@ -308,6 +343,7 @@ impl Session {
 
     fn end_run(&mut self) {
         self.hud.hide();
+        self.drafting.clear();
         self.result = self.pay_out();
         if self.result.is_some() {
             self.show(Page::Report);
@@ -398,6 +434,8 @@ impl Session {
         );
         self.follow.set_strength(self.options.share(Setting::Shake));
         self.ahead = 0.0;
+        self.drafting.clear();
+        self.pace = Pace::new();
         self.replace_town(scenery, stage);
         self.backdrop = None;
         self.run = Some(run);

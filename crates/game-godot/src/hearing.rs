@@ -4,6 +4,7 @@ use game_data::{Attack, SpotKind};
 use game_sim::{Bus, Event, Item, Outcome, Stage, Vec2, World};
 use godot::prelude::*;
 
+use crate::draft::DraftCue;
 use crate::figure::BARREL_HEIGHT;
 use crate::menus::Cue;
 use crate::reports::{lasting, report};
@@ -66,6 +67,16 @@ impl Hearing {
             });
         }
         self.sounds.update(seconds, 0.0);
+    }
+
+    pub(crate) fn draft(&mut self, cue: DraftCue) {
+        self.sounds.play_flat(match cue {
+            DraftCue::Move => Sound::UiMove,
+            DraftCue::Pick(false) => Sound::Upgrade,
+            DraftCue::Pick(true) => Sound::ObjectiveDone,
+            DraftCue::Swap => Sound::CrateOpen,
+            DraftCue::Refuse => Sound::UiRefuse,
+        });
     }
 
     pub(crate) fn react(&mut self, world: &World) {

@@ -661,6 +661,48 @@ msgstr "Suburb"
 msgid "district.suburb.text"
 msgstr "Hedges, trimmed to the millimeter."
 
+msgid "draft.bottles"
+msgstr "Bag of Empties"
+
+msgid "draft.bottles.effect"
+msgstr "+{n} deposit bottles"
+
+msgid "draft.comfort"
+msgstr "Consolation prize"
+
+msgid "draft.heal"
+msgstr "Spa Voucher"
+
+msgid "draft.heal.effect"
+msgstr "+{n} health, mud included"
+
+msgid "draft.hint"
+msgstr "{sides} choose   {confirm} take"
+
+msgid "draft.hint_swap"
+msgstr "{sides} choose   {confirm} take   {extra} other cards ({n} left)"
+
+msgid "draft.new"
+msgstr "NEW"
+
+msgid "draft.others"
+msgstr "{n} of {all} have decided"
+
+msgid "draft.partner"
+msgstr "With {name}: super weapon!"
+
+msgid "draft.super"
+msgstr "Super weapon"
+
+msgid "draft.title"
+msgstr "Level {n}!"
+
+msgid "draft.title_bonus"
+msgstr "Special delivery!"
+
+msgid "draft.title_super"
+msgstr "SUPER WEAPON!"
+
 msgid "end.again"
 msgstr "{confirm} continue"
 

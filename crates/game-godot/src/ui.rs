@@ -16,6 +16,7 @@
 //! - [`words`]: text that gets smaller instead of running over the edge.
 //! - [`preview`] and [`podium`]: a 3D model, and a pensioner who poses.
 //! - [`goods`]: the picture of everything that can be bought or earned.
+//! - [`gallery`]: photos of models that are needed again and again.
 //! - [`curtain`]: hides the screen while a new town is built.
 //!
 //! How to add a screen is explained in [`crate::menus`].
@@ -23,6 +24,7 @@
 pub(crate) mod action;
 pub(crate) mod curtain;
 pub(crate) mod dossier;
+pub(crate) mod gallery;
 pub(crate) mod goods;
 pub(crate) mod grid;
 pub(crate) mod header;

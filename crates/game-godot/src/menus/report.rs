@@ -16,7 +16,7 @@ use super::{Command, Cue, Desk, LOCAL, Page, Screen, Step, hint};
 use crate::names::heir;
 use crate::texts::{fill, number};
 use crate::ui::header::Header;
-use crate::ui::list::{Act, BIG, Entry, List};
+use crate::ui::list::{Act, Entry, List, Style};
 use crate::ui::many;
 use crate::ui::nav::Nav;
 use crate::ui::sheet::Sheet;
@@ -25,6 +25,12 @@ use crate::ui::theme::{self, Font};
 use crate::ui::words::Words;
 
 const FORM: Rect2 = Rect2::new(Vector2::new(96.0, 172.0), Vector2::new(640.0, 804.0));
+/// Four of them have to fit below the payslip.
+const CHOICES: Style = Style {
+    height: 51.0,
+    size: 32,
+    split: 1.0,
+};
 const SLIP: Rect2 = Rect2::new(Vector2::new(772.0, 172.0), Vector2::new(1052.0, 804.0));
 const WIDTH: f32 = FORM.size.x - 72.0;
 /// The lines of the form appear at this pace, and then the stamp hits it.
@@ -270,7 +276,7 @@ impl Report {
         let (entries, choices) = choices(desk);
         let area = theme::rect(30.0, 594.0, SLIP.size.x - 60.0, 0.0);
         let selected = cursor.saturating_sub(1);
-        let list = List::new(&mut paper, area, &entries, BIG, selected);
+        let list = List::new(&mut paper, area, &entries, CHOICES, selected);
         let hint = hint(page);
         let mut certificates = if fresh {
             certificates(desk, result)

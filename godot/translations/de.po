@@ -661,6 +661,48 @@ msgstr "Vorort"
 msgid "district.suburb.text"
 msgstr "Hecken, auf den Millimeter gestutzt."
 
+msgid "draft.bottles"
+msgstr "Tüte Leergut"
+
+msgid "draft.bottles.effect"
+msgstr "+{n} Pfandflaschen"
+
+msgid "draft.comfort"
+msgstr "Trostpreis"
+
+msgid "draft.heal"
+msgstr "Kurgutschein"
+
+msgid "draft.heal.effect"
+msgstr "+{n} Leben, Fango inklusive"
+
+msgid "draft.hint"
+msgstr "{sides} wählen   {confirm} nehmen"
+
+msgid "draft.hint_swap"
+msgstr "{sides} wählen   {confirm} nehmen   {extra} andere Karten (noch {n})"
+
+msgid "draft.new"
+msgstr "NEU"
+
+msgid "draft.others"
+msgstr "{n} von {all} haben entschieden"
+
+msgid "draft.partner"
+msgstr "Mit {name}: Superwaffe!"
+
+msgid "draft.super"
+msgstr "Superwaffe"
+
+msgid "draft.title"
+msgstr "Level {n}!"
+
+msgid "draft.title_bonus"
+msgstr "Sonderzustellung!"
+
+msgid "draft.title_super"
+msgstr "SUPERWAFFE!"
+
 msgid "end.again"
 msgstr "{confirm} weiter"
 
