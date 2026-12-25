@@ -9,8 +9,8 @@ use crate::space::{ground, yaw};
 
 const RED: Color = Color::from_rgba(1.0, 0.16, 0.07, 0.95);
 const ORANGE: Color = Color::from_rgba(1.0, 0.6, 0.05, 0.9);
-const MUSIC: Color = Color::from_rgba(0.95, 0.25, 0.9, 0.55);
-const CARE: Color = Color::from_rgba(0.1, 1.0, 0.45, 0.55);
+const MUSIC: Color = Color::from_rgba(0.95, 0.25, 0.9, 0.32);
+const CARE: Color = Color::from_rgba(0.1, 1.0, 0.45, 0.35);
 const GOLD: Color = Color::from_rgba(1.0, 0.77, 0.2, 0.9);
 /// How clear warnings are on top of a crowd.
 const ABOVE: f32 = 0.45;

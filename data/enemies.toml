@@ -19,7 +19,7 @@ acceleration = 15.0
 worth = 1
 # The battery may explode and take others with it. In a crowd, less is more: at 20 percent, one shot
 # would clear the whole street.
-blast_percent = 8
+blast_percent = 4
 blast_radius = 2.4
 blast_damage = 20.0
 attack = { kind = "ram", damage = 5.0, cooldown = 0.9, recoil = 7.0 }
@@ -85,7 +85,7 @@ acceleration = 8.0
 worth = 2
 turn_degrees = 95.0
 armor = { arc_degrees = 150.0, percent = 80.0 }
-blast_percent = 8
+blast_percent = 4
 blast_radius = 2.4
 blast_damage = 20.0
 attack = { kind = "ram", damage = 7.0, cooldown = 1.0, recoil = 4.0 }
@@ -137,7 +137,7 @@ speed = 5.4
 acceleration = 9.0
 worth = 3
 flies = true
-blast_percent = 100
+blast_percent = 40
 blast_radius = 2.0
 blast_damage = 20.0
 attack = { kind = "lob", damage = 14.0, cooldown = 3.0, range = 6.0, windup = 0.4, flight = 1.0, radius = 2.4, lies_seconds = 0.0, fuse_seconds = 0.0, cargo = "flatpack" }

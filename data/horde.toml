@@ -55,48 +55,48 @@ wave = { enemy = "scooter", count = 70, form = "ring" }
 # In between, everything changes evenly. `crowd` are there at once, and `per_second` come at most.
 [[stage]]
 minute = 0.0
-crowd = 45.0
-per_second = 9.0
+crowd = 80.0
+per_second = 14.0
 health_percent = 0.0
 damage_percent = 0.0
 wave_percent = 60.0
 
 [[stage]]
 minute = 1.0
-crowd = 100.0
-per_second = 14.0
+crowd = 160.0
+per_second = 22.0
 health_percent = 0.0
 damage_percent = 0.0
 wave_percent = 80.0
 
 [[stage]]
 minute = 3.0
-crowd = 240.0
-per_second = 26.0
+crowd = 320.0
+per_second = 36.0
 health_percent = 20.0
 damage_percent = 10.0
 wave_percent = 110.0
 
 [[stage]]
 minute = 6.0
-crowd = 480.0
-per_second = 45.0
+crowd = 560.0
+per_second = 55.0
 health_percent = 60.0
 damage_percent = 25.0
 wave_percent = 150.0
 
 [[stage]]
 minute = 10.0
-crowd = 800.0
-per_second = 75.0
+crowd = 850.0
+per_second = 80.0
 health_percent = 140.0
 damage_percent = 50.0
 wave_percent = 210.0
 
 [[stage]]
 minute = 15.0
-crowd = 1100.0
-per_second = 110.0
+crowd = 1150.0
+per_second = 115.0
 health_percent = 270.0
 damage_percent = 80.0
 wave_percent = 280.0
@@ -167,7 +167,7 @@ enemy = "boombox"
 weight = 0.8
 from_minute = 6.0
 clump = 1
-most = 6
+most = 4
 
 [[flow]]
 enemy = "drone"

@@ -99,7 +99,8 @@ fn it_gets_more_and_more() -> TestResult {
         for _ in 0..1500 {
             world.step(&[]);
         }
-        Ok(world.enemies.len())
+        // Those who have died already came too.
+        Ok(usize::try_from(world.next_id)?)
     };
     let counts = [
         crowd(0.0, 1)?,
@@ -107,7 +108,7 @@ fn it_gets_more_and_more() -> TestResult {
         crowd(6.0, 1)?,
         crowd(14.0, 1)?,
     ];
-    assert!(counts.is_sorted_by(|a, b| *a * 3 < *b * 2), "{counts:?}");
+    assert!(counts.is_sorted_by(|a, b| *a * 5 < *b * 4), "{counts:?}");
     assert!(crowd(2.0, 3)? > crowd(2.0, 1)?);
     Ok(())
 }
