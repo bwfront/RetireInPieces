@@ -40,13 +40,9 @@ impl Hearing {
         })
     }
 
-    /// Gets ready for a trip.
-    pub(crate) const fn start(&mut self) {
+    /// Gets ready for a run, with a jingle for the way to the town.
+    pub(crate) fn start(&mut self) {
         self.ended = false;
-    }
-
-    /// The jingle for the way to the next town.
-    pub(crate) fn travel(&mut self) {
         self.sounds.play_flat(Sound::Travel);
     }
 

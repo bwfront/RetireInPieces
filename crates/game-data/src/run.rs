@@ -10,6 +10,8 @@ use crate::model::{DataError, invalid, unique};
 pub struct RunPlan {
     /// Care levels that are open from the start.
     pub open_levels: usize,
+    /// The care level to start with, counted from 1.
+    pub usual_level: usize,
     /// From easy to hard. The team picks one for every run.
     #[serde(rename = "care_level")]
     pub care_levels: Vec<Twist>,

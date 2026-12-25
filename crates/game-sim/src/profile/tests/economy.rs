@@ -5,9 +5,8 @@ use std::error::Error;
 
 use game_data::Balance;
 
-use super::{Profile, Ware};
 use crate::math::Rng;
-use crate::{Carried, Deeds, Ending, Kills, Past, Score, Tally};
+use crate::{Carried, Deeds, Ending, Kills, Past, Profile, Score, Tally, Ware};
 
 type TestResult = Result<(), Box<dyn Error>>;
 

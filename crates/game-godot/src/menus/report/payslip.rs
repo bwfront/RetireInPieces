@@ -1,7 +1,7 @@
 //! What the run has brought: bottles, experience, assignments, and records, one after the other.
 
 use game_data::Balance;
-use game_sim::{Advance, Earnings, Profile, Record, Source};
+use game_sim::{Advance, Earnings, Payslip as Pay, Profile, Record, Source};
 use godot::classes::Control;
 use godot::prelude::*;
 
@@ -128,11 +128,33 @@ fn record(root: &Gd<Node3D>, record: Record) -> (GString, String) {
     let count = |amount: u32| number(root, u64::from(amount)).to_string();
     match record {
         Record::HighestLevel(level) => (root.tr("file.highest_level"), level.to_string()),
-        Record::FastestRun(seconds) => (root.tr("file.fastest_run"), clock(seconds)),
+        Record::TeamLevel(level) => (root.tr("file.team_level"), count(level)),
+        Record::LongestRun(seconds) => (root.tr("file.longest_run"), clock(seconds)),
         Record::MostKills(amount) => (root.tr("file.most_kills"), count(amount)),
         Record::LongestStreak(amount) => (root.tr("file.longest_streak"), count(amount)),
         Record::MostBottles(amount) => (root.tr("file.most_bottles"), count(amount)),
     }
+}
+
+/// Where the bottles come from: "Time 40 + Level 25 + ..."
+fn parts(root: &Gd<Node3D>, pay: Pay) -> GString {
+    let all = [
+        ("report.pay.time", pay.time),
+        ("report.pay.level", pay.level),
+        ("report.pay.jobs", pay.jobs),
+        ("report.pay.win", pay.win),
+        ("report.pay.found", pay.found),
+        ("report.pay.bonus", pay.bonus),
+        ("report.pay.care", pay.care),
+        ("report.pay.allowance", pay.allowance),
+    ];
+    let parts = all.into_iter().filter(|(_, bottles)| *bottles > 0);
+    let parts = parts.map(|(key, bottles)| {
+        let bottles = number(root, u64::from(bottles)).to_string();
+        fill(&root.tr(key), "n", &bottles).to_string()
+    });
+    let parts: Vec<String> = parts.collect();
+    GString::from(parts.join("  +  ").as_str())
 }
 
 /// An assignment with its bar, and the stamp for a finished one.
@@ -191,15 +213,9 @@ impl Payslip {
         let bottles = Words::line(paper, (Font::Slab, 66, theme::GREEN), area);
         let area = theme::rect(382.0, 14.0, WIDTH - 346.0, 48.0);
         Words::line(paper, (Font::Text, 30, theme::INK), area).with(&root.tr("report.bottles"));
-        if earnings.allowance > 0 {
-            let allowance = number(root, u64::from(earnings.allowance)).to_string();
-            let area = theme::rect(382.0, 58.0, WIDTH - 346.0, 40.0);
-            Words::line(paper, (Font::Text, 23, theme::FADED_INK), area).with(&fill(
-                &root.tr("report.allowance"),
-                "n",
-                &allowance,
-            ));
-        }
+        let area = theme::rect(382.0, 56.0, WIDTH - 346.0, 48.0);
+        Words::line(paper, (Font::Text, 24, theme::FADED_INK), area)
+            .with(&parts(root, earnings.pay));
         theme::rule(paper, LEFT, 110.0, WIDTH);
         theme::image(paper, "sign_rank", theme::rect(24.0, 118.0, 92.0, 92.0));
         let area = theme::rect(124.0, 118.0, 610.0, 48.0);
@@ -232,7 +248,7 @@ impl Payslip {
         let before = &result.before;
         let mut slip = Self {
             bottles,
-            collected: earnings.bottles,
+            collected: earnings.pay.total(),
             rank,
             experience,
             points,
@@ -245,7 +261,7 @@ impl Payslip {
             records,
             written: 0,
             wallet: (
-                before.bottles.saturating_add(earnings.bottles),
+                before.bottles.saturating_add(earnings.pay.total()),
                 before.bottles.saturating_add(earnings.all_bottles()),
             ),
             ticks: 0,
@@ -380,13 +396,12 @@ mod tests {
             },
             bottles: 20,
             unlock: None,
-            slot: false,
             epitaph: None,
         };
         let earnings = Earnings {
             advances: vec![
                 advance("pest_control", 40),
-                advance("scooter_scrap", 299),
+                advance("scooter_scrap", 1499),
                 advance("hospital_regular", 12),
                 advance("unknown", 1),
             ],
@@ -399,7 +414,7 @@ mod tests {
         assert!(
             lines
                 .first()
-                .is_some_and(|(_, goal, done)| *done && *goal == 10)
+                .is_some_and(|(_, goal, done)| *done && *goal == 6)
         );
         Ok(())
     }

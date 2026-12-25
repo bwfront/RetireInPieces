@@ -147,7 +147,7 @@ impl Hud {
     }
 
     /// Gets ready for a trip.
-    pub(crate) fn start(&mut self, level: &GString, condition: Option<&str>) {
+    pub(crate) fn start(&mut self, level: usize, condition: Option<&str>) {
         let mut text = level.to_string();
         if let Some(id) = condition {
             let condition = self.condition.tr(&format!("condition.{id}"));

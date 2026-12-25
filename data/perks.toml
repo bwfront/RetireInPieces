@@ -90,14 +90,14 @@ id = "senior_ticket"
 levels = 6
 price = 60
 growth_percent = 80
-effect.dash_cooldown_percent = -8.0
+effect.dash_cooldown_percent = -8.7
 
 [[perk]]
 id = "deep_pockets"
 levels = 6
 price = 65
 growth_percent = 80
-effect.gadget_cooldown_percent = -10.0
+effect.gadget_cooldown_percent = -11.1
 
 [[perk]]
 id = "good_eye"

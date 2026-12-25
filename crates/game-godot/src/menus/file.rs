@@ -139,13 +139,15 @@ fn lines(root: &Gd<Node3D>, records: &Records) -> [Vec<(&'static str, GString)>;
     } else {
         root.tr("file.none")
     };
-    let fastest = records.fastest_run.map(clock);
-    let fastest = fastest.map_or_else(|| root.tr("file.none"), |time| GString::from(&time));
     let saved = number(root, records.pension_saved).to_string();
     [
         vec![
             ("file.highest_level", level),
-            ("file.fastest_run", fastest),
+            ("file.team_level", count(records.best_team_level)),
+            (
+                "file.longest_run",
+                GString::from(clock(records.longest_run).as_str()),
+            ),
             ("file.most_kills", count(records.most_kills)),
             ("file.longest_streak", count(records.longest_streak)),
             ("file.most_bottles", count(records.most_bottles)),
@@ -153,7 +155,6 @@ fn lines(root: &Gd<Node3D>, records: &Records) -> [Vec<(&'static str, GString)>;
         vec![
             ("file.runs", count(records.runs)),
             ("file.finished", count(records.finished)),
-            ("file.went_home", count(records.went_home)),
             ("file.lost", count(records.lost)),
             ("file.jobs", count(records.jobs)),
             ("file.kills", count(records.kills)),

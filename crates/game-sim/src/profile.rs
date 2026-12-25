@@ -296,10 +296,11 @@ impl Profile {
         let district = districts.position(|(item, open)| *open && item.id == self.district);
         let mut conditions = balance.run.conditions.iter();
         let highest = self.levels(balance) - 1;
+        let usual = balance.run.usual_level.saturating_sub(1);
         Place {
             district: district.unwrap_or(0),
             condition: conditions.position(|item| item.id == self.condition),
-            level: self.level.unwrap_or(0).min(highest),
+            level: self.level.unwrap_or(usual).min(highest),
         }
     }
 
@@ -702,7 +703,5 @@ impl Records {
     }
 }
 
-#[cfg(test)]
-mod economy;
 #[cfg(test)]
 mod tests;

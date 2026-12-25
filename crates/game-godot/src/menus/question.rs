@@ -12,9 +12,9 @@ use crate::ui::theme::{self, Font};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Question {
-    /// Leave in the middle of a trip.
+    /// Leave in the middle of a run.
     GiveUp,
-    /// Quit in the middle of a trip.
+    /// Quit in the middle of a run.
     Quit,
 }
 
@@ -37,9 +37,7 @@ impl Ask {
             Question::GiveUp => root.tr("question.give_up"),
             Question::Quit => root.tr("question.quit"),
         };
-        let share = desk.balance.run.lost_percent.to_string();
         let text = root.tr("question.give_up.text");
-        let text = crate::texts::fill(&text, "n", &share);
         for (kind, size, color, text, top, height) in [
             (Font::Slab, 44, theme::RED, &title, 34.0, 110.0),
             (Font::Text, 30, theme::INK, &text, 160.0, 160.0),

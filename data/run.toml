@@ -2,6 +2,8 @@
 
 # Care levels that are open from the start. A win on the highest open level opens the next one.
 open_levels = 3
+# What the ministry recommends to new players.
+usual_level = 2
 
 # What a care level or a condition changes. 50 is half as much again, 100 is twice as much, -100 is
 # half as much, and -200 is a third.

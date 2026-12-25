@@ -1,10 +1,11 @@
 //! Something the ministry is proud of, in large. It waits until somebody has read it.
 
-use game_sim::{Earnings, Source};
+use game_sim::Source;
 use godot::classes::Control;
 use godot::prelude::*;
 
-use super::super::Desk;
+use super::super::{Desk, LOCAL};
+use super::RunResult;
 use crate::texts::fill;
 use crate::ui::goods::{self, Prize};
 use crate::ui::many;
@@ -28,8 +29,9 @@ pub(super) struct Certificate {
 
 /// Everything worth a piece of paper: ranks, a new care level, and assignments that unlock more than
 /// bottles.
-pub(super) fn certificates(desk: &Desk<'_>, earnings: &Earnings) -> Vec<Certificate> {
+pub(super) fn certificates(desk: &Desk<'_>, result: &RunResult) -> Vec<Certificate> {
     let root = desk.root;
+    let earnings = &result.earnings;
     let new = |title: GString, name: GString, text: GString, prizes| Certificate {
         title,
         name,
@@ -71,6 +73,15 @@ pub(super) fn certificates(desk: &Desk<'_>, earnings: &Earnings) -> Vec<Certific
             name.unwrap_or_default(),
             root.tr("report.level.text"),
             vec![Prize::Level(level)],
+        ));
+    } else if let Some(level) = earnings.stamp {
+        let who = result.past.deeds.get(LOCAL);
+        let who = who.map_or_else(String::new, |own| own.character.clone());
+        all.push(new(
+            fill(&root.tr("report.stamp"), "n", &level.to_string()),
+            root.tr(&format!("character.{who}")),
+            root.tr("report.stamp.text"),
+            vec![Prize::Thing("character", who)],
         ));
     }
     all

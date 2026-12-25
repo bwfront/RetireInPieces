@@ -1,3 +1,5 @@
+mod economy;
+
 use std::error::Error;
 
 use game_data::{Assignment, Balance, Finish, Measure, RunFilter, Scope, Step};
@@ -326,7 +328,11 @@ fn buying_costs_bottles_and_needs_a_rank() -> TestResult {
 fn the_next_run_goes_to_the_same_place_if_it_is_open() -> TestResult {
     let balance = Balance::builtin()?;
     let mut player = profile(&balance);
-    assert_eq!(player.place(&balance), Place::default());
+    let usual = Place {
+        level: balance.run.usual_level - 1,
+        ..Place::default()
+    };
+    assert_eq!(player.place(&balance), usual);
     let mut closed = balance.town.districts.iter().filter(|item| !item.is_free());
     let closed = closed.next().ok_or("all districts are free")?;
     player.district.clone_from(&closed.id);

@@ -1,7 +1,7 @@
 //! Runs the simulation in fixed steps and shows it.
 
 use game_data::Balance;
-use game_sim::{Event, Run, Setup, StartError, Vec2, Vote, World};
+use game_sim::{Event, Run, Setup, StartError, Vec2, World};
 use godot::classes::input::MouseMode;
 use godot::classes::{Camera3D, INode3D, Input, InputEvent, Node3D, Time};
 use godot::prelude::*;
@@ -14,7 +14,7 @@ use crate::hearing::Hearing;
 use crate::hud::Hud;
 use crate::looks::look;
 use crate::markers::Markers;
-use crate::menus::{self, Command, Cue, Desk, Menus, Page, Reason, RunResult};
+use crate::menus::{Command, Cue, Desk, Menus, Page, Reason, RunResult};
 use crate::offers::Offers;
 use crate::options::{Options, Setting};
 use crate::progress::Progress;
@@ -46,7 +46,7 @@ struct Session {
     run: Option<Run>,
     /// What the last run has brought.
     result: Option<RunResult>,
-    /// The town behind the main menu, until the first trip replaces it.
+    /// The town behind the main menu, until the first run replaces it.
     backdrop: Option<Backdrop>,
     /// Everything that belongs to the current town.
     scenery: Gd<Node3D>,
@@ -224,7 +224,7 @@ impl Session {
             return self.choose(&nav).map_err(|error| error.to_string());
         }
         if self.play(passed) {
-            self.finish_trip();
+            self.end_run();
         } else if let Some(reason) = self.interruption(&nav, distracted) {
             self.show(Page::Pause(reason));
             self.hearing.rest(passed, Some(Cue::Accept));
@@ -232,10 +232,10 @@ impl Session {
         Ok(())
     }
 
-    /// Why the trip has to stop, if it has to. The result of a trip needs no break.
+    /// Why the run has to stop, if it has to. The result of a run needs no break.
     fn interruption(&mut self, nav: &Nav, distracted: bool) -> Option<Reason> {
         let lost = self.controls.lost_controller();
-        let world = self.run.as_ref()?.world()?;
+        let world = self.run.as_ref()?.world();
         let reason = if lost {
             Some(Reason::Controller)
         } else if distracted {
@@ -246,14 +246,12 @@ impl Session {
         reason.filter(|_| world.mission().outcome.is_none())
     }
 
-    /// Returns whether the player has seen the result of the trip.
+    /// Returns whether the player has seen how the run has ended.
     fn play(&mut self, passed: f32) -> bool {
         let Some(run) = &mut self.run else {
             return false;
         };
-        let Some(world) = run.world() else {
-            return false;
-        };
+        let world = run.world();
         let step = world.seconds_per_tick();
         let wish = self
             .controls
@@ -266,16 +264,13 @@ impl Session {
             self.ahead -= step;
             run.step(&[wish]);
             self.controls.used();
-            if let Some(world) = run.world() {
-                self.stage.advance(world);
-                self.hud.react(world, LOCAL);
-                self.hearing.react(world);
-                feel(&mut self.follow, world, self.options.share(Setting::Rumble));
-            }
+            let world = run.world();
+            self.stage.advance(world);
+            self.hud.react(world, LOCAL);
+            self.hearing.react(world);
+            feel(&mut self.follow, world, self.options.share(Setting::Rumble));
         }
-        let Some(world) = run.world() else {
-            return false;
-        };
+        let world = run.world();
         self.stage.draw(world, LOCAL, self.ahead / step, passed);
         self.hud
             .show_device(self.options.icons(self.controls.device()));
@@ -293,39 +288,19 @@ impl Session {
         self.hud.shows_end() && Input::singleton().is_action_just_pressed("confirm")
     }
 
-    /// Back from a trip: on to the next choice, or to the result when the run is over.
-    fn finish_trip(&mut self) {
-        let Some(run) = &mut self.run else {
-            return;
-        };
-        run.leave();
-        if run.ending().is_some() {
-            self.end_run();
-            return;
-        }
-        self.progress.change(|profile| profile.open(run));
-        self.hud.hide();
-        self.hearing.travel();
-        self.show(Page::Trip);
-    }
-
     /// Puts the deposit bottles into the coffee fund.
     fn pay_out(&mut self) -> Option<RunResult> {
-        let run = self.run.take()?;
+        let mut run = self.run.take()?;
+        run.leave();
+        run.abandon();
+        let past = run.past();
         let balance = &self.balance;
         let before = self.progress.profile().clone();
         let earnings = self
             .progress
-            .change(|profile| profile.finish_run(balance, &run, LOCAL));
-        let member = run.team().members.get(LOCAL);
-        let character = member.and_then(|own| run.balance().characters.get(own.character));
+            .change(|profile| profile.finish_run(balance, &past, LOCAL));
         Some(RunResult {
-            ending: run.ending()?,
-            score: run.team().score,
-            trips: run.trips(),
-            seconds: run.duration(),
-            deaths: run.tally(LOCAL).deaths,
-            character: character.map_or_else(String::new, |own| own.id.clone()),
+            past,
             earnings,
             before,
         })
@@ -336,14 +311,6 @@ impl Session {
         self.result = self.pay_out();
         if self.result.is_some() {
             self.show(Page::Report);
-        }
-    }
-
-    /// Whoever quits in the middle of a run gets what is left of the bottles.
-    fn close_up(&mut self) {
-        if let Some(run) = &mut self.run {
-            run.abandon();
-            self.pay_out();
         }
     }
 
@@ -370,7 +337,7 @@ impl Session {
             return Ok(());
         };
         let needs_town = match command {
-            Command::Vote(vote) => vote != Vote::GoHome,
+            Command::StartRun => true,
             Command::ToTitle => self.backdrop.is_none(),
             _ => false,
         };
@@ -385,15 +352,11 @@ impl Session {
     fn perform(&mut self, command: Command) -> Result<(), StartError> {
         match command {
             Command::StartRun => self.start_run(),
-            Command::Vote(vote) => self.travel(vote),
             Command::Continue => {
                 self.menus.close();
                 Ok(())
             }
             Command::GiveUp => {
-                if let Some(run) = &mut self.run {
-                    run.abandon();
-                }
                 self.end_run();
                 Ok(())
             }
@@ -405,18 +368,39 @@ impl Session {
         }
     }
 
+    /// Off to the town that the player has chosen.
     fn start_run(&mut self) -> Result<(), StartError> {
-        let balance = self.balance.clone();
         let profile = self.progress.profile();
+        let place = profile.place(&self.balance);
         let run = Run::new(
-            balance,
+            self.balance.clone(),
             seed(),
             &[profile.setup(&self.balance)],
-            profile.open_levels,
+            place,
             &profile.unlocked(&self.balance),
         )?;
+        let world = run.world();
+        let Some((scenery, stage)) = build(&self.root, world) else {
+            return Ok(());
+        };
+        self.menus.close();
+        let conditions = &self.balance.run.conditions;
+        let condition = place.condition.and_then(|index| conditions.get(index));
+        self.hud
+            .start(place.level, condition.map(|item| item.id.as_str()));
+        self.hud.set_epitaph(profile.grave_text(&self.balance));
+        self.hearing.start();
+        self.follow = Follow::new(
+            self.camera.clone(),
+            self.views.intro,
+            self.views.play,
+            world.town().start(),
+        );
+        self.follow.set_strength(self.options.share(Setting::Shake));
+        self.ahead = 0.0;
+        self.replace_town(scenery, stage);
+        self.backdrop = None;
         self.run = Some(run);
-        self.show(Page::Trip);
         Ok(())
     }
 
@@ -450,46 +434,6 @@ impl Session {
         self.scenery.queue_free();
         self.scenery = scenery;
         self.stage = stage;
-    }
-
-    fn travel(&mut self, vote: Vote) -> Result<(), StartError> {
-        let Some(run) = &mut self.run else {
-            return Ok(());
-        };
-        run.vote(LOCAL, vote)?;
-        if let Vote::Go { level, .. } = vote {
-            self.progress.change(|profile| profile.level = Some(level));
-        }
-        if run.ending().is_some() {
-            self.end_run();
-            return Ok(());
-        }
-        let Some(world) = run.world() else {
-            return Ok(());
-        };
-        self.menus.close();
-        let town = build(&self.root, world);
-        let condition = run.destination().and_then(|place| place.condition);
-        let condition = condition.and_then(|index| run.balance().run.conditions.get(index));
-        let level = menus::level_name(&self.root, run.balance(), run.level().unwrap_or(0));
-        self.hud
-            .start(&level, condition.map(|condition| condition.id.as_str()));
-        let grave = self.progress.profile().grave_text(&self.balance);
-        self.hud.set_epitaph(grave);
-        self.hearing.start();
-        self.follow = Follow::new(
-            self.camera.clone(),
-            self.views.intro,
-            self.views.play,
-            world.town().start(),
-        );
-        self.follow.set_strength(self.options.share(Setting::Shake));
-        self.ahead = 0.0;
-        if let Some((scenery, stage)) = town {
-            self.replace_town(scenery, stage);
-            self.backdrop = None;
-        }
-        Ok(())
     }
 }
 
@@ -578,14 +522,14 @@ impl INode3D for Game {
             .as_mut()
             .map_or(Ok(()), |session| session.frame(seconds(delta)));
         if let Err(problem) = result {
-            godot_error!("The trip cannot start: {problem}");
+            godot_error!("The run cannot start: {problem}");
         }
     }
 
-    /// The game quits, one way or the other.
+    /// The game quits, one way or the other. A run in between counts as it is.
     fn exit_tree(&mut self) {
         if let Some(session) = &mut self.session {
-            session.close_up();
+            session.pay_out();
         }
     }
 }

@@ -6,13 +6,13 @@
 mod certificate;
 mod payslip;
 
-use game_sim::{Earnings, Ending, Profile, Score, Ware};
+use game_sim::{Earnings, Ending, Past, Profile, Ware};
 use godot::classes::Control;
 use godot::prelude::*;
 
 use self::certificate::{Certificate, certificates};
 use self::payslip::Payslip;
-use super::{Command, Cue, Desk, Page, Screen, Step, hint};
+use super::{Command, Cue, Desk, LOCAL, Page, Screen, Step, hint};
 use crate::names::heir;
 use crate::texts::{fill, number};
 use crate::ui::header::Header;
@@ -37,14 +37,7 @@ const NAMED: u32 = 3;
 /// The result of a run.
 #[derive(Clone, Debug)]
 pub(crate) struct RunResult {
-    pub(crate) ending: Ending,
-    pub(crate) score: Score,
-    pub(crate) trips: u8,
-    /// Seconds on all trips.
-    pub(crate) seconds: u32,
-    /// Heirs that the player at this computer has used up, and the ID of their character.
-    pub(crate) deaths: u32,
-    pub(crate) character: String,
+    pub(crate) past: Past,
     pub(crate) earnings: Earnings,
     /// The player before the run.
     pub(crate) before: Profile,
@@ -68,6 +61,29 @@ pub(crate) struct Report {
     stamped: bool,
 }
 
+impl RunResult {
+    /// Heirs that the player at this computer has used up.
+    fn deaths(&self) -> u32 {
+        self.past.deeds.get(LOCAL).map_or(0, |own| own.tally.deaths)
+    }
+
+    /// Whole seconds of the run.
+    fn seconds(&self) -> u32 {
+        let time = std::time::Duration::try_from_secs_f32(self.past.seconds);
+        let seconds = time.map_or(0, |time| time.as_secs());
+        u32::try_from(seconds).unwrap_or(u32::MAX)
+    }
+}
+
+/// "Suburb, level 3"
+fn place(desk: &Desk<'_>, result: &RunResult) -> GString {
+    let past = &result.past;
+    let name = desk.root.tr(&format!("district.{}", past.district));
+    let text = desk.root.tr("report.where");
+    let text = fill(&text, "name", &name.to_string());
+    fill(&text, "n", &(past.level + 1).to_string())
+}
+
 /// Title, text, and stamp.
 fn verdict(root: &Gd<Node3D>, ending: Ending) -> (GString, GString, GString, Color) {
     match ending {
@@ -75,12 +91,6 @@ fn verdict(root: &Gd<Node3D>, ending: Ending) -> (GString, GString, GString, Col
             root.tr("report.finished"),
             root.tr("report.finished.text"),
             root.tr("report.finished.stamp"),
-            theme::GREEN,
-        ),
-        Ending::WentHome => (
-            root.tr("report.went_home"),
-            root.tr("report.went_home.text"),
-            root.tr("report.went_home.stamp"),
             theme::GREEN,
         ),
         Ending::Lost => (
@@ -100,12 +110,15 @@ fn verdict(root: &Gd<Node3D>, ending: Ending) -> (GString, GString, GString, Col
 
 /// Who will be missed, at least by the tax office.
 fn obituary(root: &Gd<Node3D>, result: &RunResult) -> GString {
-    if result.deaths == 0 {
+    let deaths = result.deaths();
+    if deaths == 0 {
         return root.tr("report.nobody_died");
     }
-    let dead = (0..result.deaths.min(NAMED)).map(|index| heir(&result.character, index));
+    let own = result.past.deeds.get(LOCAL);
+    let who = own.map_or("", |own| own.character.as_str());
+    let dead = (0..deaths.min(NAMED)).map(|index| heir(who, index));
     let names = dead.collect::<Vec<_>>().join(", ");
-    let more = result.deaths.saturating_sub(NAMED);
+    let more = deaths.saturating_sub(NAMED);
     if more == 0 {
         return fill(&root.tr("report.mourning"), "names", &names);
     }
@@ -130,14 +143,16 @@ fn form(
     Words::line(&mut paper, (Font::Typewriter, 21, theme::FADED_INK), area)
         .with(&root.tr("report.form"));
     let count = |amount: u32| number(root, u64::from(amount));
-    let score = result.score;
+    let score = result.past.score;
+    let place = place(desk, result);
     let euros = number(root, score.pension_saved).to_string();
     let rows = [
-        (root.tr("report.trips"), count(result.trips.into())),
+        (root.tr("report.place"), place),
         (
             root.tr("report.time"),
-            GString::from(super::file::clock(result.seconds).as_str()),
+            GString::from(super::file::clock(result.seconds()).as_str()),
         ),
+        (root.tr("report.team_level"), count(result.past.team_level)),
         (root.tr("report.kills"), count(score.kills)),
         (root.tr("report.deaths"), count(score.deaths)),
         (
@@ -151,16 +166,16 @@ fn form(
         lines.push(line);
     };
     for (index, (name, amount)) in rows.iter().enumerate() {
-        let top = many(index).mul_add(62.0, 62.0);
+        let top = many(index).mul_add(54.0, 58.0);
         let mut line = Control::new_alloc();
-        theme::place(&mut paper, &line, theme::rect(36.0, top, WIDTH, 60.0));
-        let area = theme::rect(0.0, 0.0, 350.0, 54.0);
-        Words::line(&mut line, (Font::Text, 29, theme::INK), area).with(name);
-        let area = theme::rect(350.0, 0.0, WIDTH - 350.0, 54.0);
-        Words::line(&mut line, (Font::Typewriter, 32, theme::INK), area)
+        theme::place(&mut paper, &line, theme::rect(36.0, top, WIDTH, 52.0));
+        let area = theme::rect(0.0, 0.0, 290.0, 48.0);
+        Words::line(&mut line, (Font::Text, 28, theme::INK), area).with(name);
+        let area = theme::rect(296.0, 0.0, WIDTH - 296.0, 48.0);
+        Words::line(&mut line, (Font::Typewriter, 30, theme::INK), area)
             .right()
             .with(amount);
-        theme::rule(&mut line, 0.0, 54.0, WIDTH);
+        theme::rule(&mut line, 0.0, 48.0, WIDTH);
         hidden(line);
     }
     let mut line = Control::new_alloc();
@@ -171,7 +186,7 @@ fn form(
         .level()
         .with(&obituary(root, result));
     let grave = result.before.grave_text(desk.balance);
-    if let Some(id) = grave.filter(|_| result.deaths > 0) {
+    if let Some(id) = grave.filter(|_| result.deaths() > 0) {
         let words = root.tr(&format!("epitaph.{id}")).to_string();
         let text = fill(&root.tr("prize.epitaph"), "text", &words);
         let area = theme::rect(0.0, 118.0, WIDTH, 84.0);
@@ -180,7 +195,7 @@ fn form(
             .with(&text);
     }
     hidden(line);
-    let (_, _, verdict, color) = verdict(root, result.ending);
+    let (_, _, verdict, color) = verdict(root, result.past.ending);
     let area = theme::rect(76.0, 628.0, 488.0, 126.0);
     let mut stamp = theme::stamp(&mut paper, &verdict, 52, color, area);
     stamp.set_visible(false);
@@ -195,6 +210,7 @@ const fn counter(ware: Ware) -> Page {
         Ware::Perk => Page::Care,
         Ware::Upgrade => Page::Shop,
         Ware::Gadget => Page::Personnel(2),
+        Ware::District => Page::Start,
     }
 }
 
@@ -210,6 +226,7 @@ fn choices(desk: &Desk<'_>) -> (Vec<Entry>, Vec<Step>) {
             Ware::Perk => "perk",
             Ware::Upgrade => "upgrade",
             Ware::Gadget => "gadget",
+            Ware::District => "district",
         };
         let name = root.tr(&format!("{kind}.{}", article.id)).to_string();
         let missing = article.price.saturating_sub(profile.bottles);
@@ -222,6 +239,7 @@ fn choices(desk: &Desk<'_>) -> (Vec<Entry>, Vec<Step>) {
         let text = fill(&text, "name", &name);
         all.push((text, Step::Open(counter(article.ware))));
     }
+    all.push((root.tr("report.elsewhere"), Step::Open(Page::Start)));
     all.push((root.tr("report.home"), Step::Go(Command::ToTitle)));
     let entry = |text| Entry { text, value: None };
     let (texts, steps): (Vec<_>, Vec<_>) = all.into_iter().unzip();
@@ -234,7 +252,7 @@ impl Report {
     pub(crate) fn new(desk: &Desk<'_>, result: &RunResult, cursor: usize) -> Self {
         let root = desk.root;
         let mut sheet = Sheet::new(root, 0.66, Vector2::new(0.0, 90.0));
-        let (title, text, ..) = verdict(root, result.ending);
+        let (title, text, ..) = verdict(root, result.past.ending);
         let fresh = cursor == 0;
         let bottles = if fresh {
             result.before.bottles
@@ -255,7 +273,7 @@ impl Report {
         let list = List::new(&mut paper, area, &entries, BIG, selected);
         let hint = hint(page);
         let mut certificates = if fresh {
-            certificates(desk, &result.earnings)
+            certificates(desk, result)
         } else {
             Vec::new()
         };
