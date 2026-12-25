@@ -89,7 +89,12 @@ impl Field<'_> {
 
     /// Something hits an enemy: damage, explosions, and lightning.
     pub(crate) fn land(&mut self, punch: &Punch, id: u32, place: Vec2, direction: Vec2) {
-        self.targets.strike(id, direction, &punch.force);
+        let near = place.distance(punch.origin) < self.balance.perks.close_distance;
+        let force = Force {
+            damage: punch.force.damage * if near { punch.close } else { 1.0 },
+            ..punch.force
+        };
+        self.targets.strike(id, direction, &force);
         self.events.push(Event::Struck {
             weapon: punch.weapon,
             position: place,

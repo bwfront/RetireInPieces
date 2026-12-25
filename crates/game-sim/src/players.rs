@@ -1,8 +1,9 @@
 use game_data::Balance;
 
+use crate::loadout::factor;
 use crate::targets::Force;
-use crate::world::{Event, MAX_PLAYERS, World};
-use crate::{Arms, Loadout, Puddle, Town, Urn, Vec2, arms, blasts, gadgets, swings};
+use crate::world::{Event, MAX_PLAYERS, Member, World};
+use crate::{Arms, Loadout, Puddle, Tally, Town, Urn, Vec2, arms, blasts, gadgets, people, swings};
 
 /// What one player wants to do in one tick.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
@@ -60,6 +61,12 @@ pub struct Player {
     pub life: Life,
     /// How many pensioners this player has used up so far.
     pub generation: u32,
+    /// Index into the characters of the balance data. It runs in the family.
+    pub character: usize,
+    /// Indexes into the perks of the balance data, once per level.
+    pub perks: Vec<usize>,
+    /// What this player did on this trip.
+    pub tally: Tally,
     /// Indexes into the upgrades of the balance data. Lost at death until the urn is found.
     pub upgrades: Vec<usize>,
     /// Follows from the weapon and the upgrades.
@@ -81,19 +88,40 @@ pub struct Player {
     pub(crate) wind: Vec2,
     /// The gadget, and everything that builds up in a fight.
     pub arms: Arms,
+    /// Deaths left on this trip after which the same pensioner gets up again.
+    pub returns: u8,
+    /// Where the same pensioner gets up again instead of sending an heir.
+    pub(crate) grave: Option<Vec2>,
+    /// Already dead, but fights on for this many seconds.
+    pub stubborn: Option<f32>,
+    /// IDs of the enemies this dash already hit.
+    pub(crate) rammed: Vec<u32>,
 }
 
 impl Player {
-    pub(crate) fn new(balance: &Balance, weapon: usize, position: Vec2) -> Option<Self> {
-        let loadout = Loadout::new(balance, balance.weapons.get(weapon)?, &[]);
+    pub(crate) fn new(balance: &Balance, member: &Member, position: Vec2) -> Option<Self> {
+        let Member {
+            character,
+            weapon,
+            ref perks,
+            ref upgrades,
+            generation,
+            gadget,
+        } = *member;
+        let effects: Vec<_> = people::effects(balance, character, perks, upgrades).collect();
+        let loadout = Loadout::new(balance, balance.weapons.get(weapon)?, &effects);
         Some(Self {
             position,
             velocity: Vec2::ZERO,
             aim: Vec2::AHEAD,
             health: loadout.health,
             life: Life::Alive,
-            generation: 0,
-            upgrades: Vec::new(),
+            generation,
+            character,
+            perks: perks.clone(),
+            tally: Tally::default(),
+            upgrades: upgrades.clone(),
+            returns: loadout.habit.free_returns,
             loadout,
             weapon,
             spin: 0.0,
@@ -106,7 +134,10 @@ impl Player {
             dash_direction: Vec2::ZERO,
             shot_delay: 0.0,
             wind: Vec2::ZERO,
-            arms: Arms::new(0),
+            arms: Arms::new(gadget),
+            grave: None,
+            stubborn: None,
+            rammed: Vec::new(),
         })
     }
 
@@ -136,23 +167,41 @@ impl Player {
         let Some(weapon) = balance.weapons.get(self.weapon) else {
             return;
         };
-        let loadout = Loadout::new(balance, weapon, &self.upgrades);
-        self.health += (loadout.health - self.loadout.health).max(0.0);
+        let effects: Vec<_> =
+            people::effects(balance, self.character, &self.perks, &self.upgrades).collect();
+        let loadout = Loadout::new(balance, weapon, &effects);
+        if self.stubborn.is_none() {
+            self.health += (loadout.health - self.loadout.health).max(0.0);
+        }
         self.loadout = loadout;
     }
 
     pub(crate) fn heal(&mut self, amount: f32) {
-        if self.is_alive() {
+        if self.is_alive() && self.stubborn.is_none() {
+            let amount = amount * factor(self.loadout.habit.healing_percent);
             self.health = (self.health + amount).min(self.loadout.health);
         }
     }
 
+    /// What is left for the next one who arrives.
+    pub(crate) fn member(&self) -> Member {
+        let same = self.is_alive() || self.grave.is_some();
+        Member {
+            generation: self.generation + u32::from(!same),
+            character: self.character,
+            weapon: self.weapon,
+            perks: self.perks.clone(),
+            upgrades: self.upgrades.clone(),
+            gadget: self.arms.gadget,
+        }
+    }
+
     fn arrive(&mut self, balance: &Balance, position: Vec2) {
-        if let Some(heir) = Self::new(balance, self.weapon, position) {
+        if let Some(heir) = Self::new(balance, &self.member(), position) {
             *self = Self {
-                generation: self.generation + 1,
                 aim: self.aim,
-                arms: Arms::new(self.arms.gadget),
+                tally: std::mem::take(&mut self.tally),
+                returns: self.returns,
                 ..heir
             };
         }
@@ -167,6 +216,8 @@ impl Player {
             self.dash_direction = input.movement.direction().unwrap_or(self.aim);
             self.dash_left = stats.dash_seconds;
             self.dash_cooldown = self.loadout.dash_cooldown;
+            self.rammed.clear();
+            self.tally.dashes += 1;
         }
         let mut ended = false;
         if self.dash_left > 0.0 {
@@ -189,7 +240,9 @@ impl Player {
         };
         self.wind = Vec2::ZERO;
         let target = self.position + (self.velocity + push) * seconds;
-        self.position = town.keep_free(target, stats.radius);
+        let target = town.keep_free(target, stats.radius);
+        self.tally.meters += target.distance(self.position);
+        self.position = target;
         (dashed, ended)
     }
 
@@ -240,11 +293,12 @@ pub(crate) fn start_position(balance: &Balance, town: &Town, index: usize, count
 
 /// The next pensioner joins a teammate, or gets off the taxi a little away from the grave.
 fn arrival(world: &World, index: usize) -> Vec2 {
-    let grave = world
-        .players
-        .get(index)
-        .map_or(Vec2::ZERO, |player| player.position);
+    let dead = world.players.get(index);
     let radius = world.balance.pensioner.radius;
+    if let Some(grave) = dead.and_then(|player| player.grave) {
+        return world.town.keep_free(grave, radius);
+    }
+    let grave = dead.map_or(Vec2::ZERO, |player| player.position);
     let friend = world
         .players
         .iter()
@@ -283,10 +337,11 @@ fn arrive(world: &mut World, seconds: f32) {
             player.arrive(&world.balance, position);
             world.events.push(Event::PlayerArrived { player: index });
             let rules = &world.balance.rules;
+            let power = factor(player.loadout.habit.arrival_blast_percent);
             let blast = blasts::Blast {
                 position,
-                radius: rules.arrival_blast_radius,
-                damage: rules.arrival_blast_damage,
+                radius: rules.arrival_blast_radius * power.sqrt(),
+                damage: rules.arrival_blast_damage * power,
                 owner: Some(index),
             };
             blast.hit(&mut world.enemies, &mut world.events);
@@ -317,6 +372,7 @@ pub(crate) fn step(world: &mut World, inputs: &[Input], seconds: f32) {
         let input = inputs.get(index).copied().unwrap_or_default().sanitized();
         player.protection = (player.protection - seconds).max(0.0);
         player.heal(player.loadout.regeneration * seconds);
+        player.stubborn = player.stubborn.map(|left| left - seconds);
         player.pressed = input.interact && !player.interacting;
         player.interacting = input.interact;
         if let Some(aim) = input.aim.direction().or_else(|| input.movement.direction()) {
@@ -397,8 +453,11 @@ pub(crate) fn step(world: &mut World, inputs: &[Input], seconds: f32) {
 
 /// Damages a player and reports it. Dashing and new pensioners are protected.
 pub(crate) fn hurt(player: &mut Player, index: usize, damage: f32, events: &mut Vec<Event>) {
-    if player.is_alive() && player.protection <= 0.0 && player.dash_left <= 0.0 {
-        player.health = damage.mul_add(-player.loadout.toughness, player.health);
+    let safe = player.protection > 0.0 || player.dash_left > 0.0 || player.stubborn.is_some();
+    if player.is_alive() && !safe {
+        let damage = damage * player.loadout.toughness;
+        player.health -= damage;
+        player.tally.damage_taken += damage;
         events.push(Event::PlayerHurt { player: index });
         if player.loadout.tricks.hurt_blast > 0.0 && player.arms.temper <= 0.0 {
             player.arms.snapped = true;
@@ -414,23 +473,43 @@ pub(crate) fn bury(world: &mut World) {
         if !player.is_alive() || player.health > 0.0 {
             continue;
         }
-        if let Some(blast) = arms::refuse(player, index, &world.balance.upgrades.combo) {
+        let combo = &world.balance.upgrades.combo;
+        let refusal = player.stubborn.is_none().then_some(());
+        if let Some(blast) = refusal.and_then(|()| arms::refuse(player, index, combo)) {
             world.events.push(Event::Refused { player: index });
             farewells.push(blast);
             continue;
         }
         player.health = 0.0;
+        let habit = &player.loadout.habit;
+        match player.stubborn {
+            None if habit.stubborn_seconds > 0.0 => {
+                player.stubborn = Some(habit.stubborn_seconds);
+                world.events.push(Event::LastStand { player: index });
+                continue;
+            }
+            Some(left) if left > 0.0 => continue,
+            _ => player.stubborn = None,
+        }
         player.firing = false;
         player.interacting = false;
         player.spin = 0.0;
         player.velocity = Vec2::ZERO;
-        player.life = if world.reserves > 0 {
+        player.grave = (player.returns > 0).then_some(player.position);
+        let wait = world.balance.rules.respawn_seconds / factor(habit.respawn_percent);
+        player.life = if player.grave.is_some() {
+            player.returns -= 1;
+            Life::Waiting(wait)
+        } else if world.reserves > 0 {
             world.reserves -= 1;
-            Life::Waiting(world.balance.rules.respawn_seconds)
+            Life::Waiting(wait)
         } else {
             Life::Out
         };
-        let upgrades = std::mem::take(&mut player.upgrades);
+        player.tally.die();
+        world.score.bottles += u32::from(habit.death_bottles);
+        let kept = usize::from(habit.kept_upgrades).min(player.upgrades.len());
+        let upgrades = player.upgrades.split_off(kept);
         if !upgrades.is_empty() {
             world.urns.push(Urn {
                 position: player.position,
@@ -467,5 +546,14 @@ pub(crate) fn recruit(world: &mut World, count: u32) {
             world.reserves -= 1;
             player.life = Life::Waiting(world.balance.rules.respawn_seconds);
         }
+    }
+}
+
+impl World {
+    /// Where the next pensioner of this player will land, as long as one is on the way. It may
+    /// still move with the teammate they join.
+    pub fn landing_place(&self, index: usize) -> Option<Vec2> {
+        let player = self.players.get(index)?;
+        matches!(player.life, Life::Waiting(_)).then(|| arrival(self, index))
     }
 }

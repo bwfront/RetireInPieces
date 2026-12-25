@@ -1,23 +1,29 @@
 //! Runs the simulation in fixed steps and shows it.
 
 use game_data::Balance;
-use game_sim::{Ending, Event, Run, StartError, Vec2, Vote, World};
+use game_sim::{Event, Run, StartError, Vec2, Vote, World};
+use godot::classes::input::MouseMode;
 use godot::classes::{Camera3D, INode3D, Input, InputEvent, Node3D, Time};
 use godot::prelude::*;
 
+use crate::backdrop::Backdrop;
 use crate::camera::Follow;
-use crate::cards::Cards;
-use crate::controls::{Controls, rumble};
+use crate::controls::{self, Controls};
+use crate::device::Device;
 use crate::hearing::Hearing;
 use crate::hud::Hud;
 use crate::looks::look;
 use crate::markers::Markers;
-use crate::menus::{self, Menu};
+use crate::menus::{self, Command, Cue, Desk, Menus, Page, Reason, RunResult};
 use crate::offers::Offers;
-use crate::settings::Save;
+use crate::options::{Options, Setting};
+use crate::progress::Progress;
 use crate::space::seconds;
 use crate::stage::Stage;
 use crate::threats::Threats;
+use crate::ui::curtain::Curtain;
+use crate::ui::nav::{Nav, Navigator};
+use crate::ui::theme;
 
 /// After a hiccup, the game slows down instead of catching up forever.
 const MOST_STEPS_PER_FRAME: u8 = 5;
@@ -34,15 +40,19 @@ struct Views {
 struct Session {
     root: Gd<Node3D>,
     balance: Balance,
-    save: Save,
-    /// `None` while shopping.
+    progress: Progress,
+    options: Options,
+    /// `None` in the main menu and everything that belongs to it.
     run: Option<Run>,
-    /// The town behind the first menu.
-    backdrop: World,
+    /// The town behind the main menu, until the first trip replaces it.
+    backdrop: Option<Backdrop>,
     /// Everything that belongs to the current town.
     scenery: Gd<Node3D>,
     stage: Stage,
-    menu: Option<(Menu, Cards)>,
+    menus: Menus,
+    curtain: Curtain,
+    /// Happens as soon as the curtain is shut.
+    waiting: Option<Command>,
     hud: Hud,
     markers: Markers,
     threats: Threats,
@@ -52,8 +62,9 @@ struct Session {
     views: Views,
     follow: Follow,
     controls: Controls,
-    /// Whether the town of a trip has replaced the backdrop.
-    travelled: bool,
+    navigator: Navigator,
+    /// Whether the window of the game was in front in the last frame.
+    focused: bool,
     /// Time that has passed but is not simulated yet.
     ahead: f32,
 }
@@ -93,8 +104,9 @@ fn build(root: &Gd<Node3D>, world: &World) -> Option<(Gd<Node3D>, Stage)> {
 
 impl Session {
     fn new(root: &Gd<Node3D>) -> Result<Self, String> {
+        theme::install();
         let balance = Balance::builtin().map_err(|error| error.to_string())?;
-        let backdrop = World::new(balance.clone(), seed(), 1).map_err(|error| error.to_string())?;
+        let backdrop = Backdrop::new(balance.clone(), seed()).map_err(|error| error.to_string())?;
         let marker = |path: &str| {
             root.try_get_node_as::<Node3D>(path)
                 .map(|node| node.get_transform())
@@ -107,41 +119,118 @@ impl Session {
         };
         Controls::register();
         let controls = Controls::new();
-        let save = Save::load();
-        let (scenery, stage) = build(root, &backdrop).ok_or_else(incomplete)?;
-        let start = backdrop.town().start();
-        Ok(Self {
+        let (scenery, stage) = build(root, &backdrop.world).ok_or_else(incomplete)?;
+        let start = backdrop.world.town().start();
+        let hearing = Hearing::new(&mut root.clone());
+        let hearing = hearing.ok_or_else(|| "a sound is missing".to_owned())?;
+        // The sound of the options needs the buses that the sounds have made.
+        let options = Options::load();
+        options.apply(&Options::default(), root);
+        let mut session = Self {
             scenery,
             stage,
-            menu: None,
-            hud: Hud::new(root, controls.device()).ok_or_else(incomplete)?,
+            menus: Menus::default(),
+            curtain: Curtain::new(root),
+            waiting: None,
+            hud: Hud::new(root, options.icons(controls.device())).ok_or_else(incomplete)?,
             markers: Markers::new(root).ok_or_else(incomplete)?,
             threats: Threats::new(root).ok_or_else(incomplete)?,
             offers: Offers::new(root).ok_or_else(incomplete)?,
-            hearing: Hearing::new(&mut root.clone())
-                .ok_or_else(|| "a sound is missing".to_owned())?,
+            hearing,
             follow: Follow::new(camera.clone(), views.intro, views.play, start),
             camera,
             views,
             controls,
-            travelled: false,
+            navigator: Navigator::default(),
+            focused: false,
             ahead: 0.0,
             root: root.clone(),
             run: None,
-            backdrop,
+            backdrop: Some(backdrop),
+            progress: Progress::load(&balance),
             balance,
-            save,
-        })
+            options,
+        };
+        session.show(Page::Title);
+        Ok(session)
+    }
+
+    /// The device whose buttons are shown.
+    fn device(&self) -> Device {
+        self.options.icons(self.controls.device())
+    }
+
+    /// Opens a screen with nothing to go back to.
+    fn show(&mut self, page: Page) {
+        self.with_menus(|menus, desk| menus.start(page, desk));
+    }
+
+    /// Lets the menus work with everything they may see.
+    fn with_menus<T>(
+        &mut self,
+        work: impl FnOnce(&mut Menus, &mut Desk<'_>) -> T,
+    ) -> (T, Option<Cue>) {
+        let device = self.device();
+        let mut desk = Desk {
+            root: &self.root,
+            balance: &self.balance,
+            run: self.run.as_ref(),
+            progress: &mut self.progress,
+            options: &mut self.options,
+            device,
+            used_up: self.backdrop.as_ref().map_or(0, |town| town.used_up),
+            cue: None,
+        };
+        let result = work(&mut self.menus, &mut desk);
+        (result, desk.cue)
     }
 
     fn frame(&mut self, passed: f32) -> Result<(), String> {
-        if self.menu.is_some() {
-            return self.choose(passed);
+        let nav = self.navigator.read(&self.root, passed);
+        let focused = self
+            .root
+            .get_window()
+            .is_some_and(|window| window.has_focus());
+        let distracted = std::mem::replace(&mut self.focused, focused) && !focused;
+        let hidden = self.controls.device().is_controller();
+        Input::singleton().set_mouse_mode(if hidden {
+            MouseMode::HIDDEN
+        } else {
+            MouseMode::VISIBLE
+        });
+        if self.curtain.update(passed)
+            && let Some(command) = self.waiting.take()
+        {
+            return self.perform(command).map_err(|error| error.to_string());
+        }
+        if let Some(backdrop) = &mut self.backdrop {
+            backdrop.update(&mut self.stage, passed);
+            self.camera.set_transform(backdrop.view());
+        }
+        if self.menus.is_open() {
+            return self.choose(&nav).map_err(|error| error.to_string());
         }
         if self.play(passed) {
             self.finish_trip();
+        } else if let Some(reason) = self.interruption(&nav, distracted) {
+            self.show(Page::Pause(reason));
+            self.hearing.rest(passed, Some(Cue::Accept));
         }
         Ok(())
+    }
+
+    /// Why the trip has to stop, if it has to. The result of a trip needs no break.
+    fn interruption(&mut self, nav: &Nav, distracted: bool) -> Option<Reason> {
+        let lost = self.controls.lost_controller();
+        let world = self.run.as_ref()?.world()?;
+        let reason = if lost {
+            Some(Reason::Controller)
+        } else if distracted {
+            Some(Reason::Distracted)
+        } else {
+            nav.pause.then_some(Reason::Asked)
+        };
+        reason.filter(|_| world.mission().outcome.is_none())
     }
 
     /// Returns whether the player has seen the result of the trip.
@@ -168,14 +257,15 @@ impl Session {
                 self.stage.advance(world);
                 self.hud.react(world, LOCAL);
                 self.hearing.react(world);
-                feel(&mut self.follow, world);
+                feel(&mut self.follow, world, self.options.share(Setting::Rumble));
             }
         }
         let Some(world) = run.world() else {
             return false;
         };
         self.stage.draw(world, LOCAL, self.ahead / step, passed);
-        self.hud.show_device(self.controls.device());
+        self.hud
+            .show_device(self.options.icons(self.controls.device()));
         self.hud.draw(world, LOCAL, passed);
         let player = world.players().get(LOCAL);
         let aim = player.map_or(Vec2::AHEAD, |player| player.aim);
@@ -190,98 +280,149 @@ impl Session {
         self.hud.shows_end() && Input::singleton().is_action_just_pressed("confirm")
     }
 
-    /// Back from a trip: on to the next choice, or to the shop when the run is over.
+    /// Back from a trip: on to the next choice, or to the result when the run is over.
     fn finish_trip(&mut self) {
-        self.hud.hide();
         let Some(run) = &mut self.run else {
             return;
         };
         run.leave();
-        self.save.open_levels = self.save.open_levels.max(run.open_levels());
-        self.save.store();
         if run.ending().is_some() {
             self.end_run();
-        } else {
-            self.hearing.travel();
-            self.menu = Some(menus::destinations(&self.root, run, self.save.level()));
+            return;
         }
+        self.progress.change(|profile| profile.open(run));
+        self.hud.hide();
+        self.hearing.travel();
+        self.show(Page::Trip);
     }
 
     /// Puts the deposit bottles into the coffee fund.
-    fn end_run(&mut self) {
-        let Some(run) = self.run.take() else {
-            return;
-        };
-        self.save.bottles += run.team().score.bottles;
-        self.save.store();
-        self.open_shop(run.ending());
+    fn pay_out(&mut self) -> Option<RunResult> {
+        let run = self.run.take()?;
+        let balance = &self.balance;
+        self.progress
+            .change(|profile| profile.finish_run(balance, &run, LOCAL));
+        Some(RunResult {
+            ending: run.ending()?,
+            score: run.team().score,
+            trips: run.trips(),
+        })
     }
 
-    fn open_shop(&mut self, ending: Option<Ending>) {
-        let shop = menus::shop(&self.root, &self.balance, &self.save, ending);
-        self.menu = Some(shop);
+    fn end_run(&mut self) {
+        self.hud.hide();
+        if let Some(result) = self.pay_out() {
+            self.show(Page::Report(result));
+        }
+    }
+
+    /// Whoever quits in the middle of a run gets what is left of the bottles.
+    fn close_up(&mut self) {
+        if let Some(run) = &mut self.run {
+            run.abandon();
+            self.pay_out();
+        }
     }
 
     /// The town waits in the background while the player chooses.
-    fn choose(&mut self, passed: f32) -> Result<(), String> {
-        let device = self.controls.device();
-        let Some((_, cards)) = &mut self.menu else {
+    fn choose(&mut self, nav: &Nav) -> Result<(), StartError> {
+        if self.curtain.is_closing() {
+            self.hearing.rest(nav.seconds, None);
             return Ok(());
-        };
-        cards.show_device(device);
-        let choice = cards.update(passed);
-        if cards.moved
-            && let Some(run) = &self.run
-        {
-            menus::show_level(&self.root, run, cards);
         }
-        self.hearing.rest(passed, cards.moved, choice.is_some());
-        if !self.travelled {
-            self.follow
-                .update(local_position(&self.backdrop), Vec2::AHEAD, 0.0);
-        }
-        let Some(index) = choice else {
-            return Ok(());
-        };
-        let Some((menu, cards)) = self.menu.take() else {
-            return Ok(());
-        };
-        let level = cards.level();
-        cards.close();
-        let result = match menu {
-            Menu::Destinations(places) => {
-                let vote = places
-                    .get(index)
-                    .map(|place| place.map_or(Vote::GoHome, |place| Vote::Go { place, level }));
-                self.travel(vote)
+        let before = self.options.clone();
+        let (command, cue) = self.with_menus(|menus, desk| menus.update(desk, nav));
+        self.hearing.rest(nav.seconds, cue);
+        if self.options != before {
+            self.options.apply(&before, &self.root);
+            self.options.store();
+            self.follow.set_strength(self.options.share(Setting::Shake));
+            if self.options.get(Setting::Language) != before.get(Setting::Language) {
+                self.with_menus(|menus, desk| menus.translate(desk));
+                self.hud.translate();
             }
-            Menu::Shop(goods) => self.shop(goods.get(index)),
+        }
+        let Some(command) = command else {
+            return Ok(());
         };
-        result.map_err(|error| error.to_string())
+        let needs_town = match command {
+            Command::Vote(vote) => vote != Vote::GoHome,
+            Command::ToTitle => self.backdrop.is_none(),
+            _ => false,
+        };
+        if needs_town {
+            self.curtain.close();
+            self.waiting = Some(command);
+            return Ok(());
+        }
+        self.perform(command)
+    }
+
+    fn perform(&mut self, command: Command) -> Result<(), StartError> {
+        match command {
+            Command::StartRun => self.start_run(),
+            Command::Vote(vote) => self.travel(vote),
+            Command::Continue => {
+                self.menus.close();
+                Ok(())
+            }
+            Command::GiveUp => {
+                if let Some(run) = &mut self.run {
+                    run.abandon();
+                }
+                self.end_run();
+                Ok(())
+            }
+            Command::ToTitle => self.return_to_title(),
+            Command::Quit => {
+                self.root.get_tree().quit();
+                Ok(())
+            }
+        }
     }
 
     fn start_run(&mut self) -> Result<(), StartError> {
         let balance = self.balance.clone();
+        let profile = self.progress.profile();
         let run = Run::new(
             balance,
             seed(),
-            1,
-            self.save.open_levels,
-            &self.save.unlocked,
+            &[profile.setup(&self.balance)],
+            profile.open_levels,
+            &profile.unlocked(&self.balance),
         )?;
-        self.menu = Some(menus::destinations(&self.root, &run, self.save.level()));
         self.run = Some(run);
+        self.show(Page::Trip);
         Ok(())
     }
 
-    fn travel(&mut self, vote: Option<Vote>) -> Result<(), StartError> {
-        let (Some(run), Some(vote)) = (&mut self.run, vote) else {
+    /// Another town for the main menu, unless the last one is still there.
+    fn return_to_title(&mut self) -> Result<(), StartError> {
+        self.run = None;
+        if self.backdrop.is_none() {
+            let backdrop = Backdrop::new(self.balance.clone(), seed())?;
+            if let Some((scenery, stage)) = build(&self.root, &backdrop.world) {
+                self.replace_town(scenery, stage);
+                self.backdrop = Some(backdrop);
+            }
+        }
+        self.show(Page::Title);
+        Ok(())
+    }
+
+    fn replace_town(&mut self, scenery: Gd<Node3D>, stage: Stage) {
+        self.scenery.queue_free();
+        self.scenery = scenery;
+        self.stage = stage;
+    }
+
+    fn travel(&mut self, vote: Vote) -> Result<(), StartError> {
+        let Some(run) = &mut self.run else {
             return Ok(());
         };
         run.vote(LOCAL, vote)?;
         if let Vote::Go { level, .. } = vote {
-            self.save.level = Some(level);
-            self.save.store();
+            self.progress.change(|profile| profile.level = Some(level));
         }
         if run.ending().is_some() {
             self.end_run();
@@ -290,12 +431,8 @@ impl Session {
         let Some(world) = run.world() else {
             return Ok(());
         };
-        if let Some((scenery, stage)) = build(&self.root, world) {
-            self.scenery.queue_free();
-            self.scenery = scenery;
-            self.stage = stage;
-            self.travelled = true;
-        }
+        self.menus.close();
+        let town = build(&self.root, world);
         let condition = run.destination().and_then(|place| place.condition);
         let condition = condition.and_then(|index| run.balance().run.conditions.get(index));
         let level = menus::level_name(&self.root, run.balance(), run.level().unwrap_or(0));
@@ -308,28 +445,22 @@ impl Session {
             self.views.play,
             world.town().start(),
         );
+        self.follow.set_strength(self.options.share(Setting::Shake));
         self.ahead = 0.0;
-        Ok(())
-    }
-
-    /// Buys something, or starts the next run.
-    fn shop(&mut self, goods: Option<&(String, u32)>) -> Result<(), StartError> {
-        let Some((id, price)) = goods else {
-            return self.start_run();
-        };
-        if let Some(left) = self.save.bottles.checked_sub(*price) {
-            self.save.bottles = left;
-            self.save.unlocked.push(id.clone());
-            self.save.store();
+        if let Some((scenery, stage)) = town {
+            self.replace_town(scenery, stage);
+            self.backdrop = None;
         }
-        self.open_shop(None);
         Ok(())
     }
 }
 
-/// Camera shake and controller rumble.
-fn feel(follow: &mut Follow, world: &World) {
+/// Camera shake and controller rumble. `strength` is what the player has set for the controller.
+fn feel(follow: &mut Follow, world: &World, strength: f32) {
     let here = local_position(world);
+    let rumble = |weak: f32, strong: f32, seconds: f32| {
+        controls::rumble(weak * strength, strong * strength, seconds);
+    };
     for event in world.events() {
         match event {
             Event::Shot { player: LOCAL } => {
@@ -391,11 +522,7 @@ fn feel(follow: &mut Follow, world: &World) {
 impl INode3D for Game {
     fn ready(&mut self) {
         let root = self.to_gd().upcast::<Node3D>();
-        let session = Session::new(&root).and_then(|mut session| {
-            session.start_run().map_err(|error| error.to_string())?;
-            Ok(session)
-        });
-        match session {
+        match Session::new(&root) {
             Ok(session) => self.session = Some(session),
             Err(problem) => godot_error!("The game cannot start: {problem}"),
         }
@@ -415,8 +542,12 @@ impl INode3D for Game {
         if let Err(problem) = result {
             godot_error!("The trip cannot start: {problem}");
         }
-        if Input::singleton().is_action_just_pressed("quit") {
-            self.base().get_tree().quit();
+    }
+
+    /// The game quits, one way or the other.
+    fn exit_tree(&mut self) {
+        if let Some(session) = &mut self.session {
+            session.close_up();
         }
     }
 }

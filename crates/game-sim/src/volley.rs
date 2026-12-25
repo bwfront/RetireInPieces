@@ -3,12 +3,10 @@
 use game_data::{Balance, Weapon};
 
 use crate::bullets::{Bullet, Punch};
+use crate::loadout::factor;
 use crate::math::Rng;
 use crate::targets::Force;
 use crate::{Player, Town, Vec2};
-
-/// Slower than this counts as standing still.
-const STILL: f32 = 1.0;
 
 impl Player {
     /// What one projectile or one swing does to whoever it hits.
@@ -21,8 +19,9 @@ impl Player {
         if wounded {
             rage *= self.loadout.wounded_factor;
         }
-        if self.velocity.length() < STILL {
-            rage *= tricks.still;
+        let habit = &self.loadout.habit;
+        if self.velocity.length() < balance.perks.steady_speed {
+            rage *= factor(habit.steady_damage_percent);
         }
         let lucky = if critical {
             balance.upgrades.critical_percent / 100.0 // not-balance: percent
@@ -52,6 +51,8 @@ impl Player {
                 weapon.chain
             },
             split: tricks.split,
+            origin: self.position,
+            close: factor(habit.close_damage_percent),
         }
     }
 

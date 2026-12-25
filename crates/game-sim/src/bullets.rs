@@ -22,6 +22,9 @@ pub(crate) struct Punch {
     pub(crate) chain: u8,
     /// Projectiles that come out of the first hit.
     pub(crate) split: u8,
+    /// Where it came from, and the damage factor for everyone close to that place.
+    pub(crate) origin: Vec2,
+    pub(crate) close: f32,
 }
 
 #[derive(Debug, Clone)]

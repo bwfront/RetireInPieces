@@ -5,7 +5,7 @@ use game_data::{Drive, Gadget};
 use crate::impact::Field;
 use crate::targets::Force;
 use crate::world::{Event, World};
-use crate::{Player, Vec2, blasts::Blast};
+use crate::{Enemy, Player, Vec2, blasts::Blast};
 
 /// Thickness of a wall, as the radius around its middle line.
 const WALL: f32 = 0.5;
@@ -29,6 +29,8 @@ pub struct Prop {
 #[derive(Debug, Clone)]
 pub struct Vehicle {
     pub(crate) owner: usize,
+    /// Index into the gadgets of the balance data.
+    pub(crate) gadget: usize,
     pub position: Vec2,
     pub velocity: Vec2,
     pub(crate) range_left: f32,
@@ -124,6 +126,7 @@ impl Prop {
                 owner: Some(self.owner),
             };
             blast.hit(&mut world.enemies, &mut world.events);
+            claim(&mut world.enemies, self.gadget);
         }
         if stats.heal > 0.0 {
             for player in &mut world.players {
@@ -155,6 +158,7 @@ impl Prop {
         }
         Vehicle {
             owner: self.owner,
+            gadget: self.gadget,
             position: start,
             velocity: self.direction * drive.speed,
             range_left: back + drive.distance,
@@ -191,6 +195,7 @@ impl Vehicle {
             field.events.push(Event::Hit { position: place });
             let away = away.direction().unwrap_or(Vec2::AHEAD);
             field.targets.strike(contact.id, away, &force);
+            claim(field.targets.enemies, self.gadget);
         }
         self.position += path;
         self.range_left -= path.length();
@@ -198,8 +203,18 @@ impl Vehicle {
     }
 }
 
+/// Whoever has just died was killed by this gadget.
+fn claim(enemies: &mut [Enemy], gadget: usize) {
+    for enemy in enemies.iter_mut().filter(|enemy| enemy.health <= 0.0) {
+        enemy.finished_by = enemy.finished_by.or(Some(gadget));
+    }
+}
+
 /// Before the enemies move: gadgets fly, wait, and go off.
 pub(crate) fn step(world: &mut World, seconds: f32) {
+    // Whoever is dead already was killed by a weapon in this tick.
+    let dead = |enemy: &&Enemy| enemy.health <= 0.0;
+    let before: Vec<u32> = world.enemies.iter().filter(dead).map(|e| e.id).collect();
     let mut props = std::mem::take(&mut world.props);
     let gadgets = world.balance.gadgets.clone();
     props.retain_mut(|prop| {
@@ -222,6 +237,11 @@ pub(crate) fn step(world: &mut World, seconds: f32) {
         vehicles.retain_mut(|vehicle| vehicle.roll(field, seconds));
     });
     world.vehicles = vehicles;
+    for enemy in &mut world.enemies {
+        if before.contains(&enemy.id) {
+            enemy.finished_by = None;
+        }
+    }
 }
 
 /// After the enemies have moved: some run to a lure instead, and nobody passes a wall.

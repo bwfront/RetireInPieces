@@ -2,7 +2,8 @@
 
 use serde::Deserialize;
 
-use crate::model::{DataError, invalid, not_negative, positive};
+use crate::gear::Upgrade;
+use crate::model::{Balance, DataError, invalid, not_negative, positive};
 
 /// How the special things that weapons can do work. They are the same for every weapon.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -244,5 +245,33 @@ impl Gadget {
             return Err(invalid(file, format!("{:?} does nothing", self.id)));
         }
         Ok(())
+    }
+}
+
+impl Balance {
+    /// Every amount of an upgrade, by the name that texts use as a placeholder, together with what is
+    /// the same for all upgrades of its kind.
+    pub fn upgrade_numbers(&self, upgrade: &Upgrade) -> Vec<(&'static str, f32)> {
+        let shared = [
+            (
+                "critical_times",
+                self.upgrades.critical_percent / 100.0,
+                upgrade.critical_chance > 0,
+            ),
+            (
+                "chain_jumps",
+                self.mechanics.chain_jumps.into(),
+                upgrade.chain_percent > 0,
+            ),
+            (
+                "frenzy_seconds",
+                self.upgrades.combo.frenzy_seconds,
+                upgrade.frenzy_kills > 0,
+            ),
+        ];
+        let shared = shared.into_iter().filter(|(.., matters)| *matters);
+        let mut numbers = upgrade.numbers();
+        numbers.extend(shared.map(|(name, amount, _)| (name, amount)));
+        numbers
     }
 }

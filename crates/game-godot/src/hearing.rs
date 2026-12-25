@@ -1,10 +1,11 @@
 //! Decides what the simulation sounds like.
 
 use game_data::{Attack, SpotKind};
-use game_sim::{Bus, Event, Outcome, Stage, Vec2, World};
+use game_sim::{Bus, Event, Item, Outcome, Stage, Vec2, World};
 use godot::prelude::*;
 
 use crate::figure::BARREL_HEIGHT;
+use crate::menus::Cue;
 use crate::reports::{lasting, report};
 use crate::sound::{LoopSound, Sound, Sounds};
 use crate::space::{ground, random};
@@ -50,17 +51,20 @@ impl Hearing {
     }
 
     /// Nothing but music and the clicks of a menu.
-    pub(crate) fn rest(&mut self, seconds: f32, moved: bool, chosen: bool) {
+    pub(crate) fn rest(&mut self, seconds: f32, cue: Option<Cue>) {
         for index in 0..game_sim::MAX_PLAYERS {
             self.sounds.set_firing(index, 0.0, Vector3::ZERO);
         }
         for id in LoopSound::ALL {
             self.sounds.set_loop(id, 0.0);
         }
-        if chosen {
-            self.sounds.play_flat(Sound::UiAccept);
-        } else if moved {
-            self.sounds.play_flat(Sound::UiMove);
+        if let Some(cue) = cue {
+            self.sounds.play_flat(match cue {
+                Cue::Move => Sound::UiMove,
+                Cue::Accept => Sound::UiAccept,
+                Cue::Back => Sound::UiBack,
+                Cue::Refuse => Sound::UiRefuse,
+            });
         }
         self.sounds.update(seconds, 0.0);
     }
@@ -76,8 +80,14 @@ impl Hearing {
         for event in world.events() {
             let sound = match event {
                 Event::Dashed { player: index } => Some((Sound::Dash, player(*index))),
-                Event::PlayerHurt { player: index } => Some((Sound::Hurt, player(*index))),
+                Event::PlayerHurt { player: index } | Event::LastStand { player: index } => {
+                    Some((Sound::Hurt, player(*index)))
+                }
                 Event::PlayerArrived { player: index } => Some((Sound::Arrive, player(*index))),
+                Event::ItemTaken {
+                    player: index,
+                    item: Item::Bottles(_),
+                } => Some((Sound::BottlesClink, player(*index))),
                 Event::ItemTaken { player: index, .. } => Some((Sound::Upgrade, player(*index))),
                 Event::UrnTaken { player: index } | Event::PillsTaken { player: index } => {
                     Some((Sound::Pickup, player(*index)))

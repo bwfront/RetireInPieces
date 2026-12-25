@@ -1,8 +1,8 @@
-//! Which device the player used last, so that texts name the right buttons.
+//! Which device the player used last, so that texts show the right buttons.
 
 use godot::classes::{
     Input, InputEvent, InputEventJoypadButton, InputEventJoypadMotion, InputEventKey,
-    InputEventMouseButton, InputEventMouseMotion, TranslationServer,
+    InputEventMouseButton, InputEventMouseMotion,
 };
 use godot::prelude::*;
 
@@ -10,14 +10,24 @@ use godot::prelude::*;
 const DECISIVE_STICK: f32 = 0.5;
 const DECISIVE_MOUSE_PIXELS: f32 = 3.0;
 
-/// Texts write these in braces, and `button.<device>.<name>` holds what stands there.
-const BUTTONS: [&str; 8] = [
-    "move", "aim", "fire", "dash", "gadget", "use", "choose", "confirm",
+/// Parts of the names of controllers from Sony, in lower case.
+const SONY: [&str; 8] = [
+    "playstation",
+    "dualsense",
+    "dualshock",
+    "sony",
+    "ps3",
+    "ps4",
+    "ps5",
+    // The name of the PS4 controller without a special driver.
+    "wireless controller",
 ];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Device {
-    Controller,
+    /// Every controller that is not from Sony.
+    Xbox,
+    PlayStation,
     Keyboard,
 }
 
@@ -25,83 +35,75 @@ fn is<T: Inherits<InputEvent>>(event: &Gd<InputEvent>) -> bool {
     event.clone().try_cast::<T>().is_ok()
 }
 
-fn insert(template: &str, name_of: impl Fn(&str) -> String) -> String {
-    let mut text = template.to_owned();
-    for button in BUTTONS {
-        let placeholder = format!("{{{button}}}");
-        if text.contains(&placeholder) {
-            text = text.replace(&placeholder, &name_of(button));
-        }
+/// The icons that fit to a controller with this name.
+fn family(name: &str) -> Device {
+    let name = name.to_lowercase();
+    if name.contains("xbox") || name.contains("x-box") {
+        return Device::Xbox;
     }
-    text
+    if SONY.iter().any(|part| name.contains(part)) {
+        Device::PlayStation
+    } else {
+        Device::Xbox
+    }
 }
 
 impl Device {
+    fn controller(id: i32) -> Self {
+        family(&Input::singleton().get_joy_name(id).to_string())
+    }
+
     /// The best guess before the first input.
     pub(crate) fn connected() -> Self {
-        if Input::singleton().get_connected_joypads().is_empty() {
-            Self::Keyboard
-        } else {
-            Self::Controller
-        }
+        let joypads = Input::singleton().get_connected_joypads();
+        let first = joypads.iter_shared().next();
+        first.map_or(Self::Keyboard, |id| {
+            Self::controller(i32::try_from(id).unwrap_or_default())
+        })
+    }
+
+    pub(crate) fn is_controller(self) -> bool {
+        self != Self::Keyboard
     }
 
     /// The device behind an input, unless it may have moved by accident.
     pub(crate) fn behind(event: &Gd<InputEvent>) -> Option<Self> {
         if is::<InputEventJoypadButton>(event) {
-            return Some(Self::Controller);
+            return Some(Self::controller(event.get_device()));
         }
         if is::<InputEventKey>(event) || is::<InputEventMouseButton>(event) {
             return Some(Self::Keyboard);
         }
         if let Ok(stick) = event.clone().try_cast::<InputEventJoypadMotion>() {
-            return (stick.get_axis_value().abs() > DECISIVE_STICK).then_some(Self::Controller);
+            let decisive = stick.get_axis_value().abs() > DECISIVE_STICK;
+            return decisive.then(|| Self::controller(event.get_device()));
         }
         let mouse = event.clone().try_cast::<InputEventMouseMotion>().ok()?;
         (mouse.get_relative().length() > DECISIVE_MOUSE_PIXELS).then_some(Self::Keyboard)
-    }
-
-    fn key(self, button: &str) -> String {
-        let device = match self {
-            Self::Controller => "controller",
-            Self::Keyboard => "keyboard",
-        };
-        format!("button.{device}.{button}")
-    }
-
-    /// Fills in the buttons of a translated text: "Hold {use}" becomes "Hold X" or "Hold E".
-    pub(crate) fn name_buttons(self, text: &GString) -> GString {
-        let translations = TranslationServer::singleton();
-        let text = insert(&text.to_string(), |button| {
-            translations.translate(&self.key(button)).to_string()
-        });
-        GString::from(text.as_str())
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{BUTTONS, Device, insert};
+    use super::{Device, family};
 
     #[test]
-    fn only_buttons_are_filled_in() {
-        let text = insert("Hold {use}, {n} s left. {use}!", str::to_uppercase);
-        assert_eq!(text, "Hold USE, {n} s left. USE!");
-    }
-
-    /// These keys are put together from parts, so the guard cannot see them.
-    #[test]
-    fn every_button_has_a_name_on_every_device() {
-        for texts in [
-            include_str!("../../../godot/translations/en.po"),
-            include_str!("../../../godot/translations/de.po"),
+    fn controllers_get_their_own_icons() {
+        for name in [
+            "PS5 Controller",
+            "Sony DualSense",
+            "Wireless Controller",
+            "Sony Interactive Entertainment DualSense Wireless Controller",
         ] {
-            for device in [Device::Controller, Device::Keyboard] {
-                for button in BUTTONS {
-                    let key = device.key(button);
-                    assert!(texts.contains(&format!("\"{key}\"")), "{key}");
-                }
-            }
+            assert_eq!(family(name), Device::PlayStation, "{name}");
+        }
+        for name in [
+            "Xbox Series X Controller",
+            "Xbox Wireless Controller",
+            "8BitDo Ultimate",
+            "",
+        ] {
+            assert_eq!(family(name), Device::Xbox, "{name}");
         }
     }
 }

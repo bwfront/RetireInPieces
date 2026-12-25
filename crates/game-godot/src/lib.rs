@@ -5,6 +5,7 @@
 )]
 
 mod arsenal;
+mod backdrop;
 mod batch;
 mod bits;
 mod camera;
@@ -23,15 +24,17 @@ mod map;
 mod markers;
 mod menus;
 mod offers;
+mod options;
 mod pockets;
+mod progress;
 mod reports;
-mod settings;
 mod sound;
 mod space;
 mod stage;
 mod texts;
 mod things;
 mod threats;
+mod ui;
 mod wares;
 
 use godot::prelude::{ExtensionLibrary, gdextension};

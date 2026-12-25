@@ -16,9 +16,8 @@ pub(crate) struct Tricks {
     pub(crate) split: u8,
     /// Shots that also go backwards.
     pub(crate) rear: u8,
-    /// Damage factor against the slowed and stunned, and while standing still.
+    /// Damage factor against the slowed and stunned.
     pub(crate) mean: f32,
-    pub(crate) still: f32,
     /// Fire rate factor after a dash.
     pub(crate) haste: f32,
     pub(crate) kill_blast_percent: u8,
@@ -45,7 +44,7 @@ impl Tricks {
         let frenzies = found.iter().filter(|upgrade| upgrade.frenzy_kills > 0);
         let frenzy_kills = frenzies.fold(0_u32, |kills, upgrade| {
             if kills == 0 {
-                upgrade.frenzy_kills
+                upgrade.frenzy_kills.into()
             } else {
                 kills.midpoint(1)
             }
@@ -55,7 +54,6 @@ impl Tricks {
             split: count(|upgrade| upgrade.split),
             rear: count(|upgrade| upgrade.rear_shots),
             mean: factor(sum(|upgrade| upgrade.helpless_damage_percent)),
-            still: factor(sum(|upgrade| upgrade.still_damage_percent)),
             haste: factor(sum(|upgrade| upgrade.dash_haste_percent)),
             kill_blast_percent: count(|upgrade| upgrade.kill_blast_percent),
             fire_spread_percent: count(|upgrade| upgrade.fire_spread_percent),

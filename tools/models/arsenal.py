@@ -125,14 +125,10 @@ def felt_slipper(m, size=1.0):
 
 
 def weapon_slipper():
-    """One in the hand, a few more on the belt."""
+    """Ready to be thrown. The body brings the hand."""
     m = Model("weapon_slipper", seed=16)
     with m.at((0.05, -0.72, 1.02), (-0.25, 0, 0)):
         felt_slipper(m, 1.45)
-    m.rod((0.05, -0.42, 0.95), (0.05, -0.62, 0.98), 0.05, "skin", seg=8)
-    for side in (-1, 1):
-        with m.at((side * 0.36, -0.16, 0.95), (0.9, 0, side * 0.5)):
-            felt_slipper(m, 0.75)
     return m
 
 

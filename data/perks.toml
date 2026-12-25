@@ -1,0 +1,216 @@
+# The care plan. Players buy perks once and take along as many as they have slots. Perks add options;
+# whoever plays rarely must keep up. So they change how someone plays, or they have a drawback.
+# `effect` takes the same fields as an upgrade, and `effect.habit` the rules in
+# crates/game-data/src/people.rs. A level replaces the one before. `rank` opens a perk for sale.
+
+slots = 3
+# One more from a rank. With five, bots with the best perks never lost on the usual levels.
+most_slots = 4
+# Upgrades and weapons in one offer.
+most_choices = 4
+close_distance = 7.0
+# Meters per second.
+steady_speed = 1.0
+aura_radius = 9.0
+# A dash with `dash_damage` hits everyone it passes this closely, and pushes them away.
+dash_reach = 0.6
+dash_push = 14.0
+
+[[perk]]
+id = "goody_bag"
+[[perk.level]]
+price = 80
+effect.health = -5.0
+effect.habit.start_upgrades = 1
+[[perk.level]]
+price = 700
+effect.health = -10.0
+effect.habit.start_upgrades = 2
+
+[[perk]]
+id = "second_opinion"
+[[perk.level]]
+price = 120
+effect.habit.rerolls = 1
+[[perk.level]]
+price = 400
+effect.habit.rerolls = 2
+[[perk.level]]
+price = 1000
+effect.habit.rerolls = 3
+
+[[perk]]
+id = "deposit_slip"
+[[perk.level]]
+price = 140
+effect.habit.crate_bottles = 8
+[[perk.level]]
+price = 550
+effect.habit.crate_bottles = 14
+
+[[perk]]
+id = "senior_ticket"
+[[perk.level]]
+price = 160
+effect.habit.bus_percent = 40.0
+[[perk.level]]
+price = 600
+effect.habit.bus_percent = 80.0
+
+[[perk]]
+id = "death_benefit"
+[[perk.level]]
+price = 180
+effect.habit.death_bottles = 6
+[[perk.level]]
+price = 650
+effect.habit.death_bottles = 10
+
+[[perk]]
+id = "large_family"
+[[perk.level]]
+price = 220
+effect.health = -12.0
+effect.habit.reserves = 2
+[[perk.level]]
+price = 850
+effect.health = -18.0
+effect.habit.reserves = 4
+
+[[perk]]
+id = "rollator"
+rank = 2
+[[perk.level]]
+price = 240
+effect.speed_percent = 8.0
+effect.dash_cooldown_percent = 30.0
+[[perk.level]]
+price = 750
+effect.speed_percent = 12.0
+effect.dash_cooldown_percent = 30.0
+
+[[perk]]
+id = "pigeon_feeder"
+rank = 2
+[[perk.level]]
+price = 260
+effect.habit.pigeon_friend = true
+
+[[perk]]
+id = "attic_find"
+rank = 3
+[[perk.level]]
+price = 280
+effect.habit.start_weapon_offers = 1
+
+[[perk]]
+id = "elbows"
+rank = 3
+[[perk.level]]
+price = 320
+effect.dash_cooldown_percent = 25.0
+effect.habit.dash_damage = 50.0
+[[perk.level]]
+price = 900
+effect.dash_cooldown_percent = 25.0
+effect.habit.dash_damage = 90.0
+
+[[perk]]
+id = "bar_stool"
+rank = 4
+[[perk.level]]
+price = 340
+effect.speed_percent = -5.3
+effect.habit.steady_damage_percent = 20.0
+[[perk.level]]
+price = 950
+effect.speed_percent = -5.3
+effect.habit.steady_damage_percent = 30.0
+
+[[perk]]
+id = "grand_entrance"
+rank = 4
+[[perk.level]]
+price = 360
+effect.habit.arrival_blast_percent = 80.0
+effect.habit.respawn_percent = 50.0
+[[perk.level]]
+price = 1000
+effect.habit.arrival_blast_percent = 120.0
+effect.habit.respawn_percent = 75.0
+
+[[perk]]
+id = "nearsighted"
+rank = 5
+[[perk.level]]
+price = 400
+effect.damage_percent = -11.0
+effect.habit.close_damage_percent = 35.0
+[[perk.level]]
+price = 1100
+effect.damage_percent = -11.0
+effect.habit.close_damage_percent = 50.0
+
+[[perk]]
+id = "gnome_sitter"
+rank = 5
+[[perk.level]]
+price = 440
+effect.gnomes = 1
+effect.damage_percent = -11.0
+effect.speed_percent = -5.3
+
+[[perk]]
+id = "thermos"
+rank = 6
+[[perk.level]]
+price = 460
+effect.habit.healing_percent = 40.0
+[[perk.level]]
+price = 1200
+effect.habit.healing_percent = 80.0
+
+[[perk]]
+id = "living_will"
+rank = 6
+[[perk.level]]
+price = 520
+effect.health = -15.0
+effect.habit.stubborn_seconds = 1.5
+[[perk.level]]
+price = 1300
+effect.health = -20.0
+effect.habit.stubborn_seconds = 2.0
+
+[[perk]]
+id = "family_silver"
+rank = 7
+[[perk.level]]
+price = 600
+effect.habit.kept_upgrades = 1
+[[perk.level]]
+price = 1600
+effect.habit.kept_upgrades = 3
+
+[[perk]]
+id = "assortment"
+rank = 8
+[[perk.level]]
+price = 900
+effect.habit.extra_choices = 1
+
+[[perk]]
+id = "hypertension"
+rank = 9
+[[perk.level]]
+price = 950
+effect.health = -15.0
+effect.wounded_damage_percent = 50.0
+
+[[perk]]
+id = "right_of_withdrawal"
+rank = 10
+[[perk.level]]
+price = 1500
+effect.health = -10.0
+effect.habit.free_returns = 1

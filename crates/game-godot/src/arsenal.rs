@@ -14,9 +14,8 @@ use crate::looks::{Bit, Look, Motion, look};
 use crate::pockets::{self, Pockets};
 use crate::space::{ground, random, upright, yaw};
 
-/// Meters from the pensioner to the end of the barrel, and to the side where the shells come out.
-const BARREL_END: f32 = 1.45;
-const EJECTOR: Vec2 = Vec2::new(0.35, 0.45);
+/// Where the shells come out, seen from the end of the barrel: right, up, back.
+const EJECTOR: Vector3 = Vector3::new(-0.16, 0.06, -0.95);
 /// Bowling balls roll, mines lie.
 const ROLLING_HEIGHT: f32 = 0.42;
 const LYING_HEIGHT: f32 = 0.14;
@@ -130,7 +129,14 @@ impl Arsenal {
         })
     }
 
-    pub(crate) fn react(&mut self, world: &World, event: &Event, effects: &mut Effects) {
+    /// `muzzle` is the end of the barrel that has just fired.
+    pub(crate) fn react(
+        &mut self,
+        world: &World,
+        event: &Event,
+        muzzle: Option<Transform3D>,
+        effects: &mut Effects,
+    ) {
         let place = |player: usize| {
             let player = world.players().get(player);
             player.map_or(Vec2::ZERO, |player| player.position)
@@ -138,7 +144,7 @@ impl Arsenal {
         match event {
             Event::Shot { player } => {
                 if let Some(player) = world.players().get(*player) {
-                    self.fire(player);
+                    self.fire(player, muzzle);
                 }
             }
             Event::Struck {
@@ -211,10 +217,9 @@ impl Arsenal {
         }
     }
 
-    fn fire(&mut self, player: &Player) {
+    fn fire(&mut self, player: &Player, muzzle: Option<Transform3D>) {
         let weapon = &player.loadout.weapon;
         let look = look(&weapon.id);
-        let muzzle = player.position + player.aim * BARREL_END;
         let sides = if player.shoots_back() {
             [Some(player.aim), Some(player.aim * -1.0)]
         } else {
@@ -234,24 +239,26 @@ impl Arsenal {
                 }
             }
         }
+        let Some(muzzle) = muzzle else {
+            return;
+        };
         if weapon.through_walls {
             // The air stays charged along the way of the seat.
             let step = player.aim * (weapon.range / 6.0);
-            let mut from = muzzle;
+            let mut from = Vec2::new(muzzle.origin.x, -muzzle.origin.z);
             for _ in 0..6 {
-                self.bits.zap(from, from + step, BARREL_HEIGHT);
+                self.bits.zap(from, from + step, muzzle.origin.y);
                 from += step;
             }
         }
         if let Some((bit, count)) = look.spray {
-            let place = ground(muzzle, BARREL_HEIGHT);
-            self.bits.burst(bit, place, player.aim * 7.0, count, 0.7);
+            self.bits
+                .burst(bit, muzzle.origin, player.aim * 7.0, count, 0.7);
         }
         if let Some(shell) = look.shell {
             let right = Vec2::new(player.aim.y, -player.aim.x);
-            let place = player.position + right * EJECTOR.x + player.aim * EJECTOR.y;
-            let place = ground(place, BARREL_HEIGHT);
-            self.bits.burst(shell, place, right * 5.0, 1, 1.5);
+            self.bits
+                .burst(shell, muzzle * EJECTOR, right * 5.0, 1, 1.5);
         }
     }
 

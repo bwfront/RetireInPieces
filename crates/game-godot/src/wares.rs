@@ -19,6 +19,10 @@ pub(crate) enum Class {
     Upgrade(Rarity),
     Weapon,
     Gadget,
+    /// Money instead of anything useful.
+    Bottles,
+    /// Other crates.
+    Reroll,
 }
 
 pub(crate) fn class(balance: &Balance, item: Item) -> Option<Class> {
@@ -29,6 +33,8 @@ pub(crate) fn class(balance: &Balance, item: Item) -> Option<Class> {
         }
         Item::Weapon(_) => Some(Class::Weapon),
         Item::Gadget(_) => Some(Class::Gadget),
+        Item::Bottles(_) => Some(Class::Bottles),
+        Item::Reroll => Some(Class::Reroll),
     }
 }
 
@@ -40,21 +46,25 @@ impl Class {
             Self::Upgrade(Rarity::Legendary) => Color::from_rgb(1.0, 0.66, 0.08),
             Self::Weapon => Color::from_rgb(1.0, 0.45, 0.32),
             Self::Gadget => Color::from_rgb(0.5, 0.92, 0.55),
+            Self::Bottles => Color::from_rgb(0.86, 0.86, 0.36),
+            Self::Reroll => Color::from_rgb(0.84, 0.66, 1.0),
         }
     }
 
-    pub(crate) fn key(self) -> String {
+    /// What it is called. The name of the last two says it already.
+    pub(crate) fn key(self) -> Option<String> {
         match self {
-            Self::Upgrade(rarity) => format!("rarity.{}", rarity.id()),
-            Self::Weapon => "ware.weapon".to_owned(),
-            Self::Gadget => "ware.gadget".to_owned(),
+            Self::Upgrade(rarity) => Some(format!("rarity.{}", rarity.id())),
+            Self::Weapon => Some("ware.weapon".to_owned()),
+            Self::Gadget => Some("ware.gadget".to_owned()),
+            Self::Bottles | Self::Reroll => None,
         }
     }
 
     /// The better, the higher the light above the crate.
     const fn beam(self) -> f32 {
         match self {
-            Self::Upgrade(Rarity::Common) => 0.0,
+            Self::Upgrade(Rarity::Common) | Self::Bottles | Self::Reroll => 0.0,
             Self::Upgrade(Rarity::Legendary) => 9.0,
             Self::Upgrade(Rarity::Rare) | Self::Weapon | Self::Gadget => 3.4,
         }
@@ -126,7 +136,7 @@ impl Display {
         self.beam.set_scale(Vector3::new(1.0, height.max(0.1), 1.0));
         self.beam.set_position(Vector3::new(0.0, height * 0.5, 0.0));
         let name = match item {
-            Item::Upgrade(_) => None,
+            Item::Upgrade(_) | Item::Bottles(_) | Item::Reroll => None,
             Item::Weapon(index) => {
                 self.middle = MIDDLE;
                 self.size = 1.15;

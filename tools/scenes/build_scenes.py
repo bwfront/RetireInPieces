@@ -58,6 +58,7 @@ class Scene:
     def __init__(self, folder, name, kind="Node3D"):
         self.folder, self.name, self.kind = folder, name, kind
         self.externals, self.subs, self.nodes, self.count = {}, [], [], {}
+        self.fonts = {}
 
     def unique(self, name):
         self.count[name] = self.count.get(name, 0) + 1
@@ -68,6 +69,10 @@ class Scene:
         name = self.unique(name)
         self.nodes.append(f'[node name="{name}" parent="{parent}" instance=ExtResource("{key}")]\ntransform = {placement}\n')
         return name
+
+    def font(self, path):
+        self.fonts.setdefault(path, f"f{len(self.fonts) + 1}")
+        return f'ExtResource("{self.fonts[path]}")'
 
     def put(self, model, x, forward, yaw=0.0, up=0.0, scale=1.0, pitch=0.0, roll=0.0):
         placement = transform(rotation(yaw, pitch, roll), (x, up, -forward), scale)
@@ -91,6 +96,7 @@ class Scene:
     def save(self):
         parts = ["[gd_scene format=3]\n"]
         parts += [f'[ext_resource type="PackedScene" path="{path}" id="{key}"]' for path, key in self.externals.items()]
+        parts += [f'[ext_resource type="FontFile" path="{path}" id="{key}"]' for path, key in self.fonts.items()]
         parts += ["", *self.subs, f'[node name="{self.name}" type="{self.kind}"]\n', *self.nodes]
         folder = OUT / self.folder
         folder.mkdir(parents=True, exist_ok=True)
@@ -263,14 +269,20 @@ def mood(name, look):
     s.save()
 
 
-def label(s, name, size, tint, anchors, offsets, align=0, parent="Hud", text='""', valign=1):
+SLAB = "res://assets/fonts/AlfaSlabOne-Regular.ttf"
+
+
+def label(s, name, size, tint, anchors, offsets, align=0, parent="Hud", text='""', valign=1, icons=False, slab=False):
+    """With `icons`, the text can show buttons as pictures. With `slab`, it is a headline."""
     left, top, right, bottom = anchors
-    s.hud(name, "Label", {
+    font, tint_name, size_name = ("normal_font", "default_color", "normal_font_size") if icons else ("font", "font_color", "font_size")
+    fonts = {f"theme_override_fonts/{font}": s.font(SLAB)} if slab else {}
+    s.hud(name, "RichTextLabel" if icons else "Label", {
         "anchor_left": left, "anchor_top": top, "anchor_right": right, "anchor_bottom": bottom,
         "offset_left": offsets[0], "offset_top": offsets[1], "offset_right": offsets[2], "offset_bottom": offsets[3],
-        "mouse_filter": 2, "theme_override_colors/font_color": color(tint),
-        "theme_override_colors/font_outline_color": color("2A1D18"), "theme_override_constants/outline_size": max(6, size // 4),
-        "theme_override_font_sizes/font_size": size, "text": text, "horizontal_alignment": align,
+        "mouse_filter": 2, f"theme_override_colors/{tint_name}": color(tint),
+        "theme_override_colors/font_outline_color": color("2A1D18"), "theme_override_constants/outline_size": max(5, size // 5),
+        f"theme_override_font_sizes/{size_name}": size, **fonts, "text": text, "horizontal_alignment": align,
         "vertical_alignment": valign, "autowrap_mode": 3,
     }, parent)
 
@@ -301,24 +313,24 @@ def game():
     s.hud("Markers", "Control", {"anchor_right": 1, "anchor_bottom": 1, "mouse_filter": 2}, "Hud")
     paper, gold = "F6F1E4", "FFC61A"
     label(s, "SavedCaption", 22, paper, (0, 0, 0, 0), (40, 22, 700, 54), text='"hud.saved_caption"')
-    label(s, "Saved", 46, gold, (0, 0, 0, 0), (40, 48, 700, 110))
+    label(s, "Saved", 46, gold, (0, 0, 0, 0), (40, 48, 700, 110), slab=True)
     label(s, "Reserves", 26, paper, (0, 0, 0, 0), (40, 112, 700, 184))
     label(s, "Upgrades", 20, paper, (0, 0, 0, 1), (40, 200, 480, -180), valign=0)
-    label(s, "Objective", 34, gold, (0.5, 0, 1, 0), (0, 22, -40, 74), 2)
+    label(s, "Objective", 34, gold, (0.5, 0, 1, 0), (0, 22, -40, 74), 2, slab=True)
     label(s, "Bus", 24, paper, (0.5, 0, 1, 0), (0, 76, -40, 112), 2)
     label(s, "Condition", 22, "FF8A6B", (0.5, 0, 1, 0), (0, 112, -40, 180), 2, valign=0)
     label(s, "Name", 30, paper, (0, 1, 0, 1), (40, -122, 700, -76))
-    label(s, "Banner", 46, paper, (0, 0.12, 1, 0.32), (260, 0, -260, 0), 1)
-    label(s, "Prompt", 30, paper, (0.2, 1, 0.8, 1), (0, -190, 0, -140), 1)
-    label(s, "Controls", 22, paper, (0.5, 1, 1, 1), (0, -110, -40, -34), 2, text='"hud.controls"')
+    label(s, "Banner", 40, paper, (0, 0.12, 1, 0.32), (260, 0, -260, 0), 1, icons=True, slab=True)
+    label(s, "Prompt", 30, paper, (0.2, 1, 0.8, 1), (0, -194, 0, -134), 1, icons=True)
+    label(s, "Controls", 24, paper, (0.5, 1, 1, 1), (0, -136, -40, -30), 2, icons=True)
     bar(s, "Health", "E0344E", (0, 1, 0, 1), (40, -66, 400, -38))
     bar(s, "Progress", "FFC61A", (0.5, 1, 0.5, 1), (-190, -130, 190, -106))
     s.hud("End", "ColorRect", {
         "anchor_right": 1, "anchor_bottom": 1, "color": "Color(0.09, 0.05, 0.08, 0.78)", "visible": "false",
     }, "Hud")
-    label(s, "Title", 84, gold, (0, 0.14, 1, 0.34), (120, 0, -120, 0), 1, parent="Hud/End")
+    label(s, "Title", 84, gold, (0, 0.14, 1, 0.34), (120, 0, -120, 0), 1, parent="Hud/End", slab=True)
     label(s, "Text", 34, paper, (0.15, 0.36, 0.85, 0.8), (0, 0, 0, 0), 1, parent="Hud/End")
-    label(s, "Again", 28, gold, (0, 0.84, 1, 0.92), (0, 0, 0, 0), 1, parent="Hud/End", text='"end.again"')
+    label(s, "Again", 28, gold, (0, 0.84, 1, 0.92), (0, 0, 0, 0), 1, parent="Hud/End", icons=True)
     s.save()
 
 

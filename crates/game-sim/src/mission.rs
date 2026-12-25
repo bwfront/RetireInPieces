@@ -1,9 +1,10 @@
 use game_data::{Balance, Objective, SpotKind};
 
 use crate::blasts::Blast;
+use crate::loadout::factor;
 use crate::loot::Goods;
 use crate::world::{Event, World};
-use crate::{Town, Vec2, loot, players};
+use crate::{Town, Vec2, loot, people, players};
 
 /// How far a place is dealt with.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -139,23 +140,27 @@ fn after_stay(objective: &Objective) -> Stage {
 
 fn use_spots(world: &mut World, seconds: f32) {
     let reach = world.balance.mission.use_radius;
-    let busy: Vec<Vec2> = world
+    let busy: Vec<(Vec2, f32)> = world
         .players
         .iter()
         .filter(|player| player.is_alive() && player.interacting)
-        .filter_map(|player| world.mission.spot_near(player.position, reach))
-        .map(|spot| spot.position)
+        .filter_map(|player| {
+            let spot = world.mission.spot_near(player.position, reach)?;
+            Some((spot.position, factor(player.loadout.habit.use_percent)))
+        })
         .collect();
     let mut finished = Vec::new();
     let Mission {
         spots, objective, ..
     } = &mut world.mission;
     for spot in spots {
-        if !busy.contains(&spot.position) {
+        let hands = busy.iter().filter(|(place, _)| *place == spot.position);
+        // The quickest one does it.
+        let Some(speed) = hands.map(|(_, speed)| *speed).reduce(f32::max) else {
             spot.progress = 0.0;
             continue;
-        }
-        spot.progress += seconds / use_seconds(&world.balance, objective, spot.kind);
+        };
+        spot.progress += speed * seconds / use_seconds(&world.balance, objective, spot.kind);
         if spot.progress >= 1.0 {
             spot.progress = 0.0;
             spot.stage = match spot.kind {
@@ -180,7 +185,8 @@ fn finish(world: &mut World, kind: SpotKind, position: Vec2) {
         // Its next stage has already begun.
         SpotKind::Target => {}
         SpotKind::BusStop => {
-            world.mission.bus = Bus::Coming(world.balance.mission.bus.arrive_seconds);
+            let speed = people::best(world, |habit| habit.bus_percent);
+            world.mission.bus = Bus::Coming(world.balance.mission.bus.arrive_seconds / speed);
         }
         SpotKind::Gear => loot::drop_offer(world, ground, Goods::Mixed),
         SpotKind::Medicine => {

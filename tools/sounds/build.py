@@ -80,6 +80,8 @@ ONE_SHOTS = (
     (arsenal.bingo, -15.0, 0),
     (arsenal.refusal, -15.0, 0),
     (arsenal.bat_back, -15.0, 0),
+    (jingles.ui_back, -22.0, 0),
+    (jingles.ui_refuse, -20.0, 0),
 )
 LOOPS = (
     (combat.minigun_spin, -20.0),

@@ -4,6 +4,7 @@ use serde::Deserialize;
 
 use crate::arsenal::{Combo, Rarities, Rarity};
 use crate::model::{DataError, invalid, not_negative, positive, unique};
+use crate::people::Habit;
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -163,8 +164,6 @@ pub struct Upgrade {
     pub size_percent: f32,
     /// More damage to enemies that are slowed, stunned, or pinned.
     pub helpless_damage_percent: f32,
-    /// More damage while the owner stands still.
-    pub still_damage_percent: f32,
     /// Higher fire rate for a moment after a dash.
     pub dash_haste_percent: f32,
     /// Chance that a kill explodes.
@@ -172,7 +171,7 @@ pub struct Upgrade {
     /// Chance that fire jumps from the dead to everyone around them.
     pub fire_spread_percent: u8,
     /// After so many kills, the weapon goes wild for a moment.
-    pub frenzy_kills: u32,
+    pub frenzy_kills: u16,
     /// Damage per second of the puddles that a dash leaves behind.
     pub dash_puddle_damage: f32,
     /// Damage of the explosion when the owner gets hurt.
@@ -182,6 +181,8 @@ pub struct Upgrade {
     pub gadget_cooldown_percent: f32,
     /// Gadgets in stock on top of the first one.
     pub extra_gadgets: u8,
+    /// Rules of its own.
+    pub habit: Habit,
 }
 
 impl Weapon {
@@ -270,6 +271,7 @@ impl Upgrades {
             return Err(invalid(file, "there must be at least one free upgrade"));
         }
         for upgrade in &self.list {
+            upgrade.habit.validate(file)?;
             let plain = Upgrade {
                 id: upgrade.id.clone(),
                 price: upgrade.price,

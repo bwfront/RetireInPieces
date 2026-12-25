@@ -24,6 +24,8 @@ pub(crate) struct Follow {
     shake: f32,
     /// Where shots have pushed the view.
     kick: Vec2,
+    /// How much the player wants the camera to shake, from 0 to 1.
+    strength: f32,
 }
 
 impl Follow {
@@ -42,11 +44,16 @@ impl Follow {
             focus: start,
             shake: 0.0,
             kick: Vec2::ZERO,
+            strength: 1.0,
         }
     }
 
     pub(crate) const fn camera(&self) -> &Gd<Camera3D> {
         &self.camera
+    }
+
+    pub(crate) const fn set_strength(&mut self, strength: f32) {
+        self.strength = strength;
     }
 
     pub(crate) const fn shake(&mut self, strength: f32) {
@@ -66,7 +73,9 @@ impl Follow {
         self.focus = self.focus + (target - self.focus) * ease(FOLLOW_SPEED, seconds);
         self.shake *= 1.0 - ease(SHAKE_FADE, seconds);
         self.kick = self.kick * (1.0 - ease(KICK_FADE, seconds));
-        let mut view = self.play.translated(ground(self.focus + self.kick, 0.0));
+        let mut view = self
+            .play
+            .translated(ground(self.focus + self.kick * self.strength, 0.0));
         let share = (self.age / INTRO_SECONDS).clamp(0.0, 1.0);
         if share < 1.0 {
             // Hold the look at the pigeon first, then swing up.
@@ -75,7 +84,7 @@ impl Follow {
             view = self.intro.interpolate_with(&view, smooth);
         }
         let jolt = Vector3::new(random(-1.0, 1.0), random(-1.0, 1.0), random(-1.0, 1.0));
-        view.origin += jolt * self.shake;
+        view.origin += jolt * self.shake * self.strength;
         self.camera.set_transform(view);
     }
 }

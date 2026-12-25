@@ -44,6 +44,70 @@ fn mouse(button: MouseButton) -> Gd<InputEvent> {
     event.upcast()
 }
 
+/// Creates an action, unless the scene has started for the second time.
+fn add(name: &str, deadzone: f32, events: Vec<Gd<InputEvent>>) {
+    let mut map = InputMap::singleton();
+    if map.has_action(name) {
+        return;
+    }
+    map.add_action_ex(name).deadzone(deadzone).done();
+    for event in events {
+        map.action_add_event(name, &event);
+    }
+}
+
+/// The buttons in menus. A direction is a stick, the directional pad, or a key.
+fn register_menus() {
+    for (name, stick_axis, side, pad, keys) in [
+        (
+            "menu_left",
+            JoyAxis::LEFT_X,
+            -1.0,
+            JoyButton::DPAD_LEFT,
+            [Key::LEFT, Key::A],
+        ),
+        (
+            "menu_right",
+            JoyAxis::LEFT_X,
+            1.0,
+            JoyButton::DPAD_RIGHT,
+            [Key::RIGHT, Key::D],
+        ),
+        (
+            "menu_up",
+            JoyAxis::LEFT_Y,
+            -1.0,
+            JoyButton::DPAD_UP,
+            [Key::UP, Key::W],
+        ),
+        (
+            "menu_down",
+            JoyAxis::LEFT_Y,
+            1.0,
+            JoyButton::DPAD_DOWN,
+            [Key::DOWN, Key::S],
+        ),
+    ] {
+        let [arrow, letter] = keys;
+        let events = vec![axis(stick_axis, side), button(pad), key(arrow), key(letter)];
+        add(name, STICK_DEADZONE, events);
+    }
+    for (name, pad, keys) in [
+        (
+            "confirm",
+            JoyButton::A,
+            vec![Key::ENTER, Key::KP_ENTER, Key::SPACE],
+        ),
+        ("back", JoyButton::B, vec![Key::ESCAPE, Key::BACKSPACE]),
+        ("pause", JoyButton::START, vec![Key::ESCAPE]),
+        ("tab_left", JoyButton::LEFT_SHOULDER, vec![Key::Q]),
+        ("tab_right", JoyButton::RIGHT_SHOULDER, vec![Key::E]),
+    ] {
+        let events = std::iter::once(button(pad)).chain(keys.into_iter().map(key));
+        add(name, TRIGGER_DEADZONE, events.collect());
+    }
+}
+
 /// Reads what the local player wants to do.
 pub(crate) struct Controls {
     /// The one used last.
@@ -51,6 +115,19 @@ pub(crate) struct Controls {
     /// Remembered until a simulation step has seen it.
     dash: bool,
     gadget: bool,
+    /// The controller in use, as long as it is connected.
+    joypad: Option<i64>,
+}
+
+/// The controllers that are connected right now.
+fn joypads() -> Vec<i64> {
+    let joypads = Input::singleton().get_connected_joypads();
+    joypads.iter_shared().collect()
+}
+
+/// Forgets a controller that is not connected anymore. Returns whether that has just happened.
+fn has_left(joypad: &mut Option<i64>, connected: &[i64]) -> bool {
+    joypad.take_if(|id| !connected.contains(id)).is_some()
 }
 
 impl Controls {
@@ -59,12 +136,23 @@ impl Controls {
             device: Device::connected(),
             dash: false,
             gadget: false,
+            joypad: joypads().first().copied(),
         }
     }
 
     /// Call for every input, to notice when the player changes the device.
     pub(crate) fn notice(&mut self, event: &Gd<InputEvent>) {
-        self.device = Device::behind(event).unwrap_or(self.device);
+        let Some(device) = Device::behind(event) else {
+            return;
+        };
+        self.device = device;
+        let id = i64::from(event.get_device());
+        self.joypad = (device.is_controller() && joypads().contains(&id)).then_some(id);
+    }
+
+    /// Whether the controller the player holds has just run out of battery.
+    pub(crate) fn lost_controller(&mut self) -> bool {
+        has_left(&mut self.joypad, &joypads())
     }
 
     pub(crate) const fn device(&self) -> Device {
@@ -72,16 +160,7 @@ impl Controls {
     }
 
     pub(crate) fn register() {
-        let mut map = InputMap::singleton();
-        let mut add = |name: &str, deadzone: f32, events: Vec<Gd<InputEvent>>| {
-            if map.has_action(name) {
-                return;
-            }
-            map.add_action_ex(name).deadzone(deadzone).done();
-            for event in events {
-                map.action_add_event(name, &event);
-            }
-        };
+        register_menus();
         let stick = STICK_DEADZONE;
         add(
             "move_left",
@@ -131,12 +210,6 @@ impl Controls {
             TRIGGER_DEADZONE,
             vec![button(JoyButton::X), key(Key::E)],
         );
-        add(
-            "confirm",
-            TRIGGER_DEADZONE,
-            vec![button(JoyButton::A), key(Key::ENTER), key(Key::SPACE)],
-        );
-        add("quit", TRIGGER_DEADZONE, vec![key(Key::ESCAPE)]);
     }
 
     /// Reads the devices once per frame. `from` is where the player stands.
@@ -185,4 +258,18 @@ pub(crate) fn rumble(weak: f32, strong: f32, seconds: f32) {
         .start_joy_vibration_ex(0, weak, strong)
         .duration(seconds)
         .done();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::has_left;
+
+    #[test]
+    fn an_empty_battery_is_noticed_once() {
+        let mut joypad = Some(1);
+        assert!(!has_left(&mut joypad, &[0, 1]));
+        assert!(has_left(&mut joypad, &[0]));
+        assert!(!has_left(&mut joypad, &[0]));
+        assert!(!has_left(&mut None, &[]));
+    }
 }

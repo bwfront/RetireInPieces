@@ -13,6 +13,7 @@ use godot::prelude::*;
 use crate::batch::model;
 use crate::device::Device;
 use crate::texts::fill;
+use crate::ui::text::IconText;
 
 const SIZE: f32 = 104.0;
 /// From the left and from the bottom of the screen.
@@ -29,7 +30,7 @@ pub(crate) struct GadgetSlot {
     studio: Gd<SubViewport>,
     shown: Option<(usize, Gd<Node3D>)>,
     progress: Gd<ProgressBar>,
-    button: Gd<Label>,
+    button: IconText,
     stock: Gd<Label>,
     name: Gd<Label>,
     /// Kills until the weapon goes wild.
@@ -110,11 +111,10 @@ impl GadgetSlot {
         fill.set_corner_radius_all(4);
         progress.add_theme_stylebox_override("fill", &fill);
         panel.add_child(&progress);
-        let button = label(
-            &mut panel,
-            26,
-            Rect2::new(Vector2::new(8.0, 0.0), Vector2::new(60.0, 34.0)),
-        );
+        // The button sits on the corner like a sticker.
+        let mut front = panel.clone().upcast::<Control>();
+        let area = Rect2::new(Vector2::new(-24.0, -26.0), Vector2::new(64.0, 56.0));
+        let button = IconText::new(&mut front, 32, Color::WHITE, area);
         let mut stock = label(
             &mut panel,
             26,
@@ -206,8 +206,7 @@ impl GadgetSlot {
             gadget_progress(world, player)
         };
         self.progress.set_value(f64::from(share * 100.0));
-        let button = device.name_buttons(&GString::from("{gadget}"));
-        self.button.set_text(&button);
+        self.button.set(&GString::from("{gadget}"), device);
         let stock = if player.pockets() > 1 {
             format!("×{}", player.arms.stock)
         } else {

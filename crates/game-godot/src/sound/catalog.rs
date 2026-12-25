@@ -66,6 +66,8 @@ pub(crate) enum Sound {
     Bingo,
     Refusal,
     BatBack,
+    UiBack,
+    UiRefuse,
 }
 
 /// Sounds that last until somebody turns them off.
@@ -123,7 +125,7 @@ impl Recipe {
 
 impl Sound {
     /// In the order of the enum.
-    pub(super) const ALL: [Self; 56] = [
+    pub(super) const ALL: [Self; 58] = [
         Self::MinigunShot,
         Self::ShotgunShot,
         Self::FireworksLaunch,
@@ -180,6 +182,8 @@ impl Sound {
         Self::Bingo,
         Self::Refusal,
         Self::BatBack,
+        Self::UiBack,
+        Self::UiRefuse,
     ];
 
     pub(super) const fn recipe(self) -> Recipe {
@@ -245,6 +249,8 @@ impl Sound {
             Self::RunWon => Recipe::new("run_won", 0, 0.0).crowd(1, 1.0),
             Self::UiMove => Recipe::new("ui_move", 0, 0.0).detune(0.02).crowd(3, 0.02),
             Self::UiAccept => Recipe::new("ui_accept", 0, -2.0).crowd(2, 0.03),
+            Self::UiBack => Recipe::new("ui_back", 0, -2.0).crowd(2, 0.03),
+            Self::UiRefuse => Recipe::new("ui_refuse", 0, -3.0).crowd(1, 0.1),
             _ => arsenal::recipe(self),
         }
     }

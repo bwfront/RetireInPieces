@@ -3,7 +3,7 @@ use std::ops::RangeInclusive;
 use std::time::{Duration, Instant};
 
 use game_data::Balance;
-use game_sim::{Ending, Input, MAX_PLAYERS, Outcome, Run, World};
+use game_sim::{Ending, Input, MAX_PLAYERS, Outcome, Run, Setup, World};
 
 use crate::{play, play_run};
 
@@ -159,8 +159,9 @@ const RUN_SEEDS: usize = 12;
 fn whole_run(players: usize, climb: Climb, seed: usize) -> Result<RunReport, String> {
     let balance = Balance::builtin().map_err(|error| error.to_string())?;
     let number = u64::try_from(seed).map_err(|error| error.to_string())?;
+    let setups = vec![Setup::default(); players];
     let mut run =
-        Run::new(balance, number, players, usize::MAX, &[]).map_err(|error| error.to_string())?;
+        Run::new(balance, number, &setups, usize::MAX, &[]).map_err(|error| error.to_string())?;
     let mut minutes = 0.0;
     let level = |trips| climb.from + trips * climb.every_trip;
     play_run(&mut run, 60 * 60 * 20, level, |world| {

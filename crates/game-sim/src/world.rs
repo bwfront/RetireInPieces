@@ -1,7 +1,7 @@
 use std::fmt::{self, Write};
 use std::hash::{DefaultHasher, Hasher};
 
-use game_data::{Balance, DataError, SpotKind};
+use game_data::{Balance, DataError, Habit, SpotKind};
 
 use crate::director::{self, Director};
 use crate::droppings::{self, Pigeon};
@@ -9,9 +9,9 @@ use crate::layout::Layout;
 use crate::loot::Goods;
 use crate::math::Rng;
 use crate::{
-    Arms, Bullet, Dropping, Enemy, Input, Item, Mission, Offer, Player, Prop, Puddle, Routes,
-    Throw, Town, Urn, Vec2, Vehicle, bullets, enemies, gadgets, gnomes, loot, mission, players,
-    puddles, throws,
+    Bullet, Dropping, Enemy, Input, Item, Mission, Offer, Player, Prop, Puddle, Routes, Setup,
+    Throw, Town, Urn, Vec2, Vehicle, bullets, enemies, gadgets, gnomes, loot, mission, people,
+    players, puddles, tally, throws,
 };
 
 pub const MAX_PLAYERS: usize = 6; // not-balance: the game supports 1 to 6 players
@@ -143,6 +143,10 @@ pub enum Event {
     Refused {
         player: usize,
     },
+    /// Someone is dead but fights on for a moment.
+    LastStand {
+        player: usize,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -160,12 +164,23 @@ pub struct Score {
 pub struct Member {
     /// How many pensioners this player has used up so far.
     pub generation: u32,
+    /// Index into the characters of the balance data.
+    pub character: usize,
+    /// Indexes into the perks of the balance data, once per level.
+    pub perks: Vec<usize>,
     /// Index into the weapons of the balance data.
     pub weapon: usize,
     /// Indexes into the upgrades of the balance data.
     pub upgrades: Vec<usize>,
     /// Index into the gadgets of the balance data.
     pub gadget: usize,
+}
+
+impl Member {
+    pub(crate) fn habit(&self, balance: &Balance) -> Habit {
+        let effects = people::effects(balance, self.character, &self.perks, &self.upgrades);
+        people::habit(effects)
+    }
 }
 
 /// Everything that stays from one trip to the next.
@@ -178,32 +193,22 @@ pub struct Team {
 }
 
 impl Team {
-    pub(crate) fn new(balance: &Balance, player_count: usize) -> Result<Self, StartError> {
-        if !(1..=MAX_PLAYERS).contains(&player_count) {
-            return Err(StartError::PlayerCount(player_count));
+    pub(crate) fn new(balance: &Balance, setups: &[Setup]) -> Result<Self, StartError> {
+        if !(1..=MAX_PLAYERS).contains(&setups.len()) {
+            return Err(StartError::PlayerCount(setups.len()));
         }
-        let id = &balance.pensioner.weapon;
-        let weapon = balance.weapons.iter().position(|weapon| weapon.id == *id);
-        let member = Member {
-            weapon: weapon.ok_or(StartError::Unknown)?,
-            gadget: starting_gadget(balance)?,
-            ..Member::default()
-        };
-        let extra = u32::try_from(player_count - 1).unwrap_or_default();
+        let members = setups.iter().map(|setup| setup.member(balance));
+        let members: Vec<Member> = members.collect::<Result<_, _>>()?;
+        let extra = u32::try_from(setups.len() - 1).unwrap_or_default();
         let mission = &balance.mission;
+        let family = members.iter().map(|member| member.habit(balance).reserves);
+        let family: u32 = family.map(u32::from).sum();
         Ok(Self {
-            members: vec![member; player_count],
-            reserves: mission.reserves + mission.reserves_per_extra_player * extra,
+            members,
+            reserves: mission.reserves + mission.reserves_per_extra_player * extra + family,
             score: Score::default(),
         })
     }
-}
-
-/// The gadget everyone starts with.
-pub(crate) fn starting_gadget(balance: &Balance) -> Result<usize, StartError> {
-    let id = &balance.pensioner.gadget;
-    let gadget = balance.gadgets.iter().position(|gadget| gadget.id == *id);
-    gadget.ok_or(StartError::Unknown)
 }
 
 /// Where to go and what to do there, as indexes into the balance data.
@@ -220,8 +225,10 @@ pub struct Trip {
 pub enum StartError {
     #[error("a run needs 1 to {MAX_PLAYERS} players, not {0}")]
     PlayerCount(usize),
-    #[error("unknown weapon, district, or objective")]
+    #[error("unknown character, weapon, gadget, perk, district, or objective")]
     Unknown,
+    #[error("{0} perks do not fit into the care plan")]
+    PerkCount(usize),
     #[error(transparent)]
     Data(#[from] DataError),
 }
@@ -248,6 +255,8 @@ pub struct World {
     pub(crate) offers: Vec<Offer>,
     pub(crate) urns: Vec<Urn>,
     pub(crate) pills: Vec<Vec2>,
+    /// How often the team may still swap an offer.
+    pub(crate) rerolls: u8,
     /// Pensioners the team may still use up.
     pub(crate) reserves: u32,
     pub(crate) kills_until_drop: f32,
@@ -267,7 +276,9 @@ impl World {
     /// When the balance data is invalid or the number of players is not supported.
     pub fn new(balance: Balance, seed: u64, player_count: usize) -> Result<Self, StartError> {
         balance.validate()?;
-        let team = Team::new(&balance, player_count)?;
+        // Never more setups than needed to notice that there are too many.
+        let setups = vec![Setup::default(); player_count.min(MAX_PLAYERS + 1)];
+        let team = Team::new(&balance, &setups)?;
         Self::enter(balance, seed, &team, Trip::default())
     }
 
@@ -296,14 +307,12 @@ impl World {
             .enumerate()
             .map(|(index, member)| {
                 let position = players::start_position(&balance, &town, index, count);
-                let mut player = Player::new(&balance, member.weapon, position)?;
-                player.equip(&balance, &member.upgrades);
-                player.generation = member.generation;
-                player.arms = Arms::new(member.gadget);
-                Some(player)
+                Player::new(&balance, member, position)
             })
             .collect::<Option<Vec<_>>>()
             .ok_or(StartError::Unknown)?;
+        let rerolls = players.iter().map(|player| player.loadout.habit.rerolls);
+        let rerolls = rerolls.fold(0, u8::saturating_add);
         let mut world = Self {
             tick: 0,
             elapsed: 0.0,
@@ -321,6 +330,7 @@ impl World {
             offers: Vec::new(),
             urns: Vec::new(),
             pills: Vec::new(),
+            rerolls,
             reserves: team.reserves,
             kills_until_drop: loot::kills_per_drop(&balance, count),
             town,
@@ -354,12 +364,9 @@ impl World {
         let members = self.players.iter().enumerate().map(|(index, player)| {
             let own = self.urns.iter().filter(|urn| urn.owner == index);
             let inherited = own.flat_map(|urn| &urn.upgrades);
-            Member {
-                generation: player.generation + u32::from(!player.is_alive()),
-                weapon: player.weapon,
-                gadget: player.arms.gadget,
-                upgrades: player.upgrades.iter().chain(inherited).copied().collect(),
-            }
+            let mut member = player.member();
+            member.upgrades.extend(inherited);
+            member
         });
         Team {
             members: members.collect(),
@@ -390,6 +397,7 @@ impl World {
         self.elapsed += seconds;
         director::step(self, seconds);
         players::step(self, inputs, seconds);
+        people::step(self, seconds);
         self.update_routes(seconds);
         bullets::step(self, seconds);
         gnomes::step(self);
@@ -401,6 +409,7 @@ impl World {
         droppings::step(self, seconds);
         loot::step(self, seconds);
         mission::step(self, seconds);
+        tally::step(self);
         enemies::bury(self);
         players::bury(self);
         mission::check_loss(self);
@@ -475,6 +484,11 @@ impl World {
 
     pub fn urns(&self) -> &[Urn] {
         &self.urns
+    }
+
+    /// How often the team may still swap an offer.
+    pub const fn rerolls(&self) -> u8 {
+        self.rerolls
     }
 
     /// Pensioners the team may still use up.

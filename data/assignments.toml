@@ -1,0 +1,381 @@
+# Orders of the ministry. `active` of them are open at a time, from the lowest tier up, and the long-term
+# ones are always open next to them. An order that nobody can fulfil yet, because its weapon, character,
+# or care level is still locked, waits until it can be.
+#   measure   what is counted: see `Measure` in crates/game-data/src/career.rs
+#   within    career (adds up over any number of runs, the default), run, or trip
+#   enemy, weapon, gadget   only these kills count
+#   trip, run       only trips and runs like this count; `from_level` counts from 1
+#   step      reaching the goal pays `bottles` and may `unlock` a weapon, an upgrade, or a character,
+#             or bring a `slot` in the care plan. Several steps come one after the other.
+
+active = 3
+
+[[assignment]]
+id = "first_trip"
+tier = 1
+measure = "trips"
+step = [{ goal = 1, bottles = 20 }]
+
+[[assignment]]
+id = "scooter_scrap"
+tier = 1
+measure = "kills"
+enemy = "scooter"
+step = [{ goal = 300, bottles = 25 }]
+
+[[assignment]]
+id = "shotgun_wedding"
+tier = 1
+measure = "kills"
+weapon = "shotgun"
+step = [{ goal = 250, bottles = 30 }]
+
+[[assignment]]
+id = "hospital_regular"
+tier = 1
+measure = "deaths"
+step = [{ goal = 10, bottles = 20, unlock = "nurse" }]
+
+[[assignment]]
+id = "small_change"
+tier = 1
+measure = "bottles"
+step = [{ goal = 200, bottles = 25 }]
+
+[[assignment]]
+id = "open_house"
+tier = 1
+measure = "upgrades"
+step = [{ goal = 20, bottles = 25 }]
+
+[[assignment]]
+id = "quiet_please"
+tier = 1
+measure = "kills"
+enemy = "leaf_blower"
+step = [{ goal = 150, bottles = 25 }]
+
+[[assignment]]
+id = "wrong_number"
+tier = 1
+measure = "kills"
+enemy = "scammer"
+step = [{ goal = 200, bottles = 30 }]
+
+[[assignment]]
+id = "dinner_time"
+tier = 1
+measure = "runs"
+run = { ending = "went_home", fewest_bottles = 120 }
+step = [{ goal = 1, bottles = 30 }]
+
+[[assignment]]
+id = "walk_in_the_park"
+tier = 1
+measure = "meters"
+step = [{ goal = 4000, bottles = 25 }]
+
+[[assignment]]
+id = "handbag_thieves"
+tier = 1
+measure = "kills"
+gadget = "handbag"
+step = [{ goal = 40, bottles = 25 }]
+
+[[assignment]]
+id = "retirement_is_over"
+tier = 2
+measure = "jobs"
+trip = { from_level = 4 }
+step = [{ goal = 3, bottles = 60 }]
+
+[[assignment]]
+id = "hang_up"
+tier = 2
+measure = "jobs"
+trip = { objective = "callcenter" }
+step = [{ goal = 2, bottles = 60 }]
+
+[[assignment]]
+id = "silent_night"
+tier = 2
+measure = "kills"
+weapon = "fireworks"
+step = [{ goal = 800, bottles = 60 }]
+
+[[assignment]]
+id = "no_ambulance"
+tier = 2
+measure = "jobs"
+within = "trip"
+trip = { from_level = 3, most_deaths = 0 }
+step = [{ goal = 1, bottles = 60 }]
+
+[[assignment]]
+id = "caller_id"
+tier = 2
+measure = "kills"
+enemy = "scammer_boss"
+step = [{ goal = 15, bottles = 60 }]
+
+[[assignment]]
+id = "bungee"
+tier = 2
+measure = "streak"
+step = [{ goal = 300, bottles = 60 }]
+
+[[assignment]]
+id = "power_cut"
+tier = 2
+measure = "jobs"
+trip = { objective = "charging" }
+step = [{ goal = 3, bottles = 60 }]
+
+[[assignment]]
+id = "pharmacy"
+tier = 2
+measure = "pills"
+step = [{ goal = 25, bottles = 50 }]
+
+[[assignment]]
+id = "whole_tour"
+tier = 2
+measure = "runs"
+run = { ending = "finished" }
+step = [{ goal = 1, bottles = 90 }]
+
+[[assignment]]
+id = "hands_off"
+tier = 2
+measure = "kills"
+within = "run"
+run = { character = "gardener" }
+step = [{ goal = 1200, bottles = 60 }]
+
+[[assignment]]
+id = "sprinter"
+tier = 2
+measure = "dashes"
+step = [{ goal = 500, bottles = 50 }]
+
+[[assignment]]
+id = "heirlooms"
+tier = 2
+measure = "urns"
+step = [{ goal = 15, bottles = 50 }]
+
+[[assignment]]
+id = "first_aid"
+tier = 2
+measure = "kills"
+gadget = "emergency_button"
+step = [{ goal = 60, bottles = 60 }]
+
+[[assignment]]
+id = "work_till_eighty"
+tier = 3
+measure = "jobs"
+trip = { from_level = 5 }
+step = [{ goal = 3, bottles = 110 }]
+
+[[assignment]]
+id = "mint_condition"
+tier = 3
+measure = "jobs"
+within = "trip"
+trip = { objective = "callcenter", from_level = 3, most_damage_taken = 60 }
+step = [{ goal = 1, bottles = 110 }]
+
+[[assignment]]
+id = "early_bus"
+tier = 3
+measure = "jobs"
+within = "trip"
+trip = { from_level = 4, most_minutes = 4 }
+step = [{ goal = 1, bottles = 100 }]
+
+[[assignment]]
+id = "full_moon_party"
+tier = 3
+measure = "jobs"
+trip = { condition = "full_moon" }
+step = [{ goal = 2, bottles = 100 }]
+
+[[assignment]]
+id = "deposit_baron"
+tier = 3
+measure = "runs"
+run = { ending = "went_home", fewest_bottles = 450 }
+step = [{ goal = 1, bottles = 120 }]
+
+[[assignment]]
+id = "minimalist"
+tier = 3
+measure = "runs"
+run = { ending = "finished", most_perks = 0 }
+step = [{ goal = 1, bottles = 120 }]
+
+[[assignment]]
+id = "mass_grave"
+tier = 3
+measure = "kills"
+within = "run"
+step = [{ goal = 2500, bottles = 100 }]
+
+[[assignment]]
+id = "queue_jumper"
+tier = 3
+measure = "jobs"
+trip = { objective = "pension_office" }
+step = [{ goal = 4, bottles = 100 }]
+
+[[assignment]]
+id = "mating_call"
+tier = 3
+measure = "jobs"
+trip = { condition = "mating_season", most_deaths = 1 }
+step = [{ goal = 2, bottles = 100 }]
+
+[[assignment]]
+id = "horsts_shift"
+tier = 3
+measure = "runs"
+run = { ending = "finished", character = "caretaker" }
+step = [{ goal = 1, bottles = 120 }]
+
+[[assignment]]
+id = "nursing_shortage"
+tier = 4
+measure = "jobs"
+trip = { from_level = 7 }
+step = [{ goal = 3, bottles = 300 }]
+
+[[assignment]]
+id = "ernas_finest"
+tier = 4
+measure = "runs"
+run = { ending = "finished", character = "grandma", most_deaths = 6 }
+step = [{ goal = 1, bottles = 180 }]
+
+[[assignment]]
+id = "untouchable"
+tier = 4
+measure = "streak"
+step = [{ goal = 650, bottles = 180 }]
+
+[[assignment]]
+id = "clean_sheet"
+tier = 4
+measure = "runs"
+run = { ending = "finished", most_deaths = 2 }
+step = [{ goal = 1, bottles = 200 }]
+
+[[assignment]]
+id = "intensive_course"
+tier = 4
+measure = "jobs"
+trip = { from_level = 8 }
+step = [{ goal = 1, bottles = 220 }]
+
+[[assignment]]
+id = "near_death"
+tier = 4
+measure = "jobs"
+trip = { from_level = 9 }
+step = [{ goal = 1, bottles = 300 }]
+
+[[assignment]]
+id = "in_pieces"
+tier = 4
+measure = "jobs"
+trip = { from_level = 10 }
+step = [{ goal = 1, bottles = 500 }]
+
+[[assignment]]
+id = "pest_control"
+long_term = true
+measure = "kills"
+step = [
+  { goal = 5000, bottles = 60 },
+  { goal = 20000, bottles = 150 },
+  { goal = 75000, bottles = 300 },
+  { goal = 200000, bottles = 600 },
+  { goal = 500000, bottles = 1200 },
+]
+
+[[assignment]]
+id = "frequent_dier"
+long_term = true
+measure = "deaths"
+step = [
+  { goal = 25, bottles = 50 },
+  { goal = 100, bottles = 120 },
+  { goal = 300, bottles = 250 },
+  { goal = 1000, bottles = 600 },
+]
+
+[[assignment]]
+id = "long_walk"
+long_term = true
+measure = "meters"
+step = [
+  { goal = 20000, bottles = 60 },
+  { goal = 100000, bottles = 200 },
+  { goal = 400000, bottles = 600 },
+]
+
+[[assignment]]
+id = "empties"
+long_term = true
+measure = "bottles"
+step = [
+  { goal = 1000, bottles = 80 },
+  { goal = 5000, bottles = 250 },
+  { goal = 20000, bottles = 700 },
+  { goal = 60000, bottles = 1500 },
+]
+
+[[assignment]]
+id = "civil_servant"
+long_term = true
+measure = "jobs"
+step = [
+  { goal = 10, bottles = 60 },
+  { goal = 50, bottles = 200 },
+  { goal = 150, bottles = 500 },
+  { goal = 400, bottles = 1200 },
+]
+
+[[assignment]]
+id = "round_trips"
+long_term = true
+measure = "runs"
+run = { ending = "finished" }
+step = [
+  { goal = 2, bottles = 80 },
+  { goal = 8, bottles = 200 },
+  { goal = 25, bottles = 500 },
+  { goal = 60, bottles = 1200 },
+]
+
+[[assignment]]
+id = "phone_bill"
+long_term = true
+measure = "kills"
+enemy = "scammer_boss"
+step = [
+  { goal = 25, bottles = 60 },
+  { goal = 100, bottles = 150 },
+  { goal = 400, bottles = 400 },
+  { goal = 1500, bottles = 900 },
+]
+
+[[assignment]]
+id = "overtime"
+long_term = true
+measure = "minutes"
+step = [
+  { goal = 120, bottles = 60 },
+  { goal = 600, bottles = 200 },
+  { goal = 2400, bottles = 600 },
+]

@@ -1,4 +1,4 @@
-"""Weapons for `opa_bare` and `oma_bare`, and what comes out of them.
+"""Weapons for the pensioners of `people.py`, and what comes out of them.
 
 Every weapon_* model has the origin of the pensioner who carries it: placed on the same spot, it
 sits in the hands. The barrel points along -Y at a height of 0.95 and ends 1.4 to 1.5 in front.
@@ -6,7 +6,7 @@ sits in the hands. The barrel points along -Y at a height of 0.95 and ends 1.4 t
 
 import math
 
-from characters import WEAPON, ammo_belt, minigun
+from characters import WEAPON, ammo_belt, minigun_barrels, minigun_housing
 from kit import Model
 
 
@@ -33,8 +33,11 @@ def firework(m, loc, length, body, tip, stick=0.0):
 def weapon_minigun():
     m = Model("weapon_minigun")
     with m.at(WEAPON):
-        minigun(m)
+        minigun_housing(m)
     ammo_belt(m)
+    # They turn while the gun spins up.
+    with m.part("barrels", WEAPON):
+        minigun_barrels(m)
     return m
 
 

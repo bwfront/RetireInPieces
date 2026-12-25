@@ -1,6 +1,6 @@
 //! The building blocks of the weapons, the gadgets, and the upgrades that change how a run plays.
 
-use game_data::{Rarity, Weapon};
+use game_data::{Rarity, Upgrade, Weapon};
 
 use super::*;
 use crate::{Puddle, loadout::Loadout, targets::Force};
@@ -406,14 +406,49 @@ fn bingo_doubles_the_fire_rate_for_a_while() -> TestResult {
 }
 
 #[test]
-fn the_living_will_works_once() -> TestResult {
+fn a_clerical_error_happens_once() -> TestResult {
     let mut world = armed("minigun")?;
-    equip(&mut world, "living_will")?;
+    equip(&mut world, "clerical_error")?;
     for refuses in [true, false] {
         world.players.first_mut().ok_or("no player")?.health = -5.0;
         let events = run(&mut world, Input::default(), 1);
         assert_eq!(player(&world)?.is_alive(), refuses);
         assert_eq!(events.contains(&Event::Refused { player: 0 }), refuses);
+    }
+    Ok(())
+}
+
+#[test]
+fn whoever_fights_on_after_death_cannot_refuse_it_anymore() -> TestResult {
+    let mut world = armed("minigun")?;
+    let player = world.players.first_mut().ok_or("no player")?;
+    player.loadout.habit.stubborn_seconds = 1.0;
+    player.health = 0.0;
+    let events = run(&mut world, Input::default(), 1);
+    assert!(events.contains(&Event::LastStand { player: 0 }));
+    let player = world.players.first_mut().ok_or("no player")?;
+    player.loadout.tricks.lives = 1;
+    run(&mut world, Input::default(), 80);
+    assert_eq!(world.score().deaths, 1);
+    Ok(())
+}
+
+#[test]
+fn gadgets_get_the_credit_for_their_kills() -> TestResult {
+    for (id, kills) in [("handbag", (0, 1)), ("minigun", (1, 0))] {
+        let mut world = carrying("handbag")?;
+        let ahead = if id == "handbag" { 9.0 } else { 5.0 };
+        crowd(&mut world, &[(0.0, ahead)])?;
+        for enemy in &mut world.enemies {
+            enemy.health = 1.0;
+        }
+        run(&mut world, if id == "handbag" { THROW } else { FIRE }, 60);
+        let tally = &player(&world)?.tally;
+        let sum = |kills: &std::collections::BTreeMap<(usize, usize), u32>| -> u32 {
+            kills.values().sum()
+        };
+        assert_eq!((sum(&tally.kills), sum(&tally.gadget_kills)), kills, "{id}");
+        assert_eq!(tally.all_kills(), 1);
     }
     Ok(())
 }
@@ -430,7 +465,7 @@ fn thin_nerves_explode_and_coffee_burns() -> TestResult {
     );
 
     let mut world = armed("minigun")?;
-    equip(&mut world, "thermos")?;
+    equip(&mut world, "full_pot")?;
     let dash = Input {
         movement: UP,
         dash: true,
@@ -493,10 +528,10 @@ fn a_puddle_on_the_same_spot_refills_the_old_one() -> TestResult {
 #[test]
 fn every_upgrade_changes_every_weapon_or_the_pensioner() -> TestResult {
     let balance = Balance::builtin()?;
-    let build = |weapon: &Weapon, upgrades: &[usize]| Loadout::new(&balance, weapon, upgrades);
+    let build = |weapon: &Weapon, found: &[&Upgrade]| Loadout::new(&balance, weapon, found);
     for weapon in &balance.weapons {
-        for (index, upgrade) in balance.upgrades.list.iter().enumerate() {
-            let (plain, better) = (build(weapon, &[]), build(weapon, &[index]));
+        for upgrade in &balance.upgrades.list {
+            let (plain, better) = (build(weapon, &[]), build(weapon, &[upgrade]));
             assert_ne!(plain, better, "{} with {}", weapon.id, upgrade.id);
         }
     }

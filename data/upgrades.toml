@@ -174,12 +174,12 @@ helpless_damage_percent = 40.0
 [[upgrade]]
 id = "regulars_table"
 weight = 8
-still_damage_percent = 60.0
+habit.steady_damage_percent = 60.0
 
 [[upgrade]]
 id = "handbag_pockets"
 weight = 8
-gadget_cooldown_percent = -40.0
+gadget_cooldown_percent = -43.0
 
 [[upgrade]]
 id = "espresso"
@@ -201,7 +201,7 @@ size_percent = 60.0
 damage_percent = 15.0
 
 [[upgrade]]
-id = "thermos"
+id = "full_pot"
 rarity = "rare"
 weight = 8
 dash_puddle_damage = 60.0
@@ -256,7 +256,7 @@ weight = 8
 kill_blast_percent = 30
 
 [[upgrade]]
-id = "living_will"
+id = "clerical_error"
 rarity = "legendary"
 price = 300
 weight = 8

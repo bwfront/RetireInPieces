@@ -1,8 +1,8 @@
 use game_data::{Attack, Enemy as Stats};
 
 use crate::blasts::Blast;
-use crate::world::{Event, World};
-use crate::{Player, Routes, Throw, Town, Vec2, arms, loot, players};
+use crate::world::{Event, MAX_PLAYERS, World};
+use crate::{Player, Routes, Throw, Town, Vec2, arms, loot, players, tally};
 
 /// Enemies recognize pensioners up to this distance; farther away they follow the routes.
 const SIGHT: f32 = 30.0; // not-balance: saves work, routes lead to the same place
@@ -27,6 +27,10 @@ pub struct Enemy {
     pub(crate) gnome_delay: f32,
     /// The player who gets the credit.
     pub(crate) hurt_by: Option<usize>,
+    /// The gadget that killed it, as an index into the balance data.
+    pub(crate) finished_by: Option<usize>,
+    /// Damage by player since the last tick.
+    pub(crate) wounds: [f32; MAX_PLAYERS],
 }
 
 impl Enemy {
@@ -43,13 +47,23 @@ impl Enemy {
             burning: (0.0, 0.0),
             gnome_delay: 0.0,
             hurt_by: None,
+            finished_by: None,
+            wounds: [0.0; MAX_PLAYERS],
         }
     }
 
     pub(crate) fn hurt(&mut self, damage: f32, by: Option<usize>) {
-        self.health -= damage;
         self.awake = true;
         self.hurt_by = by.or(self.hurt_by);
+        self.lose(damage);
+    }
+
+    fn lose(&mut self, damage: f32) {
+        let wound = self.hurt_by.and_then(|by| self.wounds.get_mut(by));
+        if let Some(wound) = wound {
+            *wound += damage.min(self.health).max(0.0);
+        }
+        self.health -= damage;
     }
 
     pub fn is_burning(&self) -> bool {
@@ -62,7 +76,7 @@ impl Enemy {
         self.gnome_delay = (self.gnome_delay - seconds).max(0.0);
         if self.is_burning() {
             self.burning.0 -= seconds;
-            self.health = self.burning.1.mul_add(-seconds, self.health);
+            self.lose(self.burning.1 * seconds);
         }
         self.slowed.0 = (self.slowed.0 - seconds).max(0.0);
         if self.slowed.0 > 0.0 {
@@ -268,7 +282,8 @@ pub(crate) fn bury(world: &mut World) {
         if dead.is_empty() {
             return;
         }
-        for enemy in dead {
+        for mut enemy in dead {
+            tally::credit(&mut world.players, &mut enemy);
             world.score.kills += 1;
             world.events.push(Event::EnemyDied {
                 kind: enemy.kind,
@@ -277,6 +292,9 @@ pub(crate) fn bury(world: &mut World) {
             });
             if let Some(player) = enemy.hurt_by.and_then(|by| world.players.get_mut(by)) {
                 player.heal(player.loadout.kill_heal);
+                player
+                    .tally
+                    .kill(enemy.kind, player.weapon, enemy.finished_by);
             }
             arms::count_kill(world, &enemy);
             loot::count_kill(world, enemy.position);
