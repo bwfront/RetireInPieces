@@ -1,4 +1,4 @@
-use game_data::{Balance, SpotKind, Squad};
+use game_data::{Balance, Director as Stats, SpotKind, Squad};
 
 use crate::math::Rng;
 use crate::world::{Event, World};
@@ -19,11 +19,12 @@ pub(crate) struct Director {
 }
 
 impl Director {
-    pub(crate) const fn new(first_delay: f32) -> Self {
+    /// A trip begins with a wave as soon as the first enemies may come.
+    pub(crate) fn new(stats: &Stats) -> Self {
         Self {
-            delay: first_delay,
+            delay: stats.first_delay,
             due: 0.0,
-            clock: 0.0,
+            clock: (stats.tide.calm_seconds - stats.first_delay).max(0.0),
         }
     }
 }

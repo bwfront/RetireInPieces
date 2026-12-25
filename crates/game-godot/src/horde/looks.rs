@@ -114,7 +114,7 @@ pub(super) fn look(id: &str) -> Look {
 }
 
 /// The color of an elite. Everything else has none.
-pub(super) fn shine(elite: &str) -> Color {
+pub(crate) fn shine(elite: &str) -> Color {
     match elite {
         "private_patient" => Color::from_rgb(1.0, 0.72, 0.08),
         "espresso" => Color::from_rgb(1.0, 0.22, 0.08),

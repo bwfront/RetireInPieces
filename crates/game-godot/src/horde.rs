@@ -14,13 +14,14 @@ use godot::prelude::*;
 
 use crate::effects::{Effects, Piece};
 use crate::space::{ease, ground, mix, random, turn, upright, yaw};
-use looks::{Gait, Look, look, shine};
+pub(crate) use looks::shine;
+use looks::{Gait, Look, look};
 use marks::{Marks, Style, circle};
 use parcels::Parcels;
 use puppets::{Pose, Puppets, material, puppet};
 use remains::{Last, Remains};
 
-const HIT_SECONDS: f32 = 0.13;
+const HIT_SECONDS: f32 = 0.11;
 /// What the shader calls a rush, and how long the arm stays down after a throw.
 const RUSH: f32 = 2.0;
 const FOLLOW_SECONDS: f32 = 0.22;
@@ -145,7 +146,8 @@ impl Horde {
         track.phase = (track.phase + gone / (look.step * enemy.size)).fract();
         let speed = (gone / (stats.speed * seconds).max(0.001)).min(1.0);
         track.speed = (speed - track.speed).mul_add(0.2, track.speed);
-        track.hit = if enemy.health < track.health - 0.5 {
+        // Under constant fire it flickers instead of staying white.
+        track.hit = if track.hit <= 0.0 && enemy.health < track.health - 0.5 {
             1.0
         } else {
             (track.hit - seconds / HIT_SECONDS).max(0.0)

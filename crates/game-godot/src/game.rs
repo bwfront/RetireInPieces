@@ -8,6 +8,7 @@ use godot::prelude::*;
 use crate::camera::Follow;
 use crate::cards::Cards;
 use crate::controls::{Controls, rumble};
+use crate::foe_signs::FoeSigns;
 use crate::hearing::Hearing;
 use crate::hud::Hud;
 use crate::markers::Markers;
@@ -46,6 +47,7 @@ struct Session {
     markers: Markers,
     threats: Threats,
     offers: Offers,
+    foe_signs: FoeSigns,
     hearing: Hearing,
     camera: Gd<Camera3D>,
     views: Views,
@@ -117,6 +119,7 @@ impl Session {
             markers: Markers::new(root).ok_or_else(incomplete)?,
             threats: Threats::new(root).ok_or_else(incomplete)?,
             offers: Offers::new(root).ok_or_else(incomplete)?,
+            foe_signs: FoeSigns::new(root).ok_or_else(incomplete)?,
             hearing: Hearing::new(&mut root.clone())
                 .ok_or_else(|| "a sound is missing".to_owned())?,
             follow: Follow::new(camera.clone(), views.intro, views.play, start),
@@ -183,6 +186,8 @@ impl Session {
         self.markers
             .draw(world, LOCAL, self.follow.camera(), status);
         self.offers.draw(world, LOCAL);
+        self.foe_signs
+            .draw(world, LOCAL, self.follow.camera(), passed);
         self.threats
             .draw(world, LOCAL, self.follow.camera(), passed);
         self.hearing.update(world, LOCAL, passed);

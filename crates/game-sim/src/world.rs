@@ -286,7 +286,7 @@ impl World {
             pigeon: Pigeon::new(balance.droppings.first_visit),
             routes: Routes::new(&town),
             routes_delay: 0.0,
-            director: Director::new(balance.director.first_delay),
+            director: Director::new(&balance.director),
             mission: Mission::new(&balance, objective, &town),
             offers: Vec::new(),
             urns: Vec::new(),

@@ -58,6 +58,12 @@ mod tests {
                 add(&objective.id, &["banner.{}.exploded"]);
             }
         }
+        for enemy in &balance.enemies {
+            add(&enemy.id, &["enemy.{}", "enemy.{}.hint"]);
+        }
+        for elite in &balance.elites.list {
+            add(&elite.id, &["elite.{}"]);
+        }
         for district in &balance.town.districts {
             add(&district.id, &["district.{}"]);
         }

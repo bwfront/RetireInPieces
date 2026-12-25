@@ -11,6 +11,7 @@ mod controls;
 mod device;
 mod effects;
 mod figure;
+mod foe_signs;
 mod foe_sounds;
 mod game;
 mod hearing;
