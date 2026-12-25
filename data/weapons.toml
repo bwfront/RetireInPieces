@@ -1,5 +1,40 @@
 # One shot sends `pellets` projectiles. They pass through `pierce` enemies and explode when
 # `blast_radius` is set. `price` in deposit bottles unlocks the weapon for good; 0 is free.
+#
+# Building blocks that every weapon can combine:
+#   arc_degrees                      no projectiles: everyone in front, up to `range`, is hit at once
+#   charge_seconds                   hold to charge, let go for a weaker shot
+#   bounces                          jumps on to other enemies and off walls
+#   homing_degrees                   turns towards enemies, per second
+#   chain                            lightning jumps to this many more enemies
+#   stun_seconds, burn_damage        whoever is hit stands still, or burns
+#   pin_seconds                      carries enemies along and pins them
+#   puddle_radius, _seconds, _damage stays on the ground, damage per second
+#   mine_seconds                     lies down and waits for enemies
+#   returns, through_walls           comes back, ignores houses
+
+[mechanics]
+bounce_range = 9.0
+bounce_percent = 85.0
+homing_range = 16.0
+chain_range = 7.0
+chain_percent = 60.0
+# Enemies that lightning from upgrades jumps to.
+chain_jumps = 3
+split_degrees = 28.0
+split_percent = 50.0
+split_range = 9.0
+# Bigger enemies cannot be carried along. A wall at the end hurts this much more.
+pin_radius = 0.8
+pin_wall_percent = 120.0
+mine_trigger = 1.9
+puddle_interval = 0.25
+catch_radius = 1.2
+# Swings hit phones back to the sender.
+bat_percent = 600.0
+bat_speed = 26.0
+charge_least_percent = 25.0
+arc_reach_per_pierce = 0.5
 
 [[weapon]]
 id = "minigun"
@@ -35,7 +70,7 @@ id = "fireworks"
 projectile = "rocket"
 damage = 25.0
 blast_radius = 3.2
-blast_damage = 85.0
+blast_damage = 90.0
 shots_per_second = 2.0
 spin_up_seconds = 0.08
 spread_degrees = 5.0
@@ -64,7 +99,7 @@ muzzle_distance = 1.5
 id = "washer"
 price = 420
 projectile = "water"
-damage = 6.5
+damage = 7.5
 pierce = 4
 shots_per_second = 30.0
 spin_up_seconds = 0.12
@@ -73,4 +108,184 @@ bullet_speed = 34.0
 bullet_radius = 0.3
 range = 15.0
 knockback = 1.7
+muzzle_distance = 1.5
+
+[[weapon]]
+id = "walking_stick"
+projectile = "splinter"
+arc_degrees = 190.0
+damage = 120.0
+shots_per_second = 3.0
+spin_up_seconds = 0.04
+spread_degrees = 0.0
+bullet_speed = 26.0
+bullet_radius = 0.2
+range = 4.8
+armor_percent = 80.0
+knockback = 14.0
+muzzle_distance = 1.5
+
+[[weapon]]
+id = "teeth"
+projectile = "teeth"
+damage = 34.0
+bounces = 4
+shots_per_second = 4.5
+spin_up_seconds = 0.06
+spread_degrees = 6.0
+bullet_speed = 27.0
+bullet_radius = 0.3
+range = 22.0
+knockback = 3.0
+muzzle_distance = 1.5
+
+[[weapon]]
+id = "soup"
+projectile = "soup"
+damage = 20.0
+blast_radius = 2.2
+blast_damage = 45.0
+puddle_radius = 2.4
+puddle_seconds = 5.0
+puddle_damage = 65.0
+shots_per_second = 2.1
+spin_up_seconds = 0.08
+spread_degrees = 4.0
+bullet_speed = 21.0
+bullet_radius = 0.3
+range = 17.0
+knockback = 3.0
+muzzle_distance = 1.5
+
+[[weapon]]
+id = "slipper"
+price = 120
+projectile = "slipper"
+damage = 100.0
+pierce = 8
+returns = true
+shots_per_second = 1.5
+spin_up_seconds = 0.05
+spread_degrees = 0.0
+bullet_speed = 28.0
+bullet_radius = 0.55
+range = 13.0
+knockback = 5.0
+muzzle_distance = 1.2
+
+[[weapon]]
+id = "mines"
+price = 160
+projectile = "tablet"
+damage = 10.0
+blast_radius = 3.0
+blast_damage = 100.0
+mine_seconds = 14.0
+shots_per_second = 3.2
+spin_up_seconds = 0.06
+spread_degrees = 50.0
+bullet_speed = 17.0
+bullet_radius = 0.25
+range = 9.0
+pellets = 2
+knockback = 2.0
+muzzle_distance = 1.5
+
+[[weapon]]
+id = "needles"
+price = 200
+projectile = "needle"
+damage = 72.0
+pierce = 3
+pin_seconds = 2.5
+shots_per_second = 2.5
+spin_up_seconds = 0.05
+spread_degrees = 1.0
+bullet_speed = 42.0
+bullet_radius = 0.22
+range = 26.0
+knockback = 2.0
+muzzle_distance = 1.5
+
+[[weapon]]
+id = "budgies"
+price = 240
+projectile = "budgie"
+damage = 24.0
+pellets = 3
+homing_degrees = 340.0
+shots_per_second = 2.4
+spin_up_seconds = 0.1
+spread_degrees = 80.0
+bullet_speed = 17.0
+bullet_radius = 0.25
+range = 34.0
+knockback = 1.5
+muzzle_distance = 1.5
+
+[[weapon]]
+id = "remote"
+price = 280
+projectile = "signal"
+damage = 26.0
+chain = 4
+stun_seconds = 0.35
+shots_per_second = 4.5
+spin_up_seconds = 0.05
+spread_degrees = 3.0
+bullet_speed = 70.0
+bullet_radius = 0.35
+range = 22.0
+knockback = 0.5
+muzzle_distance = 1.4
+
+[[weapon]]
+id = "flame"
+price = 360
+projectile = "flame"
+damage = 7.0
+pierce = 4
+burn_damage = 125.0
+shots_per_second = 30.0
+spin_up_seconds = 0.12
+spread_degrees = 18.0
+bullet_speed = 21.0
+bullet_radius = 0.42
+range = 11.0
+armor_percent = 20.0
+knockback = 0.3
+muzzle_distance = 1.5
+
+[[weapon]]
+id = "feedback"
+price = 460
+projectile = "note"
+arc_degrees = 60.0
+charge_seconds = 0.65
+damage = 175.0
+stun_seconds = 0.9
+shots_per_second = 4.0
+spin_up_seconds = 0.05
+spread_degrees = 0.0
+bullet_speed = 30.0
+bullet_radius = 0.25
+range = 13.0
+knockback = 9.0
+muzzle_distance = 1.4
+
+[[weapon]]
+id = "stairlift"
+price = 600
+projectile = "stair_seat"
+damage = 420.0
+pierce = 24
+through_walls = true
+charge_seconds = 0.95
+shots_per_second = 4.0
+spin_up_seconds = 0.05
+spread_degrees = 0.0
+bullet_speed = 90.0
+bullet_radius = 0.75
+range = 44.0
+knockback = 12.0
 muzzle_distance = 1.5

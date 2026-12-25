@@ -9,8 +9,9 @@ use crate::layout::Layout;
 use crate::loot::Goods;
 use crate::math::Rng;
 use crate::{
-    Bullet, Dropping, Enemy, Input, Item, Mission, Offer, Player, Routes, Throw, Town, Urn, Vec2,
-    bullets, enemies, gnomes, loot, mission, players, throws,
+    Arms, Bullet, Dropping, Enemy, Input, Item, Mission, Offer, Player, Prop, Puddle, Routes,
+    Throw, Town, Urn, Vec2, Vehicle, bullets, enemies, gadgets, gnomes, loot, mission, players,
+    puddles, throws,
 };
 
 pub const MAX_PLAYERS: usize = 6; // not-balance: the game supports 1 to 6 players
@@ -87,6 +88,55 @@ pub enum Event {
     BusArrived,
     /// The bus left without anyone.
     BusLeft,
+    /// A weapon hit an enemy.
+    Struck {
+        /// Index into the weapons of the balance data.
+        weapon: usize,
+        position: Vec2,
+        direction: Vec2,
+        critical: bool,
+    },
+    /// Lightning jumped from one enemy to another.
+    Zapped {
+        from: Vec2,
+        to: Vec2,
+    },
+    /// A projectile sticks where it ended.
+    Stuck {
+        weapon: usize,
+        position: Vec2,
+        direction: Vec2,
+    },
+    /// Someone caught what came back.
+    Caught {
+        player: usize,
+    },
+    /// Someone hit a phone back.
+    Batted {
+        position: Vec2,
+    },
+    GadgetUsed {
+        player: usize,
+        /// Index into the gadgets of the balance data.
+        gadget: usize,
+    },
+    GadgetBurst {
+        gadget: usize,
+        position: Vec2,
+        radius: f32,
+    },
+    FireSpread {
+        position: Vec2,
+        radius: f32,
+    },
+    /// Bingo! The weapon goes wild.
+    Frenzy {
+        player: usize,
+    },
+    /// Someone should have died, but did not feel like it.
+    Refused {
+        player: usize,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -108,6 +158,8 @@ pub struct Member {
     pub weapon: usize,
     /// Indexes into the upgrades of the balance data.
     pub upgrades: Vec<usize>,
+    /// Index into the gadgets of the balance data.
+    pub gadget: usize,
 }
 
 /// Everything that stays from one trip to the next.
@@ -128,6 +180,7 @@ impl Team {
         let weapon = balance.weapons.iter().position(|weapon| weapon.id == *id);
         let member = Member {
             weapon: weapon.ok_or(StartError::Unknown)?,
+            gadget: starting_gadget(balance)?,
             ..Member::default()
         };
         let extra = u32::try_from(player_count - 1).unwrap_or_default();
@@ -138,6 +191,13 @@ impl Team {
             score: Score::default(),
         })
     }
+}
+
+/// The gadget everyone starts with.
+pub(crate) fn starting_gadget(balance: &Balance) -> Result<usize, StartError> {
+    let id = &balance.pensioner.gadget;
+    let gadget = balance.gadgets.iter().position(|gadget| gadget.id == *id);
+    gadget.ok_or(StartError::Unknown)
 }
 
 /// Where to go and what to do there, as indexes into the balance data.
@@ -188,6 +248,10 @@ pub struct World {
     pub(crate) score: Score,
     pub(crate) events: Vec<Event>,
     pub(crate) next_id: u32,
+    pub(crate) puddles: Vec<Puddle>,
+    /// Gadgets in use, and what they called.
+    pub(crate) props: Vec<Prop>,
+    pub(crate) vehicles: Vec<Vehicle>,
 }
 
 impl World {
@@ -229,6 +293,7 @@ impl World {
                 let mut player = Player::new(&balance, member.weapon, position)?;
                 player.equip(&balance, &member.upgrades);
                 player.generation = member.generation;
+                player.arms = Arms::new(member.gadget);
                 Some(player)
             })
             .collect::<Option<Vec<_>>>()
@@ -256,6 +321,9 @@ impl World {
             score: team.score,
             events: Vec::new(),
             next_id: 0,
+            puddles: Vec::new(),
+            props: Vec::new(),
+            vehicles: Vec::new(),
             balance,
         };
         director::place_guards(&mut world);
@@ -283,6 +351,7 @@ impl World {
             Member {
                 generation: player.generation + u32::from(!player.is_alive()),
                 weapon: player.weapon,
+                gadget: player.arms.gadget,
                 upgrades: player.upgrades.iter().chain(inherited).copied().collect(),
             }
         });
@@ -318,8 +387,11 @@ impl World {
         self.update_routes(seconds);
         bullets::step(self, seconds);
         gnomes::step(self);
+        puddles::step(self, seconds);
+        gadgets::step(self, seconds);
         enemies::step(self, seconds);
         throws::step(self, seconds);
+        gadgets::hold_back(self, seconds);
         droppings::step(self, seconds);
         loot::step(self, seconds);
         mission::step(self, seconds);
@@ -371,6 +443,19 @@ impl World {
 
     pub fn throws(&self) -> &[Throw] {
         &self.throws
+    }
+
+    pub fn puddles(&self) -> &[Puddle] {
+        &self.puddles
+    }
+
+    /// Gadgets that fly or lie around.
+    pub fn props(&self) -> &[Prop] {
+        &self.props
+    }
+
+    pub fn vehicles(&self) -> &[Vehicle] {
+        &self.vehicles
     }
 
     pub fn offers(&self) -> &[Offer] {

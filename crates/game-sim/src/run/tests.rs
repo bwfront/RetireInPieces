@@ -117,7 +117,7 @@ fn finished_jobs_pay_and_fleeing_does_not() -> TestResult {
         let offers = world(&mut run)?.offers();
         assert_eq!(offers.len(), wanted);
         let mut choices = offers.iter().flat_map(|offer| &offer.choices);
-        assert!(choices.all(|choice| matches!(choice.item, Item::Weapon(_))));
+        assert!(choices.all(|choice| !matches!(choice.item, Item::Upgrade(_))));
     }
     Ok(())
 }

@@ -11,3 +11,4 @@ dash_cooldown = 1.4
 # Protection after arriving.
 arrival_protection_seconds = 3.0
 weapon = "minigun"
+gadget = "handbag"

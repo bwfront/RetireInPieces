@@ -7,6 +7,8 @@ use crate::{
     director, loot,
 };
 
+mod arsenal;
+
 type TestResult = Result<(), Box<dyn Error>>;
 
 const UP: Vec2 = Vec2::AHEAD;
@@ -16,6 +18,7 @@ const USE: Input = Input {
     fire: false,
     dash: false,
     interact: true,
+    gadget: false,
 };
 
 fn world(players: usize) -> Result<World, Box<dyn Error>> {
@@ -94,6 +97,7 @@ fn scripted(tick: u16, player: u8) -> Input {
         fire: tick % 200 < 150,
         dash: tick.is_multiple_of(90),
         interact: tick % 400 > 300,
+        gadget: tick % 500 > 480,
     }
 }
 
@@ -158,6 +162,7 @@ fn broken_inputs_do_no_harm() -> TestResult {
         fire: true,
         dash: true,
         interact: true,
+        gadget: true,
     };
     run(&mut world, input, 60);
     let fast = Input {
@@ -189,7 +194,7 @@ fn the_minigun_spins_up_and_then_kills() -> TestResult {
     assert!(
         events
             .iter()
-            .any(|event| matches!(event, Event::Hit { .. }))
+            .any(|event| matches!(event, Event::Struck { .. }))
     );
     assert!(world.enemies().is_empty());
     assert_eq!(world.score().kills, 1);
@@ -475,7 +480,7 @@ fn piercing_bullets_hit_each_enemy_once() -> TestResult {
     let events = run(&mut world, Input::default(), 60);
     let hits = events
         .iter()
-        .filter(|event| matches!(event, Event::Hit { .. }));
+        .filter(|event| matches!(event, Event::Struck { .. }));
     assert_eq!(hits.count(), 2, "one hit and one pierced");
     Ok(())
 }

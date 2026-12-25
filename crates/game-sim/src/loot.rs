@@ -1,4 +1,4 @@
-use game_data::Balance;
+use game_data::{Balance, Rarity, Upgrade};
 
 use crate::Vec2;
 use crate::director::player_factor;
@@ -42,6 +42,7 @@ pub struct Choice {
 pub enum Item {
     Upgrade(usize),
     Weapon(usize),
+    Gadget(usize),
 }
 
 /// What lies in an offer.
@@ -61,16 +62,49 @@ pub struct Urn {
     pub upgrades: Vec<usize>,
 }
 
-/// Upgrades by weight, every one at most once.
+/// Upgrades by rarity and weight, every one at most once.
 fn pick_upgrades(balance: &Balance, rng: &mut Rng, count: usize) -> Vec<Item> {
-    let mut lots: Vec<usize> = Vec::new();
-    for (index, upgrade) in balance.upgrades.list.iter().enumerate() {
-        lots.extend((0..upgrade.weight).map(|_| index));
+    let list = &balance.upgrades.list;
+    let mut found: Vec<usize> = Vec::new();
+    while found.len() < count {
+        let left = |rarity: Rarity| {
+            let of_rarity = move |(_, upgrade): &(usize, &Upgrade)| upgrade.rarity == rarity;
+            let new = |(index, _): &(usize, &Upgrade)| !found.contains(index);
+            list.iter().enumerate().filter(of_rarity).filter(new)
+        };
+        let mut rarities = Vec::new();
+        for (rarity, weight) in balance.upgrades.rarity.weights() {
+            if left(rarity).next().is_some() {
+                rarities.extend((0..weight).map(|_| rarity));
+            }
+        }
+        let Some(rarity) = rng.pick(&rarities) else {
+            break;
+        };
+        let lots: Vec<usize> = left(rarity)
+            .flat_map(|(index, upgrade)| (0..upgrade.weight).map(move |_| index))
+            .collect();
+        let Some(upgrade) = rng.pick(&lots) else {
+            break;
+        };
+        found.push(upgrade);
     }
+    found.into_iter().map(Item::Upgrade).collect()
+}
+
+/// Gadgets that not everyone carries already, every one at most once.
+fn pick_gadgets(world: &mut World, count: usize) -> Vec<Item> {
+    let carried = |gadget: usize| {
+        let mut players = world.players.iter();
+        players.all(|player| player.arms.gadget == gadget)
+    };
+    let mut lots: Vec<usize> = (0..world.balance.gadgets.len())
+        .filter(|gadget| !carried(*gadget))
+        .collect();
     let mut found = Vec::new();
-    while let Some(upgrade) = rng.pick(&lots).filter(|_| found.len() < count) {
-        lots.retain(|other| *other != upgrade);
-        found.push(Item::Upgrade(upgrade));
+    while let Some(gadget) = world.rng.pick(&lots).filter(|_| found.len() < count) {
+        lots.retain(|other| *other != gadget);
+        found.push(Item::Gadget(gadget));
     }
     found
 }
@@ -115,8 +149,21 @@ pub(crate) fn drop_offer(world: &mut World, center: Vec2, goods: Goods) {
     let shifts = [-GAP, 0.0, GAP];
     let armed = world.rng.percent(world.balance.mission.loot.weapon_percent);
     let mut items = match goods {
-        Goods::Weapons => pick_weapons(world, shifts.len()),
-        Goods::Mixed if armed => pick_weapons(world, 1),
+        // Two weapons and something for the pocket.
+        Goods::Weapons => {
+            let gadgets = pick_gadgets(world, 1);
+            let mut items = pick_weapons(world, shifts.len() - gadgets.len());
+            items.extend(gadgets);
+            items
+        }
+        Goods::Mixed if armed => {
+            let gadget_percent = world.balance.mission.loot.gadget_percent;
+            if world.rng.percent(gadget_percent) {
+                pick_gadgets(world, 1)
+            } else {
+                pick_weapons(world, 1)
+            }
+        }
         Goods::Mixed | Goods::Upgrades => Vec::new(),
     };
     if goods != Goods::Weapons {
@@ -184,6 +231,7 @@ pub(crate) fn step(world: &mut World, seconds: f32) {
                 match choice.item {
                     Item::Upgrade(upgrade) => player.equip(balance, &[upgrade]),
                     Item::Weapon(weapon) => player.arm(balance, weapon),
+                    Item::Gadget(gadget) => player.arms.pocket(gadget),
                 }
                 events.push(Event::ItemTaken {
                     player: index,

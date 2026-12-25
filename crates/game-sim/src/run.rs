@@ -95,6 +95,10 @@ impl Run {
             .upgrades
             .list
             .retain(|upgrade| is_open(upgrade.price, &upgrade.id));
+        let start = balance.pensioner.gadget.clone();
+        balance
+            .gadgets
+            .retain(|gadget| gadget.id == start || is_open(gadget.price, &gadget.id));
         let plan = &balance.run;
         let open_levels = open_levels.clamp(plan.open_levels, plan.care_levels.len());
         let mut run = Self {

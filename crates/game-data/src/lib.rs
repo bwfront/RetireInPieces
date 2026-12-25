@@ -1,5 +1,6 @@
 //! Typed, validated balance data loaded from the files in `data/`.
 
+mod arsenal;
 mod foes;
 mod gear;
 mod mission;
@@ -9,6 +10,7 @@ mod run;
 mod tests;
 mod town;
 
+pub use arsenal::{Combo, Drive, Gadget, Mechanics, Rarities, Rarity};
 pub use foes::{Attack, Director, Droppings, Enemy, Entry};
 pub use gear::{Upgrade, Upgrades, Weapon};
 pub use mission::{Bus, Loot, Mission, Objective};

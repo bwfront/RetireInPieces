@@ -2,7 +2,7 @@ use game_data::{Attack, Enemy as Stats};
 
 use crate::blasts::Blast;
 use crate::world::{Event, World};
-use crate::{Player, Routes, Throw, Town, Vec2, loot, players};
+use crate::{Player, Routes, Throw, Town, Vec2, arms, loot, players};
 
 /// Enemies recognize pensioners up to this distance; farther away they follow the routes.
 const SIGHT: f32 = 30.0; // not-balance: saves work, routes lead to the same place
@@ -278,6 +278,7 @@ pub(crate) fn bury(world: &mut World) {
             if let Some(player) = enemy.hurt_by.and_then(|by| world.players.get_mut(by)) {
                 player.heal(player.loadout.kill_heal);
             }
+            arms::count_kill(world, &enemy);
             loot::count_kill(world, enemy.position);
             let Some(stats) = world.balance.enemies.get(enemy.kind) else {
                 continue;
