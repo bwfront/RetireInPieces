@@ -11,6 +11,8 @@ pub struct Bullet {
     pub velocity: Vec2,
     pub radius: f32,
     pub(crate) range_left: f32,
+    /// Down to this range left, hits do this much more damage.
+    pub(crate) close: (f32, f32),
     pub(crate) damage: f32,
     pub(crate) knockback: f32,
     /// Enemies it still passes through.
@@ -72,7 +74,10 @@ pub(crate) fn step(world: &mut World, seconds: f32) {
             })
             .min_by(|(a, _), (b, _)| a.total_cmp(b));
         if let Some((share, enemy)) = hit {
-            enemy.hurt(bullet.damage, Some(bullet.owner));
+            let (until, bonus) = bullet.close;
+            let close = path.length().mul_add(-share, bullet.range_left) >= until;
+            let bonus = if close { bonus } else { 1.0 };
+            enemy.hurt(bullet.damage * bonus, Some(bullet.owner));
             if bullet.glue < 1.0 {
                 enemy.slowed = (balance.upgrades.slow_seconds, bullet.glue);
             }

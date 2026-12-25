@@ -1,0 +1,47 @@
+# Who can go to war. `effect` takes the same fields as an upgrade, and `effect.habit` the rules in
+# crates/game-data/src/people.rs. `price` in deposit bottles unlocks someone for good; 0 is free.
+# `earned` means that an assignment or a rank unlocks them. Without a `weapon` of their own, they get
+# the one from pensioner.toml. Everyone needs a clear strength and a clear weakness.
+
+# Horst has a key for everything, and a bad back.
+[[character]]
+id = "caretaker"
+effect.dash_cooldown_percent = 20.0
+effect.habit.use_percent = 80.0
+
+# Erna wants to see the whites of their eyes, because she left her glasses at home.
+[[character]]
+id = "grandma"
+weapon = "shotgun"
+effect.health = -25.0
+effect.speed_percent = 8.0
+effect.habit.close_damage_percent = 35.0
+
+[[character]]
+id = "gardener"
+price = 260
+weapon = "fireworks"
+effect.gnomes = 2
+effect.damage_percent = -25.0
+
+[[character]]
+id = "nurse"
+earned = true
+weapon = "washer"
+effect.damage_percent = -17.6
+effect.habit.aura_heal = 1.5
+effect.habit.healing_percent = 50.0
+
+[[character]]
+id = "officer"
+earned = true
+effect.speed_percent = -11.0
+effect.habit.steady_damage_percent = 45.0
+
+[[character]]
+id = "bowler"
+price = 650
+weapon = "bowling"
+effect.fire_rate_percent = -25.0
+effect.dash_cooldown_percent = -25.0
+effect.habit.dash_damage = 90.0

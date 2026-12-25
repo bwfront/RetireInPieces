@@ -3,6 +3,7 @@
 use serde::Deserialize;
 
 use crate::model::{DataError, invalid, not_negative, positive, unique};
+use crate::people::Habit;
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -102,6 +103,8 @@ pub struct Upgrade {
     pub dash_blast: bool,
     /// Whether death is an explosion.
     pub farewell: bool,
+    /// Rules of its own.
+    pub habit: Habit,
 }
 
 impl Weapon {
@@ -168,6 +171,7 @@ impl Upgrades {
             return Err(invalid(file, "there must be at least one free upgrade"));
         }
         for upgrade in &self.list {
+            upgrade.habit.validate(file)?;
             let plain = Upgrade {
                 id: upgrade.id.clone(),
                 price: upgrade.price,

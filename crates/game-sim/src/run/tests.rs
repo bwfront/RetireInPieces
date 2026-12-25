@@ -2,7 +2,7 @@ use std::error::Error;
 
 use game_data::Balance;
 
-use crate::{Ending, Input, Item, Outcome, Run, Stage, Vote, World, loot};
+use crate::{Ending, Input, Item, Outcome, Run, Setup, Stage, Vote, World, loot};
 
 type TestResult = Result<(), Box<dyn Error>>;
 
@@ -16,7 +16,13 @@ const fn go(place: usize) -> Vote {
 }
 
 fn run(players: usize) -> Result<Run, Box<dyn Error>> {
-    Ok(Run::new(Balance::builtin()?, 3, players, 0, &[])?)
+    Ok(Run::new(
+        Balance::builtin()?,
+        3,
+        &vec![Setup::default(); players],
+        0,
+        &[],
+    )?)
 }
 
 fn world(run: &mut Run) -> Result<&mut World, Box<dyn Error>> {
@@ -159,7 +165,7 @@ fn most_votes_win() -> TestResult {
 #[test]
 fn locked_things_only_turn_up_when_paid_for() -> TestResult {
     let has = |unlocked: &[String]| -> Result<(bool, bool), Box<dyn Error>> {
-        let run = Run::new(Balance::builtin()?, 3, 1, 0, unlocked)?;
+        let run = Run::new(Balance::builtin()?, 3, &[Setup::default()], 0, unlocked)?;
         let mut upgrades = run.balance().upgrades.list.iter();
         let gnome = upgrades.any(|upgrade| upgrade.id == "garden_gnome");
         Ok((run.balance().weapon("bowling").is_some(), gnome))
@@ -176,7 +182,7 @@ fn harder_levels_are_harder_and_pay_better() -> TestResult {
     let levels = data.run.care_levels.len();
     let mut before = (0.0, 0.0, 0.0, 0);
     for level in 0..levels {
-        let mut run = Run::new(data.clone(), 3, 1, levels, &[])?;
+        let mut run = Run::new(data.clone(), 3, &[Setup::default()], levels, &[])?;
         for destination in &mut run.destinations {
             destination.condition = None;
         }

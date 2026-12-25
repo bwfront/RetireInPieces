@@ -53,7 +53,16 @@ fn aim(world: &mut World, seconds: f32) {
         .players
         .iter()
         .filter(|player| player.is_alive())
-        .map(|player| player.position)
+        .filter_map(|player| {
+            if !player.loadout.habit.pigeon_friend {
+                return Some(player.position);
+            }
+            let enemies = world.enemies.iter().map(|enemy| enemy.position);
+            enemies.min_by(|a, b| {
+                let distance = |place: &Vec2| place.distance(player.position);
+                distance(a).total_cmp(&distance(b))
+            })
+        })
         .collect();
     if let Some(position) = world.rng.pick(&targets) {
         world.droppings.push(Dropping {

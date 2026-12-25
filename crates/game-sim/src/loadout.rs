@@ -1,4 +1,6 @@
-use game_data::{Balance, Upgrade, Weapon};
+use game_data::{Balance, Habit, Upgrade, Weapon};
+
+use crate::people;
 
 /// What a pensioner can do with everything they carry.
 #[derive(Debug, Clone, PartialEq)]
@@ -29,6 +31,8 @@ pub struct Loadout {
     pub gnomes: u8,
     pub(crate) dash_blast: bool,
     pub(crate) farewell: bool,
+    /// Rules of their own.
+    pub habit: Habit,
 }
 
 /// Bonuses add up. Reductions get weaker, so nothing ever reaches zero.
@@ -42,12 +46,8 @@ pub(crate) fn factor(percent: f32) -> f32 {
 }
 
 impl Loadout {
-    /// `upgrades` holds indexes into the balance data. The same one may appear several times.
-    pub(crate) fn new(balance: &Balance, base: &Weapon, upgrades: &[usize]) -> Self {
-        let found: Vec<&Upgrade> = upgrades
-            .iter()
-            .filter_map(|index| balance.upgrades.list.get(*index))
-            .collect();
+    /// The same effect may appear several times.
+    pub(crate) fn new(balance: &Balance, base: &Weapon, found: &[&Upgrade]) -> Self {
         let sum = |value: fn(&Upgrade) -> f32| found.iter().map(|upgrade| value(upgrade)).sum();
         let count = |value: fn(&Upgrade) -> u8| {
             found
@@ -89,6 +89,7 @@ impl Loadout {
             gnomes: count(|upgrade| upgrade.gnomes),
             dash_blast: found.iter().any(|upgrade| upgrade.dash_blast),
             farewell: found.iter().any(|upgrade| upgrade.farewell),
+            habit: people::habit(found.iter().copied()),
         }
     }
 }

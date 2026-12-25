@@ -2,7 +2,7 @@ use std::error::Error;
 
 use game_data::{Balance, Ground, SpotKind};
 
-use crate::{Routes, Team, Trip, Vec2, World};
+use crate::{Routes, Setup, Team, Trip, Vec2, World};
 
 const SEEDS: u64 = 12;
 
@@ -11,7 +11,7 @@ fn every_town(
     check: impl Fn(&World, &str) -> Result<(), Box<dyn Error>>,
 ) -> Result<(), Box<dyn Error>> {
     let balance = Balance::builtin()?;
-    let team = Team::new(&balance, 1)?;
+    let team = Team::new(&balance, &[Setup::default()])?;
     for district in 0..balance.town.districts.len() {
         for objective in 0..balance.objectives.len() {
             for seed in 0..SEEDS {
