@@ -1,0 +1,8 @@
+# The pigeon passes over the town now and then and aims at pensioners. A shadow warns them.
+first_visit = 35.0
+visit_every = 48.0
+visit_seconds = 7.0
+interval = 1.0
+warning_seconds = 1.5
+radius = 2.6
+damage = 35.0

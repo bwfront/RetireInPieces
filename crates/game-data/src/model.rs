@@ -1,0 +1,244 @@
+use serde::Deserialize;
+use serde::de::DeserializeOwned;
+
+use crate::foes::{Director, Droppings, Enemy};
+use crate::gear::{Upgrades, Weapon};
+use crate::mission::{Mission, Objective};
+use crate::run::RunPlan;
+use crate::town::TownPlan;
+
+/// Everything that decides how the game plays.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Balance {
+    pub rules: Rules,
+    pub pensioner: Pensioner,
+    pub weapons: Vec<Weapon>,
+    pub enemies: Vec<Enemy>,
+    pub upgrades: Upgrades,
+    pub director: Director,
+    pub droppings: Droppings,
+    pub mission: Mission,
+    pub objectives: Vec<Objective>,
+    pub town: TownPlan,
+    pub run: RunPlan,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Rules {
+    pub tick_rate: f32,
+    pub respawn_seconds: f32,
+    pub respawn_distance: f32,
+    pub pension_saved: u64,
+    pub blast_on_pensioners_percent: f32,
+    pub arrival_blast_radius: f32,
+    pub arrival_blast_damage: f32,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Pensioner {
+    pub health: f32,
+    pub radius: f32,
+    pub speed: f32,
+    pub acceleration: f32,
+    pub firing_speed_factor: f32,
+    pub dash_speed: f32,
+    pub dash_seconds: f32,
+    pub dash_cooldown: f32,
+    pub arrival_protection_seconds: f32,
+    /// Id of the weapon a new pensioner carries.
+    pub weapon: String,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum DataError {
+    #[error("data/{file} cannot be read: {source}")]
+    Parse {
+        file: &'static str,
+        source: toml::de::Error,
+    },
+    #[error("data/{file}: {problem}")]
+    Invalid { file: &'static str, problem: String },
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct WeaponFile {
+    weapon: Vec<Weapon>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ObjectiveFile {
+    objective: Vec<Objective>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct EnemyFile {
+    enemy: Vec<Enemy>,
+}
+
+pub(crate) fn parse<T: DeserializeOwned>(file: &'static str, text: &str) -> Result<T, DataError> {
+    toml::from_str(text).map_err(|source| DataError::Parse { file, source })
+}
+
+pub(crate) fn invalid(file: &'static str, problem: impl Into<String>) -> DataError {
+    DataError::Invalid {
+        file,
+        problem: problem.into(),
+    }
+}
+
+pub(crate) fn positive(file: &'static str, values: &[(&str, f32)]) -> Result<(), DataError> {
+    values
+        .iter()
+        .find(|(_, value)| !(value.is_finite() && *value > 0.0))
+        .map_or(Ok(()), |(name, _)| {
+            Err(invalid(file, format!("{name} must be greater than 0")))
+        })
+}
+
+pub(crate) fn not_negative(file: &'static str, values: &[(&str, f32)]) -> Result<(), DataError> {
+    values
+        .iter()
+        .find(|(_, value)| !(value.is_finite() && *value >= 0.0))
+        .map_or(Ok(()), |(name, _)| {
+            Err(invalid(file, format!("{name} must not be negative")))
+        })
+}
+
+pub(crate) fn unique<'a>(
+    file: &'static str,
+    ids: impl Iterator<Item = &'a str>,
+) -> Result<(), DataError> {
+    let mut seen = std::collections::BTreeSet::new();
+    for id in ids {
+        if !seen.insert(id) {
+            return Err(invalid(file, format!("{id} is defined twice")));
+        }
+    }
+    Ok(())
+}
+
+impl Balance {
+    /// The data that ships with the game. It is part of the binary, so host and players of the
+    /// same version always agree on it.
+    ///
+    /// # Errors
+    /// When a file is malformed or contains values that make no sense.
+    pub fn builtin() -> Result<Self, DataError> {
+        let weapons: WeaponFile =
+            parse("weapons.toml", include_str!("../../../data/weapons.toml"))?;
+        let enemies: EnemyFile = parse("enemies.toml", include_str!("../../../data/enemies.toml"))?;
+        let objectives: ObjectiveFile = parse(
+            "objectives.toml",
+            include_str!("../../../data/objectives.toml"),
+        )?;
+        let balance = Self {
+            rules: parse("rules.toml", include_str!("../../../data/rules.toml"))?,
+            pensioner: parse(
+                "pensioner.toml",
+                include_str!("../../../data/pensioner.toml"),
+            )?,
+            weapons: weapons.weapon,
+            enemies: enemies.enemy,
+            upgrades: parse("upgrades.toml", include_str!("../../../data/upgrades.toml"))?,
+            director: parse("director.toml", include_str!("../../../data/director.toml"))?,
+            mission: parse("mission.toml", include_str!("../../../data/mission.toml"))?,
+            droppings: parse(
+                "droppings.toml",
+                include_str!("../../../data/droppings.toml"),
+            )?,
+            objectives: objectives.objective,
+            town: parse("town.toml", include_str!("../../../data/town.toml"))?,
+            run: parse("run.toml", include_str!("../../../data/run.toml"))?,
+        };
+        balance.validate()?;
+        Ok(balance)
+    }
+
+    pub fn weapon(&self, id: &str) -> Option<&Weapon> {
+        self.weapons.iter().find(|weapon| weapon.id == id)
+    }
+
+    /// Checks everything the types cannot express.
+    ///
+    /// # Errors
+    /// Names the file and the first problem in it.
+    pub fn validate(&self) -> Result<(), DataError> {
+        positive(
+            "rules.toml",
+            &[
+                ("tick_rate", self.rules.tick_rate),
+                ("respawn_seconds", self.rules.respawn_seconds),
+                ("respawn_distance", self.rules.respawn_distance),
+                ("arrival_blast_radius", self.rules.arrival_blast_radius),
+                ("arrival_blast_damage", self.rules.arrival_blast_damage),
+                (
+                    "blast_on_pensioners_percent",
+                    self.rules.blast_on_pensioners_percent,
+                ),
+            ],
+        )?;
+        self.validate_pensioner()?;
+        self.validate_weapons()?;
+        unique(
+            "enemies.toml",
+            self.enemies.iter().map(|enemy| enemy.id.as_str()),
+        )?;
+        self.enemies.iter().try_for_each(Enemy::validate)?;
+        self.director.validate(&self.enemies)?;
+        self.droppings.validate()?;
+        self.upgrades.validate()?;
+        self.mission.validate()?;
+        self.town.validate()?;
+        self.run.validate(&self.enemies)?;
+        let ids = self.objectives.iter().map(|item| item.id.as_str());
+        unique("objectives.toml", ids)?;
+        if self.objectives.is_empty() {
+            return Err(invalid("objectives.toml", "there must be an objective"));
+        }
+        self.objectives
+            .iter()
+            .try_for_each(|objective| objective.validate(&self.town))
+    }
+
+    fn validate_pensioner(&self) -> Result<(), DataError> {
+        let file = "pensioner.toml";
+        let pensioner = &self.pensioner;
+        positive(
+            file,
+            &[
+                ("health", pensioner.health),
+                ("radius", pensioner.radius),
+                ("speed", pensioner.speed),
+                ("acceleration", pensioner.acceleration),
+                ("firing_speed_factor", pensioner.firing_speed_factor),
+                ("dash_speed", pensioner.dash_speed),
+                ("dash_seconds", pensioner.dash_seconds),
+                ("dash_cooldown", pensioner.dash_cooldown),
+                (
+                    "arrival_protection_seconds",
+                    pensioner.arrival_protection_seconds,
+                ),
+            ],
+        )?;
+        if self.weapon(&pensioner.weapon).is_none() {
+            return Err(invalid(
+                file,
+                format!("unknown weapon {}", pensioner.weapon),
+            ));
+        }
+        Ok(())
+    }
+
+    fn validate_weapons(&self) -> Result<(), DataError> {
+        let file = "weapons.toml";
+        unique(file, self.weapons.iter().map(|weapon| weapon.id.as_str()))?;
+        self.weapons
+            .iter()
+            .try_for_each(|weapon| weapon.validate(self.rules.tick_rate))
+    }
+}

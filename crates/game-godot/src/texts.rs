@@ -1,0 +1,83 @@
+//! Small helpers for translated texts.
+
+use godot::prelude::*;
+
+/// Replaces `{name}` in a translated text.
+pub(crate) fn fill(template: &GString, name: &str, value: &str) -> GString {
+    let text = template.to_string().replace(&format!("{{{name}}}"), value);
+    GString::from(text.as_str())
+}
+
+/// Writes 1234567 as 1,234,567 with the separator of the language.
+pub(crate) fn grouped(amount: u64, separator: &str) -> String {
+    let digits = amount.to_string();
+    let mut text = String::new();
+    for (index, digit) in digits.chars().enumerate() {
+        if index > 0 && (digits.len() - index).is_multiple_of(3) {
+            text.push_str(separator);
+        }
+        text.push(digit);
+    }
+    text
+}
+
+#[cfg(test)]
+mod tests {
+    use game_data::Balance;
+
+    use super::grouped;
+
+    #[test]
+    fn amounts_are_grouped() {
+        assert_eq!(grouped(0, ","), "0");
+        assert_eq!(grouped(999, ","), "999");
+        assert_eq!(grouped(187_200, "."), "187.200");
+        assert_eq!(grouped(1_234_567, ","), "1,234,567");
+    }
+
+    /// These keys are put together from IDs, so the guard cannot see them.
+    #[test]
+    fn everything_in_the_data_has_texts() -> Result<(), game_data::DataError> {
+        let balance = Balance::builtin()?;
+        let mut keys = Vec::new();
+        let mut add = |id: &str, forms: &[&str]| {
+            keys.extend(forms.iter().map(|form| form.replace("{}", id)));
+        };
+        for upgrade in &balance.upgrades.list {
+            add(&upgrade.id, &["upgrade.{}", "upgrade.{}.effect"]);
+        }
+        for weapon in &balance.weapons {
+            add(&weapon.id, &["weapon.{}", "weapon.{}.effect"]);
+        }
+        for objective in &balance.objectives {
+            add(
+                &objective.id,
+                &["task.{}", "prompt.{}", "banner.{}", "place.{}"],
+            );
+            if objective.fuse_seconds > 0.0 {
+                add(&objective.id, &["banner.{}.exploded"]);
+            }
+        }
+        for district in &balance.town.districts {
+            add(&district.id, &["district.{}"]);
+        }
+        for condition in &balance.run.conditions {
+            add(&condition.id, &["condition.{}", "condition.{}.text"]);
+        }
+        for reward in &balance.run.rewards {
+            add(&reward.id, &["reward.{}"]);
+        }
+        for level in &balance.run.care_levels {
+            add(&level.id, &["level.{}", "level.{}.text"]);
+        }
+        for texts in [
+            include_str!("../../../godot/translations/en.po"),
+            include_str!("../../../godot/translations/de.po"),
+        ] {
+            for key in &keys {
+                assert!(texts.contains(&format!("\"{key}\"")), "{key}");
+            }
+        }
+        Ok(())
+    }
+}

@@ -1,0 +1,18 @@
+[package]
+name = "game-godot"
+description = "Thin Godot layer: presentation, sound, menus, and controller input."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+game-data.workspace = true
+game-sim.workspace = true
+godot.workspace = true

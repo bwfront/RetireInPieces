@@ -1,0 +1,127 @@
+# `weight` is how often something turns up. `price` in deposit bottles unlocks it for good; 0 is free.
+# Percentages add up when someone finds the same upgrade again.
+explosion_radius = 2.2
+explosion_damage = 26.0
+dash_blast_radius = 4.0
+dash_blast_damage = 60.0
+# Critical hits do this much damage.
+critical_percent = 250.0
+# How long glue and fire stick to an enemy.
+slow_seconds = 1.5
+burn_seconds = 3.0
+# Garden gnomes circle around their owner and bump into enemies.
+gnome_distance = 3.2
+gnome_radius = 0.7
+gnome_turns_per_second = 0.55
+gnome_damage = 45.0
+gnome_cooldown = 0.4
+# The blast of a pensioner with life insurance.
+farewell_radius = 9.0
+farewell_damage = 260.0
+
+[[upgrade]]
+id = "dentures"
+weight = 8
+pierce = 1
+
+[[upgrade]]
+id = "hearing_aid"
+weight = 10
+damage_percent = 25.0
+
+[[upgrade]]
+id = "beta_blockers"
+weight = 10
+fire_rate_percent = 22.0
+
+[[upgrade]]
+id = "support_stockings"
+weight = 8
+speed_percent = 12.0
+
+[[upgrade]]
+id = "prune_juice"
+weight = 6
+dash_blast = true
+dash_cooldown_percent = -10.0
+
+[[upgrade]]
+id = "pacemaker"
+weight = 6
+kill_heal = 1.5
+
+[[upgrade]]
+id = "liver_sausage"
+weight = 7
+explode_percent = 9
+
+[[upgrade]]
+id = "second_barrel"
+weight = 4
+extra_bullets = 1
+
+[[upgrade]]
+id = "stairlift_motor"
+weight = 7
+dash_cooldown_percent = -25.0
+
+[[upgrade]]
+id = "angora_underwear"
+weight = 10
+health = 30.0
+
+[[upgrade]]
+id = "denture_cream"
+weight = 8
+slow_percent = 35.0
+
+[[upgrade]]
+id = "reading_glasses"
+weight = 9
+critical_chance = 14
+
+[[upgrade]]
+id = "heating_blanket"
+weight = 8
+armor_percent = 18.0
+
+[[upgrade]]
+id = "blood_pressure"
+weight = 7
+wounded_damage_percent = 60.0
+
+[[upgrade]]
+id = "herbal_tea"
+weight = 7
+regeneration = 1.6
+
+[[upgrade]]
+id = "garden_gnome"
+price = 140
+weight = 6
+gnomes = 1
+
+[[upgrade]]
+id = "rubbing_alcohol"
+price = 200
+weight = 7
+burn_damage = 16.0
+
+[[upgrade]]
+id = "life_insurance"
+price = 170
+weight = 5
+farewell = true
+
+[[upgrade]]
+id = "gunpowder"
+price = 230
+weight = 6
+blast_percent = 30.0
+
+[[upgrade]]
+id = "crutches"
+price = 110
+weight = 7
+knockback_percent = 60.0
+damage_percent = 10.0

@@ -1,0 +1,16 @@
+# The simulation must replay identically from the same seed and inputs.
+disallowed-types = [
+    { path = "std::collections::HashMap", reason = "random iteration order: use BTreeMap or a Vec" },
+    { path = "std::collections::HashSet", reason = "random iteration order: use BTreeSet or a Vec" },
+    { path = "std::time::Instant", reason = "the simulation counts ticks, not wall-clock time" },
+    { path = "std::time::SystemTime", reason = "the simulation counts ticks, not wall-clock time" },
+    { path = "std::fs::File", reason = "no I/O in the simulation: pass data in" },
+]
+disallowed-methods = [
+    { path = "std::fs::read", reason = "no I/O in the simulation: pass data in" },
+    { path = "std::fs::read_to_string", reason = "no I/O in the simulation: pass data in" },
+    { path = "std::fs::write", reason = "no I/O in the simulation" },
+    { path = "std::env::var", reason = "the simulation must not depend on the environment" },
+    { path = "std::thread::spawn", reason = "thread timing makes runs differ" },
+    { path = "std::thread::sleep", reason = "the simulation counts ticks, not wall-clock time" },
+]

@@ -1,0 +1,15 @@
+[package]
+name = "game-data"
+description = "Typed, validated balance data loaded from the files in `data/`."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+thiserror.workspace = true
+toml.workspace = true

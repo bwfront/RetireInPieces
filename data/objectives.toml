@@ -1,0 +1,47 @@
+# The reason for a trip. Every site has to be used by holding the button. Then, if given:
+#   stay_seconds   someone has to wait within stay_radius of it
+#   fuse_seconds   it blows up with blast_radius and blast_damage, and `ruin` is what is left
+# `reward` are euros for the state, `bottles` are deposit bottles for the pensioners.
+
+[[objective]]
+id = "callcenter"
+structure = "callcenter"
+sites = 1
+use_seconds = 2.5
+fuse_seconds = 45.0
+blast_radius = 15.0
+blast_damage = 500.0
+ruin = "callcenter_ruin"
+reward = 500000
+bottles = 40
+
+[[objective]]
+id = "charging"
+structure = "charging_station"
+sites = 3
+use_seconds = 1.8
+fuse_seconds = 9.0
+blast_radius = 9.0
+blast_damage = 400.0
+ruin = "charging_ruin"
+reward = 450000
+bottles = 40
+
+[[objective]]
+id = "bottles"
+structure = "bottle_bank"
+sites = 5
+use_seconds = 2.2
+reward = 300000
+bottles = 60
+
+# Take a number and wait.
+[[objective]]
+id = "pension_office"
+structure = "pension_office"
+sites = 1
+use_seconds = 1.0
+stay_seconds = 75.0
+stay_radius = 11.0
+reward = 600000
+bottles = 45

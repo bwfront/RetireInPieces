@@ -1,0 +1,175 @@
+# What towns are made of. Every trip builds a new town from its district and a seed.
+tile = 20.0
+# Trees stand on every grass tile, away from the front of the structure.
+trees_per_house = 2
+trees_per_grove = 6
+tree_radius = 0.4
+
+# Buildings and other solid things in the middle of their tile. They face the closest road or plaza.
+# `spot` says what can be done in front of it: gear, medicine, recruit, or target (see objectives).
+[[structure]]
+id = "house"
+half_width = 4.4
+half_length = 5.0
+
+[[structure]]
+id = "apartment"
+half_width = 6.5
+half_length = 4.5
+
+[[structure]]
+id = "garden_shed"
+half_width = 2.5
+half_length = 2.0
+
+[[structure]]
+id = "chapel"
+half_width = 3.0
+half_length = 4.5
+
+[[structure]]
+id = "gravestones"
+half_width = 3.0
+half_length = 2.0
+
+[[structure]]
+id = "playground"
+half_width = 3.0
+half_length = 2.5
+
+[[structure]]
+id = "fountain"
+half_width = 2.2
+half_length = 2.2
+ground = "plaza"
+
+# A crashed car. Good cover, no longer insured.
+[[structure]]
+id = "car"
+half_width = 1.05
+half_length = 2.2
+ground = "road"
+
+# Someone still lives in this one.
+[[structure]]
+id = "garden_shed"
+half_width = 2.5
+half_length = 2.0
+spot = "recruit"
+
+[[structure]]
+id = "pharmacy"
+half_width = 5.0
+half_length = 4.5
+spot = "medicine"
+
+[[structure]]
+id = "rifle_club"
+half_width = 6.0
+half_length = 4.5
+spot = "gear"
+
+[[structure]]
+id = "kiosk"
+half_width = 2.0
+half_length = 1.5
+ground = "plaza"
+spot = "gear"
+
+[[structure]]
+id = "callcenter"
+half_width = 8.0
+half_length = 6.0
+spot = "target"
+
+[[structure]]
+id = "charging_station"
+half_width = 2.2
+half_length = 0.9
+ground = "plaza"
+spot = "target"
+
+[[structure]]
+id = "bottle_bank"
+half_width = 2.4
+half_length = 1.0
+ground = "plaza"
+spot = "target"
+
+[[structure]]
+id = "pension_office"
+half_width = 7.5
+half_length = 5.5
+spot = "target"
+
+# `block` is the smallest and largest number of tiles between two streets. `closed_percent` of the
+# street pieces are missing, as long as everything stays connected. `fill` puts weighted structures
+# along the streets; an entry without a structure is a small wood.
+[[district]]
+id = "suburb"
+columns = 13
+rows = 13
+block = [2, 3]
+closed_percent = 35
+cars_percent = 14
+gear = 3
+medicine = 1
+recruits = 2
+fill = [
+    { structure = "house", weight = 12 },
+    { structure = "garden_shed", weight = 1 },
+    { structure = "playground", weight = 1 },
+    { structure = "fountain", weight = 1 },
+    { weight = 3 },
+]
+
+[[district]]
+id = "allotments"
+columns = 12
+rows = 12
+block = [1, 2]
+closed_percent = 45
+cars_percent = 4
+gear = 3
+medicine = 1
+recruits = 3
+fill = [
+    { structure = "garden_shed", weight = 10 },
+    { structure = "house", weight = 1 },
+    { structure = "fountain", weight = 1 },
+    { weight = 5 },
+]
+
+[[district]]
+id = "estate"
+columns = 14
+rows = 12
+block = [2, 2]
+closed_percent = 25
+cars_percent = 26
+gear = 3
+medicine = 2
+recruits = 2
+fill = [
+    { structure = "apartment", weight = 12 },
+    { structure = "playground", weight = 3 },
+    { structure = "fountain", weight = 2 },
+    { weight = 2 },
+]
+
+[[district]]
+id = "cemetery"
+columns = 13
+rows = 12
+block = [2, 3]
+closed_percent = 45
+cars_percent = 6
+gear = 3
+medicine = 1
+recruits = 2
+fill = [
+    { structure = "gravestones", weight = 9 },
+    { structure = "chapel", weight = 2 },
+    { structure = "house", weight = 2 },
+    { weight = 5 },
+]

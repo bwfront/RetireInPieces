@@ -1,0 +1,13 @@
+# Simulation steps per second.
+tick_rate = 60.0
+# Until the next pensioner arrives.
+respawn_seconds = 3.0
+# How far from the grave the next pensioner gets off the taxi.
+respawn_distance = 12.0
+# Euros the pension fund saves per dead pensioner.
+pension_saved = 187200
+# Share of an exploding enemy's damage that pensioners take.
+blast_on_pensioners_percent = 30.0
+# The taxi makes room: everything close to the next pensioner gets this blast.
+arrival_blast_radius = 9.0
+arrival_blast_damage = 90.0

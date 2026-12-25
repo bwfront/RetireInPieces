@@ -1,0 +1,250 @@
+//! Decides what the simulation sounds like.
+
+use game_data::{Attack, SpotKind};
+use game_sim::{Bus, Event, Outcome, Stage, Vec2, World};
+use godot::prelude::*;
+
+use crate::figure::BARREL_HEIGHT;
+use crate::sound::{LoopSound, Sound, Sounds};
+use crate::space::{ground, random};
+
+/// Loops fade out over this distance.
+const LOOP_REACH: f32 = 45.0;
+/// Enemies this close make the music louder, and this many of them make a proper fight.
+const FIGHT_DISTANCE: f32 = 22.0;
+const FIGHT_SIZE: f32 = 12.0;
+
+fn weapon_id(world: &World, player: usize) -> &str {
+    let player = world.players().get(player);
+    player.map_or("", |player| player.loadout.weapon.id.as_str())
+}
+
+/// The sound of a single shot. The pressure washer has a lasting sound instead.
+fn shot(weapon: &str) -> Option<Sound> {
+    match weapon {
+        "washer" => None,
+        "shotgun" => Some(Sound::ShotgunShot),
+        "fireworks" => Some(Sound::FireworksLaunch),
+        "bowling" => Some(Sound::BowlingShot),
+        _ => Some(Sound::MinigunShot),
+    }
+}
+
+pub(crate) struct Hearing {
+    sounds: Sounds,
+    /// Seconds until a scammer says something again.
+    chatter: f32,
+    ended: bool,
+}
+
+impl Hearing {
+    pub(crate) fn new(root: &mut Gd<Node3D>) -> Option<Self> {
+        Some(Self {
+            sounds: Sounds::new(root)?,
+            chatter: 0.0,
+            ended: false,
+        })
+    }
+
+    /// Gets ready for a trip.
+    pub(crate) const fn start(&mut self) {
+        self.ended = false;
+    }
+
+    /// The jingle for the way to the next town.
+    pub(crate) fn travel(&mut self) {
+        self.sounds.play_flat(Sound::Travel);
+    }
+
+    /// Nothing but music and the clicks of a menu.
+    pub(crate) fn rest(&mut self, seconds: f32, moved: bool, chosen: bool) {
+        for index in 0..game_sim::MAX_PLAYERS {
+            self.sounds.set_firing(index, 0.0, Vector3::ZERO);
+        }
+        for id in LoopSound::ALL {
+            self.sounds.set_loop(id, 0.0);
+        }
+        if chosen {
+            self.sounds.play_flat(Sound::UiAccept);
+        } else if moved {
+            self.sounds.play_flat(Sound::UiMove);
+        }
+        self.sounds.update(seconds, 0.0);
+    }
+
+    pub(crate) fn react(&mut self, world: &World) {
+        let near = |position: Vec2| ground(position, 1.0);
+        let player = |index: usize| {
+            let player = world.players().get(index);
+            near(player.map_or(Vec2::ZERO, |player| player.position))
+        };
+        let objective = &world.mission().objective;
+        let (stays, explodes) = (objective.stay_seconds > 0.0, objective.fuse_seconds > 0.0);
+        for event in world.events() {
+            let sound = match event {
+                Event::Shot { player: index } => {
+                    shot(weapon_id(world, *index)).map(|sound| (sound, player(*index)))
+                }
+                Event::Dashed { player: index } => Some((Sound::Dash, player(*index))),
+                Event::PlayerHurt { player: index } => Some((Sound::Hurt, player(*index))),
+                Event::PlayerArrived { player: index } => Some((Sound::Arrive, player(*index))),
+                Event::ItemTaken { player: index, .. } => Some((Sound::Upgrade, player(*index))),
+                Event::UrnTaken { player: index } | Event::PillsTaken { player: index } => {
+                    Some((Sound::Pickup, player(*index)))
+                }
+                Event::PlayerDied { position, .. } => Some((Sound::Death, near(*position))),
+                Event::Hit { position } => {
+                    let strike = (0..world.players().len())
+                        .any(|index| weapon_id(world, index) == "bowling");
+                    let sound = if strike {
+                        Sound::BowlingStrike
+                    } else {
+                        Sound::HitMetal
+                    };
+                    Some((sound, near(*position)))
+                }
+                Event::EnemyDied { position, .. } => Some((Sound::Wreck, near(*position))),
+                Event::Blast { position, .. } | Event::SiteExploded { position } => {
+                    Some((Sound::Explosion, near(*position)))
+                }
+                Event::DroppingLanded { position, .. } => {
+                    Some((Sound::DroppingLand, near(*position)))
+                }
+                Event::Thrown { position } => Some((Sound::PhoneThrow, near(*position))),
+                Event::OfferDropped { position } => Some((Sound::CrateOpen, near(*position))),
+                Event::SpotUsed { kind, position } => {
+                    let sound = match kind {
+                        SpotKind::BusStop => Sound::PhoneRing,
+                        SpotKind::Recruit => Sound::Arrive,
+                        SpotKind::Target if stays => Sound::QueueGong,
+                        SpotKind::Target if !explodes => Sound::BottlesClink,
+                        _ => Sound::Pickup,
+                    };
+                    Some((sound, near(*position)))
+                }
+                Event::BusArrived | Event::BusLeft => {
+                    Some((Sound::BusHorn, near(world.town().bus_stop())))
+                }
+                Event::PigeonCame => {
+                    self.sounds.play_flat(Sound::PigeonCoo);
+                    None
+                }
+                Event::QueueOver { position } => Some((Sound::QueueGong, near(*position))),
+                Event::JobDone => {
+                    self.sounds.play_flat(Sound::ObjectiveDone);
+                    None
+                }
+            };
+            if let Some((sound, position)) = sound {
+                self.sounds.play(sound, position);
+            }
+        }
+        let warning = world.balance().droppings.warning_seconds;
+        for dropping in world.droppings() {
+            // It has just appeared.
+            if dropping.fall > world.seconds_per_tick().mul_add(-1.5, warning) {
+                self.sounds
+                    .play(Sound::DroppingFall, near(dropping.position));
+            }
+        }
+        if let Some(outcome) = world.mission().outcome.filter(|_| !self.ended) {
+            self.ended = true;
+            self.sounds.play_flat(match outcome {
+                Outcome::Escaped { .. } => Sound::RunWon,
+                Outcome::Lost => Sound::RunLost,
+            });
+        }
+    }
+
+    pub(crate) fn update(&mut self, world: &World, local: usize, seconds: f32) {
+        for (index, player) in world.players().iter().enumerate() {
+            let position = ground(player.position, BARREL_HEIGHT);
+            let motor = if weapon_id(world, index) == "minigun" {
+                player.spin
+            } else {
+                0.0
+            };
+            self.sounds.set_firing(index, motor, position);
+        }
+        let here = world
+            .players()
+            .get(local)
+            .map_or(Vec2::ZERO, |player| player.position);
+        let volume = |position: Vec2| (1.0 - position.distance(here) / LOOP_REACH).max(0.0);
+        let mission = world.mission();
+        let running = mission.outcome.is_none();
+
+        let is = |kind: usize, wanted: fn(&Attack) -> bool| {
+            let stats = world.balance().enemies.get(kind);
+            stats.is_some_and(|stats| wanted(&stats.attack))
+        };
+        let blowers = world.enemies().iter().filter(|enemy| {
+            running && enemy.awake && is(enemy.kind, |attack| matches!(attack, Attack::Blow { .. }))
+        });
+        let blowing = blowers
+            .map(|enemy| volume(enemy.position))
+            .fold(0.0, f32::max);
+        self.sounds.set_loop(LoopSound::LeafBlower, blowing * 0.7);
+
+        let washing = world
+            .players()
+            .iter()
+            .enumerate()
+            .filter(|(index, player)| {
+                running && player.firing && weapon_id(world, *index) == "washer"
+            });
+        let washing = washing.map(|(_, player)| volume(player.position));
+        self.sounds
+            .set_loop(LoopSound::Washer, washing.fold(0.0, f32::max));
+
+        let tick = mission
+            .sites()
+            .filter(|site| running && matches!(site.stage, Stage::Fuse(_)))
+            .map(|site| volume(site.position).max(0.25))
+            .fold(0.0, f32::max);
+        self.sounds.set_loop(LoopSound::BombTick, tick);
+
+        let driving = match mission.bus {
+            Bus::Coming(left) => (1.0 - left / 8.0).max(0.0),
+            Bus::Waiting(_) => 1.0,
+            Bus::Away => 0.0,
+        };
+        let engine = driving * volume(world.town().bus_stop());
+        self.sounds.set_loop(LoopSound::BusEngine, engine);
+
+        self.chat(world, here, seconds);
+        let close = world
+            .enemies()
+            .iter()
+            .filter(|enemy| enemy.awake && enemy.position.distance(here) < FIGHT_DISTANCE)
+            .count();
+        let crowd = u8::try_from(close).map_or(1.0, f32::from) / FIGHT_SIZE;
+        let alarm = if mission.is_alarmed() { 0.6 } else { 0.0 };
+        let tension = if running {
+            crowd.max(alarm).min(1.0)
+        } else {
+            0.0
+        };
+        self.sounds.update(seconds, tension);
+    }
+
+    /// "Grandma, it's me!"
+    fn chat(&mut self, world: &World, here: Vec2, seconds: f32) {
+        self.chatter -= seconds;
+        if self.chatter > 0.0 || world.mission().outcome.is_some() {
+            return;
+        }
+        let throws = |kind: usize| {
+            let stats = world.balance().enemies.get(kind);
+            stats.is_some_and(|stats| matches!(stats.attack, Attack::Throw { .. }))
+        };
+        let speaker = world.enemies().iter().find(|enemy| {
+            enemy.awake && throws(enemy.kind) && enemy.position.distance(here) < FIGHT_DISTANCE
+        });
+        if let Some(speaker) = speaker {
+            self.sounds
+                .play(Sound::ScammerVoice, ground(speaker.position, 1.6));
+            self.chatter = random(2.5, 6.0);
+        }
+    }
+}
