@@ -67,6 +67,15 @@ impl Bit {
         }
     }
 
+    /// The models have different sizes. This evens them out.
+    pub(crate) const fn unit(self) -> f32 {
+        match self {
+            Self::Smoke => 0.42,
+            Self::Plume | Self::Brass => 1.4,
+            _ => 1.0,
+        }
+    }
+
     /// Seconds until it is gone, and the pull towards the ground.
     pub(crate) const fn life(self) -> (f32, bool) {
         match self {
@@ -192,7 +201,7 @@ const LOOKS: [(&str, Look); 16] = [
         "bowling",
         Look {
             muzzle: Bit::Smoke,
-            muzzle_size: 1.3,
+            muzzle_size: 0.6,
             glare: 0.0,
             spray: Some((Bit::Smoke, 4)),
             impact: (Bit::Spark, 3),
@@ -237,7 +246,7 @@ const LOOKS: [(&str, Look); 16] = [
         "teeth",
         Look {
             muzzle: Bit::Smoke,
-            muzzle_size: 0.8,
+            muzzle_size: 0.35,
             light: PINK,
             glare: 2.0,
             impact: (Bit::Tooth, 2),
@@ -245,6 +254,7 @@ const LOOKS: [(&str, Look); 16] = [
             kick: 0.1,
             rumble: (0.35, 0.1, 0.07),
             motion: Motion::Bite,
+            size: 1.6,
             ..PLAIN
         },
     ),
@@ -270,7 +280,7 @@ const LOOKS: [(&str, Look); 16] = [
         "slipper",
         Look {
             muzzle: Bit::Smoke,
-            muzzle_size: 0.6,
+            muzzle_size: 0.25,
             glare: 0.0,
             impact: (Bit::Flash, 1),
             recoil: 0.0,
@@ -315,7 +325,7 @@ const LOOKS: [(&str, Look); 16] = [
         "budgies",
         Look {
             muzzle: Bit::Smoke,
-            muzzle_size: 0.6,
+            muzzle_size: 0.3,
             glare: 0.0,
             spray: Some((Bit::Plume, 3)),
             trail: Some((Bit::Plume, 0.8)),

@@ -50,7 +50,7 @@ impl Bits {
     pub(crate) fn burst(&mut self, bit: Bit, position: Vector3, push: Vec2, count: u8, size: f32) {
         let (life, falls) = bit.life();
         for _ in 0..count {
-            let size = size * random(0.7, 1.3);
+            let size = size * bit.unit() * random(0.7, 1.3);
             // A feather takes its time, a tooth does not.
             let drag = if bit == Bit::Plume {
                 DRAG_OF_FEATHERS

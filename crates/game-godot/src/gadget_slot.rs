@@ -63,7 +63,7 @@ fn studio(parent: &mut Gd<Panel>) -> Gd<SubViewport> {
     ));
     camera.set_fov(32.0);
     studio.add_child(&camera);
-    for (turn, energy) in [(0.6, 1.7), (-2.0, 0.8)] {
+    for (turn, energy) in [(0.5, 2.6), (-1.6, 1.6)] {
         let mut light = DirectionalLight3D::new_alloc();
         light.set_rotation(Vector3::new(-0.9, turn, 0.0));
         light.set_param(godot::classes::light_3d::Param::ENERGY, energy);
@@ -167,7 +167,7 @@ impl GadgetSlot {
         let name = self.name.tr(&format!("gadget.{}", stats.id));
         self.name.set_text(&name);
         if let Some(mut node) = model(&format!("gadget_{}", stats.id)) {
-            let size = if stats.wall_length > 0.0 { 0.15 } else { 0.95 };
+            let size = if stats.wall_length > 0.0 { 0.3 } else { 1.0 };
             node.set_scale(Vector3::splat(size));
             node.set_rotation(Vector3::new(0.0, 0.45, 0.0));
             self.studio.add_child(&node);

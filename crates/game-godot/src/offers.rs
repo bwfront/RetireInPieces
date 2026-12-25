@@ -14,7 +14,7 @@ use crate::wares::class;
 /// Crates in this distance are explained.
 const NEAR: f32 = 6.0;
 const PANELS: usize = 3;
-const SIZE: Vector2 = Vector2::new(400.0, 184.0);
+const SIZE: Vector2 = Vector2::new(400.0, 208.0);
 const GAP: f32 = 22.0;
 /// From the bottom of the screen to the bottom of the panels.
 const BOTTOM: f32 = 204.0;

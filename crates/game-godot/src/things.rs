@@ -39,9 +39,9 @@ pub(crate) struct Things {
     age: f32,
 }
 
-pub(crate) fn ring_mesh(color: Color) -> Gd<Mesh> {
+pub(crate) fn ring_mesh(color: Color, inner: f32) -> Gd<Mesh> {
     let mut ring = TorusMesh::new_gd();
-    ring.set_inner_radius(0.9);
+    ring.set_inner_radius(inner);
     ring.set_outer_radius(1.0);
     ring.set_rings(40);
     ring.set_ring_segments(4);
@@ -57,10 +57,10 @@ fn label(size: i32, height: f32, color: Color) -> Gd<Label3D> {
         true,
     );
     label.set_font_size(size);
-    label.set_outline_size(size / 3);
+    label.set_outline_size(size / 2);
     label.set_pixel_size(0.009);
     label.set_modulate(color);
-    label.set_width(284.0);
+    label.set_width(320.0);
     label.set_autowrap_mode(godot::classes::text_server::AutowrapMode::WORD_SMART);
     label.set_position(Vector3::new(0.0, height, 0.0));
     label
@@ -72,7 +72,7 @@ impl Sign {
         let mut goods = model("crate")?;
         goods.set_scale(Vector3::splat(CRATE_SIZE));
         node.add_child(&goods);
-        let mut name = label(34, 2.3, Color::from_rgb(1.0, 0.78, 0.1));
+        let mut name = label(42, 2.3, Color::from_rgb(1.0, 0.78, 0.1));
         name.set_vertical_alignment(godot::global::VerticalAlignment::BOTTOM);
         node.add_child(&name);
         node.set_visible(false);
@@ -147,13 +147,13 @@ impl Things {
                 .collect::<Option<Vec<_>>>()?,
             rings: Batch::new(
                 root,
-                &ring_mesh(Color::from_rgba(1.0, 0.85, 0.2, 0.85)),
+                &ring_mesh(Color::from_rgba(1.0, 0.85, 0.2, 0.85), 0.9),
                 32,
                 false,
             ),
             queues: Batch::new(
                 root,
-                &ring_mesh(Color::from_rgba(0.25, 0.75, 1.0, 0.9)),
+                &ring_mesh(Color::from_rgba(0.25, 0.75, 1.0, 0.9), 0.9),
                 8,
                 false,
             ),

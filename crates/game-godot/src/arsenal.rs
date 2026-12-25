@@ -234,6 +234,15 @@ impl Arsenal {
                 }
             }
         }
+        if weapon.through_walls {
+            // The air stays charged along the way of the seat.
+            let step = player.aim * (weapon.range / 6.0);
+            let mut from = muzzle;
+            for _ in 0..6 {
+                self.bits.zap(from, from + step, BARREL_HEIGHT);
+                from += step;
+            }
+        }
         if let Some((bit, count)) = look.spray {
             let place = ground(muzzle, BARREL_HEIGHT);
             self.bits.burst(bit, place, player.aim * 7.0, count, 0.7);

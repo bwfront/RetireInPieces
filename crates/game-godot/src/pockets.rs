@@ -22,8 +22,9 @@ const VEHICLE_SIZE: f32 = 1.25;
 pub(crate) struct Pockets {
     /// In the order of the balance data.
     gadgets: Vec<Batch>,
-    /// How far a gadget reaches.
-    reach: Batch,
+    /// How far a gadget hurts, and how far it helps.
+    danger: Batch,
+    help: Batch,
     vehicles: Batch,
 }
 
@@ -102,9 +103,11 @@ impl Pockets {
         });
         let gadgets = gadgets.collect::<Option<Vec<_>>>()?;
         let red = Color::from_rgba(1.0, 0.35, 0.25, 0.8);
+        let green = Color::from_rgba(0.5, 0.92, 0.55, 0.8);
         Some(Self {
             gadgets,
-            reach: Batch::new(root, &ring_mesh(red), MOST, false),
+            danger: Batch::new(root, &ring_mesh(red, 0.95), MOST, false),
+            help: Batch::new(root, &ring_mesh(green, 0.95), MOST, false),
             vehicles: Batch::new(root, &mesh("ambulance")?, MOST, true),
         })
     }
@@ -116,15 +119,16 @@ impl Pockets {
             let props = props.filter_map(|prop| Some(place(prop, stats?, behind, age)));
             batch.show(props);
         }
-        let lying = world.props().iter().filter(|prop| prop.flight <= 0.0);
-        self.reach.show(lying.filter_map(|prop| {
-            let stats = world.balance().gadgets.get(prop.gadget)?;
-            let pulse = (age * 9.0).sin().mul_add(0.04, 0.98);
-            let size = stats.radius * pulse;
-            let flat = Basis::from_scale(Vector3::new(size, 0.5, size));
-            let shown = stats.radius > 0.0;
-            shown.then(|| Transform3D::new(flat, ground(prop.position, 0.08)))
-        }));
+        for (batch, helps) in [(&mut self.danger, false), (&mut self.help, true)] {
+            let lying = world.props().iter().filter(|prop| prop.flight <= 0.0);
+            batch.show(lying.filter_map(|prop| {
+                let stats = world.balance().gadgets.get(prop.gadget)?;
+                let shown = stats.radius > 0.0 && (stats.heal > 0.0) == helps;
+                let size = stats.radius * (age * 9.0).sin().mul_add(0.04, 0.98);
+                let flat = Basis::from_scale(Vector3::new(size, 0.3, size));
+                shown.then(|| Transform3D::new(flat, ground(prop.position, 0.08)))
+            }));
+        }
         self.vehicles.show(world.vehicles().iter().map(|vehicle| {
             let place = vehicle.position - vehicle.velocity * behind;
             let bumpy = (age * 30.0).sin().abs() * 0.08;

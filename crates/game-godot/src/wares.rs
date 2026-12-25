@@ -35,7 +35,7 @@ pub(crate) fn class(balance: &Balance, item: Item) -> Option<Class> {
 impl Class {
     pub(crate) const fn color(self) -> Color {
         match self {
-            Self::Upgrade(Rarity::Common) => Color::from_rgb(0.97, 0.94, 0.86),
+            Self::Upgrade(Rarity::Common) => Color::from_rgb(1.0, 1.0, 1.0),
             Self::Upgrade(Rarity::Rare) => Color::from_rgb(0.42, 0.78, 1.0),
             Self::Upgrade(Rarity::Legendary) => Color::from_rgb(1.0, 0.66, 0.08),
             Self::Weapon => Color::from_rgb(1.0, 0.45, 0.32),
@@ -89,7 +89,7 @@ impl Display {
         let paint = flat_material(Color::WHITE, true);
         let glow = flat_material(Color::WHITE, true);
         let mut ring = MeshInstance3D::new_alloc();
-        ring.set_mesh(&ring_mesh(Color::WHITE));
+        ring.set_mesh(&ring_mesh(Color::WHITE, 0.9));
         ring.set_material_override(&paint);
         ring.set_scale(Vector3::new(RING, 0.6, RING));
         ring.set_position(Vector3::new(0.0, 0.08, 0.0));
