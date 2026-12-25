@@ -1,164 +1,216 @@
-//! The choices between the trips: destination, care level, and what to buy for deposit bottles.
+//! All menus: one [`Screen`] at a time, and the way back.
+//!
+//! # How to add a screen
+//!
+//! 1. Write a module in `menus/` with a struct that holds a [`Sheet`](crate::ui::sheet::Sheet)
+//!    and the widgets on its page. `shop.rs` shows a grid with tabs, prices, and a 3D model,
+//!    `settings.rs` a list with values, `question.rs` the smallest possible screen.
+//! 2. Implement [`Screen`] for it. `update` gets what the player does ([`Nav`]) and what the
+//!    screen may read and change ([`Desk`]), and says where to go next ([`Step`]). Set
+//!    [`Desk::cue`] for the sound, and answer `nav.back` with [`Step::Back`].
+//! 3. Add a variant to [`Page`] and an arm to [`open`].
+//! 4. Let another screen return [`Step::Open`] with it, usually the main menu: add an entry to
+//!    `ENTRIES` in `title.rs`, which has room for nine of them.
+//!
+//! Screens are built new whenever the player comes back to them, so they never show old numbers.
+//! Everything that touches the running game is a [`Command`] and happens in `game.rs`.
+//!
+//! Texts with buttons in them go into an [`IconText`](crate::ui::text::IconText), and
+//! [`hint`] writes the line at the bottom.
+
+mod pause;
+mod question;
+mod report;
+mod settings;
+mod shop;
+mod title;
+mod trip;
 
 use game_data::Balance;
-use game_sim::{Destination, Ending, Run};
+use game_sim::{Ending, Run, Score, Vote};
+use godot::classes::Control;
 use godot::prelude::*;
 
-use crate::cards::{Card, Cards};
+pub(crate) use self::pause::Reason;
+pub(crate) use self::question::Question;
+pub(crate) use self::trip::level_name;
+use crate::device::Device;
+use crate::options::Options;
 use crate::settings::Save;
-use crate::texts::fill;
+use crate::ui::nav::Nav;
+use crate::ui::text::IconText;
+use crate::ui::theme;
 
-/// Goods in the shop at the same time.
-const GOODS: usize = 3;
-
-/// What the cards on the screen mean.
-pub(crate) enum Menu {
-    /// One per card. `None` goes home.
-    Destinations(Vec<Option<usize>>),
-    /// IDs and prices. The card after the last one leaves the shop.
-    Shop(Vec<(String, u32)>),
+/// The result of a run.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct RunResult {
+    pub(crate) ending: Ending,
+    pub(crate) score: Score,
+    pub(crate) trips: u8,
 }
 
-/// What stands on the card of a destination.
-fn describe(root: &Gd<Node3D>, run: &Run, destination: Destination, level: usize) -> GString {
-    let plan = &run.balance().run;
-    let objective = run.balance().objectives.get(destination.objective);
-    let task = objective.map(|objective| root.tr(&format!("task.{}", objective.id)).to_string());
-    let mut lines = vec![task.unwrap_or_default(), String::new()];
-    let condition = destination.condition;
-    if let Some(condition) = condition.and_then(|index| plan.conditions.get(index)) {
-        lines.push(root.tr(&format!("condition.{}", condition.id)).to_string());
-        let effect = root.tr(&format!("condition.{}.text", condition.id));
-        lines.extend([effect.to_string(), String::new()]);
-    }
-    if let Some(reward) = plan.rewards.get(destination.reward) {
-        let goods = root.tr(&format!("reward.{}", reward.id)).to_string();
-        lines.push(fill(&root.tr("menu.reward"), "reward", &goods).to_string());
-    }
-    let bottles = run.bottles(destination, level).to_string();
-    lines.push(fill(&root.tr("menu.bottles"), "n", &bottles).to_string());
-    GString::from(lines.join("\n").as_str())
+/// Every screen there is.
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum Page {
+    /// The main menu.
+    Title,
+    /// What the coffee fund can buy.
+    Shop,
+    Settings,
+    /// Where to go next.
+    Trip,
+    Pause(Reason),
+    Question(Question),
+    Report(RunResult),
 }
 
-/// "Level 4: Retire at 67"
-pub(crate) fn level_name(root: &Gd<Node3D>, balance: &Balance, level: usize) -> GString {
-    let id = balance.run.care_levels.get(level).map(|level| &level.id);
-    let name = id.map(|id| root.tr(&format!("level.{id}")).to_string());
-    let text = fill(&root.tr("menu.level"), "n", &(level + 1).to_string());
-    fill(&text, "name", &name.unwrap_or_default())
+/// What a menu wants from the game.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Command {
+    StartRun,
+    Vote(Vote),
+    /// Back to the trip after a break.
+    Continue,
+    /// Ends the run, wherever the team is.
+    GiveUp,
+    ToTitle,
+    /// Leaves the game. A run that is still going ends like with [`Command::GiveUp`].
+    Quit,
 }
 
-/// Shows what the care level changes. Call it whenever another one is selected.
-pub(crate) fn show_level(root: &Gd<Node3D>, run: &Run, cards: &mut Cards) {
-    let level = cards.level();
-    for (index, destination) in run.destinations().iter().enumerate() {
-        cards.set_text(index, &describe(root, run, *destination, level));
-    }
-    let levels = &run.balance().run.care_levels;
-    let Some(care) = levels.get(level) else {
-        return;
-    };
-    let mut lines = vec![root.tr(&format!("level.{}.text", care.id)).to_string()];
-    let mut notes = Vec::new();
-    if care.offers > 0 {
-        let offers = care.offers.to_string();
-        notes.push(fill(&root.tr("menu.level_offers"), "n", &offers).to_string());
-    }
-    if level + 1 == run.open_levels() && run.open_levels() < levels.len() {
-        let next = (level + 2).to_string();
-        notes.push(fill(&root.tr("menu.level_opens"), "n", &next).to_string());
-    }
-    lines.push(notes.join("  "));
-    let text = GString::from(lines.join("\n").as_str());
-    cards.describe_level(&level_name(root, run.balance(), level), &text);
+/// Where to go after a frame.
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum Step {
+    Stay,
+    Back,
+    Open(Page),
+    Go(Command),
 }
 
-pub(crate) fn destinations(root: &Gd<Node3D>, run: &Run, level: usize) -> (Menu, Cards) {
-    let mut votes = Vec::new();
-    let mut cards = Vec::new();
-    for (index, destination) in run.destinations().iter().enumerate() {
-        let district = run.balance().town.districts.get(destination.district);
-        let title = district.map(|district| root.tr(&format!("district.{}", district.id)));
-        votes.push(Some(index));
-        cards.push(Card {
-            title: title.unwrap_or_default(),
-            text: GString::new(),
-            locked: false,
-        });
-    }
-    if run.trips() > 0 {
-        let bottles = run.team().score.bottles.to_string();
-        votes.push(None);
-        cards.push(Card {
-            title: root.tr("menu.go_home"),
-            text: fill(&root.tr("menu.go_home.text"), "n", &bottles),
-            locked: false,
-        });
-    }
-    let title = root.tr("menu.choose_destination");
-    let title = fill(&title, "n", &(run.trips() + 1).to_string());
-    let title = fill(&title, "all", &run.balance().run.missions.to_string());
-    let mut cards = Cards::new(&mut root.clone(), &title, &cards, 0);
-    let levels = run.balance().run.care_levels.len();
-    cards.add_dial(levels, run.open_levels(), level);
-    show_level(root, run, &mut cards);
-    (Menu::Destinations(votes), cards)
+/// What a menu sounds like.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Cue {
+    Move,
+    Accept,
+    Back,
+    Refuse,
 }
 
-/// The cheapest things nobody has paid for yet.
-fn goods(balance: &Balance, save: &Save) -> Vec<(String, u32, &'static str)> {
-    let weapons = balance.weapons.iter();
-    let weapons = weapons.map(|weapon| (&weapon.id, weapon.price, "weapon"));
-    let upgrades = balance.upgrades.list.iter();
-    let upgrades = upgrades.map(|upgrade| (&upgrade.id, upgrade.price, "upgrade"));
-    let mut found: Vec<_> = weapons
-        .chain(upgrades)
-        .filter(|(id, price, _)| *price > 0 && !save.unlocked.contains(id))
-        .map(|(id, price, kind)| (id.clone(), price, kind))
-        .collect();
-    found.sort_by_key(|(_, price, _)| *price);
-    found.truncate(GOODS);
-    found
+/// What screens may look at and change.
+pub(crate) struct Desk<'a> {
+    pub(crate) root: &'a Gd<Node3D>,
+    pub(crate) balance: &'a Balance,
+    /// The current run, if there is one.
+    pub(crate) run: Option<&'a Run>,
+    pub(crate) save: &'a mut Save,
+    /// Changes take effect in the same frame and are saved.
+    pub(crate) options: &'a mut Options,
+    /// The device whose buttons are shown.
+    pub(crate) device: Device,
+    /// Pensioners who have died in the background since the main menu appeared.
+    pub(crate) used_up: u32,
+    /// The sound of this frame.
+    pub(crate) cue: Option<Cue>,
 }
 
-pub(crate) fn shop(
-    root: &Gd<Node3D>,
-    balance: &Balance,
-    save: &Save,
-    ending: Option<Ending>,
-) -> (Menu, Cards) {
-    let goods = goods(balance, save);
-    let mut cards: Vec<Card> = goods
-        .iter()
-        .map(|(id, price, kind)| {
-            let effect = root.tr(&format!("{kind}.{id}.effect")).to_string();
-            let price_text = fill(&root.tr("menu.price"), "n", &price.to_string());
-            let mut lines = vec![effect, String::new(), price_text.to_string()];
-            let locked = *price > save.bottles;
-            if locked {
-                lines.push(root.tr("menu.too_expensive").to_string());
+pub(crate) trait Screen {
+    /// Called once per frame.
+    fn update(&mut self, desk: &mut Desk<'_>, nav: &Nav) -> Step;
+
+    /// What is selected, so that it is selected again when the player comes back.
+    fn cursor(&self) -> usize {
+        0
+    }
+}
+
+/// Builds a screen. `cursor` is what was selected last time.
+fn open(page: Page, cursor: usize, desk: &Desk<'_>) -> Box<dyn Screen> {
+    match page {
+        Page::Title => Box::new(title::Title::new(desk, cursor)),
+        Page::Shop => Box::new(shop::Shop::new(desk)),
+        Page::Settings => Box::new(settings::Settings::new(desk, cursor)),
+        Page::Trip => Box::new(trip::Trip::new(desk, cursor)),
+        Page::Pause(reason) => Box::new(pause::Pause::new(desk, reason, cursor)),
+        Page::Question(question) => Box::new(question::Ask::new(desk, question)),
+        Page::Report(result) => Box::new(report::Report::new(desk, &result)),
+    }
+}
+
+/// The line at the bottom that explains the buttons.
+pub(crate) fn hint(page: &mut Gd<Control>) -> IconText {
+    let area = theme::rect(60.0, 1008.0, 1800.0, 56.0);
+    let mut hint = IconText::new(page, 27, theme::PAPER, area);
+    theme::outline_rich(hint.label(), 7);
+    hint
+}
+
+/// The menus from the first one to the current one.
+#[derive(Default)]
+pub(crate) struct Menus {
+    path: Vec<(Page, usize)>,
+    screen: Option<Box<dyn Screen>>,
+}
+
+impl Menus {
+    pub(crate) const fn is_open(&self) -> bool {
+        self.screen.is_some()
+    }
+
+    /// Shows a screen with nothing to go back to.
+    pub(crate) fn start(&mut self, page: Page, desk: &Desk<'_>) {
+        self.path = vec![(page, 0)];
+        self.reopen(desk);
+    }
+
+    pub(crate) fn close(&mut self) {
+        self.path.clear();
+        self.screen = None;
+    }
+
+    /// Builds the current screen again, for example in another language.
+    pub(crate) fn reopen(&mut self, desk: &Desk<'_>) {
+        let last = self.path.last();
+        // The old screen fades out while the new one appears.
+        self.screen = last.map(|(page, cursor)| open(*page, *cursor, desk));
+    }
+
+    /// Remembers what is selected.
+    fn remember(&mut self) {
+        let cursor = self.screen.as_ref().map_or(0, |screen| screen.cursor());
+        if let Some((_, last)) = self.path.last_mut() {
+            *last = cursor;
+        }
+    }
+
+    /// The language has changed.
+    pub(crate) fn translate(&mut self, desk: &Desk<'_>) {
+        self.remember();
+        self.reopen(desk);
+    }
+
+    pub(crate) fn update(&mut self, desk: &mut Desk<'_>, nav: &Nav) -> Option<Command> {
+        let step = self.screen.as_mut()?.update(desk, nav);
+        match step {
+            Step::Stay => {}
+            Step::Back => {
+                desk.cue = Some(Cue::Back);
+                // The first screen has to say itself what lies behind it.
+                if self.path.len() > 1 {
+                    self.path.pop();
+                    self.reopen(desk);
+                }
             }
-            Card {
-                title: root.tr(&format!("{kind}.{id}")),
-                text: GString::from(lines.join("\n").as_str()),
-                locked,
+            Step::Open(page) => {
+                desk.cue = Some(Cue::Accept);
+                self.remember();
+                self.path.push((page, 0));
+                self.reopen(desk);
             }
-        })
-        .collect();
-    cards.push(Card {
-        title: root.tr("menu.leave_shop"),
-        text: root.tr("menu.leave_shop.text"),
-        locked: false,
-    });
-    let title = root.tr(match ending {
-        Some(Ending::Finished) => "menu.run_finished",
-        Some(Ending::WentHome) => "menu.run_went_home",
-        Some(Ending::Lost) => "menu.run_lost",
-        None => "menu.shop",
-    });
-    let title = fill(&title, "n", &save.bottles.to_string());
-    let last = cards.len().saturating_sub(1);
-    let shown = Cards::new(&mut root.clone(), &title, &cards, last);
-    let prices = goods.into_iter().map(|(id, price, _)| (id, price));
-    (Menu::Shop(prices.collect()), shown)
+            Step::Go(command) => {
+                desk.cue = desk.cue.or(Some(Cue::Accept));
+                return Some(command);
+            }
+        }
+        None
+    }
 }

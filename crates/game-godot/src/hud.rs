@@ -2,12 +2,13 @@
 
 use game_data::SpotKind;
 use game_sim::{Bus, Event, Item, Mission, Outcome, Stage, World};
-use godot::classes::{CanvasLayer, Control, Label, ProgressBar};
+use godot::classes::{CanvasLayer, Control, Label, ProgressBar, RichTextLabel};
 use godot::prelude::*;
 
 use crate::device::Device;
 use crate::texts::{fill, grouped};
 use crate::things::{item_key, offer_near};
+use crate::ui::text::IconText;
 
 const BANNER_SECONDS: f32 = 3.0;
 const CONTROLS_SECONDS: f32 = 22.0;
@@ -51,15 +52,15 @@ pub(crate) struct Hud {
     condition: Gd<Label>,
     upgrades: Gd<Label>,
     name: Gd<Label>,
-    banner: Gd<Label>,
-    controls: Gd<Label>,
-    prompt: Gd<Label>,
+    banner: IconText,
+    controls: IconText,
+    prompt: IconText,
     progress: Gd<ProgressBar>,
     health: Gd<ProgressBar>,
     end: Gd<Control>,
     end_title: Gd<Label>,
     end_text: Gd<Label>,
-    again: Gd<Label>,
+    again: IconText,
     device: Device,
     banner_left: f32,
     age: f32,
@@ -96,6 +97,10 @@ fn spot_key(prefix: &str, kind: SpotKind, mission: &Mission) -> String {
 impl Hud {
     pub(crate) fn new(root: &Gd<Node3D>, device: Device) -> Option<Self> {
         let label = |path: &str| root.try_get_node_as::<Label>(path);
+        let icons = |path: &str, size: i32| {
+            let label = root.try_get_node_as::<RichTextLabel>(path)?;
+            Some(IconText::over(label, size))
+        };
         let mut layer = root.try_get_node_as::<CanvasLayer>("Hud")?;
         layer.set_visible(false);
         let mut hud = Self {
@@ -107,38 +112,39 @@ impl Hud {
             condition: label("Hud/Condition")?,
             upgrades: label("Hud/Upgrades")?,
             name: label("Hud/Name")?,
-            banner: label("Hud/Banner")?,
-            controls: label("Hud/Controls")?,
-            prompt: label("Hud/Prompt")?,
+            banner: icons("Hud/Banner", 46)?,
+            controls: icons("Hud/Controls", 24)?,
+            prompt: icons("Hud/Prompt", 30)?,
             progress: root.try_get_node_as::<ProgressBar>("Hud/Progress")?,
             health: root.try_get_node_as::<ProgressBar>("Hud/Health")?,
             end: root.try_get_node_as::<Control>("Hud/End")?,
             end_title: label("Hud/End/Title")?,
             end_text: label("Hud/End/Text")?,
-            again: label("Hud/End/Again")?,
+            again: icons("Hud/End/Again", 28)?,
             device,
             banner_left: 0.0,
             age: 0.0,
             ended: 0.0,
             counted: 0,
         };
-        hud.name_buttons();
+        hud.translate();
         Some(hud)
     }
 
-    fn name_buttons(&mut self) {
-        let controls = self.device.name_buttons(&self.controls.tr("hud.controls"));
-        self.controls.set_text(&controls);
-        let again = self.device.name_buttons(&self.again.tr("end.again"));
-        self.again.set_text(&again);
+    /// Writes the texts that never change, in the current language.
+    pub(crate) fn translate(&mut self) {
+        let controls = self.layer.tr("hud.controls");
+        self.controls.set(&controls, self.device);
+        let again = self.layer.tr("end.again");
+        self.again.set(&again, self.device);
     }
 
-    /// Names the buttons of the device that the player uses now.
+    /// Shows the buttons of the device that the player uses now.
     pub(crate) fn show_device(&mut self, device: Device) {
         if device != self.device {
             self.device = device;
             self.age = self.age.min(CONTROLS_SECONDS - CONTROLS_AGAIN_SECONDS);
-            self.name_buttons();
+            self.translate();
         }
     }
 
@@ -174,13 +180,13 @@ impl Hud {
     }
 
     fn announce(&mut self, text: &GString) {
-        self.banner.set_text(text);
+        self.banner.set(text, self.device);
         self.banner_left = BANNER_SECONDS;
     }
 
     fn announce_key(&mut self, key: &str) {
-        let text = self.banner.tr(key);
-        self.announce(&self.device.name_buttons(&text));
+        let text = self.layer.tr(key);
+        self.announce(&text);
     }
 
     pub(crate) fn react(&mut self, world: &World, local: usize) {
@@ -193,18 +199,18 @@ impl Hud {
                 Event::PlayerDied { player, .. } if *player == local => {
                     let lost = world.urns().iter().any(|urn| urn.owner == local);
                     let text = if lost {
-                        self.banner.tr("hud.banner_died_rich")
+                        self.layer.tr("hud.banner_died_rich")
                     } else {
-                        self.banner.tr("hud.banner_died")
+                        self.layer.tr("hud.banner_died")
                     };
                     self.announce(&fill(&text, "name", name(generation)));
                 }
                 Event::PlayerArrived { player } if *player == local => {
-                    let text = self.banner.tr("hud.banner_arrived");
+                    let text = self.layer.tr("hud.banner_arrived");
                     let weapon = world.players().get(local).map(|player| player.weapon);
                     let weapon = weapon.map(Item::Weapon);
                     let key = weapon.and_then(|item| item_key(world.balance(), item));
-                    let weapon = key.map(|(key, _)| self.banner.tr(&key).to_string());
+                    let weapon = key.map(|(key, _)| self.layer.tr(&key).to_string());
                     let text = fill(&text, "weapon", &weapon.unwrap_or_default());
                     self.announce(&fill(&text, "name", name(generation)));
                 }
@@ -214,13 +220,13 @@ impl Hud {
                 Event::OfferDropped { .. } => self.announce_key("banner.offer"),
                 Event::PillsTaken { player } if *player == local => {
                     let amount = format!("{:.0}", world.balance().mission.loot.pills_heal);
-                    let text = self.banner.tr("banner.pills");
+                    let text = self.layer.tr("banner.pills");
                     self.announce(&fill(&text, "n", &amount));
                 }
                 Event::ItemTaken { player, item } if *player == local => {
                     if let Some((key, _)) = item_key(world.balance(), *item) {
-                        let name = self.banner.tr(&key);
-                        let effect = self.banner.tr(&format!("{key}.effect"));
+                        let name = self.layer.tr(&key);
+                        let effect = self.layer.tr(&format!("{key}.effect"));
                         self.announce(&GString::from(
                             format!(
                                 "{name}
@@ -252,8 +258,9 @@ impl Hud {
         self.age += seconds;
         self.banner_left -= seconds;
         let fade = |left: f32| Color::from_rgba(1.0, 1.0, 1.0, (left * 3.0).clamp(0.0, 1.0));
-        self.banner.set_modulate(fade(self.banner_left));
+        self.banner.label().set_modulate(fade(self.banner_left));
         self.controls
+            .label()
             .set_modulate(fade(CONTROLS_SECONDS - self.age));
 
         let missing = world.score().pension_saved.saturating_sub(self.counted);
@@ -364,22 +371,23 @@ impl Hud {
         });
         let healthy = healthy && !offer && !boarding && spot.is_none();
         self.prompt
+            .label()
             .set_visible(spot.is_some() || boarding || offer || healthy);
         if healthy {
-            let text = self.prompt.tr("prompt.healthy");
-            self.prompt.set_text(&text);
+            let text = self.layer.tr("prompt.healthy");
+            self.prompt.set(&text, self.device);
         }
         self.progress.set_visible(spot.is_some() || boarding);
         self.progress.set_value(f64::from(share * 100.0));
         if offer {
-            let text = self.prompt.tr("prompt.offer");
-            self.prompt.set_text(&self.device.name_buttons(&text));
+            let text = self.layer.tr("prompt.offer");
+            self.prompt.set(&text, self.device);
         } else if boarding {
-            let text = self.prompt.tr("prompt.boarding");
-            self.prompt.set_text(&text);
+            let text = self.layer.tr("prompt.boarding");
+            self.prompt.set(&text, self.device);
         } else if let Some(spot) = spot {
-            let text = self.prompt.tr(&spot_key("prompt", spot.kind, mission));
-            self.prompt.set_text(&self.device.name_buttons(&text));
+            let text = self.layer.tr(&spot_key("prompt", spot.kind, mission));
+            self.prompt.set(&text, self.device);
         }
     }
 
@@ -391,7 +399,7 @@ impl Hud {
         self.ended += seconds;
         self.end.set_visible(self.ended > END_DELAY);
         let read = self.shows_end();
-        self.again.set_visible(read);
+        self.again.label().set_visible(read);
         let (title, text) = match outcome {
             Outcome::Escaped { task_done: true } => ("end.won", "end.won_text"),
             Outcome::Escaped { task_done: false } => ("end.fled", "end.fled_text"),

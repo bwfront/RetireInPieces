@@ -791,3 +791,417 @@ path = "sounds/washer_loop.wav"
 source = "tools/sounds/build.py"
 author = "Retire in Pieces team"
 license = "own"
+
+[[asset]]
+path = "fonts/AlfaSlabOne-OFL.txt"
+source = "https://github.com/google/fonts/tree/main/ofl/alfaslabone"
+author = "JM Solé"
+license = "OFL-1.1"
+
+[[asset]]
+path = "fonts/AlfaSlabOne-Regular.ttf"
+source = "https://github.com/google/fonts/tree/main/ofl/alfaslabone"
+author = "JM Solé"
+license = "OFL-1.1"
+
+[[asset]]
+path = "fonts/BarlowSemiCondensed-OFL.txt"
+source = "https://github.com/google/fonts/tree/main/ofl/barlowsemicondensed"
+author = "The Barlow Project Authors (Jeremy Tribby)"
+license = "OFL-1.1"
+
+[[asset]]
+path = "fonts/BarlowSemiCondensed-SemiBold.ttf"
+source = "https://github.com/google/fonts/tree/main/ofl/barlowsemicondensed"
+author = "The Barlow Project Authors (Jeremy Tribby)"
+license = "OFL-1.1"
+
+[[asset]]
+path = "fonts/CourierPrime-Bold.ttf"
+source = "https://github.com/google/fonts/tree/main/ofl/courierprime"
+author = "The Courier Prime Project Authors (Quote-Unquote Apps)"
+license = "OFL-1.1"
+
+[[asset]]
+path = "fonts/CourierPrime-OFL.txt"
+source = "https://github.com/google/fonts/tree/main/ofl/courierprime"
+author = "The Courier Prime Project Authors (Quote-Unquote Apps)"
+license = "OFL-1.1"
+
+[[asset]]
+path = "sounds/ui_back.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/ui_refuse.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/arrows.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/arrows_heights.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/arrows_sides.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/dpad.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/dpad_heights.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/dpad_sides.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_1.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_2.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_3.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_4.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_a.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_b.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_c.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_d.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_e.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_enter.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_escape.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_f.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_g.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_i.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_m.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_q.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_r.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_s.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_shift.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_space.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_t.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_tab.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_v.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_w.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_x.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_y.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_z.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/logo_de.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/logo_en.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/mouse.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/mouse_left.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/mouse_right.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/mouse_wheel.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/ps_circle.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/ps_create.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/ps_cross.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/ps_l1.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/ps_l2.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/ps_options.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/ps_r1.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/ps_r2.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/ps_square.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/ps_triangle.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/stick_l.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/stick_r.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/xbox_a.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/xbox_b.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/xbox_lb.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/xbox_lt.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/xbox_menu.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/xbox_rb.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/xbox_rt.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/xbox_view.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/xbox_x.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/xbox_y.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"

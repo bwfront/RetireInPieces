@@ -70,48 +70,6 @@ msgstr "Had enough? The bus stop works at any time."
 msgid "bus.waiting"
 msgstr "All aboard! The bus leaves in {n} s"
 
-msgid "button.controller.aim"
-msgstr "Right stick"
-
-msgid "button.controller.choose"
-msgstr "Left stick"
-
-msgid "button.controller.confirm"
-msgstr "A"
-
-msgid "button.controller.dash"
-msgstr "A"
-
-msgid "button.controller.fire"
-msgstr "RT"
-
-msgid "button.controller.move"
-msgstr "Left stick"
-
-msgid "button.controller.use"
-msgstr "X"
-
-msgid "button.keyboard.aim"
-msgstr "Mouse"
-
-msgid "button.keyboard.choose"
-msgstr "Arrow keys or mouse"
-
-msgid "button.keyboard.confirm"
-msgstr "Enter"
-
-msgid "button.keyboard.dash"
-msgstr "Space"
-
-msgid "button.keyboard.fire"
-msgstr "Left click"
-
-msgid "button.keyboard.move"
-msgstr "WASD"
-
-msgid "button.keyboard.use"
-msgstr "E"
-
 msgid "condition.data_leak"
 msgstr "Data Leak"
 
@@ -161,7 +119,7 @@ msgid "district.suburb"
 msgstr "Suburb"
 
 msgid "end.again"
-msgstr "{confirm}: continue"
+msgstr "{confirm} continue"
 
 msgid "end.fled"
 msgstr "Gone home early"
@@ -184,6 +142,9 @@ msgstr "Mission accomplished"
 msgid "end.won_text"
 msgstr "Job done, and some of you are even still alive. The ministry is slightly disappointed."
 
+msgid "game.logo"
+msgstr "logo_en"
+
 msgid "game.title"
 msgstr "Retire in Pieces"
 
@@ -197,7 +158,7 @@ msgid "hud.banner_died_rich"
 msgstr "{name} needs no pension anymore. The upgrades are in the urn: follow the green arrow!"
 
 msgid "hud.controls"
-msgstr "{move}: walk   {aim}: aim   {fire}: fire\n{dash}: rollator dash   Hold {use}: use"
+msgstr "{move} walk   {aim} aim   {fire} fire\n{dash} walker dash   hold {use}: use   {pause} break"
 
 msgid "hud.euros"
 msgstr "€{amount}"
@@ -281,22 +242,31 @@ msgid "menu.choose_destination"
 msgstr "Where to? Trip {n} of {all}"
 
 msgid "menu.controls"
-msgstr "{choose}: choose   {confirm}: start"
+msgstr "{heights} choose   {confirm} confirm   {back} back"
+
+msgid "menu.controls_first"
+msgstr "{heights} choose   {confirm} confirm"
+
+msgid "menu.controls_report"
+msgstr "{confirm} file under “done”"
+
+msgid "menu.controls_settings"
+msgstr "{heights} choose   {sides} change   {back} back"
+
+msgid "menu.controls_shop"
+msgstr "{tabs} shelf   {choose} choose   {confirm} buy   {back} back"
 
 msgid "menu.controls_trip"
-msgstr "{choose}: left and right for the destination, up and down for the level   {confirm}: go"
+msgstr "{sides} destination   {heights} care level   {confirm} depart   {back} back"
+
+msgid "menu.form"
+msgstr "Form RP-67 · Tick only one"
 
 msgid "menu.go_home"
 msgstr "Go Home"
 
 msgid "menu.go_home.text"
 msgstr "Enough for today. You keep all {n} deposit bottles.\n\nWhoever stays and loses everyone only keeps half."
-
-msgid "menu.leave_shop"
-msgstr "Next Run"
-
-msgid "menu.leave_shop.text"
-msgstr "The bottles stay in the coffee fund.\n\nWhatever you buy here can turn up in every run from now on."
 
 msgid "menu.level"
 msgstr "Level {n}: {name}"
@@ -307,26 +277,26 @@ msgstr "Extra upgrade crates for the job: {n}."
 msgid "menu.level_opens"
 msgstr "Finish a job here to open level {n}."
 
+msgid "menu.play"
+msgstr "Go to war"
+
 msgid "menu.price"
-msgstr "Costs {n} deposit bottles"
+msgstr "{n} deposit bottles"
+
+msgid "menu.quit"
+msgstr "Clock off"
 
 msgid "menu.reward"
 msgstr "For the job: {reward}"
 
-msgid "menu.run_finished"
-msgstr "You survived the whole run!\nCoffee fund: {n} deposit bottles"
-
-msgid "menu.run_lost"
-msgstr "Nobody came back.\nCoffee fund: {n} deposit bottles"
-
-msgid "menu.run_went_home"
-msgstr "Home in time for dinner.\nCoffee fund: {n} deposit bottles"
+msgid "menu.settings"
+msgstr "Settings"
 
 msgid "menu.shop"
-msgstr "Coffee fund: {n} deposit bottles"
+msgstr "Coffee fund ({n})"
 
-msgid "menu.too_expensive"
-msgstr "Not enough bottles yet."
+msgid "menu.used_up"
+msgstr "Pensioners used up while you were waiting here: {n}"
 
 msgid "number.thousands_separator"
 msgstr ","
@@ -336,6 +306,147 @@ msgstr "You already have {n} of these."
 
 msgid "offer.replaces"
 msgstr "Swaps out: {weapon}"
+
+msgid "options.effects"
+msgstr "Effects"
+
+msgid "options.effects.text"
+msgstr "Guns, scooters, joints."
+
+msgid "options.form"
+msgstr "Appendix C: complaints"
+
+msgid "options.icons"
+msgstr "Button icons"
+
+msgid "options.icons.auto"
+msgstr "Automatic"
+
+msgid "options.icons.playstation"
+msgstr "PlayStation"
+
+msgid "options.icons.text"
+msgstr "Automatic looks at your controller. With its glasses on."
+
+msgid "options.icons.xbox"
+msgstr "Xbox"
+
+msgid "options.language"
+msgstr "Language"
+
+msgid "options.language.auto"
+msgstr "Automatic"
+
+msgid "options.language.de"
+msgstr "Deutsch"
+
+msgid "options.language.en"
+msgstr "English"
+
+msgid "options.language.text"
+msgstr "The dead do not mind either way."
+
+msgid "options.master"
+msgstr "Volume"
+
+msgid "options.master.text"
+msgstr "Pardon? You will have to speak up!"
+
+msgid "options.music"
+msgstr "Music"
+
+msgid "options.music.text"
+msgstr "The brass band has a contract until 2041."
+
+msgid "options.percent"
+msgstr "{n}%"
+
+msgid "options.quality"
+msgstr "Graphics"
+
+msgid "options.quality.high"
+msgstr "Private patient"
+
+msgid "options.quality.low"
+msgstr "Cataract"
+
+msgid "options.quality.medium"
+msgstr "Reading glasses"
+
+msgid "options.quality.text"
+msgstr "Three levels: high, medium, and cataract. Lower ones are faster."
+
+msgid "options.rumble"
+msgstr "Controller rumble"
+
+msgid "options.rumble.text"
+msgstr "Counts as physiotherapy."
+
+msgid "options.scale"
+msgstr "Resolution"
+
+msgid "options.scale.text"
+msgstr "Less is faster, but blurry. Most pensioners will not notice."
+
+msgid "options.shake"
+msgstr "Camera shake"
+
+msgid "options.shake.text"
+msgstr "The tremor of the camera, not yours."
+
+msgid "options.vsync"
+msgstr "Vertical sync"
+
+msgid "options.vsync.off"
+msgstr "Off"
+
+msgid "options.vsync.on"
+msgstr "On"
+
+msgid "options.vsync.text"
+msgstr "On prevents tearing. Off reacts a little faster."
+
+msgid "options.window"
+msgstr "Window"
+
+msgid "options.window.borderless"
+msgstr "Borderless"
+
+msgid "options.window.fullscreen"
+msgstr "Fullscreen"
+
+msgid "options.window.text"
+msgstr "In a window, you can watch the street at the same time."
+
+msgid "options.window.window"
+msgstr "In a window"
+
+msgid "pause.continue"
+msgstr "Back to the front"
+
+msgid "pause.controller"
+msgstr "Your controller is gone. Try the batteries from the TV remote."
+
+msgid "pause.distracted"
+msgstr "You looked away, so everyone is waiting politely. Even the scooters."
+
+msgid "pause.form"
+msgstr "Form RP-12 · Break request"
+
+msgid "pause.go_home"
+msgstr "Go home with everything"
+
+msgid "pause.leave"
+msgstr "Desert"
+
+msgid "pause.quit"
+msgstr "Quit to desktop"
+
+msgid "pause.text"
+msgstr "Approved. The monsters have a works council too."
+
+msgid "pause.title"
+msgstr "Lunch break"
 
 msgid "place.bottles"
 msgstr "Bottle Bank"
@@ -406,6 +517,78 @@ msgstr "Hold {use}: take a number"
 msgid "prompt.recruit"
 msgstr "Hold {use}: drag someone out of the allotment"
 
+msgid "question.give_up"
+msgstr "Leave without the bus?"
+
+msgid "question.give_up.text"
+msgstr "The run ends here, and the ministry keeps {n}% of your deposit bottles.\nWhoever takes the bus keeps them all."
+
+msgid "question.go"
+msgstr "Leave anyway"
+
+msgid "question.quit"
+msgstr "Quit in the middle of a war?"
+
+msgid "question.stay"
+msgstr "Stay at the front"
+
+msgid "report.bottles"
+msgstr "Deposit bottles brought home"
+
+msgid "report.deaths"
+msgstr "Pensioners used up"
+
+msgid "report.deserted"
+msgstr "Absent without leave"
+
+msgid "report.deserted.stamp"
+msgstr "Deserted"
+
+msgid "report.deserted.text"
+msgstr "On foot, past the bus stop. The ministry has kept part of the deposit."
+
+msgid "report.finished"
+msgstr "Whole run survived"
+
+msgid "report.finished.stamp"
+msgstr "Still alive"
+
+msgid "report.finished.text"
+msgstr "Every trip done. The pension fund asks you to reconsider."
+
+msgid "report.form"
+msgstr "Form RP-99 · Final report, in triplicate"
+
+msgid "report.fund"
+msgstr "Now in the coffee fund"
+
+msgid "report.kills"
+msgstr "Nuisances removed"
+
+msgid "report.lost"
+msgstr "Nobody came back"
+
+msgid "report.lost.stamp"
+msgstr "Fund saved"
+
+msgid "report.lost.text"
+msgstr "Everything went according to plan. The estate tax took part of the deposit."
+
+msgid "report.saved"
+msgstr "Pension saved"
+
+msgid "report.trips"
+msgstr "Trips survived"
+
+msgid "report.went_home"
+msgstr "Home in time for dinner"
+
+msgid "report.went_home.stamp"
+msgstr "Living"
+
+msgid "report.went_home.text"
+msgstr "All bottles made it. So did you, which is being looked into."
+
 msgid "reward.deposit"
 msgstr "a lot of deposit bottles"
 
@@ -417,6 +600,39 @@ msgstr "an extra upgrade"
 
 msgid "reward.weapons"
 msgstr "a new weapon"
+
+msgid "shop.buy"
+msgstr "{confirm} throw it in"
+
+msgid "shop.missing"
+msgstr "{n} deposit bottles. You are {missing} short."
+
+msgid "shop.ours"
+msgstr "Issued"
+
+msgid "shop.paid"
+msgstr "Paid"
+
+msgid "shop.price"
+msgstr "{n} bottles"
+
+msgid "shop.standard"
+msgstr "Standard issue for every recruit"
+
+msgid "shop.text"
+msgstr "What you buy here can show up in every run from now on."
+
+msgid "shop.thanks"
+msgstr "In circulation"
+
+msgid "shop.title"
+msgstr "Coffee fund: {n} deposit bottles"
+
+msgid "shop.upgrades"
+msgstr "Remedies"
+
+msgid "shop.weapons"
+msgstr "Weapons"
 
 msgid "task.bottles"
 msgstr "Empty the bottle banks"

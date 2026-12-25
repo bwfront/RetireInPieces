@@ -53,6 +53,8 @@ ONE_SHOTS = (
     (jingles.travel, -16.0, 0),
     (jingles.ui_move, -26.0, 0),
     (jingles.ui_accept, -20.0, 0),
+    (jingles.ui_back, -22.0, 0),
+    (jingles.ui_refuse, -20.0, 0),
 )
 LOOPS = (
     (combat.minigun_spin, -20.0),

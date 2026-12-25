@@ -19,6 +19,8 @@ pub(crate) struct Follow {
     age: f32,
     focus: Vec2,
     shake: f32,
+    /// How much the player wants the camera to shake, from 0 to 1.
+    strength: f32,
 }
 
 impl Follow {
@@ -36,11 +38,16 @@ impl Follow {
             age: 0.0,
             focus: start,
             shake: 0.0,
+            strength: 1.0,
         }
     }
 
     pub(crate) const fn camera(&self) -> &Gd<Camera3D> {
         &self.camera
+    }
+
+    pub(crate) const fn set_strength(&mut self, strength: f32) {
+        self.strength = strength;
     }
 
     pub(crate) const fn shake(&mut self, strength: f32) {
@@ -61,7 +68,7 @@ impl Follow {
             view = self.intro.interpolate_with(&view, smooth);
         }
         let jolt = Vector3::new(random(-1.0, 1.0), random(-1.0, 1.0), random(-1.0, 1.0));
-        view.origin += jolt * self.shake;
+        view.origin += jolt * self.shake * self.strength;
         self.camera.set_transform(view);
     }
 }

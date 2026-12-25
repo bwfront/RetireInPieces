@@ -33,6 +33,8 @@ pub enum Ending {
     WentHome,
     /// Nobody is left.
     Lost,
+    /// The team gave up in the middle of a trip, without waiting for the bus.
+    Deserted,
 }
 
 /// The trip the team is on.
@@ -248,10 +250,8 @@ impl Run {
         };
         self.team = world.team();
         let plan = &self.balance.run;
-        let score = &mut self.team.score;
         if world.mission().outcome == Some(Outcome::Lost) {
-            score.bottles -= score.bottles * plan.lost_percent / 100; // not-balance: percent
-            self.ending = Some(Ending::Lost);
+            self.lose(Ending::Lost);
             return;
         }
         self.trips += 1;
@@ -279,6 +279,26 @@ impl Run {
             return;
         }
         self.look_around(Some(destination));
+    }
+
+    /// Gives up. In the middle of a trip, that costs as many bottles as dying out: whoever wants to
+    /// keep all of them has to take the bus. Between trips, the team simply goes home.
+    pub fn abandon(&mut self) {
+        // What is decided already stays decided.
+        self.leave();
+        if let Some(trip) = self.trip.take() {
+            self.team = trip.world.team();
+            self.lose(Ending::Deserted);
+        } else if self.ending.is_none() {
+            self.ending = Some(Ending::WentHome);
+        }
+    }
+
+    /// Ends the run and takes away a part of the bottles.
+    const fn lose(&mut self, ending: Ending) {
+        let score = &mut self.team.score;
+        score.bottles -= score.bottles * self.balance.run.lost_percent / 100; // not-balance: percent
+        self.ending = Some(ending);
     }
 
     /// The trip the team is on.

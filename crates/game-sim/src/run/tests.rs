@@ -245,3 +245,39 @@ fn crates_stand_in_a_row_even_next_to_walls() -> TestResult {
     assert!(rows > 60);
     Ok(())
 }
+
+#[test]
+fn giving_up_costs_as_much_as_dying_out() -> TestResult {
+    let mut ends = Vec::new();
+    for give_up in [false, true] {
+        let mut run = run(1)?;
+        trip(&mut run, Outcome::Escaped { task_done: true })?;
+        let before = run.team().score.bottles;
+        run.vote(0, go(0))?;
+        if give_up {
+            run.abandon();
+            assert_eq!(run.ending(), Some(Ending::Deserted));
+        } else {
+            finish(&mut run, Outcome::Lost)?;
+        }
+        assert!(run.world().is_none() && run.team().score.bottles < before);
+        ends.push(run.team().score.bottles);
+    }
+    assert_eq!(ends.first(), ends.last());
+    Ok(())
+}
+
+#[test]
+fn giving_up_never_undoes_a_result() -> TestResult {
+    let mut run = run(1)?;
+    trip(&mut run, Outcome::Escaped { task_done: true })?;
+    let bottles = run.team().score.bottles;
+    // Between trips, nothing is lost.
+    run.abandon();
+    assert_eq!(run.ending(), Some(Ending::WentHome));
+    assert_eq!(run.team().score.bottles, bottles);
+    // A second time changes nothing.
+    run.abandon();
+    assert_eq!(run.ending(), Some(Ending::WentHome));
+    Ok(())
+}

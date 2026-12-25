@@ -4,6 +4,7 @@
     reason = "Godot requires an unsafe entry point; the only one allowed"
 )]
 
+mod backdrop;
 mod batch;
 mod camera;
 mod cards;
@@ -18,6 +19,7 @@ mod map;
 mod markers;
 mod menus;
 mod offers;
+mod options;
 mod settings;
 mod sound;
 mod space;
@@ -25,6 +27,7 @@ mod stage;
 mod texts;
 mod things;
 mod threats;
+mod ui;
 
 use godot::prelude::{ExtensionLibrary, gdextension};
 
