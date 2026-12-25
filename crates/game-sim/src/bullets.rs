@@ -32,7 +32,8 @@ pub struct Bullet {
     pub position: Vec2,
     pub velocity: Vec2,
     pub radius: f32,
-    pub(crate) range_left: f32,
+    /// Meters it still flies.
+    pub range_left: f32,
     /// Enemies it still passes through.
     pub(crate) pierce: u8,
     /// How often it still jumps on.
@@ -93,12 +94,13 @@ impl Bullet {
 
     fn explode(&self, field: &mut Field<'_>) {
         if let Some((radius, damage)) = self.punch.blast {
-            field.explosions.push(Blast {
+            let blast = Blast {
                 position: self.position,
                 radius,
                 damage,
                 owner: Some(self.punch.force.owner),
-            });
+            };
+            field.splashes.push((self.weapon, blast));
         }
     }
 

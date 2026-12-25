@@ -195,7 +195,8 @@ fn tablets_wait_for_someone_to_step_on_them() -> TestResult {
     let mine = world.bullets().first().ok_or("no mine")?.position;
     add_enemy(&mut world, mine);
     let events = run(&mut world, Input::default(), 2);
-    assert!(count(&events, |event| matches!(event, Event::Blast { .. })) > 0);
+    let splash = |event: &Event| matches!(event, Event::Splash { .. });
+    assert!(count(&events, splash) > 0);
     assert!(world.enemies().is_empty());
     Ok(())
 }

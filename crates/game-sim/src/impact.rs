@@ -17,6 +17,8 @@ pub(crate) struct Field<'a> {
     pub(crate) targets: Targets<'a>,
     pub(crate) events: &'a mut Vec<Event>,
     pub(crate) explosions: Vec<Blast>,
+    /// Explosions of projectiles, and the weapons they came from.
+    pub(crate) splashes: Vec<(usize, Blast)>,
     pub(crate) shards: Vec<Bullet>,
     pub(crate) puddles: Vec<Puddle>,
     /// Players who caught what came back to them.
@@ -36,6 +38,7 @@ impl Field<'_> {
             },
             events: &mut world.events,
             explosions: Vec::new(),
+            splashes: Vec::new(),
             shards: Vec::new(),
             puddles: Vec::new(),
             caught: Vec::new(),
@@ -43,6 +46,7 @@ impl Field<'_> {
         work(&mut field);
         let Field {
             explosions,
+            splashes,
             shards,
             puddles,
             caught,
@@ -51,6 +55,14 @@ impl Field<'_> {
         world.bullets.extend(shards);
         for puddle in puddles {
             puddle.pour(world);
+        }
+        for (weapon, blast) in splashes {
+            blast.hurt(&mut world.enemies);
+            world.events.push(Event::Splash {
+                weapon,
+                position: blast.position,
+                radius: blast.radius,
+            });
         }
         for blast in explosions {
             blast.hit(&mut world.enemies, &mut world.events);

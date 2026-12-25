@@ -96,6 +96,12 @@ pub enum Event {
         direction: Vec2,
         critical: bool,
     },
+    /// A projectile exploded.
+    Splash {
+        weapon: usize,
+        position: Vec2,
+        radius: f32,
+    },
     /// Lightning jumped from one enemy to another.
     Zapped {
         from: Vec2,

@@ -731,7 +731,7 @@ fn every_weapon_hurts_and_rockets_explode() -> TestResult {
         players.first_mut().ok_or("no player")?.arm(balance, weapon);
         let events = duel(&mut world, 9.0, 120)?;
         assert!(world.enemies().iter().all(|enemy| enemy.health < 1.0e6));
-        let blast = |event: &Event| matches!(event, Event::Blast { .. });
+        let blast = |event: &Event| matches!(event, Event::Splash { .. });
         assert_eq!(events.iter().any(blast), explodes);
     }
     Ok(())
