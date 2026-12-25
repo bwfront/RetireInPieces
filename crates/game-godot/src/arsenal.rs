@@ -129,6 +129,11 @@ impl Arsenal {
         })
     }
 
+    /// How much flies around, from 0 to 1.
+    pub(crate) fn set_amount(&mut self, share: f32) {
+        self.bits.set_amount(share);
+    }
+
     /// `muzzle` is the end of the barrel that has just fired.
     pub(crate) fn react(
         &mut self,

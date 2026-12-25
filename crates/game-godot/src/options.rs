@@ -28,11 +28,13 @@ pub(crate) enum Setting {
     Shake,
     Rumble,
     Icons,
+    Numbers,
+    Amount,
 }
 
 impl Setting {
     /// In the order of the menu.
-    pub(crate) const ALL: [Self; 11] = [
+    pub(crate) const ALL: [Self; 13] = [
         Self::Master,
         Self::Music,
         Self::Effects,
@@ -40,6 +42,8 @@ impl Setting {
         Self::Quality,
         Self::Scale,
         Self::Vsync,
+        Self::Amount,
+        Self::Numbers,
         Self::Language,
         Self::Icons,
         Self::Shake,
@@ -60,6 +64,8 @@ impl Setting {
             Self::Shake => "shake",
             Self::Rumble => "rumble",
             Self::Icons => "icons",
+            Self::Numbers => "numbers",
+            Self::Amount => "amount",
         }
     }
 
@@ -68,6 +74,7 @@ impl Setting {
         match self {
             Self::Window => &["window", "borderless", "fullscreen"],
             Self::Vsync => &["on", "off"],
+            Self::Numbers => &["all", "critical", "off"],
             Self::Quality => &["high", "medium", "low"],
             Self::Language => &["auto", "en", "de"],
             Self::Icons => &["auto", "xbox", "playstation"],
@@ -75,6 +82,7 @@ impl Setting {
             | Self::Music
             | Self::Effects
             | Self::Scale
+            | Self::Amount
             | Self::Shake
             | Self::Rumble => &[],
         }

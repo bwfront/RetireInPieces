@@ -94,7 +94,11 @@ impl Options {
                     TranslationServer::singleton().set_locale(&locale);
                 }
                 // Somebody asks for these when they are needed.
-                Setting::Shake | Setting::Rumble | Setting::Icons => {}
+                Setting::Shake
+                | Setting::Rumble
+                | Setting::Icons
+                | Setting::Numbers
+                | Setting::Amount => {}
             }
         }
     }

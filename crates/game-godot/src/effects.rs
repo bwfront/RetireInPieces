@@ -76,6 +76,8 @@ pub(crate) struct Layer {
     batch: Batch,
     pieces: Vec<Piece>,
     limit: usize,
+    /// How many of the new pieces appear at all, from 0 to 1.
+    pub(crate) amount: f32,
 }
 
 impl Layer {
@@ -89,11 +91,15 @@ impl Layer {
             batch: Batch::new(parent, &mesh(model)?, i32::from(limit), shadow),
             pieces: Vec::new(),
             limit: usize::from(limit),
+            amount: 1.0,
         })
     }
 
     /// Adds a piece. The oldest one makes room when there are too many.
     pub(crate) fn add(&mut self, piece: Piece) {
+        if self.amount < 1.0 && random(0.0, 1.0) >= self.amount {
+            return;
+        }
         if self.pieces.len() >= self.limit {
             self.pieces.remove(0);
         }
@@ -141,6 +147,12 @@ impl Effects {
         for layer in &mut self.wrecks {
             layer.update(seconds);
         }
+    }
+
+    /// Fireballs and stains always appear: they show what is dangerous.
+    pub(crate) const fn set_amount(&mut self, share: f32) {
+        self.sparks.amount = share;
+        self.puffs.amount = share;
     }
 
     /// A fireball.

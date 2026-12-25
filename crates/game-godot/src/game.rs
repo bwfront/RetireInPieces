@@ -16,6 +16,7 @@ use crate::hud::{Hud, Scene};
 use crate::looks::look;
 use crate::markers::Markers;
 use crate::menus::{Command, Cue, Desk, Menus, Page, Reason, RunResult};
+use crate::numbers::{Numbers, Wanted};
 use crate::options::{Options, Setting};
 use crate::pace::Pace;
 use crate::progress::Progress;
@@ -59,6 +60,7 @@ struct Session {
     /// Happens as soon as the curtain is shut.
     waiting: Option<Command>,
     hud: Hud,
+    numbers: Numbers,
     markers: Markers,
     threats: Threats,
     drafting: Drafting,
@@ -157,6 +159,7 @@ impl Session {
             curtain: Curtain::new(root),
             waiting: None,
             hud: Hud::new(root, options.icons(controls.device())).ok_or_else(incomplete)?,
+            numbers: Numbers::new(root).ok_or_else(incomplete)?,
             markers: Markers::new(root).ok_or_else(incomplete)?,
             threats: Threats::new(root).ok_or_else(incomplete)?,
             drafting: Drafting::new(),
@@ -284,6 +287,7 @@ impl Session {
             .controls
             .read(self.follow.camera(), local_position(world));
         self.ahead = (self.ahead + passed).min(step * f32::from(MOST_STEPS_PER_FRAME));
+        let wanted = Wanted::from_choice(self.options.choice(Setting::Numbers));
         for _ in 0..MOST_STEPS_PER_FRAME {
             if self.ahead < step {
                 break;
@@ -299,17 +303,22 @@ impl Session {
             self.controls.used();
             let world = run.world();
             self.stage.advance(world);
-            self.hud.react(world, LOCAL);
+            self.numbers.react(world, wanted);
+            if let Some(rank) = self.hud.react(world, LOCAL) {
+                self.hearing.streak(rank);
+            }
             self.hearing.react(world, LOCAL);
             feel(&mut self.follow, world, self.options.share(Setting::Rumble));
             self.pace.react(world.events());
         }
         let world = run.world();
         let share = self.ahead / step;
+        self.stage.set_amount(self.options.share(Setting::Amount));
         self.stage.draw(world, LOCAL, share, shown);
         let player = world.players().get(LOCAL);
         let aim = player.map_or(Vec2::AHEAD, |player| player.aim);
         self.follow.update(local_position(world), aim, shown);
+        self.numbers.draw(self.follow.camera(), shown);
         self.hud.show_device(device);
         self.hud.draw(&Scene {
             world,
@@ -424,6 +433,7 @@ impl Session {
         };
         self.menus.close();
         self.hud.start();
+        self.numbers.clear();
         self.hud.set_epitaph(profile.grave_text(&self.balance));
         self.hearing.start();
         self.follow = Follow::new(

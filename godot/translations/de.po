@@ -574,6 +574,33 @@ msgstr "Im Stehen {steady_damage_percent} % mehr Schaden.\nKnie: {speed_percent}
 msgid "character.officer.text"
 msgstr "Ist seit 1974 nicht mehr zurückgewichen. Vor allem wegen der Knie."
 
+msgid "combo.1"
+msgstr "Ganz schön rüstig"
+
+msgid "combo.2"
+msgstr "Tabletten abgesetzt"
+
+msgid "combo.3"
+msgstr "Hausverbot im Heim"
+
+msgid "combo.4"
+msgstr "Die Nachbarn beschweren sich"
+
+msgid "combo.5"
+msgstr "Statistisch längst tot"
+
+msgid "combo.6"
+msgstr "Öffentliches Ärgernis"
+
+msgid "combo.7"
+msgstr "Zahlt keine Versicherung"
+
+msgid "combo.8"
+msgstr "Höhere Gewalt"
+
+msgid "combo.9"
+msgstr "Unsterblich (Antrag läuft)"
+
 msgid "condition.data_leak"
 msgstr "Datenleck"
 
@@ -1036,6 +1063,12 @@ msgstr ","
 msgid "number.thousands_separator"
 msgstr "."
 
+msgid "options.amount"
+msgstr "Rauch und Funken"
+
+msgid "options.amount.text"
+msgstr "Wie viel herumfliegt, wenn etwas kaputtgeht. Weniger schont langsame Rechner und schwache Nerven."
+
 msgid "options.effects"
 msgstr "Geräusche"
 
@@ -1086,6 +1119,21 @@ msgstr "Musik"
 
 msgid "options.music.text"
 msgstr "Die Blaskapelle hat einen Vertrag bis 2041."
+
+msgid "options.numbers"
+msgstr "Schadenszahlen"
+
+msgid "options.numbers.all"
+msgstr "Alle"
+
+msgid "options.numbers.critical"
+msgstr "Nur kritische"
+
+msgid "options.numbers.off"
+msgstr "Aus"
+
+msgid "options.numbers.text"
+msgstr "Was jeder Treffer wert ist. Für alle, die ihre Steuer noch selbst gemacht haben."
 
 msgid "options.percent"
 msgstr "{n} %"

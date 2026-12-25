@@ -2,9 +2,10 @@
 //! nothing overlaps on wide screens.
 //!
 //! [`top`] is the level bar with the time and the team, [`belt`] what the player carries,
-//! [`vitals`] how the player is doing, and [`notices`] what somebody has to say.
+//! [`vitals`] how the player is doing, [`combo`] the kill streak, and [`notices`] what somebody has to say.
 
 mod belt;
+mod combo;
 mod gadget_slot;
 mod notices;
 mod top;
@@ -17,6 +18,7 @@ use godot::classes::{Camera3D, CanvasLayer, Control};
 use godot::prelude::*;
 
 use self::belt::Belt;
+use self::combo::Combo;
 use self::notices::Notices;
 use self::top::Top;
 use self::vitals::Vitals;
@@ -51,6 +53,7 @@ pub(crate) struct Hud {
     vitals: Vitals,
     top: Top,
     belt: Belt,
+    combo: Combo,
     notices: Notices,
     device: Device,
 }
@@ -94,6 +97,7 @@ impl Hud {
             vitals: Vitals::new(&mut page),
             top: Top::new(&mut page),
             belt: Belt::new(&mut page),
+            combo: Combo::new(&mut page),
             notices: Notices::new(&mut page),
             device,
         })
@@ -118,9 +122,10 @@ impl Hud {
     }
 
     /// Gets ready for a run.
-    pub(crate) const fn start(&mut self) {
+    pub(crate) fn start(&mut self) {
         self.notices.start();
         self.top.start();
+        self.combo.start();
     }
 
     pub(crate) fn hide(&mut self) {
@@ -132,16 +137,19 @@ impl Hud {
         self.notices.is_over(is_impatient)
     }
 
-    pub(crate) fn react(&mut self, world: &World, local: usize) {
+    /// Returns the number of the title when the kill streak has reached a new one.
+    pub(crate) fn react(&mut self, world: &World, local: usize) -> Option<usize> {
         self.notices.react(world, local, self.device);
         self.vitals.react(world, local);
         self.top.react(world);
+        self.combo.react(world)
     }
 
     pub(crate) fn draw(&mut self, scene: &Scene<'_>) {
         self.layer.set_visible(true);
         self.top.draw(scene);
         self.belt.draw(scene);
+        self.combo.draw(scene);
         self.vitals.draw(scene, self.device);
         self.notices.draw(scene, self.device);
     }

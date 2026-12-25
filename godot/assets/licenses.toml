@@ -1483,6 +1483,12 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "ui/digits.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "ui/district_allotments.png"
 source = "tools/ui/build.py"
 author = "Retire in Pieces team"

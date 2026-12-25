@@ -28,6 +28,13 @@ impl Bits {
         })
     }
 
+    /// How many pieces appear, from 0 to 1.
+    pub(crate) fn set_amount(&mut self, share: f32) {
+        for layer in &mut self.layers {
+            layer.amount = share;
+        }
+    }
+
     pub(crate) fn update(&mut self, seconds: f32) {
         for layer in &mut self.layers {
             layer.update(seconds);

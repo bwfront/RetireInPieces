@@ -37,7 +37,7 @@ impl Settings {
         let mut sheet = Sheet::new(root, 0.55, Vector2::new(0.0, 60.0));
         let page = &mut sheet.page;
         let paper = theme::panel(&theme::paper());
-        theme::place(page, &paper, theme::rect(410.0, 60.0, 1100.0, 920.0));
+        theme::place(page, &paper, theme::rect(410.0, 24.0, 1100.0, 992.0));
         let mut paper = paper.upcast::<Control>();
         let mut title = theme::label(Font::Slab, 52, theme::RED);
         title.set_text(&root.tr("menu.settings"));
@@ -53,10 +53,10 @@ impl Settings {
         });
         let area = theme::rect(30.0, 122.0, 1040.0, 0.0);
         let list = List::new(&mut paper, area, &entries, SMALL, cursor);
-        theme::rule(&mut paper, 44.0, 732.0, 1012.0);
+        theme::rule(&mut paper, 44.0, 836.0, 1012.0);
         let mut text = theme::label(Font::Typewriter, 25, theme::INK);
         theme::center(&mut text);
-        theme::place(&mut paper, &text, theme::rect(60.0, 744.0, 980.0, 150.0));
+        theme::place(&mut paper, &text, theme::rect(60.0, 844.0, 980.0, 130.0));
         let hint = hint(page);
         Self {
             sheet,

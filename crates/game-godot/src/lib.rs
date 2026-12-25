@@ -23,6 +23,7 @@ mod map;
 mod markers;
 mod menus;
 mod names;
+mod numbers;
 mod options;
 mod pace;
 mod pockets;
@@ -38,6 +39,7 @@ mod things;
 mod threats;
 mod ui;
 mod wares;
+mod waves;
 
 use godot::prelude::{ExtensionLibrary, gdextension};
 

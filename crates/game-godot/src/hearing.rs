@@ -109,6 +109,13 @@ impl Hearing {
         });
     }
 
+    /// The kill streak has a new title.
+    pub(crate) fn streak(&mut self, rank: usize) {
+        let steps = u8::try_from(rank).map_or(0.0, f32::from);
+        self.sounds
+            .play_pitched(Sound::Combo, steps.mul_add(0.09, 0.85));
+    }
+
     pub(crate) fn react(&mut self, world: &World, local: usize) {
         let near = |position: Vec2| ground(position, 1.0);
         let player = |index: usize| {

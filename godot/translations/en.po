@@ -574,6 +574,33 @@ msgstr "Standing still, {steady_damage_percent} % more damage.\nKnees: walks {sp
 msgid "character.officer.text"
 msgstr "Has not retreated since 1974. Mostly because of his knees."
 
+msgid "combo.1"
+msgstr "Rather spry"
+
+msgid "combo.2"
+msgstr "Off the pills"
+
+msgid "combo.3"
+msgstr "Banned from the home"
+
+msgid "combo.4"
+msgstr "Neighbors are complaining"
+
+msgid "combo.5"
+msgstr "Statistically dead"
+
+msgid "combo.6"
+msgstr "Public nuisance"
+
+msgid "combo.7"
+msgstr "Insurance won't cover this"
+
+msgid "combo.8"
+msgstr "Force majeure"
+
+msgid "combo.9"
+msgstr "Immortal (application pending)"
+
 msgid "condition.data_leak"
 msgstr "Data Leak"
 
@@ -1036,6 +1063,12 @@ msgstr "."
 msgid "number.thousands_separator"
 msgstr ","
 
+msgid "options.amount"
+msgstr "Smoke and sparks"
+
+msgid "options.amount.text"
+msgstr "How much flies around when something breaks. Less is better for slow computers and weak nerves."
+
 msgid "options.effects"
 msgstr "Effects"
 
@@ -1086,6 +1119,21 @@ msgstr "Music"
 
 msgid "options.music.text"
 msgstr "The brass band has a contract until 2041."
+
+msgid "options.numbers"
+msgstr "Damage numbers"
+
+msgid "options.numbers.all"
+msgstr "All"
+
+msgid "options.numbers.critical"
+msgstr "Critical only"
+
+msgid "options.numbers.off"
+msgstr "Off"
+
+msgid "options.numbers.text"
+msgstr "What every hit is worth. For people who used to do their own taxes."
 
 msgid "options.percent"
 msgstr "{n}%"

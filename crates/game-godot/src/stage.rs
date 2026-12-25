@@ -15,6 +15,7 @@ use crate::map::Map;
 use crate::points::Points;
 use crate::space::{ease, ground, mix, random, turn, upright, yaw};
 use crate::things::Things;
+use crate::waves::Waves;
 
 /// Height from which droppings appear to fall.
 const SKY: f32 = 45.0;
@@ -40,6 +41,7 @@ pub(crate) struct Stage {
     map: Map,
     things: Things,
     points: Points,
+    waves: Waves,
     hordes: Vec<Horde>,
     arsenal: Arsenal,
     gnomes: Batch,
@@ -139,6 +141,7 @@ impl Stage {
             map,
             things: Things::new(&mut root)?,
             points: Points::new(&mut root)?,
+            waves: Waves::new(&mut root),
             hordes,
             arsenal: Arsenal::new(&mut root, world)?,
             gnomes: Batch::new(&mut root, &mesh("gnome")?, 60, true),
@@ -185,6 +188,7 @@ impl Stage {
                 figure.notice(index, event);
             }
             self.react(world, event);
+            self.waves.react(world, event);
             let muzzle = match event {
                 Event::Shot { player, .. } => self.figures.get(*player).and_then(Figure::muzzle),
                 _ => None,
@@ -279,6 +283,12 @@ impl Stage {
         }
     }
 
+    /// How much flies around, from 0 to 1.
+    pub(crate) fn set_amount(&mut self, share: f32) {
+        self.effects.set_amount(share);
+        self.arsenal.set_amount(share);
+    }
+
     /// Where the feet of a player are in the picture.
     pub(crate) fn feet(&self, player: usize, share: f32) -> Vec2 {
         let figure = self.figures.get(player);
@@ -320,6 +330,7 @@ impl Stage {
         self.draw_hordes(world, share, seconds);
         let behind = (1.0 - share) * world.seconds_per_tick();
         self.points.draw(world, behind, seconds);
+        self.waves.update(seconds);
         self.arsenal.draw(world, behind, seconds);
         let gnomes = (0..world.players().len()).flat_map(|index| {
             let places = game_sim::gnome_places(world, index).into_iter();

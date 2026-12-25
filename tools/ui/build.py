@@ -241,12 +241,23 @@ LOGOS = {
 }
 
 
+# Damage numbers are made of these, one cell each. crates/game-godot/src/numbers.rs knows the order.
+DIGITS, CELL = "0123456789k", 80
+
+
+def digits():
+    style = f'fill="#FFFFFF" stroke="{INK}" stroke-width="210" paint-order="stroke" stroke-linejoin="round"'
+    letters = (lettering(SLAB, letter, CELL * (index + 0.5), 50, 62, style) for index, letter in enumerate(DIGITS))
+    return svg(CELL * len(DIGITS), 100, "".join(letters))
+
+
 def main():
     wanted = set(sys.argv[1:])
     pictures = {name: svg(SIZE, SIZE, body) for name, body in ICONS.items()}
     pictures |= {name: svg(width, SIZE, body) for name, (width, body) in WIDE.items()}
     pictures |= {name: logo(lines) for name, lines in LOGOS.items()}
     pictures |= {name: svg(SIZE, SIZE, body) for name, body in GOODS.items()}
+    pictures["digits"] = digits()
     unknown = wanted - pictures.keys()
     if unknown:
         raise SystemExit(f"Unknown pictures: {', '.join(sorted(unknown))}")
