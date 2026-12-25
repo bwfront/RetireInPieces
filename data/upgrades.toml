@@ -79,7 +79,7 @@ dash_cooldown_percent = -11.1
 id = "pacemaker"
 rarity = "rare"
 weight = 6
-kill_heal = 1.5
+kill_heal = 0.2
 
 [[upgrade]]
 id = "liver_sausage"

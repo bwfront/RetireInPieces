@@ -21,8 +21,7 @@ fn setup(character: &str, perks: &[&str]) -> Setup {
 /// A quiet world whose first character has only this effect, so nothing else is in the way.
 fn with(effect: &Upgrade, players: usize) -> Result<World, Box<dyn Error>> {
     let mut balance = Balance::builtin()?;
-    balance.director.first_delay = f32::MAX;
-    balance.director.guards = 0.0;
+    balance.horde.first_delay = f32::MAX;
     balance.droppings.first_visit = f32::MAX;
     balance.pensioner.arrival_protection_seconds = f32::MIN_POSITIVE;
     for character in &mut balance.characters {

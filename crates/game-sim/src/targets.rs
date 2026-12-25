@@ -1,9 +1,12 @@
 //! Everything that can be hit, and what a hit does to it. Projectiles, swings, lightning, puddles,
 //! and gadgets find and hurt their targets only here, and explosions in `blasts`.
 
+use std::cell::OnceCell;
+
 use game_data::Balance;
 
 use crate::bullets::contact;
+use crate::herd::{Herd, index_of};
 use crate::{Enemy, Town, Vec2};
 
 /// What a hit does.
@@ -18,7 +21,7 @@ pub(crate) struct Force {
     /// Speed factor for whoever is hit, and damage per second.
     pub(crate) glue: f32,
     pub(crate) burn: f32,
-    /// Seconds without moving or attacking.
+    /// Seconds without moving or attacking. It also ends an attack that was about to come.
     pub(crate) stun: f32,
     /// Damage factor against those who are slowed or stunned.
     pub(crate) mean: f32,
@@ -29,6 +32,8 @@ pub(crate) struct Force {
 pub(crate) struct Targets<'a> {
     pub(crate) balance: &'a Balance,
     pub(crate) enemies: &'a mut Vec<Enemy>,
+    /// Where they are, as soon as somebody asks.
+    pub(crate) herd: OnceCell<Herd>,
 }
 
 /// Where something touches a target: the share of the path until then, and the target.
@@ -73,17 +78,33 @@ impl Enemy {
     pub(crate) fn stun(&mut self, seconds: f32) {
         self.slow(seconds, 0.0);
         self.attack_delay = self.attack_delay.max(seconds);
+        self.interrupt();
     }
 }
 
 impl Targets<'_> {
     fn radius(&self, enemy: &Enemy) -> f32 {
         let stats = self.balance.enemies.get(enemy.kind);
-        stats.map_or(0.0, |stats| stats.radius)
+        stats.map_or(0.0, |stats| stats.radius * enemy.size)
     }
 
-    fn alive(&self) -> impl Iterator<Item = &Enemy> {
-        self.enemies.iter().filter(|enemy| enemy.health > 0.0)
+    /// Everyone who may touch the rectangle around these points, grown by `reach`, and some others.
+    fn around(&self, from: Vec2, to: Vec2, reach: f32) -> impl Iterator<Item = &Enemy> {
+        let herd = self
+            .herd
+            .get_or_init(|| Herd::new(self.enemies, &self.balance.enemies));
+        let near = herd.around(from, to, reach);
+        near.filter_map(|index| self.enemies.get(index))
+            .filter(|enemy| enemy.health > 0.0 && !enemy.is_arriving())
+    }
+
+    fn find(&self, id: u32) -> Option<&Enemy> {
+        self.enemies.get(index_of(self.enemies, id)?)
+    }
+
+    fn find_mut(&mut self, id: u32) -> Option<&mut Enemy> {
+        let index = index_of(self.enemies, id)?;
+        self.enemies.get_mut(index)
     }
 
     /// The first one that something of this radius touches on its path, except for `past`.
@@ -94,7 +115,7 @@ impl Targets<'_> {
         radius: f32,
         past: &[u32],
     ) -> Option<Contact> {
-        self.alive()
+        self.around(start, start + path, radius)
             .filter_map(|enemy| {
                 let reach = self.radius(enemy) + radius;
                 let share = contact(start, path, enemy.position, reach)?;
@@ -108,17 +129,19 @@ impl Targets<'_> {
 
     /// The closest one, except for `past`.
     pub(crate) fn closest(&self, point: Vec2, range: f32, past: &[u32]) -> Option<(u32, Vec2)> {
-        self.closest_by(range, past, |place| place.distance(point))
+        self.closest_by((point, range), range, past, |place| place.distance(point))
     }
 
-    /// The one with the smallest cost below `limit`, except for `past`.
+    /// The one with the smallest cost below `limit` of those within `reach` of a place, except for
+    /// `past`.
     pub(crate) fn closest_by(
         &self,
+        (center, reach): (Vec2, f32),
         limit: f32,
         past: &[u32],
         cost: impl Fn(Vec2) -> f32,
     ) -> Option<(u32, Vec2)> {
-        self.alive()
+        self.around(center, center, reach)
             .map(|enemy| (cost(enemy.position), enemy))
             .filter(|(cost, enemy)| *cost < limit && !past.contains(&enemy.id))
             .min_by(|(a, _), (b, _)| a.total_cmp(b))
@@ -127,26 +150,42 @@ impl Targets<'_> {
 
     /// Everyone who touches this circle.
     pub(crate) fn within(&self, center: Vec2, radius: f32) -> Vec<(u32, Vec2)> {
-        self.alive()
+        self.around(center, center, radius)
             .filter(|enemy| enemy.position.distance(center) < radius + self.radius(enemy))
             .map(|enemy| (enemy.id, enemy.position))
             .collect()
     }
 
+    /// Everyone whose feet are in this circle.
+    pub(crate) fn standing_in(&self, center: Vec2, radius: f32) -> Vec<(u32, Vec2)> {
+        let flies = |id: u32| {
+            let stats = self
+                .find(id)
+                .and_then(|enemy| self.balance.enemies.get(enemy.kind));
+            stats.is_some_and(|stats| stats.flies)
+        };
+        let mut found = self.within(center, radius);
+        found.retain(|(id, _)| !flies(*id));
+        found
+    }
+
     pub(crate) fn position(&self, id: u32) -> Option<Vec2> {
-        let mut alive = self.alive();
-        let enemy = alive.find(|enemy| enemy.id == id);
+        let enemy = self.find(id).filter(|enemy| enemy.health > 0.0);
         enemy.map(|enemy| enemy.position)
     }
 
-    /// Hits one of them. The knockback goes in this direction.
-    pub(crate) fn strike(&mut self, id: u32, direction: Vec2, force: &Force) {
+    /// Hits one of them from this direction, which is also where the knockback goes. Returns the
+    /// share of the damage that armor lets through.
+    pub(crate) fn strike(&mut self, id: u32, direction: Vec2, force: &Force) -> f32 {
         let upgrades = &self.balance.upgrades;
-        let Some(enemy) = self.enemies.iter_mut().find(|enemy| enemy.id == id) else {
-            return;
+        let found = index_of(self.enemies, id);
+        let Some(enemy) = found.and_then(|index| self.enemies.get_mut(index)) else {
+            return 1.0;
         };
+        let stats = self.balance.enemies.get(enemy.kind);
+        let exposure = stats.map_or(1.0, |stats| enemy.exposure(stats, direction));
         let mean = if enemy.is_glued() { force.mean } else { 1.0 };
-        enemy.hurt(force.damage * mean, Some(force.owner));
+        enemy.hurt(force.damage * mean * exposure, Some(force.owner));
         enemy.weapon = force.weapon.or(enemy.weapon);
         enemy.critical |= force.critical;
         if force.glue < 1.0 {
@@ -159,19 +198,19 @@ impl Targets<'_> {
             enemy.stun(force.stun);
         }
         enemy.velocity += direction * force.knockback;
+        exposure
     }
 
     /// Whether this one is light enough to be carried along by a projectile.
     pub(crate) fn is_light(&self, id: u32) -> bool {
-        let mut enemies = self.enemies.iter();
-        let enemy = enemies.find(|enemy| enemy.id == id);
+        let enemy = self.find(id);
         enemy.is_some_and(|enemy| self.radius(enemy) <= self.balance.mechanics.pin_radius)
     }
 
     /// Puts someone who is carried along at this place.
     pub(crate) fn carry(&mut self, id: u32, place: Vec2, town: &Town) {
         let radius = self.balance.mechanics.pin_radius;
-        if let Some(enemy) = self.enemies.iter_mut().find(|enemy| enemy.id == id) {
+        if let Some(enemy) = self.find_mut(id) {
             enemy.position = town.keep_free(place, radius);
             enemy.velocity = Vec2::ZERO;
         }

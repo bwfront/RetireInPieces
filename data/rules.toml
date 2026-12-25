@@ -9,5 +9,5 @@ pension_saved = 187200
 # Share of an exploding enemy's damage that pensioners take.
 blast_on_pensioners_percent = 30.0
 # The taxi makes room: everything close to the next pensioner gets this blast.
-arrival_blast_radius = 9.0
+arrival_blast_radius = 12.0
 arrival_blast_damage = 90.0

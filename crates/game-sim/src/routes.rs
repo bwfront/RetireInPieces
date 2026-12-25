@@ -1,6 +1,3 @@
-use std::cmp::Reverse;
-use std::collections::BinaryHeap;
-
 use crate::grid::Grid;
 use crate::{Town, Vec2};
 
@@ -11,6 +8,7 @@ const CLEARANCE: f32 = 1.0;
 const STRAIGHT: u32 = 5; // not-balance: 5 and 7 are close to 1 and the square root of 2
 const DIAGONAL: u32 = 7; // not-balance: see above
 const FAR: u32 = u32::MAX;
+const QUEUES: usize = 8; // not-balance: one more than the most expensive step
 
 /// The way around buildings to the closest of several targets, from everywhere at once.
 #[derive(Debug, Clone)]
@@ -62,24 +60,33 @@ impl Routes {
     /// Finds all routes again, now to these targets.
     pub fn update(&mut self, targets: impl IntoIterator<Item = Vec2>) {
         let mut costs = vec![FAR; self.grid.len()];
-        let mut queue = BinaryHeap::new();
+        // Steps cost less than there are queues, so cells of the same cost always wait together.
+        let mut queues: [Vec<usize>; QUEUES] = std::array::from_fn(|_| Vec::new());
+        let queue = |cost: u32| usize::try_from(cost).unwrap_or(0) % QUEUES;
         for target in targets {
             let cell = self.grid.cell(target);
-            if let Some(cost) = costs.get_mut(cell) {
+            if let (Some(cost), Some(first)) = (costs.get_mut(cell), queues.first_mut()) {
                 *cost = 0;
-                queue.push(Reverse((0, cell)));
+                first.push(cell);
             }
         }
-        while let Some(Reverse((cost, cell))) = queue.pop() {
-            if costs.get(cell).is_none_or(|best| cost > *best) {
-                continue;
-            }
-            for (next, step) in self.neighbors.get(cell).into_iter().flatten().copied() {
-                if let Some(best) = costs.get_mut(next).filter(|best| cost + step < **best) {
-                    *best = cost + step;
-                    queue.push(Reverse((cost + step, next)));
+        let mut cost = 0;
+        while queues.iter().any(|queue| !queue.is_empty()) {
+            let cells = queues.get_mut(queue(cost)).map(std::mem::take);
+            for cell in cells.into_iter().flatten() {
+                if costs.get(cell) != Some(&cost) {
+                    continue;
+                }
+                for (next, step) in self.neighbors.get(cell).into_iter().flatten().copied() {
+                    if let Some(best) = costs.get_mut(next).filter(|best| cost + step < **best) {
+                        *best = cost + step;
+                        if let Some(later) = queues.get_mut(queue(cost + step)) {
+                            later.push(next);
+                        }
+                    }
                 }
             }
+            cost += 1;
         }
         self.costs = costs;
     }

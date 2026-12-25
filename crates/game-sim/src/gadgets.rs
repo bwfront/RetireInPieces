@@ -5,7 +5,7 @@ use game_data::{Drive, Gadget};
 use crate::impact::Field;
 use crate::targets::Force;
 use crate::world::{Event, World};
-use crate::{Enemy, Player, Vec2, blasts::Blast};
+use crate::{Act, Enemy, Player, Vec2, blasts::Blast};
 
 /// Thickness of a wall, as the radius around its middle line.
 const WALL: f32 = 0.5;
@@ -170,6 +170,24 @@ impl Prop {
     }
 }
 
+/// Calls the vehicle of a gadget to a place without anybody using one.
+pub(crate) fn dispatch(world: &mut World, gadget: usize, position: Vec2, direction: Vec2) {
+    let stats = world.balance.gadgets.get(gadget);
+    let Some(drive) = stats.and_then(|stats| stats.drive.clone()) else {
+        return;
+    };
+    let call = Prop {
+        gadget,
+        owner: 0,
+        position,
+        direction,
+        flight: 0.0,
+        left: 0.0,
+    };
+    let vehicle = call.call(&drive, world);
+    world.vehicles.push(vehicle);
+}
+
 impl Vehicle {
     fn roll(&mut self, field: &mut Field<'_>, seconds: f32) -> bool {
         let path = self.velocity * seconds;
@@ -256,6 +274,7 @@ pub(crate) fn hold_back(world: &mut World, seconds: f32) {
         props,
         enemies,
         throws,
+        events,
         ..
     } = world;
     let lying = || {
@@ -272,12 +291,17 @@ pub(crate) fn hold_back(world: &mut World, seconds: f32) {
             continue;
         };
         let lure = lying().find(|(prop, gadget)| {
-            prop.position.distance(enemy.position) < gadget.lure_radius && !enemy.is_stunned()
+            // Nobody turns around in the middle of a charge.
+            let is_free =
+                !enemy.is_stunned() && !enemy.is_dazed() && !matches!(enemy.act, Act::Rush { .. });
+            is_free && prop.position.distance(enemy.position) < gadget.lure_radius
         });
+        let radius = stats.radius * enemy.size;
         let mut position = enemy.position;
         if let Some((prop, _)) = lure {
+            enemy.interrupt();
             let offset = prop.position - enemy.position;
-            let wanted = if offset.length() > stats.radius * 2.0 {
+            let wanted = if offset.length() > radius * 2.0 {
                 offset.direction().unwrap_or(Vec2::AHEAD) * stats.speed
             } else {
                 Vec2::ZERO
@@ -285,20 +309,26 @@ pub(crate) fn hold_back(world: &mut World, seconds: f32) {
             // It keeps its distance to the others, but runs the other way.
             position += (wanted - enemy.velocity) * seconds;
             enemy.velocity = wanted;
-            enemy.awake = true;
             enemy.attack_delay = enemy.attack_delay.max(seconds * 2.0);
         }
-        for (prop, gadget) in lying().filter(|(_, gadget)| gadget.wall_length > 0.0) {
+        let walls = lying().filter(|(_, gadget)| gadget.wall_length > 0.0 && !stats.flies);
+        for (prop, gadget) in walls {
             let nearest = prop.nearest(gadget, position);
             let gap = position - nearest;
-            let reach = WALL + stats.radius;
+            let reach = WALL + radius;
             if gap.length() < reach {
                 let away = gap.direction().unwrap_or(prop.direction);
                 position = nearest + away * reach;
+                // As good as any other wall.
+                enemy.crash(stats, events);
             }
         }
         if position != enemy.position {
-            enemy.position = town.keep_free(position, stats.radius);
+            enemy.position = if stats.flies {
+                town.keep_inside(position, radius)
+            } else {
+                town.keep_free(position, radius)
+            };
         }
     }
     throws.retain(|throw| {

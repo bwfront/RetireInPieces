@@ -378,12 +378,16 @@ fn jobs_are_optional_and_bring_better_cards() -> TestResult {
 fn whoever_survives_until_the_end_has_made_it() -> TestResult {
     let mut world = quiet(1)?;
     let start = player(&world)?.position;
-    world.elapsed = world.balance.mission.minutes * 60.0;
+    world.balance.horde.first_delay = 0.0;
+    world.elapsed = world.balance.horde.minutes * 60.0;
     add_enemy(&mut world, start + UP * 6.0);
     world.step(&[]);
+    assert!(world.chief().is_some(), "the finale begins");
     assert_eq!(world.mission().outcome, None, "somebody is left");
-    world.enemies.clear();
-    world.step(&[]);
+    for enemy in &mut world.enemies {
+        enemy.health = 0.0;
+    }
+    run(&mut world, Input::default(), 2);
     let survived = Outcome::Escaped { task_done: true };
     assert_eq!(world.mission().outcome, Some(survived));
     let elapsed = world.elapsed();

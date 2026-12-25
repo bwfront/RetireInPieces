@@ -4,19 +4,22 @@ use std::hash::{DefaultHasher, Hasher};
 
 use game_data::{Balance, DataError, Habit, SpotKind};
 
-use crate::director::{self, Director};
 use crate::droppings::{self, Pigeon};
+use crate::horde::{self, Timeline};
 use crate::layout::Layout;
 use crate::math::Rng;
 use crate::{
-    Bullet, Draft, Dropping, Enemy, Input, Item, Mission, Offer, Player, Point, Prop, Puddle,
-    Routes, Setup, TeamLevel, Throw, Town, Urn, Vec2, Vehicle, bullets, cards, enemies, gadgets,
-    gnomes, guns, loot, mission, people, players, points, puddles, tally, throws,
+    Bag, Bullet, Draft, Dropping, Enemy, Input, Item, Mission, Offer, Parcel, Player, Point, Prop,
+    Puddle, Routes, Setup, TeamLevel, Throw, Town, Urn, Vec2, Vehicle, auras, bullets, cards,
+    elites, enemies, gadgets, gnomes, guns, loot, mission, parcels, people, players, points,
+    puddles, tally, throws, twist,
 };
 
 pub const MAX_PLAYERS: usize = 6; // not-balance: the game supports 1 to 6 players
 /// Often enough that nobody notices, rarely enough to be cheap.
 const ROUTE_SECONDS: f32 = 0.25; // not-balance: search effort
+/// How much more often the enemies of a district come.
+const LOCALS: f32 = 3.0; // not-balance: "typical for here", the number of enemies stays the same
 
 /// Something the presentation wants to show or play. Lives for one tick.
 #[derive(Debug, Clone, PartialEq)]
@@ -44,7 +47,10 @@ pub enum Event {
         position: Vec2,
     },
     EnemyDied {
+        id: u32,
         kind: usize,
+        /// Index into the elites of the balance data.
+        elite: Option<usize>,
         position: Vec2,
         velocity: Vec2,
     },
@@ -91,6 +97,46 @@ pub enum Event {
     BusArrived,
     /// The bus left without anyone.
     BusLeft,
+    /// A shot that armor stopped.
+    ArmorHit {
+        position: Vec2,
+    },
+    /// An enemy starts to take aim.
+    WindUp {
+        kind: usize,
+        position: Vec2,
+    },
+    /// An enemy ran into a wall.
+    Crashed {
+        kind: usize,
+        position: Vec2,
+    },
+    /// You were not at home.
+    ParcelLanded {
+        position: Vec2,
+    },
+    /// It explodes in a moment.
+    ParcelBeeped {
+        position: Vec2,
+    },
+    BagTaken {
+        player: usize,
+        bottles: u32,
+    },
+    /// Something happens, as an index into the episodes of the balance data.
+    EpisodeBegan {
+        episode: usize,
+    },
+    /// It leaves a chest behind.
+    GiantDied {
+        position: Vec2,
+    },
+    ChestOpened {
+        player: usize,
+        position: Vec2,
+    },
+    FinaleBegan,
+    FinaleWon,
     /// The team reached a level. The cards come next.
     LevelUp {
         level: u32,
@@ -272,12 +318,16 @@ pub struct World {
     pub(crate) bullets: Vec<Bullet>,
     pub(crate) droppings: Vec<Dropping>,
     pub(crate) throws: Vec<Throw>,
+    pub(crate) parcels: Vec<Parcel>,
+    pub(crate) bags: Vec<Bag>,
     pub(crate) pigeon: Pigeon,
     pub(crate) town: Town,
     pub(crate) routes: Routes,
     /// Seconds until the routes are searched again.
     pub(crate) routes_delay: f32,
-    pub(crate) director: Director,
+    pub(crate) horde: Timeline,
+    /// What giants left behind.
+    pub(crate) chests: Vec<Vec2>,
     pub(crate) mission: Mission,
     pub(crate) offers: Vec<Offer>,
     pub(crate) urns: Vec<Urn>,
@@ -343,6 +393,10 @@ impl World {
             .ok_or(StartError::Unknown)?;
         let layout = Layout::new(plan, district, (target, objective.sites), &mut rng);
         let town = Town::new(plan, layout, &mut rng);
+        let locals = district.locals.clone();
+        let mut balance = balance;
+        twist::prefer(&mut balance.horde, &locals, LOCALS);
+        let horde = Timeline::new(&balance, &mut rng);
         let count = team.members.len();
         let players = team
             .members
@@ -357,7 +411,7 @@ impl World {
         // What the team brings along is drafted before the first step.
         let gifts = trip.offers.saturating_add(trip.weapon_offers);
         let due = (0..gifts).map(|_| None).collect();
-        let mut world = Self {
+        let world = Self {
             tick: 0,
             elapsed: 0.0,
             rng,
@@ -366,10 +420,13 @@ impl World {
             bullets: Vec::new(),
             droppings: Vec::new(),
             throws: Vec::new(),
+            parcels: Vec::new(),
+            bags: Vec::new(),
             pigeon: Pigeon::new(balance.droppings.first_visit),
             routes: Routes::new(&town),
             routes_delay: 0.0,
-            director: Director::new(balance.director.first_delay),
+            horde,
+            chests: Vec::new(),
             mission: Mission::new(&balance, objective, &town),
             offers: Vec::new(),
             urns: Vec::new(),
@@ -392,7 +449,6 @@ impl World {
             earned: 0.0,
             balance,
         };
-        director::place_guards(&mut world);
         Ok(world)
     }
 
@@ -435,17 +491,20 @@ impl World {
             return;
         }
         self.elapsed += seconds;
-        director::step(self, seconds);
+        horde::step(self, seconds);
         players::step(self, inputs, seconds);
         guns::step(self, inputs, seconds);
         people::step(self, seconds);
         self.update_routes(seconds);
         bullets::step(self, seconds);
         gnomes::step(self);
+        parcels::step(self, seconds);
+        auras::step(self, seconds);
         puddles::step(self, seconds);
         gadgets::step(self, seconds);
         enemies::step(self, seconds);
         throws::step(self, seconds);
+        elites::step(self);
         gadgets::hold_back(self, seconds);
         droppings::step(self, seconds);
         loot::step(self);
@@ -519,6 +578,16 @@ impl World {
 
     pub fn throws(&self) -> &[Throw] {
         &self.throws
+    }
+
+    /// Everything that was sent to a place and has not exploded yet.
+    pub fn parcels(&self) -> &[Parcel] {
+        &self.parcels
+    }
+
+    /// Bags of deposit bottles from special enemies.
+    pub fn bags(&self) -> &[Bag] {
+        &self.bags
     }
 
     pub fn puddles(&self) -> &[Puddle] {

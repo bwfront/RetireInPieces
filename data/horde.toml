@@ -1,0 +1,465 @@
+# The timeline of a run: how many enemies come when, which kinds, and what happens in between.
+
+# Until the finale.
+minutes = 20.0
+first_delay = 1.0
+# Seconds between two looks at how many are missing.
+interval = 0.25
+# Never more at once.
+most_alive = 1500
+# So many take aim or charge at the same time. The others wait for their turn, or nobody could dodge.
+most_attacks = 7
+extra_percent_per_player = 35.0
+clump_spread = 2.4
+# Whoever is farther away from everyone starts again at the edge of the picture.
+straggler_distance = 48.0
+
+# What the camera shows of the ground around a pensioner, in meters, for every direction they may aim
+# at. Enemies appear up to `depth` beyond it.
+[view]
+ahead = 22.0
+behind = 16.0
+side = 25.2
+lean = 0.263
+depth = 7.0
+
+# A moment to collect points and to breathe.
+[breather]
+every_seconds = 80.0
+seconds = 9.0
+percent = 15.0
+
+[calendar]
+first_minute = 0.8
+every_seconds = 54.0
+giant_every = 4
+
+# An ordinary enemy, only much larger, and with a chest.
+[giant]
+radius = 1.9
+health = 2600.0
+damage_percent = 120.0
+worth = 60
+heal = 40.0
+
+[finale]
+enemy = "scammer_boss"
+health = 26000.0
+size_percent = 150.0
+damage_percent = 60.0
+speed_percent = 10.0
+crowd_percent = 45.0
+calls = [80.0, 60.0, 40.0, 20.0]
+wave = { enemy = "scooter", count = 70, form = "ring" }
+
+# In between, everything changes evenly. `crowd` are there at once, and `per_second` come at most.
+[[stage]]
+minute = 0.0
+crowd = 65.0
+per_second = 12.0
+health_percent = 0.0
+damage_percent = 0.0
+wave_percent = 55.0
+
+[[stage]]
+minute = 1.0
+crowd = 110.0
+per_second = 18.0
+health_percent = 0.0
+damage_percent = 0.0
+wave_percent = 70.0
+
+[[stage]]
+minute = 3.0
+crowd = 190.0
+per_second = 30.0
+health_percent = 5.0
+damage_percent = 0.0
+wave_percent = 90.0
+
+[[stage]]
+minute = 6.0
+crowd = 380.0
+per_second = 62.0
+health_percent = 80.0
+damage_percent = 5.0
+wave_percent = 130.0
+
+[[stage]]
+minute = 10.0
+crowd = 850.0
+per_second = 140.0
+health_percent = 600.0
+damage_percent = 25.0
+wave_percent = 200.0
+
+[[stage]]
+minute = 15.0
+crowd = 1250.0
+per_second = 210.0
+health_percent = 2500.0
+damage_percent = 50.0
+wave_percent = 270.0
+
+[[stage]]
+minute = 20.0
+crowd = 1450.0
+per_second = 250.0
+health_percent = 6000.0
+damage_percent = 80.0
+wave_percent = 340.0
+
+# Who comes. Every run changes the weights a little, and so do the district and the condition.
+[[flow]]
+enemy = "scooter"
+weight = 10.0
+from_minute = 0.0
+clump = 7
+
+[[flow]]
+enemy = "city_pigeon"
+weight = 7.0
+from_minute = 0.4
+clump = 12
+
+[[flow]]
+enemy = "mower"
+weight = 4.0
+from_minute = 1.6
+clump = 6
+
+[[flow]]
+enemy = "leaf_blower"
+weight = 1.5
+from_minute = 2.2
+clump = 1
+most = 9
+
+[[flow]]
+enemy = "skater"
+weight = 5.0
+from_minute = 2.8
+clump = 7
+
+[[flow]]
+enemy = "scammer"
+weight = 1.5
+from_minute = 3.5
+clump = 2
+most = 12
+
+[[flow]]
+enemy = "dog"
+weight = 3.0
+from_minute = 4.2
+clump = 5
+most = 40
+
+[[flow]]
+enemy = "courier"
+weight = 1.5
+from_minute = 5.2
+clump = 2
+most = 12
+
+[[flow]]
+enemy = "boombox"
+weight = 0.8
+from_minute = 6.0
+clump = 1
+most = 4
+
+[[flow]]
+enemy = "drone"
+weight = 1.5
+from_minute = 7.0
+clump = 3
+most = 14
+
+[[flow]]
+enemy = "salesman"
+weight = 2.5
+from_minute = 8.0
+clump = 5
+most = 160
+
+[[flow]]
+enemy = "receptionist"
+weight = 0.8
+from_minute = 9.0
+clump = 1
+most = 5
+
+[[flow]]
+enemy = "suv"
+weight = 0.8
+from_minute = 10.5
+clump = 1
+most = 5
+
+[[flow]]
+enemy = "scammer_boss"
+weight = 0.4
+from_minute = 13.0
+clump = 1
+most = 2
+
+# What happens in between: about once a minute, and never the same twice until everything had its
+# turn. The number of enemies in a wave grows with `wave_percent`.
+#   around  in clumps from everywhere     wall    a wide front that crosses the picture
+#   stream  all through the same door     ring    a circle that closes in
+#   convoy  one behind the other, straight through the middle
+
+[[episode]]
+id = "pigeon_carpet"
+weight = 3.0
+seconds = 24.0
+waves = [
+  { enemy = "city_pigeon", count = 70, form = "wall" },
+  { enemy = "city_pigeon", count = 60, form = "wall", after = 8.0 },
+]
+
+[[episode]]
+id = "critical_mass"
+weight = 3.0
+seconds = 22.0
+waves = [
+  { enemy = "scooter", count = 45, form = "convoy" },
+  { enemy = "scooter", count = 45, form = "convoy", after = 6.0 },
+  { enemy = "scooter", count = 40, form = "convoy", after = 12.0 },
+]
+
+[[episode]]
+id = "town_meeting"
+weight = 3.0
+from_minute = 1.5
+seconds = 22.0
+waves = [
+  { enemy = "scooter", count = 60, form = "ring" },
+  { enemy = "scooter", count = 60, form = "ring", after = 7.0 },
+]
+
+[[episode]]
+id = "lawn_care"
+weight = 3.0
+from_minute = 1.5
+seconds = 30.0
+waves = [
+  { enemy = "mower", count = 32, form = "wall" },
+  { enemy = "mower", count = 32, form = "wall", after = 10.0 },
+]
+
+[[episode]]
+id = "leaf_season"
+weight = 2.0
+from_minute = 2.0
+seconds = 26.0
+waves = [
+  { enemy = "leaf_blower", count = 5, form = "wall" },
+  { enemy = "city_pigeon", count = 50, form = "stream", after = 5.0 },
+]
+
+[[episode]]
+id = "dog_run"
+weight = 3.0
+from_minute = 3.0
+seconds = 24.0
+waves = [
+  { enemy = "dog", count = 14, form = "stream" },
+  { enemy = "dog", count = 14, form = "stream", after = 7.0 },
+]
+
+[[episode]]
+id = "half_pipe"
+weight = 2.0
+from_minute = 3.0
+seconds = 26.0
+waves = [
+  { enemy = "boombox", count = 2, form = "around" },
+  { enemy = "skater", count = 60, form = "around", after = 1.0 },
+  { enemy = "skater", count = 40, form = "ring", after = 10.0 },
+]
+
+[[episode]]
+id = "hotline"
+weight = 2.0
+from_minute = 4.0
+seconds = 24.0
+waves = [{ enemy = "scammer", count = 9, form = "ring" }]
+
+[[episode]]
+id = "delivery_window"
+weight = 3.0
+from_minute = 5.0
+seconds = 30.0
+waves = [
+  { enemy = "courier", count = 6, form = "around" },
+  { enemy = "scooter", count = 50, form = "stream", after = 3.0 },
+  { enemy = "courier", count = 6, form = "around", after = 12.0 },
+]
+
+[[episode]]
+id = "school_run"
+weight = 3.0
+from_minute = 6.0
+seconds = 26.0
+waves = [
+  { enemy = "suv", count = 3, form = "convoy" },
+  { enemy = "suv", count = 2, form = "convoy", after = 9.0 },
+]
+
+[[episode]]
+id = "swarm_assembly"
+weight = 2.0
+from_minute = 6.0
+seconds = 26.0
+waves = [
+  { enemy = "drone", count = 7, form = "around" },
+  { enemy = "city_pigeon", count = 60, form = "around", after = 4.0 },
+]
+
+[[episode]]
+id = "door_to_door"
+weight = 3.0
+from_minute = 7.0
+seconds = 32.0
+waves = [{ enemy = "salesman", count = 26, form = "ring" }]
+
+[[episode]]
+id = "waiting_room"
+weight = 2.0
+from_minute = 7.0
+seconds = 30.0
+waves = [
+  { enemy = "receptionist", count = 2, form = "around" },
+  { enemy = "mower", count = 40, form = "ring" },
+]
+
+# The rest does something else than sending a crowd.
+
+[[episode]]
+id = "happy_hour"
+weight = 4.0
+from_minute = 1.0
+seconds = 28.0
+points_percent = 100.0
+crowd_percent = 60.0
+
+[[episode]]
+id = "pension_adjustment"
+weight = 2.0
+from_minute = 2.0
+seconds = 20.0
+lost_health_percent = 60.0
+crowd_percent = 40.0
+
+[[episode]]
+id = "ambulance_drill"
+weight = 3.0
+from_minute = 2.0
+seconds = 24.0
+crowd_percent = 40.0
+traffic = { every_seconds = 0.9, gadget = "emergency_button" }
+
+[[episode]]
+id = "gas_leak"
+weight = 3.0
+from_minute = 2.0
+seconds = 24.0
+crowd_percent = 40.0
+shower = { every_seconds = 0.35, fuse_seconds = 1.3, spread = 14.0, radius = 3.6, damage = 26.0 }
+
+[[episode]]
+id = "bird_feeding"
+weight = 2.0
+from_minute = 1.5
+seconds = 22.0
+crowd_percent = 30.0
+droppings = true
+
+[[episode]]
+id = "clearance_sale"
+weight = 2.0
+from_minute = 2.0
+seconds = 26.0
+crowd_percent = 80.0
+pills = 7
+
+[[episode]]
+id = "bottle_festival"
+weight = 2.0
+from_minute = 1.0
+seconds = 26.0
+crowd_percent = 50.0
+bags = 8
+
+[[episode]]
+id = "coffee_trip"
+weight = 2.0
+from_minute = 3.0
+seconds = 24.0
+speed_percent = 35.0
+points_percent = 50.0
+
+[[episode]]
+id = "bridge_day"
+weight = 2.0
+from_minute = 2.0
+seconds = 22.0
+speed_percent = -120.0
+crowd_percent = 90.0
+
+[[episode]]
+id = "chief_physician"
+weight = 2.0
+from_minute = 4.0
+seconds = 26.0
+elites_percent = 2500.0
+crowd_percent = 60.0
+
+# Giants have a turn of their own.
+
+[[episode]]
+id = "fat_pigeon"
+weight = 3.0
+seconds = 30.0
+giants = ["city_pigeon"]
+waves = [{ enemy = "city_pigeon", count = 40, form = "ring" }]
+
+[[episode]]
+id = "good_boy"
+weight = 3.0
+from_minute = 3.0
+seconds = 30.0
+giants = ["dog"]
+waves = [{ enemy = "dog", count = 6, form = "around" }]
+
+[[episode]]
+id = "lawn_king"
+weight = 3.0
+seconds = 30.0
+giants = ["mower"]
+waves = [{ enemy = "mower", count = 24, form = "around" }]
+
+[[episode]]
+id = "heavy_load"
+weight = 3.0
+seconds = 30.0
+giants = ["scooter"]
+waves = [{ enemy = "scooter", count = 50, form = "stream" }]
+
+[[episode]]
+id = "company_car"
+weight = 3.0
+from_minute = 7.0
+seconds = 30.0
+giants = ["suv"]
+waves = [{ enemy = "salesman", count = 10, form = "around" }]
+
+[[episode]]
+id = "same_day"
+weight = 3.0
+from_minute = 6.0
+seconds = 30.0
+giants = ["courier"]
+waves = [{ enemy = "scooter", count = 40, form = "around" }]

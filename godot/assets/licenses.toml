@@ -79,6 +79,18 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "models/boombox.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/bottle_bag.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "models/bottle_bank.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
@@ -157,6 +169,24 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "models/city_pigeon.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/coffin.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/courier.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "models/crate.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
@@ -176,6 +206,18 @@ license = "own"
 
 [[asset]]
 path = "models/debris.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/dog.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/drone.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"
@@ -206,6 +248,12 @@ license = "own"
 
 [[asset]]
 path = "models/flash.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/flatpack.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"
@@ -343,6 +391,12 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "models/mower.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "models/needle.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
@@ -368,6 +422,12 @@ license = "own"
 
 [[asset]]
 path = "models/parachute.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/parcel.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"
@@ -469,6 +529,12 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "models/receptionist.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "models/rifle_club.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
@@ -476,6 +542,12 @@ license = "own"
 
 [[asset]]
 path = "models/rocket.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/salesman.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"
@@ -512,6 +584,12 @@ license = "own"
 
 [[asset]]
 path = "models/signal.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/skater.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"
@@ -566,6 +644,12 @@ license = "own"
 
 [[asset]]
 path = "models/street.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/suv.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"
@@ -775,6 +859,24 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "sounds/armor_clang_1.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/armor_clang_2.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/armor_clang_3.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "sounds/arrive.ogg"
 source = "tools/sounds/build.py"
 author = "Retire in Pieces team"
@@ -794,6 +896,12 @@ license = "own"
 
 [[asset]]
 path = "sounds/bomb_tick.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/boombox_loop.wav"
 source = "tools/sounds/build.py"
 author = "Retire in Pieces team"
 license = "own"
@@ -883,6 +991,12 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "sounds/car_crash.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "sounds/card_pick.ogg"
 source = "tools/sounds/build.py"
 author = "Retire in Pieces team"
@@ -937,6 +1051,30 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "sounds/dog_bark_1.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/dog_bark_2.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/dog_whimper.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/drone_loop.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "sounds/dropping_fall.ogg"
 source = "tools/sounds/build.py"
 author = "Retire in Pieces team"
@@ -962,6 +1100,18 @@ license = "own"
 
 [[asset]]
 path = "sounds/explosion_2.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/feathers_1.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/feathers_2.wav"
 source = "tools/sounds/build.py"
 author = "Retire in Pieces team"
 license = "own"
@@ -1130,6 +1280,18 @@ license = "own"
 
 [[asset]]
 path = "sounds/objective_done.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/parcel_beep.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/parcel_land.wav"
 source = "tools/sounds/build.py"
 author = "Retire in Pieces team"
 license = "own"
@@ -1405,6 +1567,36 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "sounds/tire_squeal.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/topple_1.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/topple_2.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/topple_3.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/topple_4.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "sounds/travel.ogg"
 source = "tools/sounds/build.py"
 author = "Retire in Pieces team"
@@ -1442,6 +1634,12 @@ license = "own"
 
 [[asset]]
 path = "sounds/washer_loop.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/wave_horn.ogg"
 source = "tools/sounds/build.py"
 author = "Retire in Pieces team"
 license = "own"

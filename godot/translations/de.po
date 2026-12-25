@@ -574,6 +574,27 @@ msgstr "Im Stehen {steady_damage_percent} % mehr Schaden.\nKnie: {speed_percent}
 msgid "character.officer.text"
 msgstr "Ist seit 1974 nicht mehr zurückgewichen. Vor allem wegen der Knie."
 
+msgid "chief.city_pigeon"
+msgstr "Dicke Berta"
+
+msgid "chief.courier"
+msgstr "Sperrgut-Bote"
+
+msgid "chief.dog"
+msgstr "Hasso, ganz lieb"
+
+msgid "chief.mower"
+msgstr "Aufsitzmäher"
+
+msgid "chief.scammer_boss"
+msgstr "Der Enkel persönlich"
+
+msgid "chief.scooter"
+msgstr "XXL-Roller"
+
+msgid "chief.suv"
+msgstr "Dienstwagen"
+
 msgid "combo.1"
 msgstr "Ganz schön rüstig"
 
@@ -600,6 +621,24 @@ msgstr "Höhere Gewalt"
 
 msgid "combo.9"
 msgstr "Unsterblich (Antrag läuft)"
+
+msgid "condition.block_party"
+msgstr "Straßenfest"
+
+msgid "condition.block_party.text"
+msgstr "Laute Musik macht alle schneller. Dreht sie ab."
+
+msgid "condition.breadcrumbs"
+msgstr "Brotkrumen"
+
+msgid "condition.breadcrumbs.text"
+msgstr "Schon wieder hat jemand die Tauben gefüttert."
+
+msgid "condition.cyber_week"
+msgstr "Cyber Week"
+
+msgid "condition.cyber_week.text"
+msgstr "Überall Pakete. Nehmt nichts für die Nachbarn an."
 
 msgid "condition.data_leak"
 msgstr "Datenleck"
@@ -629,7 +668,19 @@ msgid "condition.neighborhood_watch"
 msgstr "Nachbarschaftswache"
 
 msgid "condition.neighborhood_watch.text"
-msgstr "Überall fast doppelt so viele Wachen."
+msgstr "Irgendwer sieht immer was. Es passiert viel öfter etwas."
+
+msgid "condition.off_leash"
+msgstr "Leinenpflicht aufgehoben"
+
+msgid "condition.off_leash.text"
+msgstr "Die wollen nur spielen."
+
+msgid "condition.private_patients"
+msgstr "Nur Privatpatienten"
+
+msgid "condition.private_patients.text"
+msgstr "Viele besondere Gegner. Sie lassen Pfand fallen."
 
 msgid "condition.rush_hour"
 msgstr "Feierabendverkehr"
@@ -703,6 +754,18 @@ msgstr "Sonderzustellung!"
 msgid "draft.title_super"
 msgstr "SUPERWAFFE!"
 
+msgid "elite.espresso"
+msgstr "Doppelter Espresso"
+
+msgid "elite.heirs"
+msgstr "Erbengemeinschaft"
+
+msgid "elite.private_patient"
+msgstr "Privatpatient"
+
+msgid "elite.swollen_battery"
+msgstr "Geblähter Akku"
+
 msgid "end.lost"
 msgstr "Rentenkasse gerettet"
 
@@ -714,6 +777,264 @@ msgstr "Immer noch da?!"
 
 msgid "end.won_text"
 msgstr "Die Nacht ist vorbei, und dem Ministerium fällt nichts mehr ein. Es zahlt weiter."
+
+msgid "enemy.boombox"
+msgstr "Dorfdisco"
+
+msgid "enemy.boombox.hint"
+msgstr "Macht alle um sich herum schneller. Zuerst abschalten."
+
+msgid "enemy.city_pigeon"
+msgstr "Stadttaube"
+
+msgid "enemy.city_pigeon.hint"
+msgstr "Kommt nie allein. Fliegt über Häuser."
+
+msgid "enemy.courier"
+msgstr "Paketbote"
+
+msgid "enemy.courier.hint"
+msgstr "Sie waren nicht zu Hause. Zerschießt seine Pakete, bevor jemand drauftritt."
+
+msgid "enemy.dog"
+msgstr "Nachbars Hund"
+
+msgid "enemy.dog.hint"
+msgstr "Der tut nichts. Wenn er sich duckt: zur Seite."
+
+msgid "enemy.drone"
+msgstr "Lieferdrohne"
+
+msgid "enemy.drone.hint"
+msgstr "Wirft Möbel auf die rote Markierung. Nicht dort stehen."
+
+msgid "enemy.leaf_blower"
+msgstr "Laubbläser"
+
+msgid "enemy.leaf_blower.hint"
+msgstr "Pustet euch weg. Morgens um sieben."
+
+msgid "enemy.mower"
+msgstr "Mähroboter"
+
+msgid "enemy.mower.hint"
+msgstr "Vorne Stahl. Von der Seite schießen oder sprengen."
+
+msgid "enemy.receptionist"
+msgstr "Sprechstundenhilfe"
+
+msgid "enemy.receptionist.hint"
+msgstr "Heilt die anderen. Ihr braucht einen Termin. Sie zuerst."
+
+msgid "enemy.salesman"
+msgstr "Haustürvertreter"
+
+msgid "enemy.salesman.hint"
+msgstr "Bringt seine eigene Tür mit. Schießt ihm in den Rücken."
+
+msgid "enemy.scammer"
+msgstr "Enkeltrickser"
+
+msgid "enemy.scammer.hint"
+msgstr "Wirft mit Telefonen. „Rate mal, wer dran ist!“"
+
+msgid "enemy.scammer_boss"
+msgstr "Ober-Enkeltrickser"
+
+msgid "enemy.scammer_boss.hint"
+msgstr "Vierhundert Omas, keine davon seine."
+
+msgid "enemy.scooter"
+msgstr "Leihroller"
+
+msgid "enemy.scooter.hint"
+msgstr "Parkt, wo er will. Jetzt auf euch."
+
+msgid "enemy.skater"
+msgstr "Skater"
+
+msgid "enemy.skater.hint"
+msgstr "Kommt im Zickzack. Wartet, bis er nah ist."
+
+msgid "enemy.suv"
+msgstr "Elterntaxi"
+
+msgid "enemy.suv.hint"
+msgstr "Lasst es gegen eine Wand fahren. Dann feuern."
+
+msgid "episode.ambulance_drill"
+msgstr "Rettungsübung"
+
+msgid "episode.ambulance_drill.text"
+msgstr "Geübt wird das Fahren. Nicht das Bremsen."
+
+msgid "episode.bird_feeding"
+msgstr "Verdauungsflug"
+
+msgid "episode.bird_feeding.text"
+msgstr "Die Taube hatte Nachschlag. Achtet auf die Schatten."
+
+msgid "episode.bottle_festival"
+msgstr "Nach dem Straßenfest"
+
+msgid "episode.bottle_festival.text"
+msgstr "Überall Pfand! Leider wollen es alle."
+
+msgid "episode.bridge_day"
+msgstr "Brückentag"
+
+msgid "episode.bridge_day.text"
+msgstr "Alle arbeiten halb so schnell. Dafür sind mehr da."
+
+msgid "episode.chief_physician"
+msgstr "Chefarztvisite"
+
+msgid "episode.chief_physician.text"
+msgstr "Nur Privatpatienten. Ohne Wartezeit, mit Pfand."
+
+msgid "episode.clearance_sale"
+msgstr "Apothekenräumung"
+
+msgid "episode.clearance_sale.text"
+msgstr "Alles muss raus. Meist abgelaufen, wie ihr."
+
+msgid "episode.coffee_trip"
+msgstr "Kaffeefahrt"
+
+msgid "episode.coffee_trip.text"
+msgstr "Kaffee für alle umsonst. Sie rennen. Punkte lohnen sich."
+
+msgid "episode.company_car"
+msgstr "Dienstwagen"
+
+msgid "episode.company_car.text"
+msgstr "Steuerlich absetzbar. Sucht einen Parkplatz: euch."
+
+msgid "episode.critical_mass"
+msgstr "Kritische Masse"
+
+msgid "episode.critical_mass.text"
+msgstr "Alle Roller, eine Spur, keine Bremse."
+
+msgid "episode.delivery_window"
+msgstr "Lieferfenster"
+
+msgid "episode.delivery_window.text"
+msgstr "Zwischen 8 und 18 Uhr. Bitte im Freien warten."
+
+msgid "episode.dog_run"
+msgstr "Hundeauslauf"
+
+msgid "episode.dog_run.text"
+msgstr "Die wollen nur spielen. Alle."
+
+msgid "episode.door_to_door"
+msgstr "Haustürgeschäft"
+
+msgid "episode.door_to_door.text"
+msgstr "Die Tür haben sie dabei. Und euch umzingelt."
+
+msgid "episode.fat_pigeon"
+msgstr "Überfüttert"
+
+msgid "episode.fat_pigeon.text"
+msgstr "Eine Taube hat für alle gegessen. Im Sarg liegt was für euch."
+
+msgid "episode.gas_leak"
+msgstr "Gasgeruch"
+
+msgid "episode.gas_leak.text"
+msgstr "Die Stadtwerke bitten, nicht zu rauchen. Oder zu stehen."
+
+msgid "episode.good_boy"
+msgstr "Ganz lieber Hund"
+
+msgid "episode.good_boy.text"
+msgstr "Er ist riesig und will nur spielen. Holt euch den Sarg."
+
+msgid "episode.half_pipe"
+msgstr "Jugendarbeit"
+
+msgid "episode.half_pipe.text"
+msgstr "Die Jugend kommt auf euch zu. Schnell."
+
+msgid "episode.happy_hour"
+msgstr "Doppelte Rentenpunkte"
+
+msgid "episode.happy_hour.text"
+msgstr "Alles zählt doppelt! Alle anderen auch."
+
+msgid "episode.heavy_load"
+msgstr "XXL-Roller"
+
+msgid "episode.heavy_load.text"
+msgstr "Parkt vor vier Einfahrten. Der Sarg gehört euch."
+
+msgid "episode.hotline"
+msgstr "Hallo, Oma?"
+
+msgid "episode.hotline.text"
+msgstr "Der Enkel ruft an. Aus allen Richtungen."
+
+msgid "episode.lawn_care"
+msgstr "Mähzeit"
+
+msgid "episode.lawn_care.text"
+msgstr "Bahn an Bahn. Kein Halm bleibt stehen."
+
+msgid "episode.lawn_king"
+msgstr "Aufsitzmäher"
+
+msgid "episode.lawn_king.text"
+msgstr "Der Hausmeister hat jetzt den Großen. Holt euch seinen Sarg."
+
+msgid "episode.leaf_season"
+msgstr "Laubsaison"
+
+msgid "episode.leaf_season.text"
+msgstr "Es liegt kein Laub. Gepustet wird trotzdem."
+
+msgid "episode.pension_adjustment"
+msgstr "Gesundheitsreform"
+
+msgid "episode.pension_adjustment.text"
+msgstr "Allen wird die Gesundheit gekürzt. Außer euch."
+
+msgid "episode.pigeon_carpet"
+msgstr "Taubenteppich"
+
+msgid "episode.pigeon_carpet.text"
+msgstr "Irgendwer hat sie gefüttert. Jahrelang."
+
+msgid "episode.same_day"
+msgstr "Sperrgut"
+
+msgid "episode.same_day.text"
+msgstr "Die Sendung ist für den Nachbarn. Ihr tut es auch."
+
+msgid "episode.school_run"
+msgstr "Elterntaxi"
+
+msgid "episode.school_run.text"
+msgstr "Zweite Reihe, Motor läuft, zu spät zum Cello."
+
+msgid "episode.swarm_assembly"
+msgstr "Selbstmontage"
+
+msgid "episode.swarm_assembly.text"
+msgstr "Lieferung aus der Luft. Schrauben kommen extra."
+
+msgid "episode.town_meeting"
+msgstr "Bürgerversammlung"
+
+msgid "episode.town_meeting.text"
+msgstr "Alle bilden einen Kreis. Jede Meinung zählt."
+
+msgid "episode.waiting_room"
+msgstr "Wartezimmer"
+
+msgid "episode.waiting_room.text"
+msgstr "Bitte Nummer ziehen. Ihr seid dran."
 
 msgid "epitaph.bottles"
 msgstr "Leergut bitte zurückbringen."
@@ -843,6 +1164,12 @@ msgstr "Zeit im Dienst"
 
 msgid "file.title"
 msgstr "Personalakte"
+
+msgid "finale.text"
+msgstr "Der Chef will euch persönlich sprechen. Legt ihn um, dann ist Schluss."
+
+msgid "finale.title"
+msgstr "Feierabend"
 
 msgid "gadget.cuckoo_clock"
 msgstr "Kuckucksuhr"

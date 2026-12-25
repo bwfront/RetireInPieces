@@ -75,6 +75,8 @@ pub enum Measure {
     Minutes,
     /// Deposit bottles found in a town.
     Bottles,
+    /// Kills of enemies that are something special.
+    Elites,
     /// The team level.
     Level,
     /// Weapons that became their super version.

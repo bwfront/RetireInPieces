@@ -17,11 +17,13 @@ impl Vec2 {
     }
 
     pub fn length(self) -> f32 {
-        self.x.hypot(self.y)
+        self.dot(self).sqrt()
     }
 
     pub fn dot(self, other: Self) -> f32 {
-        self.x.mul_add(other.x, self.y * other.y)
+        // Hot code: without the parts, this would call a slow function for one rounding step less.
+        let (along_x, along_y) = (self.x * other.x, self.y * other.y);
+        along_x + along_y
     }
 
     pub fn distance(self, other: Self) -> f32 {
@@ -50,6 +52,18 @@ impl Vec2 {
             self.x.mul_add(cos, -(self.y * sin)),
             self.x.mul_add(sin, self.y * cos),
         )
+    }
+
+    /// Turns towards a direction by at most this angle. Both have length 1.
+    pub(crate) fn turned(self, to: Self, most: f32) -> Self {
+        let cross = self.x.mul_add(to.y, -(self.y * to.x));
+        let angle = cross.atan2(self.dot(to));
+        if angle.abs() <= most {
+            to
+        } else {
+            let turned = self.rotated(most.copysign(angle));
+            turned.direction().unwrap_or(to)
+        }
     }
 
     /// Moves towards `target` by at most `step`.
@@ -114,6 +128,11 @@ impl Rng {
 
     pub(crate) fn percent(&mut self, chance: u8) -> bool {
         self.next() % 100 < u64::from(chance) // not-balance: percent
+    }
+
+    /// Like `percent`, for chances that are not whole numbers.
+    pub(crate) fn chance(&mut self, percent: f32) -> bool {
+        self.range(0.0, 100.0) < percent // not-balance: percent
     }
 
     /// Picks one item, or `None` from an empty list.

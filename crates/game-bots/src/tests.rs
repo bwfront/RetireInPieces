@@ -104,18 +104,31 @@ fn runs_are_fair_for_one() -> Result<(), String> {
     Ok(())
 }
 
-#[test]
-fn runs_are_fair_for_three() -> Result<(), String> {
-    let runs = runs(&care(NORMAL)?, 4, 3)?;
-    assert!(wins(&runs) > 0, "{runs:#?}");
+/// The first half decides whether a team gets going. A whole run of six takes too long for a test.
+fn half_a_run(players: usize) -> Result<(), String> {
+    let mut balance = care(NORMAL)?;
+    balance.horde.minutes = 10.0;
+    let runs = runs(&balance, 4, players)?;
+    assert!(wins(&runs) >= 2, "{runs:#?}");
+    for run in runs.iter().filter(|run| run.won) {
+        assert!((20..=32).contains(&run.level), "{run:?}");
+    }
     Ok(())
 }
 
 #[test]
-fn runs_are_fair_for_six() -> Result<(), String> {
-    let runs = runs(&care(NORMAL)?, 4, 6)?;
-    assert!(wins(&runs) > 0, "{runs:#?}");
-    Ok(())
+fn teams_of_two_get_going() -> Result<(), String> {
+    half_a_run(2)
+}
+
+#[test]
+fn teams_of_four_get_going() -> Result<(), String> {
+    half_a_run(4)
+}
+
+#[test]
+fn teams_of_six_get_going() -> Result<(), String> {
+    half_a_run(6)
 }
 
 /// The first level is for people who just want to have a look.
@@ -142,7 +155,7 @@ fn the_last_level_is_brutal() -> Result<(), String> {
 fn every_weapon_does_its_job_alone() -> Result<(), String> {
     let mut balance = care(1)?;
     balance.growth.most_weapons = 1;
-    balance.mission.minutes = 8.0;
+    balance.horde.minutes = 8.0;
     let balance = &balance;
     let minutes = std::thread::scope(|scope| {
         let start = |weapon: &'_ game_data::Weapon| {
@@ -175,13 +188,15 @@ fn every_weapon_does_its_job_alone() -> Result<(), String> {
 #[test]
 fn a_full_horde_stays_within_the_tick_budget() -> Result<(), Box<dyn Error>> {
     let mut balance = Balance::builtin()?;
-    balance.director.rate = 1000.0;
-    balance.director.interval = 0.1;
+    for stage in &mut balance.horde.stages {
+        stage.crowd = f32::MAX;
+        stage.per_second = 1000.0;
+    }
     balance.pensioner.health = f32::MAX;
     for enemy in &mut balance.enemies {
         enemy.health = f32::MAX;
     }
-    let most = balance.director.max_alive;
+    let most = balance.horde.most_alive;
     let mut world = World::new(balance, 1, MAX_PLAYERS)?;
     for _ in 0..600 {
         world.step(&[Input::default(); MAX_PLAYERS]);

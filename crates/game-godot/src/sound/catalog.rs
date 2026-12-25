@@ -40,6 +40,16 @@ pub(crate) enum Sound {
     RunWon,
     UiMove,
     UiAccept,
+    ArmorClang,
+    DogBark,
+    DogWhimper,
+    TireSqueal,
+    CarCrash,
+    ParcelLand,
+    ParcelBeep,
+    Feathers,
+    Topple,
+    WaveHorn,
     StickSwing,
     StickHit,
     TeethShot,
@@ -83,6 +93,8 @@ pub(crate) enum LoopSound {
     BombTick,
     BusEngine,
     Washer,
+    Boombox,
+    Drone,
     Flame,
     Charge,
 }
@@ -131,7 +143,7 @@ impl Recipe {
 
 impl Sound {
     /// In the order of the enum.
-    pub(super) const ALL: [Self; 64] = [
+    pub(super) const ALL: [Self; 74] = [
         Self::MinigunShot,
         Self::ShotgunShot,
         Self::FireworksLaunch,
@@ -162,6 +174,16 @@ impl Sound {
         Self::RunWon,
         Self::UiMove,
         Self::UiAccept,
+        Self::ArmorClang,
+        Self::DogBark,
+        Self::DogWhimper,
+        Self::TireSqueal,
+        Self::CarCrash,
+        Self::ParcelLand,
+        Self::ParcelBeep,
+        Self::Feathers,
+        Self::Topple,
+        Self::WaveHorn,
         Self::StickSwing,
         Self::StickHit,
         Self::TeethShot,
@@ -261,6 +283,28 @@ impl Sound {
             Self::RunWon => Recipe::new("run_won", 0, 0.0).crowd(1, 1.0),
             Self::UiMove => Recipe::new("ui_move", 0, 0.0).detune(0.02).crowd(3, 0.02),
             Self::UiAccept => Recipe::new("ui_accept", 0, -2.0).crowd(2, 0.03),
+            Self::ArmorClang => Recipe::new("armor_clang", 3, -7.0)
+                .detune(0.08)
+                .crowd(3, 0.06),
+            Self::DogBark => Recipe::new("dog_bark", 2, -3.0).detune(0.12).crowd(3, 0.15),
+            Self::DogWhimper => Recipe::new("dog_whimper", 0, -5.0)
+                .detune(0.1)
+                .crowd(2, 0.2),
+            Self::TireSqueal => Recipe::new("tire_squeal", 0, -1.0)
+                .detune(0.04)
+                .crowd(2, 0.3)
+                .huge(),
+            Self::CarCrash => Recipe::new("car_crash", 0, 0.0)
+                .detune(0.05)
+                .crowd(2, 0.2)
+                .huge(),
+            Self::ParcelLand => Recipe::new("parcel_land", 0, -6.0)
+                .detune(0.1)
+                .crowd(3, 0.06),
+            Self::ParcelBeep => Recipe::new("parcel_beep", 0, -2.0).crowd(3, 0.08),
+            Self::Feathers => Recipe::new("feathers", 2, -7.0).detune(0.15).crowd(4, 0.05),
+            Self::Topple => Recipe::new("topple", 4, -6.0).detune(0.12).crowd(4, 0.08),
+            Self::WaveHorn => Recipe::new("wave_horn", 0, -3.0).crowd(1, 2.0).huge(),
             Self::UiBack => Recipe::new("ui_back", 0, -2.0).crowd(2, 0.03),
             Self::UiRefuse => Recipe::new("ui_refuse", 0, -3.0).crowd(1, 0.1),
             Self::Point => Recipe::new("point", 0, -6.0).crowd(6, 0.02),
@@ -289,11 +333,13 @@ impl Sound {
 
 impl LoopSound {
     /// In the order of the enum.
-    pub(crate) const ALL: [Self; 6] = [
+    pub(crate) const ALL: [Self; 8] = [
         Self::LeafBlower,
         Self::BombTick,
         Self::BusEngine,
         Self::Washer,
+        Self::Boombox,
+        Self::Drone,
         Self::Flame,
         Self::Charge,
     ];
@@ -304,6 +350,8 @@ impl LoopSound {
             Self::BombTick => "bomb_tick",
             Self::BusEngine => "bus_engine",
             Self::Washer => "washer_loop",
+            Self::Boombox => "boombox_loop",
+            Self::Drone => "drone_loop",
             Self::Flame => "flame_loop",
             Self::Charge => "charge_loop",
         }
@@ -314,8 +362,9 @@ impl LoopSound {
         match self {
             Self::LeafBlower | Self::Washer => -7.0,
             Self::BombTick => -1.0,
-            Self::BusEngine | Self::Flame => -4.0,
+            Self::BusEngine | Self::Boombox | Self::Flame => -4.0,
             Self::Charge => -9.0,
+            Self::Drone => -10.0,
         }
     }
 }

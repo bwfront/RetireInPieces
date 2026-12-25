@@ -1,5 +1,7 @@
 //! What happens where something lands. Projectiles, swings, mines, and vehicles share it.
 
+use std::cell::OnceCell;
+
 use game_data::{Balance, Weapon};
 
 use crate::blasts::Blast;
@@ -33,6 +35,7 @@ impl<'a> Field<'a> {
             targets: Targets {
                 balance: &world.balance,
                 enemies: &mut world.enemies,
+                herd: OnceCell::new(),
             },
             events: &mut world.events,
             explosions: Vec::new(),
@@ -89,7 +92,9 @@ impl<'a> Field<'a> {
             damage: punch.force.damage * if near { punch.close } else { 1.0 },
             ..punch.force
         };
-        self.targets.strike(id, direction, &force);
+        if self.targets.strike(id, direction, &force) < 0.5 {
+            self.events.push(Event::ArmorHit { position: place });
+        }
         self.events.push(Event::Struck {
             weapon: punch.weapon,
             position: place,

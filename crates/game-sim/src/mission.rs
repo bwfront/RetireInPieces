@@ -246,19 +246,10 @@ fn finish_job(world: &mut World) {
     }
 }
 
-/// When the time is up, nobody new comes. Whoever finishes off the rest has made it.
-fn end_shift(world: &mut World) {
-    let is_over = world.minutes() >= world.balance.mission.minutes;
-    if is_over && !world.enemies.iter().any(|enemy| enemy.awake) {
-        world.mission.outcome = Some(Outcome::Escaped { task_done: true });
-    }
-}
-
 pub(crate) fn step(world: &mut World, seconds: f32) {
     use_spots(world, seconds);
     advance_sites(world, seconds);
     finish_job(world);
-    end_shift(world);
 }
 
 /// The run is over when nobody is left and nobody is on the way.

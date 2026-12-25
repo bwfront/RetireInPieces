@@ -114,21 +114,15 @@ impl Layer {
 
 pub(crate) struct Effects {
     pub(crate) sparks: Layer,
-    /// One layer per kind of enemy.
-    pub(crate) wrecks: Vec<Layer>,
     pub(crate) blasts: Layer,
     pub(crate) puffs: Layer,
     pub(crate) stains: Layer,
 }
 
 impl Effects {
-    pub(crate) fn new(parent: &mut Gd<Node3D>, enemies: &[&str]) -> Option<Self> {
+    pub(crate) fn new(parent: &mut Gd<Node3D>) -> Option<Self> {
         Some(Self {
             sparks: Layer::new(parent, "flash", 120, false)?,
-            wrecks: enemies
-                .iter()
-                .map(|enemy| Layer::new(parent, enemy, 40, true))
-                .collect::<Option<Vec<_>>>()?,
             blasts: Layer::new(parent, "blast", 24, false)?,
             puffs: Layer::new(parent, "puff_light", 80, false)?,
             stains: Layer::new(parent, "splat", 30, false)?,
@@ -142,9 +136,6 @@ impl Effects {
             &mut self.puffs,
             &mut self.stains,
         ] {
-            layer.update(seconds);
-        }
-        for layer in &mut self.wrecks {
             layer.update(seconds);
         }
     }

@@ -106,7 +106,8 @@ impl Combo {
 
     /// Returns the number of the title when there is a new one.
     pub(super) fn react(&mut self, world: &World) -> Option<usize> {
-        let dead = |event: &&Event| matches!(event, Event::EnemyDied { .. });
+        let dead =
+            |event: &&Event| matches!(event, Event::EnemyDied { .. } | Event::GiantDied { .. });
         let kills = world.events().iter().filter(dead).count();
         let kills = u32::try_from(kills).unwrap_or(u32::MAX);
         if kills > 0 {

@@ -22,6 +22,8 @@ pub struct Tally {
     /// Upgrades taken out of crates.
     pub upgrades: u32,
     pub pills: u32,
+    /// Kills of enemies that were something special.
+    pub elites: u32,
     pub urns: u32,
     pub dashes: u32,
     pub meters: f32,
@@ -62,6 +64,7 @@ impl Tally {
         self.best_streak = self.best_streak.max(later.best_streak);
         self.upgrades += later.upgrades;
         self.pills += later.pills;
+        self.elites += later.elites;
         self.urns += later.urns;
         self.dashes += later.dashes;
         self.meters += later.meters;
@@ -119,7 +122,8 @@ pub struct Past {
 /// The whole part of an amount.
 pub(crate) fn whole(amount: f32) -> u32 {
     // Rust has no conversion that reports what does not fit, except for times.
-    let time = Duration::try_from_secs_f32(amount).unwrap_or_default();
+    let most = 4.0e9; // not-balance: about as much as fits
+    let time = Duration::try_from_secs_f32(amount.min(most)).unwrap_or_default();
     u32::try_from(time.as_secs()).unwrap_or(u32::MAX)
 }
 

@@ -12,8 +12,6 @@ pub struct Mission {
     pub reserves_per_extra_player: u32,
     pub use_radius: f32,
     pub pickup_radius: f32,
-    /// Until the finale.
-    pub minutes: f32,
     pub bus: Bus,
     pub loot: Loot,
 }
@@ -76,7 +74,6 @@ impl Mission {
             &[
                 ("use_radius", self.use_radius),
                 ("pickup_radius", self.pickup_radius),
-                ("minutes", self.minutes),
                 ("bus.call_seconds", self.bus.call_seconds),
                 ("bus.arrive_seconds", self.bus.arrive_seconds),
                 ("bus.wait_seconds", self.bus.wait_seconds),

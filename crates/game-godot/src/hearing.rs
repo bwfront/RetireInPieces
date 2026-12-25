@@ -6,6 +6,7 @@ use godot::prelude::*;
 
 use crate::draft::DraftCue;
 use crate::figure::BARREL_HEIGHT;
+use crate::foe_sounds;
 use crate::menus::Cue;
 use crate::reports::{lasting, report};
 use crate::sound::{LoopSound, Sound, Sounds};
@@ -59,6 +60,19 @@ pub(crate) struct Hearing {
     /// Gadgets in the pockets of the local player.
     stock: u8,
     scale: Scale,
+}
+
+/// What does not come from a place.
+const fn everywhere(event: &Event) -> Option<Sound> {
+    Some(match event {
+        Event::EpisodeBegan { .. } | Event::FinaleBegan => Sound::WaveHorn,
+        Event::LevelUp { .. } => Sound::LevelUp,
+        Event::Evolved { .. } => Sound::Evolve,
+        Event::MagnetTaken { .. } => Sound::Magnet,
+        Event::PigeonCame => Sound::PigeonCoo,
+        Event::JobDone => Sound::ObjectiveDone,
+        _ => return None,
+    })
 }
 
 impl Hearing {
@@ -141,7 +155,17 @@ impl Hearing {
                 }
                 Event::PlayerDied { position, .. } => Some((Sound::Death, near(*position))),
                 Event::Hit { position } => Some((Sound::HitMetal, near(*position))),
-                Event::EnemyDied { position, .. } => Some((Sound::Wreck, near(*position))),
+                Event::EnemyDied { .. }
+                | Event::WindUp { .. }
+                | Event::ArmorHit { .. }
+                | Event::Crashed { .. }
+                | Event::ParcelLanded { .. }
+                | Event::ParcelBeeped { .. }
+                | Event::GiantDied { .. }
+                | Event::ChestOpened { .. }
+                | Event::BagTaken { .. } => {
+                    foe_sounds::report(world, event).map(|(sound, place)| (sound, near(place)))
+                }
                 Event::Blast { position, .. } | Event::SiteExploded { position } => {
                     Some((Sound::Explosion, near(*position)))
                 }
@@ -167,26 +191,21 @@ impl Hearing {
                     self.sounds.play_pitched(Sound::Point, self.scale.climb());
                     None
                 }
-                Event::LevelUp { .. } => {
-                    self.sounds.play_flat(Sound::LevelUp);
-                    None
-                }
-                Event::Evolved { .. } => {
-                    self.sounds.play_flat(Sound::Evolve);
-                    None
-                }
-                Event::MagnetTaken { .. } => {
-                    self.sounds.play_flat(Sound::Magnet);
-                    None
-                }
-                Event::CardsPicked | Event::PointTaken { .. } | Event::Wounded { .. } => None,
-                Event::PigeonCame => {
-                    self.sounds.play_flat(Sound::PigeonCoo);
-                    None
-                }
                 Event::QueueOver { position } => Some((Sound::QueueGong, near(*position))),
-                Event::JobDone => {
-                    self.sounds.play_flat(Sound::ObjectiveDone);
+                Event::EpisodeBegan { .. }
+                | Event::FinaleBegan
+                | Event::FinaleWon
+                | Event::LevelUp { .. }
+                | Event::Evolved { .. }
+                | Event::MagnetTaken { .. }
+                | Event::PigeonCame
+                | Event::JobDone
+                | Event::CardsPicked
+                | Event::PointTaken { .. }
+                | Event::Wounded { .. } => {
+                    if let Some(sound) = everywhere(event) {
+                        self.sounds.play_flat(sound);
+                    }
                     None
                 }
                 Event::Shot { .. }
@@ -254,12 +273,17 @@ impl Hearing {
             stats.is_some_and(|stats| wanted(&stats.attack))
         };
         let blowers = world.enemies().iter().filter(|enemy| {
-            running && enemy.awake && is(enemy.kind, |attack| matches!(attack, Attack::Blow { .. }))
+            running && is(enemy.kind, |attack| matches!(attack, Attack::Blow { .. }))
         });
         let blowing = blowers
             .map(|enemy| volume(enemy.position))
             .fold(0.0, f32::max);
         self.sounds.set_loop(LoopSound::LeafBlower, blowing * 0.7);
+        for (id, sound) in [("boombox", LoopSound::Boombox), ("drone", LoopSound::Drone)] {
+            let closest = foe_sounds::closest(world, id, here).filter(|_| running);
+            let loudness = closest.map_or(0.0, |distance| (1.0 - distance / LOOP_REACH).max(0.0));
+            self.sounds.set_loop(sound, loudness);
+        }
 
         for (id, loudness) in lasting(world, volume) {
             self.sounds.set_loop(id, loudness);
@@ -285,7 +309,7 @@ impl Hearing {
         let close = world
             .enemies()
             .iter()
-            .filter(|enemy| enemy.awake && enemy.position.distance(here) < FIGHT_DISTANCE)
+            .filter(|enemy| enemy.position.distance(here) < FIGHT_DISTANCE)
             .count();
         let crowd = u8::try_from(close).map_or(1.0, f32::from) / FIGHT_SIZE;
         let alarm = if mission.is_alarmed() { 0.6 } else { 0.0 };
@@ -307,9 +331,10 @@ impl Hearing {
             let stats = world.balance().enemies.get(kind);
             stats.is_some_and(|stats| matches!(stats.attack, Attack::Throw { .. }))
         };
-        let speaker = world.enemies().iter().find(|enemy| {
-            enemy.awake && throws(enemy.kind) && enemy.position.distance(here) < FIGHT_DISTANCE
-        });
+        let speaker = world
+            .enemies()
+            .iter()
+            .find(|enemy| throws(enemy.kind) && enemy.position.distance(here) < FIGHT_DISTANCE);
         if let Some(speaker) = speaker {
             self.sounds
                 .play(Sound::ScammerVoice, ground(speaker.position, 1.6));

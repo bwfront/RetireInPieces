@@ -2,7 +2,7 @@
 
 use game_data::{Balance, Points};
 
-use crate::director::player_factor;
+use crate::horde::player_factor;
 use crate::loadout::factor;
 use crate::math::Rng;
 use crate::tally::whole;

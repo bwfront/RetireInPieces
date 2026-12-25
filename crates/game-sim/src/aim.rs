@@ -48,7 +48,10 @@ pub(crate) fn find(
 ) -> Option<Vec2> {
     let here = player.position;
     let reach = reach(weapon);
-    let in_reach = |enemy: &&Enemy| enemy.health > 0.0 && enemy.position.distance(here) < reach;
+    let in_reach = |enemy: &&Enemy| {
+        let is_there = enemy.health > 0.0 && !enemy.is_arriving();
+        is_there && enemy.position.distance(here) < reach
+    };
     match weapon.aim {
         Aim::Around => {
             let anyone = enemies.iter().any(|enemy| in_reach(&enemy));

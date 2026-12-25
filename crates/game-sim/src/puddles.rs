@@ -69,7 +69,7 @@ pub(crate) fn step(world: &mut World, seconds: f32) {
                     stun: 0.0,
                     ..puddle.force
                 };
-                for (id, _) in field.targets.within(puddle.position, puddle.radius) {
+                for (id, _) in field.targets.standing_in(puddle.position, puddle.radius) {
                     field.targets.strike(id, Vec2::ZERO, &force);
                 }
             }

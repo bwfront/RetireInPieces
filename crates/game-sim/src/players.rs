@@ -338,6 +338,7 @@ fn arrive(world: &mut World, seconds: f32) {
             continue;
         };
         let position = arrival(world, index);
+        let growth = factor(world.stage().health_percent);
         let Some(player) = world.players.get_mut(index) else {
             continue;
         };
@@ -351,7 +352,8 @@ fn arrive(world: &mut World, seconds: f32) {
             let blast = blasts::Blast {
                 position,
                 radius: rules.arrival_blast_radius * power.sqrt(),
-                damage: rules.arrival_blast_damage * power,
+                // It has to make room later on, too.
+                damage: rules.arrival_blast_damage * power * growth,
                 owner: Some(index),
             };
             blast.hit(&mut world.enemies, &mut world.events);

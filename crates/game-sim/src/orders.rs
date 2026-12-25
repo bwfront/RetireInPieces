@@ -71,6 +71,7 @@ pub(crate) fn count(assignment: &Assignment, past: &Past, player: usize) -> u32 
         Measure::DamageTaken => whole(tally.damage_taken),
         Measure::Upgrades => tally.upgrades,
         Measure::Pills => tally.pills,
+        Measure::Elites => tally.elites,
         Measure::Dashes => tally.dashes,
         Measure::Meters => whole(tally.meters),
         Measure::Minutes => whole(past.seconds) / seconds(1),

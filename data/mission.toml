@@ -4,8 +4,6 @@ reserves_per_extra_player = 1
 # How close someone has to stand to use something.
 use_radius = 2.8
 pickup_radius = 1.8
-# How long a run takes. Then nobody new comes, and whoever is there has to go.
-minutes = 20.0
 
 [bus]
 call_seconds = 1.5

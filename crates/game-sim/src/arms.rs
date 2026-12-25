@@ -221,7 +221,6 @@ pub(crate) fn count_kill(world: &mut World, dead: &Enemy) {
         for enemy in &mut world.enemies {
             if enemy.position.distance(dead.position) < combo.fire_spread_radius {
                 enemy.ignite(burn_seconds, dead.burning.1);
-                enemy.awake = true;
                 enemy.hurt_by = Some(index);
             }
         }

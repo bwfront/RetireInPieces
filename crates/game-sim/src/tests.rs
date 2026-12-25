@@ -2,16 +2,14 @@ use std::error::Error;
 
 use game_data::{Balance, SpotKind};
 
-use crate::{
-    Armed, Enemy, Event, Input, Life, MAX_PLAYERS, Outcome, Player, Stage, Vec2, World, director,
-};
+use crate::{Armed, Enemy, Event, Input, Life, MAX_PLAYERS, Outcome, Player, Stage, Vec2, World};
 
 mod arsenal;
 mod growth;
 
-type TestResult = Result<(), Box<dyn Error>>;
+pub(crate) type TestResult = Result<(), Box<dyn Error>>;
 
-const UP: Vec2 = Vec2::AHEAD;
+pub(crate) const UP: Vec2 = Vec2::AHEAD;
 const USE: Input = Input {
     movement: Vec2::ZERO,
     aim: Vec2::ZERO,
@@ -27,16 +25,15 @@ fn world(players: usize) -> Result<World, Box<dyn Error>> {
 }
 
 /// A world in which nothing attacks on its own.
-fn quiet(players: usize) -> Result<World, Box<dyn Error>> {
+pub(crate) fn quiet(players: usize) -> Result<World, Box<dyn Error>> {
     let mut balance = Balance::builtin()?;
-    balance.director.first_delay = f32::MAX;
-    balance.director.guards = 0.0;
+    balance.horde.first_delay = f32::MAX;
     balance.droppings.first_visit = f32::MAX;
     balance.pensioner.arrival_protection_seconds = f32::MIN_POSITIVE;
     Ok(World::new(balance, 7, players)?)
 }
 
-fn player(world: &World) -> Result<&Player, Box<dyn Error>> {
+pub(crate) fn player(world: &World) -> Result<&Player, Box<dyn Error>> {
     Ok(world.players.first().ok_or("no player")?)
 }
 
@@ -44,7 +41,7 @@ fn add_enemy(world: &mut World, position: Vec2) {
     add_kind(world, "scooter", position);
 }
 
-fn add_kind(world: &mut World, id: &str, position: Vec2) {
+pub(crate) fn add_kind(world: &mut World, id: &str, position: Vec2) {
     let kinds = world.balance.enemies.iter().enumerate();
     for (kind, stats) in kinds.filter(|(_, stats)| stats.id == id) {
         let enemy = Enemy::new(world.next_id, kind, stats, position);
@@ -54,7 +51,7 @@ fn add_kind(world: &mut World, id: &str, position: Vec2) {
 }
 
 /// Nobody fires on their own anymore.
-fn hold_fire(world: &mut World) {
+pub(crate) fn hold_fire(world: &mut World) {
     let players = world.players.iter_mut();
     for gun in players.flat_map(|player| &mut player.guns) {
         gun.wait = f32::MAX;
@@ -88,7 +85,7 @@ fn equip(world: &mut World, id: &str) -> TestResult {
     Ok(())
 }
 
-fn run(world: &mut World, input: Input, ticks: u32) -> Vec<Event> {
+pub(crate) fn run(world: &mut World, input: Input, ticks: u32) -> Vec<Event> {
     let mut events = Vec::new();
     for _ in 0..ticks {
         world.step(&[input]);
@@ -248,7 +245,7 @@ fn walls_stop_bullets() -> TestResult {
     Ok(())
 }
 
-fn tile_with(world: &World, id: &str) -> Result<Vec2, Box<dyn Error>> {
+pub(crate) fn tile_with(world: &World, id: &str) -> Result<Vec2, Box<dyn Error>> {
     let mut tiles = world.town.tiles().iter();
     let is = |index: usize| {
         let mut structure = world.balance.town.structures.iter().skip(index);
@@ -369,53 +366,6 @@ fn droppings_warn_first_and_can_be_dodged() -> TestResult {
         ..Input::default()
     };
     assert!(landing(walking)? >= full);
-    Ok(())
-}
-
-#[test]
-fn pressure_grows_with_time_players_and_alarm() -> TestResult {
-    let data = Balance::builtin()?;
-    for players in 1..MAX_PLAYERS {
-        let rate = |minutes, players, alarm| director::rate(&data, minutes, players, alarm);
-        assert!(rate(1.0, players, false) > rate(0.0, players, false));
-        assert!(rate(1.0, players + 1, false) > rate(1.0, players, false));
-        assert!(rate(1.0, players, true) > rate(1.0, players, false));
-    }
-    Ok(())
-}
-
-#[test]
-fn enemies_appear_out_of_sight() -> TestResult {
-    let mut world = world(1)?;
-    world.enemies.clear();
-    world.balance.pensioner.health = f32::MAX;
-    let mut seen = 0;
-    for _ in 0..3600 {
-        world.step(&[]);
-        for enemy in world.enemies().iter().filter(|enemy| enemy.id >= seen) {
-            let distance = enemy.position.distance(player(&world)?.position);
-            assert!(distance > world.balance.director.spawn_near - 4.0);
-        }
-        seen = world.next_id;
-    }
-    assert!(!world.enemies().is_empty());
-    Ok(())
-}
-
-#[test]
-fn guards_sleep_until_someone_comes_or_shoots() -> TestResult {
-    let mut world = quiet(1)?;
-    let far = player(&world)?.position + UP * 60.0;
-    add_enemy(&mut world, far);
-    for enemy in &mut world.enemies {
-        enemy.awake = false;
-    }
-    run(&mut world, Input::default(), 120);
-    assert!(world.enemies().iter().all(|enemy| !enemy.awake));
-    if let Some(enemy) = world.enemies.first_mut() {
-        enemy.hurt(1.0, Some(0));
-        assert!(enemy.awake);
-    }
     Ok(())
 }
 
@@ -562,30 +512,6 @@ fn the_bomb_does_not_care_who_stands_next_to_it() -> TestResult {
     world.step(&[]);
     world.step(&[]);
     assert_eq!(world.score().deaths, 1);
-    Ok(())
-}
-
-#[test]
-fn enemies_come_from_the_front() -> TestResult {
-    let mut world = world(1)?;
-    world.enemies.clear();
-    world.balance.director.spawn_arc_degrees = 90.0;
-    let mut seen = 0;
-    for _ in 0..1800 {
-        world.step(&[Input {
-            aim: UP,
-            ..Input::default()
-        }]);
-        if let Some(player) = world.players.first_mut() {
-            player.health = f32::MAX;
-        }
-        let here = player(&world)?.position;
-        for enemy in world.enemies().iter().filter(|enemy| enemy.id >= seen) {
-            assert!(enemy.position.y > here.y, "{:?}", enemy.position);
-        }
-        seen = world.next_id;
-    }
-    assert!(seen > 0);
     Ok(())
 }
 

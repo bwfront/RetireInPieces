@@ -234,13 +234,6 @@ def scooter_parts(m):
         m.rod((x, -0.57, 0.27), (x, -0.58, 0.2), 0.015, "white", 0.0, seg=4)
 
 
-def scooter():
-    """Horde enemy: a rental scooter that has had enough."""
-    m = Model("scooter")
-    scooter_parts(m)
-    return m
-
-
 def feather(m, root, yaw, pitch, length, width, color):
     with m.at(root, (0, pitch, yaw)):
         half = width / 2
@@ -338,4 +331,4 @@ def pigeon():
     return m
 
 
-ALL = [opa, oma, flash, tracer, scooter, pigeon]
+ALL = [opa, oma, flash, tracer, pigeon]

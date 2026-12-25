@@ -1,12 +1,13 @@
 """Enemies: garden equipment with opinions, and people who are not your grandson.
 
-Each one is a single static mesh. Colors and silhouettes must differ from the turquoise scooter.
+Each one is a single mesh whose limbs are moved by a shader (see puppet.py). Colors and silhouettes
+must differ from the turquoise scooter. More of them are in rabble.py.
 """
 
 import math
 
-from kit import Model
 from objects import receiver
+from puppet import BODY, HEAD, LEGS, WEAPON, WHEEL, Puppet
 
 
 def eye(m, loc, size, side):
@@ -20,12 +21,13 @@ def eye(m, loc, size, side):
 
 def leaf_blower():
     """Seven o'clock on a Sunday morning, on legs."""
-    m = Model("leaf_blower", 61)
+    m = Puppet("leaf_blower", 61)
     # Stubby legs in rubber boots.
     for side, step in ((-1, -0.1), (1, 0.12)):
-        m.rod((side * 0.2, 0.06, 0.5), (side * 0.25, 0.04 + step, 0.16), 0.1, "gunmetal", 0.085, seg=8)
-        m.box((0.24, 0.42, 0.12), (side * 0.26, step, 0.06), "rubber", bevel=0.04)
-        m.ball(0.13, (side * 0.26, step - 0.08, 0.13), "rubber", (0.95, 1.3, 0.8), sub=2)
+        with m.limb(LEGS[side], (side * 0.2, 0.06, 0.55)):
+            m.rod((side * 0.2, 0.06, 0.5), (side * 0.25, 0.04 + step, 0.16), 0.1, "gunmetal", 0.085, seg=8)
+            m.box((0.24, 0.42, 0.12), (side * 0.26, step, 0.06), "rubber", bevel=0.04)
+            m.ball(0.13, (side * 0.26, step - 0.08, 0.13), "rubber", (0.95, 1.3, 0.8), sub=2)
     # Motor housing with vents and a starter.
     m.box((0.72, 0.66, 0.66), (0, 0.02, 0.8), "blower", bevel=0.14, taper=0.9)
     m.box((0.76, 0.5, 0.14), (0, 0.02, 0.56), "gunmetal", bevel=0.04)
@@ -49,16 +51,17 @@ def leaf_blower():
     m.cable([(-0.2, 0.3, 1.05), (-0.24, 0.34, 1.32), (-0.3, 0.44, 1.38)], 0.05, "metal", seg=7)
     for x, y, z, size in ((-0.36, 0.52, 1.44, 0.1), (-0.44, 0.62, 1.52, 0.075)):
         m.ball(size, (x, y, z), "smoke_dark", sub=2, jitter=0.1)
-    # The nozzle: a corrugated trunk that ends in a mouth.
-    path = [(0, -0.26, 0.82), (0, -0.44, 0.78), (0, -0.6, 0.7), (0, -0.74, 0.62)]
-    m.cable(path, 0.15, "gunmetal", seg=12)
-    for (x, y, z), (_, y2, z2) in zip(path, path[1:]):
-        for t in (0.25, 0.75):
-            cy, cz = y + (y2 - y) * t, z + (z2 - z) * t
-            m.rod((0, cy + 0.025, cz + 0.01), (0, cy - 0.025, cz - 0.01), 0.18, "rubber", seg=12, bevel=0.012)
-    m.rod((0, -0.7, 0.64), (0, -1.02, 0.5), 0.17, "blower", 0.25, seg=14)
-    m.rod((0, -1.0, 0.509), (0, -1.06, 0.482), 0.275, "gunmetal", 0.285, seg=14, bevel=0.015)
-    m.rod((0, -1.05, 0.487), (0, -1.066, 0.48), 0.21, "rubber", seg=14)
+    with m.limb(WEAPON, (0, -0.2, 0.84)):
+        # The nozzle: a corrugated trunk that ends in a mouth.
+        path = [(0, -0.26, 0.82), (0, -0.44, 0.78), (0, -0.6, 0.7), (0, -0.74, 0.62)]
+        m.cable(path, 0.15, "gunmetal", seg=12)
+        for (x, y, z), (_, y2, z2) in zip(path, path[1:]):
+            for t in (0.25, 0.75):
+                cy, cz = y + (y2 - y) * t, z + (z2 - z) * t
+                m.rod((0, cy + 0.025, cz + 0.01), (0, cy - 0.025, cz - 0.01), 0.18, "rubber", seg=12, bevel=0.012)
+        m.rod((0, -0.7, 0.64), (0, -1.02, 0.5), 0.17, "blower", 0.25, seg=14)
+        m.rod((0, -1.0, 0.509), (0, -1.06, 0.482), 0.275, "gunmetal", 0.285, seg=14, bevel=0.015)
+        m.rod((0, -1.05, 0.487), (0, -1.066, 0.48), 0.21, "rubber", seg=14)
     return m
 
 
@@ -110,13 +113,14 @@ def headset(m, arc="gunmetal"):
 
 def scammer():
     """Hello Grandma, guess who this is."""
-    m = Model("scammer", 62)
+    m = Puppet("scammer", 62)
     # Contrapposto: one hip out, very sure of himself.
     for side, y, turn in ((-1, 0.06, -0.35), (1, -0.08, 0.25)):
-        sneaker(m, side * 0.17, y, turn)
-        m.rod((side * 0.16, y + 0.05, 0.18), (side * 0.14, y * 0.7, 0.46), 0.085, "denim", 0.095, seg=8)
-        m.rod((side * 0.14, y * 0.7, 0.44), (side * 0.1, 0.02, 0.78), 0.1, "denim", 0.12, seg=8)
-        m.rod((side * 0.16, y + 0.05, 0.17), (side * 0.16, y + 0.05, 0.22), 0.1, "denim", seg=8)
+        with m.limb(LEGS[side], (side * 0.1, 0.02, 0.8)):
+            sneaker(m, side * 0.17, y, turn)
+            m.rod((side * 0.16, y + 0.05, 0.18), (side * 0.14, y * 0.7, 0.46), 0.085, "denim", 0.095, seg=8)
+            m.rod((side * 0.14, y * 0.7, 0.44), (side * 0.1, 0.02, 0.78), 0.1, "denim", 0.12, seg=8)
+            m.rod((side * 0.16, y + 0.05, 0.17), (side * 0.16, y + 0.05, 0.22), 0.1, "denim", seg=8)
     m.ball(0.2, (0, 0.02, 0.8), "denim", (1.05, 0.85, 0.6))
     with m.at((0, 0.02, 0.8), (0.06, 0.04, 0)):
         m.box((0.46, 0.32, 0.56), (0, 0, 0.29), "hoodie", bevel=0.09, taper=1.08)
@@ -131,15 +135,16 @@ def scammer():
         # Name tag: "your grandson".
         m.box((0.12, 0.02, 0.07), (0.12, -0.175, 0.42), "white", (0, 0.1, 0), 0.0)
     # Right hand up with the phone, left hand counting money.
-    m.ball(0.105, (-0.25, 0.0, 1.27), "hoodie")
-    m.rod((-0.25, 0, 1.27), (-0.47, -0.04, 1.36), 0.09, "hoodie", 0.08)
-    m.ball(0.082, (-0.47, -0.04, 1.36), "hoodie")
-    m.rod((-0.47, -0.04, 1.36), (-0.47, -0.14, 1.64), 0.08, "hoodie", 0.07)
-    m.rod((-0.47, -0.14, 1.62), (-0.47, -0.155, 1.67), 0.078, "hoodie_dark", seg=10)
-    fist(m, (-0.47, -0.165, 1.73))
-    with m.at((-0.47, -0.2, 1.74), (-0.5, 0.35, 0.25), 0.52):
-        with m.at((0, 0, -0.18)):
-            receiver(m, seg=10)
+    with m.limb(WEAPON, (-0.25, 0.0, 1.27)):
+        m.ball(0.105, (-0.25, 0.0, 1.27), "hoodie")
+        m.rod((-0.25, 0, 1.27), (-0.47, -0.04, 1.36), 0.09, "hoodie", 0.08)
+        m.ball(0.082, (-0.47, -0.04, 1.36), "hoodie")
+        m.rod((-0.47, -0.04, 1.36), (-0.47, -0.14, 1.64), 0.08, "hoodie", 0.07)
+        m.rod((-0.47, -0.14, 1.62), (-0.47, -0.155, 1.67), 0.078, "hoodie_dark", seg=10)
+        fist(m, (-0.47, -0.165, 1.73))
+        with m.at((-0.47, -0.2, 1.74), (-0.5, 0.35, 0.25), 0.52):
+            with m.at((0, 0, -0.18)):
+                receiver(m, seg=10)
     m.ball(0.105, (0.25, 0.0, 1.27), "hoodie")
     m.rod((0.25, 0, 1.27), (0.42, -0.02, 1.03), 0.09, "hoodie", 0.08)
     m.ball(0.082, (0.42, -0.02, 1.03), "hoodie")
@@ -147,21 +152,22 @@ def scammer():
     m.rod((0.285, -0.29, 1.075), (0.262, -0.335, 1.082), 0.078, "hoodie_dark", seg=10)
     fist(m, (0.25, -0.37, 1.09))
     money(m, (0.24, -0.43, 1.15), 5)
-    with m.at((0.0, -0.05, 1.62), (0.05, -0.1, -0.1)):
-        face(m)
-        grin(m)
-        for side in (-1, 1):
-            m.ball(0.042, (side * 0.08, -0.172, 0.05), "white", sub=2)
-            m.ball(0.021, (side * 0.08 + 0.012, -0.21, 0.046), "rubber", sub=1)
-            # Heavy lids, one brow up.
-            m.box((0.095, 0.05, 0.03), (side * 0.08, -0.19, 0.082 + (0.012 if side > 0 else 0)), "skin_red", bevel=0.008)
-            m.box((0.11, 0.035, 0.028), (side * 0.082, -0.195, 0.125 + (0.045 if side > 0 else 0)), "hair_dark", (0, -0.2 if side > 0 else -0.12, 0), 0.008)
-        # Slicked-back hair, shaved sides.
-        m.ball(0.195, (0, 0.045, 0.09), "hair_dark", (0.92, 1.05, 0.92))
-        for i in range(5):
-            x = (i - 2) * 0.062
-            m.rod((x, -0.13, 0.19 - abs(i - 2) * 0.012), (x * 0.7, 0.17, 0.2), 0.042, "hair_dark", 0.03, seg=6)
-        headset(m)
+    with m.limb(HEAD, (0, 0, 1.5)):
+        with m.at((0.0, -0.05, 1.62), (0.05, -0.1, -0.1)):
+            face(m)
+            grin(m)
+            for side in (-1, 1):
+                m.ball(0.042, (side * 0.08, -0.172, 0.05), "white", sub=2)
+                m.ball(0.021, (side * 0.08 + 0.012, -0.21, 0.046), "rubber", sub=1)
+                # Heavy lids, one brow up.
+                m.box((0.095, 0.05, 0.03), (side * 0.08, -0.19, 0.082 + (0.012 if side > 0 else 0)), "skin_red", bevel=0.008)
+                m.box((0.11, 0.035, 0.028), (side * 0.082, -0.195, 0.125 + (0.045 if side > 0 else 0)), "hair_dark", (0, -0.2 if side > 0 else -0.12, 0), 0.008)
+            # Slicked-back hair, shaved sides.
+            m.ball(0.195, (0, 0.045, 0.09), "hair_dark", (0.92, 1.05, 0.92))
+            for i in range(5):
+                x = (i - 2) * 0.062
+                m.rod((x, -0.13, 0.19 - abs(i - 2) * 0.012), (x * 0.7, 0.17, 0.2), 0.042, "hair_dark", 0.03, seg=6)
+            headset(m)
     return m
 
 
@@ -177,13 +183,14 @@ def money(m, loc, count):
 
 def scammer_boss():
     """He has four hundred grandmothers."""
-    m = Model("scammer_boss", 63)
+    m = Puppet("scammer_boss", 63)
     for side, y, turn in ((-1, 0.0, -0.4), (1, -0.02, 0.4)):
-        sneaker(m, side * 0.36, y, turn, 1.6)
-        m.rod((side * 0.34, y + 0.06, 0.28), (side * 0.3, y + 0.04, 0.62), 0.17, "hoodie_dark", 0.19, seg=10)
-        m.rod((side * 0.3, y + 0.04, 0.6), (side * 0.2, 0.05, 1.06), 0.2, "hoodie_dark", 0.27, seg=10)
-        m.rod((side * 0.34, y + 0.06, 0.26), (side * 0.34, y + 0.06, 0.33), 0.185, "white", seg=10)
-        m.box((0.03, 0.09, 0.42), (side * 0.485, y + 0.05, 0.6), "white", (0, side * -0.12, 0), 0.0)
+        with m.limb(LEGS[side], (side * 0.2, 0.05, 1.06)):
+            sneaker(m, side * 0.36, y, turn, 1.6)
+            m.rod((side * 0.34, y + 0.06, 0.28), (side * 0.3, y + 0.04, 0.62), 0.17, "hoodie_dark", 0.19, seg=10)
+            m.rod((side * 0.3, y + 0.04, 0.6), (side * 0.2, 0.05, 1.06), 0.2, "hoodie_dark", 0.27, seg=10)
+            m.rod((side * 0.34, y + 0.06, 0.26), (side * 0.34, y + 0.06, 0.33), 0.185, "white", seg=10)
+            m.box((0.03, 0.09, 0.42), (side * 0.485, y + 0.05, 0.6), "white", (0, side * -0.12, 0), 0.0)
     m.ball(0.42, (0, 0.05, 1.08), "hoodie_dark", (1.1, 0.9, 0.62))
     # Tracksuit jacket, open, because it no longer closes.
     with m.at((0, 0.04, 1.1), (0.08, 0, 0)):
@@ -208,16 +215,18 @@ def scammer_boss():
     # Both arms up: one line for Grandma, one for her bank.
     for side in (-1, 1):
         shoulder, elbow, hand = (side * 0.56, 0.1, 1.88), (side * 0.88, -0.04, 1.62), (side * 0.72, -0.36, 1.98)
-        m.ball(0.25, shoulder, "hoodie", (1, 1, 0.95))
-        m.rod(shoulder, elbow, 0.21, "hoodie", 0.18, seg=10)
-        m.ball(0.185, elbow, "hoodie")
-        m.rod(elbow, hand, 0.18, "hoodie", 0.14, seg=10)
-        m.rod([h + (e - h) * 0.12 for h, e in zip(hand, elbow)], [h - (e - h) * 0.03 for h, e in zip(hand, elbow)], 0.155, "white", seg=10)
-        m.rod((side * 0.6, 0.1, 2.12), (side * 0.94, -0.02, 1.8), 0.035, "white", seg=5)
-        fist(m, (side * 0.7, -0.41, 2.06), 1.75, ringed=True)
-        with m.at((side * 0.7, -0.47, 2.09), (-0.45, side * 1.0, side * -0.35), 0.62):
-            with m.at((0, 0, -0.18)):
-                receiver(m, "red" if side < 0 else "gold", "slipper" if side < 0 else "wood")
+        # One line after the other: the right arm throws.
+        with m.limb(WEAPON if side < 0 else BODY, shoulder):
+            m.ball(0.25, shoulder, "hoodie", (1, 1, 0.95))
+            m.rod(shoulder, elbow, 0.21, "hoodie", 0.18, seg=10)
+            m.ball(0.185, elbow, "hoodie")
+            m.rod(elbow, hand, 0.18, "hoodie", 0.14, seg=10)
+            m.rod([h + (e - h) * 0.12 for h, e in zip(hand, elbow)], [h - (e - h) * 0.03 for h, e in zip(hand, elbow)], 0.155, "white", seg=10)
+            m.rod((side * 0.6, 0.1, 2.12), (side * 0.94, -0.02, 1.8), 0.035, "white", seg=5)
+            fist(m, (side * 0.7, -0.41, 2.06), 1.75, ringed=True)
+            with m.at((side * 0.7, -0.47, 2.09), (-0.45, side * 1.0, side * -0.35), 0.62):
+                with m.at((0, 0, -0.18)):
+                    receiver(m, "red" if side < 0 else "gold", "slipper" if side < 0 else "wood")
     with m.at((0, -0.12, 2.32), (0.06, 0, 0.05), 1.28):
         face(m)
         grin(m)
@@ -238,4 +247,33 @@ def scammer_boss():
     return m
 
 
-ALL = [leaf_blower, scammer, scammer_boss]
+def scooter():
+    """A rental scooter that has had enough."""
+    m = Puppet("scooter")
+    for y in (-0.42, 0.55):
+        with m.limb(WHEEL, (0, y, 0.13)):
+            m.rod((-0.035, y, 0.13), (0.035, y, 0.13), 0.13, "rubber", seg=10, bevel=0.01)
+            for turn in range(3):
+                m.box((0.08, 0.05, 0.2), (0, y, 0.13), "white" if turn == 0 else "scooter", (turn * math.pi / 3, 0, 0), 0.0)
+    m.box((0.26, 0.78, 0.1), (0, 0.1, 0.17), "scooter", bevel=0.02)
+    m.box((0.2, 0.62, 0.02), (0, 0.12, 0.225), "rubber", bevel=0.0)
+    m.box((0.14, 0.2, 0.05), (0, 0.6, 0.3), "scooter", (-0.35, 0, 0), 0.01)
+    m.ball(0.04, (0, 0.71, 0.32), "headlight", sub=1)
+    # Everything that steers.
+    with m.limb(HEAD, (0, -0.36, 0.3)):
+        m.rod((0, -0.42, 0.16), (0, -0.24, 1.08), 0.055, "scooter", seg=8)
+        m.rod((-0.32, -0.24, 1.1), (0.32, -0.24, 1.1), 0.03, "gunmetal", seg=6)
+        m.box((0.36, 0.13, 0.26), (0, -0.29, 0.97), "scooter", bevel=0.03)
+        for side in (-1, 1):
+            m.rod((side * 0.18, -0.24, 1.1), (side * 0.36, -0.24, 1.1), 0.045, "rubber", seg=6)
+            m.ball(0.075, (side * 0.085, -0.36, 0.97), "headlight", sub=1)
+            m.box((0.13, 0.05, 0.035), (side * 0.08, -0.38, 1.055), "gunmetal", (0, side * 0.45, 0), 0.008)
+        # Teeth on the front mudguard.
+        m.box((0.14, 0.24, 0.05), (0, -0.48, 0.3), "scooter", (0.35, 0, 0), 0.01)
+        for i in range(4):
+            x = -0.045 + i * 0.03
+            m.rod((x, -0.59, 0.28), (x, -0.6, 0.2), 0.016, "white", 0.0, seg=4)
+    return m
+
+
+ALL = [scooter, leaf_blower, scammer, scammer_boss]

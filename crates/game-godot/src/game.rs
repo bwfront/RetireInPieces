@@ -11,6 +11,7 @@ use crate::camera::Follow;
 use crate::controls::{self, Controls};
 use crate::device::Device;
 use crate::draft::{Answer, Drafting};
+use crate::foe_signs::FoeSigns;
 use crate::hearing::Hearing;
 use crate::hud::{Hud, Scene};
 use crate::looks::look;
@@ -23,6 +24,7 @@ use crate::progress::Progress;
 use crate::space::seconds;
 use crate::stage::Stage;
 use crate::threats::Threats;
+use crate::tidings::Tidings;
 use crate::ui::curtain::Curtain;
 use crate::ui::gallery::Gallery;
 use crate::ui::goods;
@@ -63,6 +65,8 @@ struct Session {
     numbers: Numbers,
     markers: Markers,
     threats: Threats,
+    foe_signs: FoeSigns,
+    tidings: Tidings,
     drafting: Drafting,
     gallery: Gallery,
     pace: Pace,
@@ -162,6 +166,8 @@ impl Session {
             numbers: Numbers::new(root).ok_or_else(incomplete)?,
             markers: Markers::new(root).ok_or_else(incomplete)?,
             threats: Threats::new(root).ok_or_else(incomplete)?,
+            foe_signs: FoeSigns::new(root).ok_or_else(incomplete)?,
+            tidings: Tidings::new(root).ok_or_else(incomplete)?,
             drafting: Drafting::new(),
             gallery: Gallery::new(root, models(&balance)),
             pace: Pace::new(),
@@ -329,6 +335,9 @@ impl Session {
             seconds: real,
         });
         self.markers.draw(world, LOCAL, self.follow.camera());
+        let may_open = !self.tidings.draw(world, shown);
+        self.foe_signs
+            .draw(world, LOCAL, self.follow.camera(), (shown, may_open));
         self.threats.draw(world, LOCAL, self.follow.camera(), shown);
         self.hearing.update(world, LOCAL, real);
         let is_impatient = Input::singleton().is_action_just_pressed("confirm");
