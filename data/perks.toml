@@ -19,59 +19,59 @@ dash_push = 14.0
 [[perk]]
 id = "goody_bag"
 [[perk.level]]
-price = 60
+price = 80
 effect.habit.start_upgrades = 1
 [[perk.level]]
-price = 420
+price = 700
 effect.habit.start_upgrades = 2
 
 [[perk]]
 id = "second_opinion"
 [[perk.level]]
-price = 80
+price = 120
 effect.habit.rerolls = 1
 [[perk.level]]
-price = 240
+price = 400
 effect.habit.rerolls = 2
 [[perk.level]]
-price = 600
+price = 1000
 effect.habit.rerolls = 3
 
 [[perk]]
 id = "deposit_slip"
 [[perk.level]]
-price = 90
+price = 140
 effect.habit.crate_bottles = 8
 [[perk.level]]
-price = 300
+price = 550
 effect.habit.crate_bottles = 14
 
 [[perk]]
 id = "senior_ticket"
 [[perk.level]]
-price = 100
+price = 160
 effect.habit.bus_percent = 40.0
 [[perk.level]]
-price = 350
+price = 600
 effect.habit.bus_percent = 80.0
 
 [[perk]]
 id = "death_benefit"
 [[perk.level]]
-price = 120
+price = 180
 effect.habit.death_bottles = 6
 [[perk.level]]
-price = 380
+price = 650
 effect.habit.death_bottles = 10
 
 [[perk]]
 id = "large_family"
 [[perk.level]]
-price = 130
+price = 220
 effect.health = -12.0
 effect.habit.reserves = 2
 [[perk.level]]
-price = 450
+price = 850
 effect.health = -18.0
 effect.habit.reserves = 4
 
@@ -79,11 +79,11 @@ effect.habit.reserves = 4
 id = "rollator"
 rank = 2
 [[perk.level]]
-price = 140
+price = 240
 effect.speed_percent = 8.0
 effect.dash_cooldown_percent = 30.0
 [[perk.level]]
-price = 380
+price = 750
 effect.speed_percent = 12.0
 effect.dash_cooldown_percent = 30.0
 
@@ -91,25 +91,25 @@ effect.dash_cooldown_percent = 30.0
 id = "pigeon_feeder"
 rank = 2
 [[perk.level]]
-price = 150
+price = 260
 effect.habit.pigeon_friend = true
 
 [[perk]]
 id = "attic_find"
 rank = 3
 [[perk.level]]
-price = 160
+price = 280
 effect.habit.start_weapon_offers = 1
 
 [[perk]]
 id = "elbows"
 rank = 3
 [[perk.level]]
-price = 170
+price = 320
 effect.dash_cooldown_percent = 25.0
 effect.habit.dash_damage = 50.0
 [[perk.level]]
-price = 480
+price = 900
 effect.dash_cooldown_percent = 25.0
 effect.habit.dash_damage = 90.0
 
@@ -117,11 +117,11 @@ effect.habit.dash_damage = 90.0
 id = "bar_stool"
 rank = 4
 [[perk.level]]
-price = 180
+price = 340
 effect.speed_percent = -5.3
 effect.habit.steady_damage_percent = 20.0
 [[perk.level]]
-price = 520
+price = 950
 effect.speed_percent = -5.3
 effect.habit.steady_damage_percent = 30.0
 
@@ -129,11 +129,11 @@ effect.habit.steady_damage_percent = 30.0
 id = "grand_entrance"
 rank = 4
 [[perk.level]]
-price = 190
+price = 360
 effect.habit.arrival_blast_percent = 80.0
 effect.habit.respawn_percent = 50.0
 [[perk.level]]
-price = 540
+price = 1000
 effect.habit.arrival_blast_percent = 160.0
 effect.habit.respawn_percent = 100.0
 
@@ -141,11 +141,11 @@ effect.habit.respawn_percent = 100.0
 id = "nearsighted"
 rank = 5
 [[perk.level]]
-price = 200
+price = 400
 effect.damage_percent = -11.0
 effect.habit.close_damage_percent = 35.0
 [[perk.level]]
-price = 560
+price = 1100
 effect.damage_percent = -11.0
 effect.habit.close_damage_percent = 50.0
 
@@ -153,7 +153,7 @@ effect.habit.close_damage_percent = 50.0
 id = "gnome_sitter"
 rank = 5
 [[perk.level]]
-price = 220
+price = 440
 effect.gnomes = 1
 effect.speed_percent = -5.3
 
@@ -161,44 +161,44 @@ effect.speed_percent = -5.3
 id = "thermos"
 rank = 6
 [[perk.level]]
-price = 230
+price = 460
 effect.habit.healing_percent = 40.0
 [[perk.level]]
-price = 600
+price = 1200
 effect.habit.healing_percent = 80.0
 
 [[perk]]
 id = "living_will"
 rank = 6
 [[perk.level]]
-price = 260
+price = 520
 effect.habit.stubborn_seconds = 3.0
 [[perk.level]]
-price = 700
+price = 1300
 effect.habit.stubborn_seconds = 5.0
 
 [[perk]]
 id = "family_silver"
 rank = 7
 [[perk.level]]
-price = 300
+price = 600
 effect.habit.kept_upgrades = 1
 [[perk.level]]
-price = 850
+price = 1600
 effect.habit.kept_upgrades = 3
 
 [[perk]]
 id = "assortment"
 rank = 8
 [[perk.level]]
-price = 450
+price = 900
 effect.habit.extra_choices = 1
 
 [[perk]]
 id = "hypertension"
 rank = 9
 [[perk.level]]
-price = 480
+price = 950
 effect.health = -15.0
 effect.wounded_damage_percent = 50.0
 
@@ -206,6 +206,6 @@ effect.wounded_damage_percent = 50.0
 id = "right_of_withdrawal"
 rank = 10
 [[perk.level]]
-price = 750
+price = 1500
 effect.health = -10.0
 effect.habit.free_returns = 1

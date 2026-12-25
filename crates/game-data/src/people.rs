@@ -165,7 +165,15 @@ impl Upgrade {
         .into_iter()
         .chain(habit.numbers())
         .filter(|(_, amount)| *amount != 0.0)
-        .map(|(name, amount)| (name, amount.abs()))
+        .map(|(name, amount)| {
+            // -100 is half as much, so 50 percent less.
+            let share = if amount < 0.0 && name.ends_with("percent") {
+                amount / (amount / 100.0 - 1.0)
+            } else {
+                amount.abs()
+            };
+            (name, share)
+        })
         .collect()
     }
 

@@ -230,7 +230,8 @@ impl Stage {
             | Event::QueueOver { .. }
             | Event::JobDone
             | Event::BusArrived
-            | Event::BusLeft => {}
+            | Event::BusLeft
+            | Event::LastStand { .. } => {}
         }
     }
 

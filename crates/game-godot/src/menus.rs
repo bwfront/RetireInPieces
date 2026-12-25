@@ -1,11 +1,10 @@
 //! The choices between the trips: destination, care level, and what to buy for deposit bottles.
 
 use game_data::Balance;
-use game_sim::{Destination, Ending, Run};
+use game_sim::{Article, Destination, Ending, Profile, Run, Ware};
 use godot::prelude::*;
 
 use crate::cards::{Card, Cards};
-use crate::settings::Save;
 use crate::texts::fill;
 
 /// Goods in the shop at the same time.
@@ -15,8 +14,8 @@ const GOODS: usize = 3;
 pub(crate) enum Menu {
     /// One per card. `None` goes home.
     Destinations(Vec<Option<usize>>),
-    /// IDs and prices. The card after the last one leaves the shop.
-    Shop(Vec<(String, u32)>),
+    /// The card after the last one leaves the shop.
+    Shop(Vec<(Ware, String)>),
 }
 
 /// What stands on the card of a destination.
@@ -105,36 +104,34 @@ pub(crate) fn destinations(root: &Gd<Node3D>, run: &Run, level: usize) -> (Menu,
     (Menu::Destinations(votes), cards)
 }
 
-/// The cheapest things nobody has paid for yet.
-fn goods(balance: &Balance, save: &Save) -> Vec<(String, u32, &'static str)> {
-    let weapons = balance.weapons.iter();
-    let weapons = weapons.map(|weapon| (&weapon.id, weapon.price, "weapon"));
-    let upgrades = balance.upgrades.list.iter();
-    let upgrades = upgrades.map(|upgrade| (&upgrade.id, upgrade.price, "upgrade"));
-    let mut found: Vec<_> = weapons
-        .chain(upgrades)
-        .filter(|(id, price, _)| *price > 0 && !save.unlocked.contains(id))
-        .map(|(id, price, kind)| (id.clone(), price, kind))
-        .collect();
-    found.sort_by_key(|(_, price, _)| *price);
-    found.truncate(GOODS);
-    found
+/// The cheapest things the player does not have yet.
+fn goods(balance: &Balance, profile: &Profile) -> Vec<(Article, &'static str)> {
+    let kind = |article: &Article| match article.ware {
+        Ware::Weapon => Some("weapon"),
+        Ware::Upgrade => Some("upgrade"),
+        // They need a screen where they can be chosen.
+        Ware::Character | Ware::Perk => None,
+    };
+    let articles = profile.articles(balance).into_iter();
+    let articles = articles.filter_map(|article| kind(&article).map(|kind| (article, kind)));
+    articles.take(GOODS).collect()
 }
 
 pub(crate) fn shop(
     root: &Gd<Node3D>,
     balance: &Balance,
-    save: &Save,
+    profile: &Profile,
     ending: Option<Ending>,
 ) -> (Menu, Cards) {
-    let goods = goods(balance, save);
+    let goods = goods(balance, profile);
     let mut cards: Vec<Card> = goods
         .iter()
-        .map(|(id, price, kind)| {
+        .map(|(article, kind)| {
+            let id = &article.id;
             let effect = root.tr(&format!("{kind}.{id}.effect")).to_string();
-            let price_text = fill(&root.tr("menu.price"), "n", &price.to_string());
+            let price_text = fill(&root.tr("menu.price"), "n", &article.price.to_string());
             let mut lines = vec![effect, String::new(), price_text.to_string()];
-            let locked = *price > save.bottles;
+            let locked = article.price > profile.bottles;
             if locked {
                 lines.push(root.tr("menu.too_expensive").to_string());
             }
@@ -156,9 +153,10 @@ pub(crate) fn shop(
         Some(Ending::Lost) => "menu.run_lost",
         None => "menu.shop",
     });
-    let title = fill(&title, "n", &save.bottles.to_string());
+    let title = fill(&title, "n", &profile.bottles.to_string());
     let last = cards.len().saturating_sub(1);
     let shown = Cards::new(&mut root.clone(), &title, &cards, last);
-    let prices = goods.into_iter().map(|(id, price, _)| (id, price));
-    (Menu::Shop(prices.collect()), shown)
+    let wares = goods.into_iter();
+    let wares = wares.map(|(article, _)| (article.ware, article.id));
+    (Menu::Shop(wares.collect()), shown)
 }

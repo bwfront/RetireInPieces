@@ -18,7 +18,7 @@ mod map;
 mod markers;
 mod menus;
 mod offers;
-mod settings;
+mod progress;
 mod sound;
 mod space;
 mod stage;

@@ -14,66 +14,66 @@ active = 3
 id = "first_trip"
 tier = 1
 measure = "trips"
-step = [{ goal = 1, bottles = 25 }]
+step = [{ goal = 1, bottles = 20 }]
 
 [[assignment]]
 id = "scooter_scrap"
 tier = 1
 measure = "kills"
 enemy = "scooter"
-step = [{ goal = 150, bottles = 35 }]
+step = [{ goal = 300, bottles = 25 }]
 
 [[assignment]]
 id = "shotgun_wedding"
 tier = 1
 measure = "kills"
 weapon = "shotgun"
-step = [{ goal = 120, bottles = 40 }]
+step = [{ goal = 250, bottles = 30 }]
 
 [[assignment]]
 id = "hospital_regular"
 tier = 1
 measure = "deaths"
-step = [{ goal = 10, bottles = 30, unlock = "nurse" }]
+step = [{ goal = 10, bottles = 20, unlock = "nurse" }]
 
 [[assignment]]
 id = "small_change"
 tier = 1
 measure = "bottles"
-step = [{ goal = 150, bottles = 35 }]
+step = [{ goal = 200, bottles = 25 }]
 
 [[assignment]]
 id = "open_house"
 tier = 1
 measure = "upgrades"
-step = [{ goal = 15, bottles = 35 }]
+step = [{ goal = 20, bottles = 25 }]
 
 [[assignment]]
 id = "quiet_please"
 tier = 1
 measure = "kills"
 enemy = "leaf_blower"
-step = [{ goal = 60, bottles = 35 }]
+step = [{ goal = 150, bottles = 25 }]
 
 [[assignment]]
 id = "wrong_number"
 tier = 1
 measure = "kills"
 enemy = "scammer"
-step = [{ goal = 60, bottles = 40 }]
+step = [{ goal = 200, bottles = 30 }]
 
 [[assignment]]
 id = "dinner_time"
 tier = 1
 measure = "runs"
 run = { ending = "went_home", fewest_bottles = 120 }
-step = [{ goal = 1, bottles = 40 }]
+step = [{ goal = 1, bottles = 30 }]
 
 [[assignment]]
 id = "walk_in_the_park"
 tier = 1
 measure = "meters"
-step = [{ goal = 5000, bottles = 35 }]
+step = [{ goal = 4000, bottles = 25 }]
 
 [[assignment]]
 id = "retirement_is_over"
@@ -94,7 +94,7 @@ id = "silent_night"
 tier = 2
 measure = "kills"
 weapon = "fireworks"
-step = [{ goal = 250, bottles = 60 }]
+step = [{ goal = 800, bottles = 60 }]
 
 [[assignment]]
 id = "no_ambulance"
@@ -109,13 +109,13 @@ id = "caller_id"
 tier = 2
 measure = "kills"
 enemy = "scammer_boss"
-step = [{ goal = 10, bottles = 60 }]
+step = [{ goal = 15, bottles = 60 }]
 
 [[assignment]]
 id = "bungee"
 tier = 2
 measure = "streak"
-step = [{ goal = 200, bottles = 60 }]
+step = [{ goal = 300, bottles = 60 }]
 
 [[assignment]]
 id = "power_cut"
@@ -128,7 +128,7 @@ step = [{ goal = 3, bottles = 60 }]
 id = "pharmacy"
 tier = 2
 measure = "pills"
-step = [{ goal = 40, bottles = 50 }]
+step = [{ goal = 25, bottles = 50 }]
 
 [[assignment]]
 id = "whole_tour"
@@ -143,19 +143,19 @@ tier = 2
 measure = "kills"
 within = "run"
 run = { character = "gardener" }
-step = [{ goal = 120, bottles = 60 }]
+step = [{ goal = 1200, bottles = 60 }]
 
 [[assignment]]
 id = "sprinter"
 tier = 2
 measure = "dashes"
-step = [{ goal = 400, bottles = 50 }]
+step = [{ goal = 500, bottles = 50 }]
 
 [[assignment]]
 id = "heirlooms"
 tier = 2
 measure = "urns"
-step = [{ goal = 12, bottles = 50 }]
+step = [{ goal = 15, bottles = 50 }]
 
 [[assignment]]
 id = "work_till_eighty"
@@ -206,7 +206,7 @@ id = "mass_grave"
 tier = 3
 measure = "kills"
 within = "run"
-step = [{ goal = 1200, bottles = 100 }]
+step = [{ goal = 2500, bottles = 100 }]
 
 [[assignment]]
 id = "queue_jumper"
@@ -247,7 +247,7 @@ step = [{ goal = 1, bottles = 180 }]
 id = "untouchable"
 tier = 4
 measure = "streak"
-step = [{ goal = 700, bottles = 180 }]
+step = [{ goal = 650, bottles = 180 }]
 
 [[assignment]]
 id = "clean_sheet"
@@ -282,11 +282,11 @@ id = "pest_control"
 long_term = true
 measure = "kills"
 step = [
-  { goal = 1000, bottles = 60 },
-  { goal = 5000, bottles = 150 },
-  { goal = 20000, bottles = 300 },
-  { goal = 60000, bottles = 600 },
-  { goal = 150000, bottles = 1200 },
+  { goal = 5000, bottles = 60 },
+  { goal = 20000, bottles = 150 },
+  { goal = 75000, bottles = 300 },
+  { goal = 200000, bottles = 600 },
+  { goal = 500000, bottles = 1200 },
 ]
 
 [[assignment]]
@@ -350,10 +350,10 @@ long_term = true
 measure = "kills"
 enemy = "scammer_boss"
 step = [
-  { goal = 10, bottles = 60 },
-  { goal = 50, bottles = 150 },
-  { goal = 200, bottles = 400 },
-  { goal = 600, bottles = 900 },
+  { goal = 25, bottles = 60 },
+  { goal = 100, bottles = 150 },
+  { goal = 400, bottles = 400 },
+  { goal = 1500, bottles = 900 },
 ]
 
 [[assignment]]

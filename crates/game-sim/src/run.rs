@@ -51,14 +51,14 @@ pub struct Run {
     open_levels: usize,
     rng: Rng,
     trips: u8,
-    team: Team,
+    pub(crate) team: Team,
     destinations: Vec<Destination>,
     votes: Vec<Option<Vote>>,
     trip: Option<Underway>,
     /// Choices of upgrades and weapons from the last trip.
     earned: (u32, u32),
-    log: Vec<Past>,
-    ending: Option<Ending>,
+    pub(crate) log: Vec<Past>,
+    pub(crate) ending: Option<Ending>,
 }
 
 /// Takes a random number out of the list.

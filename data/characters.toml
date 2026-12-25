@@ -19,17 +19,17 @@ effect.habit.close_damage_percent = 35.0
 
 [[character]]
 id = "gardener"
-price = 260
+price = 350
 weapon = "fireworks"
 effect.gnomes = 2
-effect.damage_percent = -25.0
+effect.damage_percent = -17.6
 
 [[character]]
 id = "nurse"
 earned = true
 weapon = "washer"
-effect.damage_percent = -17.6
-effect.habit.aura_heal = 1.5
+effect.damage_percent = -11.0
+effect.habit.aura_heal = 2.0
 effect.habit.healing_percent = 50.0
 
 [[character]]
@@ -40,8 +40,8 @@ effect.habit.steady_damage_percent = 45.0
 
 [[character]]
 id = "bowler"
-price = 650
+price = 900
 weapon = "bowling"
-effect.fire_rate_percent = -25.0
+effect.fire_rate_percent = -11.0
 effect.dash_cooldown_percent = -25.0
 effect.habit.dash_damage = 90.0

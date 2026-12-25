@@ -135,3 +135,6 @@ pub(crate) fn best(world: &World, percent: fn(&Habit) -> f32) -> f32 {
     let most = players.map(|player| percent(&player.loadout.habit));
     factor(most.fold(0.0, f32::max))
 }
+
+#[cfg(test)]
+mod tests;

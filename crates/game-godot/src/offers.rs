@@ -1,6 +1,6 @@
 //! Explains the crates close to the player: one panel per crate, in the same order.
 
-use game_sim::{Item, Offer, Vec2, World};
+use game_sim::{Choice, Item, Offer, Vec2, World};
 use godot::builtin::Side;
 use godot::classes::text_server::AutowrapMode;
 use godot::classes::{Control, Label, Panel, StyleBoxFlat};
@@ -8,11 +8,12 @@ use godot::global::{HorizontalAlignment, VerticalAlignment};
 use godot::prelude::*;
 
 use crate::texts::fill;
-use crate::things::{item_key, offer_near, open_offers};
+use crate::things::{item_effect, item_key, offer_near, open_offers};
 
 /// Crates in this distance are explained.
 const NEAR: f32 = 6.0;
-const PANELS: usize = 3;
+/// Six fit in one offer: four things to choose from, bottles, and a swap.
+const PANELS: usize = 6;
 const SIZE: Vector2 = Vector2::new(400.0, 158.0);
 const GAP: f32 = 22.0;
 /// From the bottom of the screen to the bottom of the panels.
@@ -80,6 +81,7 @@ impl Board {
         let state = match item {
             Item::Upgrade(index) => player.upgrades.iter().filter(|own| **own == index).count(),
             Item::Weapon(_) => player.weapon,
+            Item::Bottles(_) | Item::Reroll => 0,
         };
         if self.shown == Some((item, state)) {
             return;
@@ -91,13 +93,13 @@ impl Board {
         let name = self.name.tr(&key);
         self.name.set_text(&name);
         self.name.set_modulate(color);
-        let effect = self.effect.tr(&format!("{key}.effect"));
+        let effect = item_effect(&self.effect.tr(&format!("{key}.effect")), item);
         let note = match item {
             Item::Upgrade(_) if state > 0 => {
                 let text = self.effect.tr("offer.owned");
                 Some(fill(&text, "n", &state.to_string()))
             }
-            Item::Upgrade(_) => None,
+            Item::Upgrade(_) | Item::Bottles(_) | Item::Reroll => None,
             Item::Weapon(_) => {
                 let held = item_key(world.balance(), Item::Weapon(player.weapon));
                 let held = held.map(|(key, _)| self.effect.tr(&key).to_string());
@@ -136,10 +138,18 @@ impl Offers {
                 .min_by(|(_, a), (_, b)| a.total_cmp(b))
         });
         let mut choices: Vec<_> = offer.iter().flat_map(|(offer, _)| &offer.choices).collect();
-        // From left to right, as on the screen.
-        choices.sort_by(|a, b| a.position.x.total_cmp(&b.position.x));
-        let count = u8::try_from(choices.len()).map_or(0.0, f32::from);
-        let mut left = count.mul_add(SIZE.x + GAP, -GAP) * -0.5;
+        // From left to right, as on the screen. What the care plan adds has a row of its own below.
+        let is_extra = |choice: &Choice| matches!(choice.item, Item::Bottles(_) | Item::Reroll);
+        choices.sort_by(|a, b| {
+            let rows = is_extra(a).cmp(&is_extra(b));
+            rows.then(a.position.x.total_cmp(&b.position.x))
+        });
+        let extras = choices.iter().filter(|choice| is_extra(choice)).count();
+        let middle = |count: usize| {
+            let count = u8::try_from(count).map_or(0.0, f32::from);
+            count.mul_add(SIZE.x + GAP, -GAP) * -0.5
+        };
+        let (mut first, mut second) = (middle(choices.len() - extras), middle(extras));
         let close = offer_near(world, local);
         let mut choices = choices.into_iter();
         for board in &mut self.boards {
@@ -156,16 +166,26 @@ impl Offers {
             } else {
                 Color::from_rgba(1.0, 1.0, 1.0, 0.62)
             });
+            let raised = if extras > 0 && !is_extra(choice) {
+                SIZE.y + GAP
+            } else {
+                0.0
+            };
+            let left = if is_extra(choice) {
+                &mut second
+            } else {
+                &mut first
+            };
             // The right and lower sides first: a panel cannot be smaller than nothing.
             for (side, offset) in [
-                (Side::RIGHT, left + SIZE.x),
-                (Side::LEFT, left),
-                (Side::BOTTOM, -BOTTOM),
-                (Side::TOP, -BOTTOM - SIZE.y),
+                (Side::RIGHT, *left + SIZE.x),
+                (Side::LEFT, *left),
+                (Side::BOTTOM, -BOTTOM - raised),
+                (Side::TOP, -BOTTOM - SIZE.y - raised),
             ] {
                 board.panel.set_offset(side, offset);
             }
-            left += SIZE.x + GAP;
+            *left += SIZE.x + GAP;
         }
     }
 }

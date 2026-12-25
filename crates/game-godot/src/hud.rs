@@ -7,7 +7,7 @@ use godot::prelude::*;
 
 use crate::device::Device;
 use crate::texts::{fill, grouped};
-use crate::things::{item_key, offer_near};
+use crate::things::{item_effect, item_key, offer_near};
 
 const BANNER_SECONDS: f32 = 3.0;
 const CONTROLS_SECONDS: f32 = 22.0;
@@ -220,7 +220,7 @@ impl Hud {
                 Event::ItemTaken { player, item } if *player == local => {
                     if let Some((key, _)) = item_key(world.balance(), *item) {
                         let name = self.banner.tr(&key);
-                        let effect = self.banner.tr(&format!("{key}.effect"));
+                        let effect = item_effect(&self.banner.tr(&format!("{key}.effect")), *item);
                         self.announce(&GString::from(
                             format!(
                                 "{name}
@@ -238,6 +238,9 @@ impl Hud {
                     self.announce_key(&format!("banner.{id}.exploded"));
                 }
                 Event::QueueOver { .. } => self.announce_key("banner.queue_over"),
+                Event::LastStand { player } if *player == local => {
+                    self.announce_key("banner.last_stand");
+                }
                 Event::JobDone => self.announce_key("banner.job_done"),
                 Event::BusArrived => self.announce_key("banner.bus_arrived"),
                 Event::BusLeft => self.announce_key("banner.bus_left"),

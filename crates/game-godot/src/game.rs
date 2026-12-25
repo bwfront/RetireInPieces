@@ -1,7 +1,7 @@
 //! Runs the simulation in fixed steps and shows it.
 
 use game_data::Balance;
-use game_sim::{Ending, Event, Run, StartError, Vec2, Vote, World};
+use game_sim::{Ending, Event, Run, StartError, Vec2, Vote, Ware, World};
 use godot::classes::{Camera3D, INode3D, Input, InputEvent, Node3D, Time};
 use godot::prelude::*;
 
@@ -13,7 +13,7 @@ use crate::hud::Hud;
 use crate::markers::Markers;
 use crate::menus::{self, Menu};
 use crate::offers::Offers;
-use crate::settings::Save;
+use crate::progress::Progress;
 use crate::space::seconds;
 use crate::stage::Stage;
 use crate::threats::Threats;
@@ -33,7 +33,7 @@ struct Views {
 struct Session {
     root: Gd<Node3D>,
     balance: Balance,
-    save: Save,
+    progress: Progress,
     /// `None` while shopping.
     run: Option<Run>,
     /// The town behind the first menu.
@@ -106,7 +106,7 @@ impl Session {
         };
         Controls::register();
         let controls = Controls::new();
-        let save = Save::load();
+        let progress = Progress::load(&balance);
         let (scenery, stage) = build(root, &backdrop).ok_or_else(incomplete)?;
         let start = backdrop.town().start();
         Ok(Self {
@@ -129,7 +129,7 @@ impl Session {
             run: None,
             backdrop,
             balance,
-            save,
+            progress,
         })
     }
 
@@ -196,13 +196,12 @@ impl Session {
             return;
         };
         run.leave();
-        self.save.open_levels = self.save.open_levels.max(run.open_levels());
-        self.save.store();
+        self.progress.change(|profile| profile.open(run));
         if run.ending().is_some() {
             self.end_run();
         } else {
             self.hearing.travel();
-            self.menu = Some(menus::destinations(&self.root, run, self.save.level()));
+            self.menu = Some(menus::destinations(&self.root, run, self.progress.level()));
         }
     }
 
@@ -211,13 +210,14 @@ impl Session {
         let Some(run) = self.run.take() else {
             return;
         };
-        self.save.bottles += run.team().score.bottles;
-        self.save.store();
+        let balance = &self.balance;
+        self.progress
+            .change(|profile| profile.finish_run(balance, &run, LOCAL));
         self.open_shop(run.ending());
     }
 
     fn open_shop(&mut self, ending: Option<Ending>) {
-        let shop = menus::shop(&self.root, &self.balance, &self.save, ending);
+        let shop = menus::shop(&self.root, &self.balance, self.progress.profile(), ending);
         self.menu = Some(shop);
     }
 
@@ -261,14 +261,15 @@ impl Session {
 
     fn start_run(&mut self) -> Result<(), StartError> {
         let balance = self.balance.clone();
+        let profile = self.progress.profile();
         let run = Run::new(
             balance,
             seed(),
-            1,
-            self.save.open_levels,
-            &self.save.unlocked,
+            &[profile.setup(&self.balance)],
+            profile.open_levels,
+            &profile.unlocked(&self.balance),
         )?;
-        self.menu = Some(menus::destinations(&self.root, &run, self.save.level()));
+        self.menu = Some(menus::destinations(&self.root, &run, self.progress.level()));
         self.run = Some(run);
         Ok(())
     }
@@ -279,8 +280,7 @@ impl Session {
         };
         run.vote(LOCAL, vote)?;
         if let Vote::Go { level, .. } = vote {
-            self.save.level = Some(level);
-            self.save.store();
+            self.progress.change(|profile| profile.level = Some(level));
         }
         if run.ending().is_some() {
             self.end_run();
@@ -312,14 +312,16 @@ impl Session {
     }
 
     /// Buys something, or starts the next run.
-    fn shop(&mut self, goods: Option<&(String, u32)>) -> Result<(), StartError> {
-        let Some((id, price)) = goods else {
+    fn shop(&mut self, goods: Option<&(Ware, String)>) -> Result<(), StartError> {
+        let Some((ware, id)) = goods else {
             return self.start_run();
         };
-        if let Some(left) = self.save.bottles.checked_sub(*price) {
-            self.save.bottles = left;
-            self.save.unlocked.push(id.clone());
-            self.save.store();
+        let balance = &self.balance;
+        let bought = self
+            .progress
+            .change(|profile| profile.buy(balance, *ware, id));
+        if let Err(refusal) = bought {
+            godot_warn!("{id} cannot be bought: {refusal}");
         }
         self.open_shop(None);
         Ok(())

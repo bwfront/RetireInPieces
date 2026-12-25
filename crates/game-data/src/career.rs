@@ -191,6 +191,25 @@ impl Assignments {
 }
 
 impl Assignment {
+    /// The numbers of the filters, by the name that texts use as a placeholder. The goal is `n`.
+    pub fn numbers(&self) -> Vec<(&'static str, usize)> {
+        let amount = |limit: u32| usize::try_from(limit).unwrap_or(usize::MAX);
+        let deaths = self.trip.most_deaths.or(self.run.most_deaths);
+        let minutes = self.trip.most_minutes.or(self.run.most_minutes);
+        [
+            ("level", self.trip.from_level),
+            ("deaths", deaths.map_or(0, amount)),
+            ("damage", self.trip.most_damage_taken.map_or(0, amount)),
+            ("minutes", minutes.map_or(0, amount)),
+            ("players", self.run.fewest_players),
+            ("bottles", amount(self.run.fewest_bottles)),
+            ("perks", self.run.most_perks.unwrap_or(0)),
+        ]
+        .into_iter()
+        .filter(|(_, number)| *number > 0)
+        .collect()
+    }
+
     fn problem(&self, balance: &Balance) -> Option<String> {
         let kills = self.measure == Measure::Kills;
         if !kills && (self.enemy.is_some() || self.weapon.is_some()) {

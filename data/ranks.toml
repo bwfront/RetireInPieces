@@ -24,19 +24,19 @@ epitaph = "standard"
 [[rank]]
 id = "care_1"
 experience = 80
-bottles = 30
+bottles = 20
 epitaph = "queue"
 
 [[rank]]
 id = "bingo"
 experience = 260
-bottles = 40
+bottles = 30
 unlock = "crutches"
 
 [[rank]]
 id = "care_2"
 experience = 550
-bottles = 50
+bottles = 40
 epitaph = "told_you"
 
 [[rank]]
@@ -47,13 +47,13 @@ unlock = "officer"
 [[rank]]
 id = "care_3"
 experience = 1450
-bottles = 70
+bottles = 50
 epitaph = "bus"
 
 [[rank]]
 id = "pigeon_keeper"
 experience = 2050
-bottles = 80
+bottles = 60
 epitaph = "pigeon"
 
 [[rank]]
@@ -64,71 +64,71 @@ slot = true
 [[rank]]
 id = "chair"
 experience = 3700
-bottles = 100
+bottles = 80
 epitaph = "hotline"
 
 [[rank]]
 id = "care_5"
 experience = 4800
-bottles = 150
+bottles = 100
 epitaph = "deductible"
 
 [[rank]]
 id = "hardship"
 experience = 6100
-bottles = 150
+bottles = 120
 epitaph = "scooter"
 
 [[rank]]
 id = "privately_insured"
 experience = 7600
-bottles = 200
+bottles = 140
 epitaph = "private"
 
 [[rank]]
 id = "medical_miracle"
 experience = 9400
-bottles = 200
+bottles = 160
 epitaph = "parking"
 
 [[rank]]
 id = "risk_factor"
 experience = 11500
-bottles = 250
+bottles = 180
 epitaph = "gnome"
 
 [[rank]]
 id = "budget_hole"
 experience = 14000
-bottles = 300
+bottles = 200
 epitaph = "warranty"
 
 [[rank]]
 id = "centenarian"
 experience = 17000
-bottles = 300
+bottles = 220
 epitaph = "wifi"
 
 [[rank]]
 id = "state_enemy"
 experience = 20500
-bottles = 400
+bottles = 250
 epitaph = "bottles"
 
 [[rank]]
 id = "monument"
 experience = 25000
-bottles = 500
+bottles = 300
 epitaph = "vacancy"
 
 [[rank]]
 id = "immortal"
 experience = 31000
-bottles = 600
+bottles = 400
 epitaph = "see_you"
 
 [[rank]]
 id = "minister"
 experience = 40000
-bottles = 1000
+bottles = 800
 epitaph = "minister"
