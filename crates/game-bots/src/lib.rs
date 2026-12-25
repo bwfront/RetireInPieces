@@ -128,7 +128,9 @@ fn goal(world: &World, index: usize, player: &Player) -> Vec2 {
             Some(choices.nth(index)?.position)
         });
     let loot = closest(&mut urns.map(|urn| urn.position).chain(offers));
-    if let Some(loot) = loot.filter(|loot| loot.distance(here) < 45.0) {
+    // Enemies never stop to drop things, so someone has to say when it is enough.
+    let detour = if mission.is_done() { 20.0 } else { 45.0 };
+    if let Some(loot) = loot.filter(|loot| loot.distance(here) < detour) {
         return loot;
     }
     if mission.is_done() {

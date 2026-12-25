@@ -127,8 +127,8 @@ void fragment() {
 	// Whatever is special shines at its edges, so it stands out in a crowd.
 	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
 	vec3 color = mix(paint, paint * 0.45 + tint.rgb * 0.55, tint.a * 0.6);
-	ALBEDO = mix(color, vec3(1.0), hit * 0.5);
+	ALBEDO = mix(color, vec3(1.0), hit * 0.35);
 	ROUGHNESS = surface.x;
 	METALLIC = surface.y;
-	EMISSION = paint * glow + tint.rgb * tint.a * (0.15 + 1.5 * edge) + vec3(1.0, 0.93, 0.8) * hit * 0.45;
+	EMISSION = paint * glow + tint.rgb * tint.a * (0.15 + 1.5 * edge) + vec3(1.0, 0.93, 0.8) * hit * 0.22;
 }

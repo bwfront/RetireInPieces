@@ -122,3 +122,23 @@ pub(crate) fn shine(elite: &str) -> Color {
         _ => Color::from_rgb(0.62, 0.28, 1.0),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use game_data::Balance;
+
+    use super::look;
+
+    #[test]
+    fn every_enemy_can_be_shown() -> Result<(), Box<dyn std::error::Error>> {
+        let models = concat!(env!("CARGO_MANIFEST_DIR"), "/../../godot/assets/models");
+        for enemy in Balance::builtin()?.enemies {
+            let model = format!("{models}/{}.glb", enemy.id);
+            assert!(std::fs::exists(&model)?, "{model}");
+            assert!(look(&enemy.id).step > 0.0 && look(&enemy.id).size > 0.0);
+            // What flies is drawn in the air, so it does not walk through walls for the eye.
+            assert_eq!(enemy.flies, look(&enemy.id).height > 0.0, "{}", enemy.id);
+        }
+        Ok(())
+    }
+}
