@@ -1,7 +1,7 @@
 //! Headless bots that play runs to check balance and budgets.
 
 use game_data::Gadget;
-use game_sim::{Input, Player, Routes, Vec2, World};
+use game_sim::{Input, Player, Routes, Run, Vec2, World};
 
 /// How long bots keep to their way before they look at the map again, in ticks.
 const REPLAN_TICKS: u32 = 30;
@@ -160,6 +160,19 @@ pub fn watch(world: &mut World, ticks: u32, mut look: impl FnMut(&World)) {
     }
 }
 
+/// Bots play a run until it ends, but no longer than this many ticks.
+pub fn play_run(run: &mut Run, ticks: u32) {
+    let mut team = Team::new(run.world());
+    for _ in 0..ticks {
+        if run.world().mission().outcome.is_some() {
+            run.leave();
+            return;
+        }
+        let inputs = team.inputs(run.world());
+        run.step(&inputs);
+    }
+}
+
 /// One bot per player.
 struct Team {
     bots: Vec<Bot>,
@@ -197,5 +210,7 @@ impl Team {
     }
 }
 
+#[cfg(test)]
+mod career;
 #[cfg(test)]
 mod tests;
