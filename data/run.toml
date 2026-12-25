@@ -119,7 +119,7 @@ damage_percent = 150.0
 speed_percent = 4.0
 episodes_percent = 80.0
 droppings_percent = 100.0
-elites_percent = 160.0
+elites_percent = 220.0
 head_start_minutes = 2.5
 bottles_percent = 500
 
