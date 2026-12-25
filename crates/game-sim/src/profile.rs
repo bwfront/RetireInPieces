@@ -663,7 +663,7 @@ impl Records {
     fn add(&mut self, run: &Run, player: usize, ending: Ending) -> Vec<Record> {
         let old = self.clone();
         let tally = run.tally(player);
-        let seconds = orders::duration(run);
+        let seconds = run.duration();
         let score = run.team().score;
         let done = || run.log().iter().filter(|trip| trip.is_job_done());
         let kills = tally.all_kills();

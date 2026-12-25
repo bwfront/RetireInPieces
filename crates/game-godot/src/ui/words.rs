@@ -21,7 +21,7 @@ pub(crate) struct Words {
 }
 
 /// How large the text may be. `None` for the width of a single line that does not wrap.
-fn fitting(font: Font, text: &GString, size: i32, room: Vector2, wraps: bool) -> i32 {
+pub(crate) fn fitting(font: Font, text: &GString, size: i32, room: Vector2, wraps: bool) -> i32 {
     let Some(font) = theme::font(font) else {
         return size;
     };

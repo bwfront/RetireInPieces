@@ -856,7 +856,7 @@ msgid "hud.meters"
 msgstr "{n} m"
 
 msgid "hud.name"
-msgstr "{name}, Rentner Nr. {n}"
+msgstr "{name}, Erbfall Nr. {n}"
 
 msgid "hud.reserves"
 msgstr "Rentner auf Lager: {n}"

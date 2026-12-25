@@ -3,6 +3,7 @@
 use game_data::Balance;
 
 use crate::math::Rng;
+use crate::tally::whole;
 use crate::world::{StartError, Team, Trip, World};
 use crate::{Input, Item, Outcome, Past, Setup, Tally, loot, twist};
 
@@ -408,6 +409,11 @@ impl Run {
     /// What happened on every trip so far, also on the last one of a lost run.
     pub fn log(&self) -> &[Past] {
         &self.log
+    }
+
+    /// How long all trips have taken together, in whole seconds.
+    pub fn duration(&self) -> u32 {
+        whole(self.log.iter().map(|trip| trip.seconds).sum())
     }
 
     /// Everything a player did on the trips so far.

@@ -11,6 +11,8 @@ use crate::names::heir;
 use crate::texts::{fill, grouped};
 use crate::things::{item_effect, item_key, offer_near};
 use crate::ui::text::IconText;
+use crate::ui::theme::Font;
+use crate::ui::words::fitting;
 
 const BANNER_SECONDS: f32 = 3.0;
 const CONTROLS_SECONDS: f32 = 22.0;
@@ -19,6 +21,9 @@ const CONTROLS_AGAIN_SECONDS: f32 = 8.0;
 /// The height of an upgrade in the list, and where signposts may cover the list.
 const STATUS_LINE: f32 = 32.0;
 const STATUS_MOST: f32 = 640.0;
+/// The name of the pensioner ends where the gadget begins.
+const NAME_ROOM: Vector2 = Vector2::new(372.0, 46.0);
+const NAME_SIZE: i32 = 30;
 /// Whoever still dashes when the result appears must not skip it.
 const READ_SECONDS: f32 = 1.2;
 /// The bus drives off before the result appears.
@@ -335,7 +340,12 @@ impl Hud {
         };
         let number = (player.generation + 1).to_string();
         let text = fill(&self.name.tr("hud.name"), "name", &name(world, local));
-        self.name.set_text(&fill(&text, "n", &number));
+        let text = fill(&text, "n", &number);
+        if self.name.get_text() != text {
+            let size = fitting(Font::Text, &text, NAME_SIZE, NAME_ROOM, false);
+            self.name.add_theme_font_size_override("font_size", size);
+            self.name.set_text(&text);
+        }
         let share = player.health / player.loadout.health;
         self.health.set_value(f64::from(share * 100.0));
 

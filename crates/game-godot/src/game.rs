@@ -99,16 +99,6 @@ fn star(progress: &Progress, balance: &Balance) -> Setup {
     setup
 }
 
-/// Whole seconds.
-#[expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    reason = "no trip takes that long"
-)]
-const fn whole(seconds: f32) -> u32 {
-    seconds.max(0.0) as u32
-}
-
 /// Builds a town below a new node.
 fn build(root: &Gd<Node3D>, world: &World) -> Option<(Gd<Node3D>, Stage)> {
     let scenery = Node3D::new_alloc();
@@ -333,7 +323,7 @@ impl Session {
             ending: run.ending()?,
             score: run.team().score,
             trips: run.trips(),
-            seconds: run.log().iter().map(|trip| whole(trip.seconds)).sum(),
+            seconds: run.duration(),
             deaths: run.tally(LOCAL).deaths,
             character: character.map_or_else(String::new, |own| own.id.clone()),
             earnings,
