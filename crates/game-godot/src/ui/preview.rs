@@ -5,7 +5,7 @@ use godot::classes::sub_viewport::UpdateMode;
 use godot::classes::texture_rect::{ExpandMode, StretchMode};
 use godot::classes::viewport::Msaa;
 use godot::classes::{
-    Camera3D, Control, DirectionalLight3D, Environment, MeshInstance3D, Node, SubViewport,
+    Camera3D, Control, DirectionalLight3D, Environment, Image, MeshInstance3D, Node, SubViewport,
     TextureRect,
 };
 use godot::prelude::*;
@@ -92,6 +92,18 @@ impl Preview {
         let mut preview = Self::new(parent, area);
         preview.show(Some(name));
         preview.view.set_update_mode(UpdateMode::ONCE);
+    }
+
+    /// Renders although nobody looks.
+    pub(super) fn keep_going(&mut self) {
+        self.view.set_update_mode(UpdateMode::ALWAYS);
+    }
+
+    /// What the picture looks like now, with smaller versions for small places.
+    pub(super) fn photo(&self) -> Option<Gd<Image>> {
+        let mut image = self.view.get_texture()?.get_image()?;
+        image.generate_mipmaps();
+        Some(image)
     }
 
     /// Shows a model from `godot/assets/models/`, or nothing.
