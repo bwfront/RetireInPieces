@@ -11,6 +11,7 @@ use crate::effects::{Effects, Piece};
 use crate::figure::Figure;
 use crate::horde::Horde;
 use crate::map::Map;
+use crate::points::Points;
 use crate::space::{ground, random, upright, yaw};
 use crate::things::Things;
 
@@ -29,6 +30,7 @@ pub(crate) struct Stage {
     figures: Vec<Figure>,
     map: Map,
     things: Things,
+    points: Points,
     horde: Horde,
     arsenal: Arsenal,
     gnomes: Batch,
@@ -102,6 +104,7 @@ impl Stage {
             figures,
             map,
             things: Things::new(&mut root)?,
+            points: Points::new(&mut root)?,
             horde: Horde::new(&mut root, world)?,
             arsenal: Arsenal::new(&mut root, world)?,
             gnomes: Batch::new(&mut root, &mesh("gnome")?, 60, true),
@@ -263,6 +266,7 @@ impl Stage {
         self.things.draw(world, local, seconds);
         self.horde.draw(world, share, seconds, &mut self.effects);
         let behind = (1.0 - share) * world.seconds_per_tick();
+        self.points.draw(world, behind, seconds);
         self.arsenal.draw(world, behind, seconds);
         let gnomes = (0..world.players().len()).flat_map(|index| {
             let places = game_sim::gnome_places(world, index).into_iter();

@@ -17,10 +17,39 @@ const LOOP_REACH: f32 = 45.0;
 /// Enemies this close make the music louder, and this many of them make a proper fight.
 const FIGHT_DISTANCE: f32 = 22.0;
 const FIGHT_SIZE: f32 = 12.0;
+/// How the sound of coins climbs.
+const SCALE_STEP: f32 = 0.035;
+const SCALE_STEPS: u8 = 30;
+const SCALE_SECONDS: f32 = 0.7;
 
 fn weapon_id(world: &World, player: usize) -> &str {
     let player = world.players().get(player);
     player.map_or("", |player| player.loadout.weapon.id.as_str())
+}
+
+/// Coins that arrive in quick succession sound higher and higher.
+#[derive(Default)]
+struct Scale {
+    steps: u8,
+    /// Seconds until it starts from the bottom again.
+    left: f32,
+}
+
+impl Scale {
+    /// Returns how much higher the next coin sounds.
+    fn climb(&mut self) -> f32 {
+        let tune = f32::from(self.steps).mul_add(SCALE_STEP, 1.0);
+        self.steps = (self.steps + 1).min(SCALE_STEPS);
+        self.left = SCALE_SECONDS;
+        tune
+    }
+
+    fn update(&mut self, seconds: f32) {
+        self.left -= seconds;
+        if self.left <= 0.0 {
+            self.steps = 0;
+        }
+    }
 }
 
 pub(crate) struct Hearing {
@@ -30,6 +59,20 @@ pub(crate) struct Hearing {
     ended: bool,
     /// Gadgets in the pockets of the local player.
     stock: u8,
+    scale: Scale,
+}
+
+/// What does not come from a place.
+const fn everywhere(event: &Event) -> Option<Sound> {
+    Some(match event {
+        Event::EpisodeBegan { .. } | Event::FinaleBegan => Sound::WaveHorn,
+        Event::LevelUp { .. } => Sound::LevelUp,
+        Event::Evolved { .. } => Sound::Evolve,
+        Event::MagnetTaken { .. } => Sound::Magnet,
+        Event::PigeonCame => Sound::PigeonCoo,
+        Event::JobDone => Sound::ObjectiveDone,
+        _ => return None,
+    })
 }
 
 impl Hearing {
@@ -39,6 +82,7 @@ impl Hearing {
             chatter: 0.0,
             ended: false,
             stock: 0,
+            scale: Scale::default(),
         })
     }
 
@@ -73,14 +117,13 @@ impl Hearing {
     pub(crate) fn draft(&mut self, cue: DraftCue) {
         self.sounds.play_flat(match cue {
             DraftCue::Move => Sound::UiMove,
-            DraftCue::Pick(false) => Sound::Upgrade,
-            DraftCue::Pick(true) => Sound::ObjectiveDone,
+            DraftCue::Pick => Sound::CardPick,
             DraftCue::Swap => Sound::CrateOpen,
             DraftCue::Refuse => Sound::UiRefuse,
         });
     }
 
-    pub(crate) fn react(&mut self, world: &World) {
+    pub(crate) fn react(&mut self, world: &World, local: usize) {
         let near = |position: Vec2| ground(position, 1.0);
         let player = |index: usize| {
             let player = world.players().get(index);
@@ -116,10 +159,6 @@ impl Hearing {
                 | Event::BagTaken { .. } => {
                     foe_sounds::report(world, event).map(|(sound, place)| (sound, near(place)))
                 }
-                Event::EpisodeBegan { .. } | Event::FinaleBegan => {
-                    self.sounds.play_flat(Sound::WaveHorn);
-                    None
-                }
                 Event::Blast { position, .. } | Event::SiteExploded { position } => {
                     Some((Sound::Explosion, near(*position)))
                 }
@@ -141,20 +180,25 @@ impl Hearing {
                 Event::BusArrived | Event::BusLeft => {
                     Some((Sound::BusHorn, near(world.town().bus_stop())))
                 }
-                Event::FinaleWon
-                | Event::LevelUp { .. }
-                | Event::CardsPicked
-                | Event::MagnetTaken { .. }
-                | Event::PointTaken { .. }
-                | Event::Evolved { .. }
-                | Event::Wounded { .. } => None,
-                Event::PigeonCame => {
-                    self.sounds.play_flat(Sound::PigeonCoo);
+                Event::PointTaken { player, .. } if *player == local => {
+                    self.sounds.play_pitched(Sound::Point, self.scale.climb());
                     None
                 }
                 Event::QueueOver { position } => Some((Sound::QueueGong, near(*position))),
-                Event::JobDone => {
-                    self.sounds.play_flat(Sound::ObjectiveDone);
+                Event::EpisodeBegan { .. }
+                | Event::FinaleBegan
+                | Event::FinaleWon
+                | Event::LevelUp { .. }
+                | Event::Evolved { .. }
+                | Event::MagnetTaken { .. }
+                | Event::PigeonCame
+                | Event::JobDone
+                | Event::CardsPicked
+                | Event::PointTaken { .. }
+                | Event::Wounded { .. } => {
+                    if let Some(sound) = everywhere(event) {
+                        self.sounds.play_flat(sound);
+                    }
                     None
                 }
                 Event::Shot { .. }
@@ -199,6 +243,7 @@ impl Hearing {
     }
 
     pub(crate) fn update(&mut self, world: &World, local: usize, seconds: f32) {
+        self.scale.update(seconds);
         for (index, player) in world.players().iter().enumerate() {
             let position = ground(player.position, BARREL_HEIGHT);
             let motor = if weapon_id(world, index) == "minigun" {
@@ -296,5 +341,23 @@ impl Hearing {
                 .play(Sound::ScammerVoice, ground(speaker.position, 1.6));
             self.chatter = random(2.5, 6.0);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Scale;
+
+    #[test]
+    fn coins_sound_higher_until_there_is_a_break() {
+        let mut scale = Scale::default();
+        let first = scale.climb();
+        let second = scale.climb();
+        assert!(second > first);
+        for _ in 0..200 {
+            assert!(scale.climb() < 2.2);
+        }
+        scale.update(5.0);
+        assert!((scale.climb() - first).abs() < 1.0e-6);
     }
 }

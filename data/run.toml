@@ -17,9 +17,9 @@ usual_level = 2
 # The team picks a care level for every run. Harder levels pay better.
 [[care_level]]
 id = "coach_trip"
-enemies_percent = -50.0
-health_percent = -25.0
-damage_percent = -60.0
+enemies_percent = -55.0
+health_percent = -35.0
+damage_percent = -80.0
 speed_percent = -15.0
 head_start_minutes = -2.0
 elites_percent = -200.0
@@ -43,84 +43,84 @@ bottles_percent = 30
 
 [[care_level]]
 id = "sixty_seven"
-enemies_percent = 15.0
-health_percent = 15.0
-damage_percent = 20.0
+enemies_percent = 12.0
+health_percent = 20.0
+damage_percent = 10.0
 episodes_percent = 10.0
-elites_percent = 30.0
-head_start_minutes = 0.7
+elites_percent = 15.0
+head_start_minutes = 0.3
 bottles_percent = 60
 
 [[care_level]]
 id = "eighty"
-enemies_percent = 30.0
-health_percent = 32.0
-damage_percent = 40.0
-speed_percent = 2.0
+enemies_percent = 24.0
+health_percent = 45.0
+damage_percent = 22.0
+speed_percent = 1.0
 episodes_percent = 20.0
 droppings_percent = 15.0
-elites_percent = 65.0
-head_start_minutes = 1.4
+elites_percent = 30.0
+head_start_minutes = 0.6
 bottles_percent = 100
 
 [[care_level]]
 id = "basic_insurance"
-enemies_percent = 45.0
-health_percent = 52.0
-damage_percent = 60.0
-speed_percent = 4.0
+enemies_percent = 38.0
+health_percent = 80.0
+damage_percent = 36.0
+speed_percent = 2.0
 episodes_percent = 30.0
 droppings_percent = 30.0
-elites_percent = 100.0
-head_start_minutes = 2.1
+elites_percent = 50.0
+head_start_minutes = 0.9
 bottles_percent = 150
 
 [[care_level]]
 id = "nursing_shortage"
-enemies_percent = 62.0
-health_percent = 76.0
-damage_percent = 85.0
-speed_percent = 6.0
+enemies_percent = 55.0
+health_percent = 125.0
+damage_percent = 55.0
+speed_percent = 3.0
 episodes_percent = 40.0
 droppings_percent = 45.0
-elites_percent = 150.0
-head_start_minutes = 2.8
+elites_percent = 70.0
+head_start_minutes = 1.2
 bottles_percent = 210
 
 [[care_level]]
 id = "intensive_care"
-enemies_percent = 80.0
-health_percent = 105.0
-damage_percent = 110.0
-speed_percent = 8.0
+enemies_percent = 75.0
+health_percent = 180.0
+damage_percent = 80.0
+speed_percent = 3.0
 episodes_percent = 50.0
 droppings_percent = 60.0
-elites_percent = 210.0
-head_start_minutes = 3.5
+elites_percent = 95.0
+head_start_minutes = 1.6
 bottles_percent = 290
 
 [[care_level]]
 id = "near_death"
-enemies_percent = 100.0
-health_percent = 140.0
-damage_percent = 140.0
-speed_percent = 11.0
+enemies_percent = 95.0
+health_percent = 250.0
+damage_percent = 110.0
+speed_percent = 4.0
 episodes_percent = 65.0
 droppings_percent = 80.0
-elites_percent = 290.0
-head_start_minutes = 4.2
+elites_percent = 125.0
+head_start_minutes = 2.0
 bottles_percent = 380
 
 [[care_level]]
 id = "retire_in_pieces"
-enemies_percent = 125.0
-health_percent = 180.0
-damage_percent = 170.0
-speed_percent = 14.0
+enemies_percent = 120.0
+health_percent = 340.0
+damage_percent = 150.0
+speed_percent = 4.0
 episodes_percent = 80.0
 droppings_percent = 100.0
-elites_percent = 400.0
-head_start_minutes = 5.0
+elites_percent = 160.0
+head_start_minutes = 2.5
 bottles_percent = 500
 
 [[condition]]

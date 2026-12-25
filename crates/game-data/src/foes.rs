@@ -131,28 +131,6 @@ pub enum Attack {
 }
 
 impl Attack {
-    pub const fn damage(&self) -> f32 {
-        match self {
-            Self::Ram { damage, .. }
-            | Self::Throw { damage, .. }
-            | Self::Blow { damage, .. }
-            | Self::Charge { damage, .. }
-            | Self::Lob { damage, .. } => *damage,
-            Self::Support { .. } => 0.0,
-        }
-    }
-
-    pub fn scale_damage(&mut self, factor: f32) {
-        match self {
-            Self::Ram { damage, .. }
-            | Self::Throw { damage, .. }
-            | Self::Blow { damage, .. }
-            | Self::Charge { damage, .. }
-            | Self::Lob { damage, .. } => *damage *= factor,
-            Self::Support { .. } => {}
-        }
-    }
-
     /// Seconds between the first sign and the attack.
     pub const fn windup(&self) -> f32 {
         match self {

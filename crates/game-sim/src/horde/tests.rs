@@ -74,7 +74,7 @@ fn every_wave_has_its_shape_and_stays_hidden_at_first() -> TestResult {
         let mut world = quiet(1)?;
         let wave = Wave {
             enemy: "scooter".into(),
-            count: 60,
+            count: 80,
             form,
             after: 0.0,
         };
@@ -329,7 +329,8 @@ fn new_kinds_come_step_by_step() -> TestResult {
     };
     let (easy, hard) = (changed(easy)?, changed(hard)?);
     assert_eq!(kinds(1.0, &easy), 1);
-    assert!(kinds(5.0, &hard) > 10);
+    let normal = Balance::builtin()?;
+    assert!(kinds(5.0, &hard) > kinds(5.0, &normal) + 1);
     assert!(hard.elites.percent > balance.elites.percent * 3.0);
     let every = |balance: &Balance| balance.horde.calendar.every_seconds;
     assert!(every(&hard) < every(&balance) && every(&balance) < every(&easy));

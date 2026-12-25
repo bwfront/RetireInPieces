@@ -63,7 +63,7 @@ wave_percent = 55.0
 
 [[stage]]
 minute = 1.0
-crowd = 115.0
+crowd = 110.0
 per_second = 18.0
 health_percent = 0.0
 damage_percent = 0.0
@@ -71,7 +71,7 @@ wave_percent = 70.0
 
 [[stage]]
 minute = 3.0
-crowd = 210.0
+crowd = 190.0
 per_second = 30.0
 health_percent = 5.0
 damage_percent = 0.0
@@ -79,34 +79,34 @@ wave_percent = 90.0
 
 [[stage]]
 minute = 6.0
-crowd = 480.0
-per_second = 75.0
-health_percent = 120.0
-damage_percent = 15.0
-wave_percent = 150.0
+crowd = 380.0
+per_second = 62.0
+health_percent = 80.0
+damage_percent = 5.0
+wave_percent = 130.0
 
 [[stage]]
 minute = 10.0
-crowd = 950.0
-per_second = 155.0
-health_percent = 750.0
-damage_percent = 45.0
-wave_percent = 210.0
+crowd = 850.0
+per_second = 140.0
+health_percent = 600.0
+damage_percent = 25.0
+wave_percent = 200.0
 
 [[stage]]
 minute = 15.0
-crowd = 1280.0
-per_second = 215.0
-health_percent = 2800.0
-damage_percent = 80.0
-wave_percent = 280.0
+crowd = 1250.0
+per_second = 210.0
+health_percent = 2500.0
+damage_percent = 50.0
+wave_percent = 270.0
 
 [[stage]]
 minute = 20.0
 crowd = 1450.0
 per_second = 250.0
 health_percent = 6000.0
-damage_percent = 120.0
+damage_percent = 80.0
 wave_percent = 340.0
 
 # Who comes. Every run changes the weights a little, and so do the district and the condition.

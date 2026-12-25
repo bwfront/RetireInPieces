@@ -20,6 +20,13 @@ const REACH: f32 = 2.5; // not-balance: as far as an arm
 /// Whoever gets less far than this share of its way is stuck.
 const STUCK: f32 = 0.3; // not-balance: looks
 
+/// Whether it has been in the picture of a player. Nobody dies where nobody sees it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Presence {
+    Arriving,
+    There,
+}
+
 #[derive(Debug, Clone)]
 pub struct Enemy {
     /// Stays the same for the whole life, so the presentation can follow it.
@@ -49,8 +56,7 @@ pub struct Enemy {
     pub(crate) toughness: f32,
     /// Whether nothing was between it and its victim when it last looked.
     sees: bool,
-    /// Has not been in the picture yet. Nobody dies where nobody sees it.
-    pub(crate) arriving: bool,
+    pub(crate) presence: Presence,
     /// Walks in a formation.
     pub(crate) march: Option<March>,
     pub(crate) attack_delay: f32,
@@ -92,7 +98,7 @@ impl Enemy {
             strength: 1.0,
             toughness: 1.0,
             sees: false,
-            arriving: false,
+            presence: Presence::There,
             march: None,
             attack_delay: 0.0,
             slowed: (0.0, 1.0),
@@ -106,8 +112,12 @@ impl Enemy {
         }
     }
 
+    pub(crate) const fn is_arriving(&self) -> bool {
+        matches!(self.presence, Presence::Arriving)
+    }
+
     pub(crate) fn hurt(&mut self, damage: f32, by: Option<usize>) {
-        if self.arriving {
+        if self.is_arriving() {
             return;
         }
         self.hurt_by = by.or(self.hurt_by);
@@ -128,7 +138,7 @@ impl Enemy {
         self.velocity = Vec2::ZERO;
         self.act = Act::Free;
         self.sees = false;
-        self.arriving = true;
+        self.presence = Presence::Arriving;
     }
 
     /// The way of its formation, as long as nobody is right in front of it.
@@ -407,7 +417,9 @@ pub(crate) fn step(world: &mut World, seconds: f32) {
             return false;
         };
         let pace = enemy.suffer(seconds) * enemy.pace * enemy.hurry * everyone;
-        enemy.arriving &= !horde::is_seen(balance, players, enemy.position);
+        if enemy.is_arriving() && horde::is_seen(balance, players, enemy.position) {
+            enemy.presence = Presence::There;
+        }
         let target = closest(players, enemy.position);
         let goal = target.as_ref().map(|(_, player)| player.position);
         let distance = goal.map_or(f32::MAX, |goal| goal.distance(enemy.position));

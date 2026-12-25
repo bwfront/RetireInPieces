@@ -49,7 +49,7 @@ pub(crate) fn find(
     let here = player.position;
     let reach = reach(weapon);
     let in_reach = |enemy: &&Enemy| {
-        let is_there = enemy.health > 0.0 && !enemy.arriving;
+        let is_there = enemy.health > 0.0 && !enemy.is_arriving();
         is_there && enemy.position.distance(here) < reach
     };
     match weapon.aim {

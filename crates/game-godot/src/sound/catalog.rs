@@ -78,6 +78,12 @@ pub(crate) enum Sound {
     BatBack,
     UiBack,
     UiRefuse,
+    Point,
+    Magnet,
+    LevelUp,
+    CardPick,
+    Evolve,
+    Combo,
 }
 
 /// Sounds that last until somebody turns them off.
@@ -137,7 +143,7 @@ impl Recipe {
 
 impl Sound {
     /// In the order of the enum.
-    pub(super) const ALL: [Self; 68] = [
+    pub(super) const ALL: [Self; 74] = [
         Self::MinigunShot,
         Self::ShotgunShot,
         Self::FireworksLaunch,
@@ -206,6 +212,12 @@ impl Sound {
         Self::BatBack,
         Self::UiBack,
         Self::UiRefuse,
+        Self::Point,
+        Self::Magnet,
+        Self::LevelUp,
+        Self::CardPick,
+        Self::Evolve,
+        Self::Combo,
     ];
 
     pub(super) const fn recipe(self) -> Recipe {
@@ -295,6 +307,12 @@ impl Sound {
             Self::WaveHorn => Recipe::new("wave_horn", 0, -3.0).crowd(1, 2.0).huge(),
             Self::UiBack => Recipe::new("ui_back", 0, -2.0).crowd(2, 0.03),
             Self::UiRefuse => Recipe::new("ui_refuse", 0, -3.0).crowd(1, 0.1),
+            Self::Point => Recipe::new("point", 0, -6.0).crowd(6, 0.02),
+            Self::Magnet => Recipe::new("magnet", 0, -2.0).crowd(1, 0.5),
+            Self::LevelUp => Recipe::new("level_up", 0, 0.0).crowd(1, 0.2),
+            Self::CardPick => Recipe::new("card_pick", 0, -1.0).crowd(1, 0.1),
+            Self::Evolve => Recipe::new("evolve", 0, 1.0).crowd(1, 0.5),
+            Self::Combo => Recipe::new("combo", 0, -4.0).crowd(2, 0.1),
             _ => arsenal::recipe(self),
         }
     }

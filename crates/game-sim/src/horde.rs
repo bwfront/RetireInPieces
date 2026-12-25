@@ -9,6 +9,7 @@ mod tests;
 
 use game_data::{Balance, Episode, Stage};
 
+use crate::enemies::Presence;
 use crate::herd::index_of;
 use crate::loadout::factor;
 use crate::math::Rng;
@@ -185,7 +186,7 @@ fn send(world: &mut World, kind: usize, position: Vec2) -> Option<&mut Enemy> {
     let minutes = world.minutes();
     let stats = world.balance.enemies.get(kind)?;
     let mut enemy = Enemy::new(world.next_id, kind, stats, position);
-    enemy.arriving = true;
+    enemy.presence = Presence::Arriving;
     enemy.full_health *= factor(stage.health_percent);
     enemy.health = enemy.full_health;
     enemy.strength *= factor(stage.damage_percent);
