@@ -619,18 +619,6 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
-path = "models/oma_bare.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "models/opa_bare.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
 path = "models/pension_office.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
@@ -789,5 +777,53 @@ license = "own"
 [[asset]]
 path = "sounds/washer_loop.wav"
 source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/parachute.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/person_bowler.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/person_caretaker.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/person_gardener.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/person_grandma.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/person_nurse.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/person_officer.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/soul.glb"
+source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"

@@ -700,6 +700,25 @@ fn the_next_pensioner_gets_some_room() -> TestResult {
     Ok(())
 }
 
+#[test]
+fn pensioners_arrive_where_they_were_announced() -> TestResult {
+    let mut world = quiet(2)?;
+    assert_eq!(world.landing_place(0), None);
+    assert_eq!(world.landing_place(9), None);
+    if let Some(player) = world.players.first_mut() {
+        player.life = Life::Waiting(0.5);
+    }
+    let mut announced = None;
+    while !player(&world)?.is_alive() {
+        announced = world.landing_place(0);
+        assert!(announced.is_some());
+        world.step(&[]);
+    }
+    assert_eq!(announced, Some(player(&world)?.position));
+    assert_eq!(world.landing_place(0), None);
+    Ok(())
+}
+
 /// Shoots at a tough enemy and returns the events.
 fn duel(world: &mut World, distance: f32, ticks: u32) -> Result<Vec<Event>, Box<dyn Error>> {
     let start = player(world)?.position;

@@ -100,21 +100,20 @@ def rollator_frame(m):
     m.prism([(0, 0), (0.34, 0.1), (0, 0.2)], 0.012, (0.33, 0.115, 1.74), "red")
 
 
-def rollator(m, armed=True):
+def rollator(m):
     rollator_frame(m)
     for x in (-0.3, 0.3):
         for y in (-0.62, 0.0):
             with m.at((x, y, 0.13)):
                 rollator_wheel(m)
-    if armed:
-        with m.at(WEAPON):
-            minigun(m)
-        ammo_belt(m)
+    with m.at(WEAPON):
+        minigun(m)
+    ammo_belt(m)
 
 
-def grandfather(name, armed):
-    m = Model(name)
-    rollator(m, armed)
+def opa():
+    m = Model("opa")
+    rollator(m)
     slippers(m, 0.42)
     for side in (-1, 1):
         m.rod((side * 0.13, 0.42, 0.08), (side * 0.12, 0.42, 0.74), 0.085, "trousers", 0.13)
@@ -146,15 +145,6 @@ def grandfather(name, armed):
         m.rod((0.06, -0.2, -0.125), (0.13, -0.33, -0.14), 0.013, "white", seg=6)
         m.ball(0.017, (0.13, -0.335, -0.14), "headlight", sub=1)
     return m
-
-
-def opa():
-    return grandfather("opa", True)
-
-
-def opa_bare():
-    """The rollator is ready for any weapon of weapons.py."""
-    return grandfather("opa_bare", False)
 
 
 def grandmother_body(m):
@@ -203,21 +193,6 @@ def oma():
         m.ring((0, 0.68, -0.06), 0.08, 0.022, "metal", seg=8)
         m.rod((0, 0.05, -0.05), (0, 0.05, -0.18), 0.025, "rubber", seg=6)
     handbag(m)
-    return m
-
-
-def oma_bare():
-    """Both hands are ready for any weapon of weapons.py."""
-    m = Model("oma_bare")
-    # She stands further back, because the weapons are bigger than her crutch.
-    with m.at((0, 0.3, 0)):
-        grandmother_body(m)
-        grandmother_head(m)
-        handbag(m)
-    arm(m, -1, "cardigan_oma", (0.25, 0.22, 1.2), (0.4, 0.0, 0.95), (0.14, -0.42, 0.88))
-    arm(m, 1, "cardigan_oma", (0.25, 0.22, 1.2), (0.42, 0.22, 0.94), (0.16, -0.12, 0.92))
-    # The strap of the handbag she no longer needs both hands for.
-    m.cable([(-0.12, -0.3, 0.98), (-0.2, -0.02, 1.16), (-0.17, 0.12, 1.33), (-0.05, 0.36, 1.3), (0.16, 0.42, 1.0)], 0.026, "timber", seg=6)
     return m
 
 
@@ -363,4 +338,4 @@ def pigeon():
     return m
 
 
-ALL = [opa, opa_bare, oma, oma_bare, flash, tracer, scooter, pigeon]
+ALL = [opa, oma, flash, tracer, scooter, pigeon]

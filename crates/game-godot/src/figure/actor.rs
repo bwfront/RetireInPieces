@@ -10,7 +10,7 @@ use godot::prelude::*;
 use super::gait::{Gait, HURRY, Journey};
 use super::gestures::{Doing, Gesture};
 use super::grips::{self, Grip, HEIGHT, Hold, REACH};
-use super::motion::{Dice, Spring, blend, leaning, pitched, rolled, smooth, yawed};
+use super::motion::{Dice, Spring, blend, leaning, moved, pitched, rolled, smooth, yawed};
 use super::people::{Cart, Style};
 use super::pose::{Build, Hand, Pose, SIDES, Sole};
 use crate::space::{ease, turn};
@@ -395,6 +395,15 @@ impl Actor {
         }
     }
 
+    /// How much longer an arm would have to be to get there.
+    fn missing(&self, frame: &Frame, place: Vector3, side: f32) -> f32 {
+        let (upper, lower) = self.build.arms;
+        let down = self.build.shoulder.y - self.build.neck.y;
+        let shoulder = v(side * self.build.shoulder.x, down, 0.0);
+        let shoulder = frame.neck + frame.torso * shoulder;
+        shoulder.distance_to(place) - (upper + lower)
+    }
+
     /// The middle of the weapon and its rotation.
     fn weapon(&self, cues: &Cues, frame: &Frame) -> Transform3D {
         let weights = self.weights;
@@ -434,6 +443,17 @@ impl Actor {
         if carried {
             return base;
         }
+        // Short arms pull it closer.
+        let mut base = base;
+        if matches!(self.grip.hold, Hold::TwoHanded | Hold::Heavy) {
+            // The arms are not parallel to the barrel, so the first guess is a little short.
+            for _ in 0..2 {
+                let still = |grip: Vector3| base * grip - frame.aim * jolt;
+                let left = self.missing(frame, still(self.grip.left), 1.0);
+                let missing = left.max(self.missing(frame, still(self.grip.right), -1.0));
+                base.origin -= frame.aim * Vector3::BACK * missing.clamp(0.0, 0.25);
+            }
+        }
         // Held high in one hand, as proof of competence.
         let sway = (self.age * CHEER_HOPS * PI).sin() * 0.2;
         let high = frame.neck + frame.aim * v(-0.4, 0.3, 0.12);
@@ -444,8 +464,8 @@ impl Actor {
         let slung = Basis::from_cols(top.cross(barrel), top, barrel);
         let back = frame.neck + frame.torso * v(-0.12, -0.3, -0.36);
         let slung = Transform3D::new(frame.torso * slung, back);
-        base.interpolate_with(&raised, weights.cheer)
-            .interpolate_with(&slung, weights.busy)
+        let raised = moved(&base, &raised, weights.cheer);
+        moved(&raised, &slung, weights.busy)
     }
 
     /// Weapons that go where the right hand goes: sticks and things to throw.
@@ -485,14 +505,19 @@ impl Actor {
         let mut right = at(*weapon * self.grip.right, barrel, -1.0);
         let mut left = at(*weapon * self.grip.left, barrel, 1.0);
         let stride = self.gait.swagger(cues.velocity.length(), 0.0).shift * weights.walk;
-        let hanging = chest(v(0.36, -0.5, 0.12f32.mul_add(1.0, stride * 0.22)));
+        let hanging = chest(v(0.36, -0.5, stride.mul_add(0.22, 0.12)));
         if matches!(self.grip.hold, Hold::OneHanded | Hold::Swing | Hold::Throw) {
             left = at(hanging, forward, 1.0);
         }
         if self.style.cart == Cart::Pushed {
             let handle = |side: f32| at(frame.aim * v(side * 0.3, 1.03, -0.06), forward, side);
-            left = handle(1.0).towards(left, weights.alert);
-            right = handle(-1.0).towards(right, weights.alert);
+            // The weapon lies in front of the frame, and not everything on it can be reached.
+            let reach = |hand: Hand, side: f32| {
+                let missing = self.missing(frame, hand.place, side);
+                weights.alert * (1.0 - smooth(missing / 0.08))
+            };
+            left = handle(1.0).towards(left, reach(left, 1.0));
+            right = handle(-1.0).towards(right, reach(right, -1.0));
         }
         // Fists up, one after the other.
         let beat = (self.age * CHEER_HOPS * PI).sin() * 0.16;

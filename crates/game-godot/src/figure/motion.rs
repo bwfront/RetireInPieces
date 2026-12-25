@@ -30,6 +30,41 @@ pub(super) fn blend(from: f32, to: f32, share: f32) -> f32 {
     (to - from).mul_add(share, from)
 }
 
+/// Turns one rotation into another one, the short way around. Unlike Godot's own function it also
+/// works without the engine.
+pub(super) fn turned(from: &Basis, to: &Basis, share: f32) -> Basis {
+    let way = *to * from.transposed();
+    let (right, up, back) = (way.col_a(), way.col_b(), way.col_c());
+    // Twice the axis, as long as the sine of the angle.
+    let axis = Vector3::new(up.z - back.y, back.x - right.z, right.y - up.x);
+    let cosine = right.x + up.y + back.z - 1.0;
+    let angle = axis.length().atan2(cosine);
+    let axis = if axis.length() > 1.0e-3 {
+        axis.normalized()
+    } else if cosine > 0.0 {
+        return *to;
+    } else {
+        // Half a turn: the axis is what stays where it is.
+        let columns = [
+            right + Vector3::RIGHT,
+            up + Vector3::UP,
+            back + Vector3::BACK,
+        ];
+        let longest = |a: Vector3, b: Vector3| if a.length() > b.length() { a } else { b };
+        columns
+            .into_iter()
+            .fold(Vector3::ZERO, longest)
+            .try_normalized()
+            .unwrap_or(Vector3::UP)
+    };
+    Basis::from_axis_angle(axis, angle * share) * *from
+}
+
+pub(super) fn moved(from: &Transform3D, to: &Transform3D, share: f32) -> Transform3D {
+    let place = from.origin.lerp(to.origin, share);
+    Transform3D::new(turned(&from.basis, &to.basis, share), place)
+}
+
 /// Starts and ends gently.
 pub(super) fn smooth(share: f32) -> f32 {
     let share = share.clamp(0.0, 1.0);
@@ -124,7 +159,11 @@ impl Dice {
 
 #[cfg(test)]
 mod tests {
-    use super::{Dice, Spring, Vector3, bend, gap, hanging, leaning, pitched};
+    use std::f32::consts::PI;
+
+    use super::{
+        Basis, Dice, Spring, Vector3, bend, gap, hanging, leaning, pitched, turned, yawed,
+    };
 
     #[test]
     fn limbs_keep_their_lengths_and_reach_what_they_can() {
@@ -168,6 +207,25 @@ mod tests {
         spring.push(Vector3::UP * 4.0);
         spring.update(Vector3::RIGHT, 2.0, 0.3, 20.0);
         assert!(spring.value.distance_to(Vector3::RIGHT) < 1.0e-3);
+    }
+
+    #[test]
+    fn rotations_blend_the_short_way() {
+        let point = Vector3::new(0.3, 0.8, 0.5);
+        let same = |one: Basis, other: Basis| (one * point).distance_to(other * point) < 2.0e-3;
+        for angle in [0.0, 0.5, 2.0, 3.0, PI - 1.0e-6, PI] {
+            for tilt in [0.0, 0.7] {
+                let (from, to) = (pitched(tilt), yawed(angle) * pitched(tilt));
+                assert!(same(turned(&from, &to, 0.0), from), "{angle}");
+                assert!(same(turned(&from, &to, 1.0), to), "{angle}");
+                let half = turned(&from, &to, 0.5);
+                assert!(same(turned(&half, &to, 1.0), to));
+                if angle < 3.1 {
+                    assert!(same(half, yawed(angle * 0.5) * from), "{angle}");
+                }
+            }
+        }
+        assert!(same(turned(&yawed(3.0), &yawed(-3.0), 0.5), yawed(PI)));
     }
 
     #[test]

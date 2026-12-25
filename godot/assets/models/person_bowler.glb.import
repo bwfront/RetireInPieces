@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cp2vqmnss17gy"
-path="res://.godot/imported/oma_bare.glb-3d82b13837759a1a9e41b121b4ace75e.scn"
+uid="uid://beejqjs3g5atq"
+path="res://.godot/imported/person_bowler.glb-4f7628e69d3ad5c23de88563e0a2ffdf.scn"
 
 [deps]
 
-source_file="res://assets/models/oma_bare.glb"
-dest_files=["res://.godot/imported/oma_bare.glb-3d82b13837759a1a9e41b121b4ace75e.scn"]
+source_file="res://assets/models/person_bowler.glb"
+dest_files=["res://.godot/imported/person_bowler.glb-4f7628e69d3ad5c23de88563e0a2ffdf.scn"]
 
 [params]
 

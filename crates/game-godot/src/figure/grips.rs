@@ -217,6 +217,12 @@ const GRIPS: &[(&str, Grip)] = &[
     ),
 ];
 
+/// All weapons with an entry of their own.
+#[cfg(test)]
+pub(super) fn known() -> impl Iterator<Item = &'static str> {
+    GRIPS.iter().map(|(id, _)| *id)
+}
+
 pub(super) fn grip(weapon: &str) -> Grip {
     GRIPS
         .iter()

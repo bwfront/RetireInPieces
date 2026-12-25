@@ -5,7 +5,7 @@
 
 use godot::prelude::*;
 
-use super::motion::{bend, blend, hanging};
+use super::motion::{bend, blend, hanging, moved, turned};
 
 pub(super) const SIDES: [f32; 2] = [1.0, -1.0];
 /// From the wrist to the middle of the fist.
@@ -99,7 +99,7 @@ fn mix_hands(from: Hand, to: Hand, share: f32) -> Hand {
 fn mix_soles(from: Sole, to: Sole, share: f32) -> Sole {
     Sole {
         place: from.place.lerp(to.place, share),
-        turn: from.turn.slerp(&to.turn, share),
+        turn: turned(&from.turn, &to.turn, share),
     }
 }
 
@@ -121,10 +121,10 @@ impl Pose {
         let ([left_foot, right_foot], [others_left_foot, others_right_foot]) =
             (self.feet, other.feet);
         Self {
-            hips: self.hips.interpolate_with(&other.hips, share),
-            torso: self.torso.slerp(&other.torso, share),
-            head: self.head.slerp(&other.head, share),
-            hat: self.hat.slerp(&other.hat, share),
+            hips: moved(&self.hips, &other.hips, share),
+            torso: turned(&self.torso, &other.torso, share),
+            head: turned(&self.head, &other.head, share),
+            hat: turned(&self.hat, &other.hat, share),
             hands: [
                 mix_hands(left, others_left, share),
                 mix_hands(right, others_right, share),
@@ -134,9 +134,9 @@ impl Pose {
                 mix_soles(right_foot, others_right_foot, share),
             ],
             knees: self.knees.lerp(other.knees, share),
-            weapon: self.weapon.interpolate_with(&other.weapon, share),
-            bag: self.bag.slerp(&other.bag, share),
-            cart: self.cart.interpolate_with(&other.cart, share),
+            weapon: moved(&self.weapon, &other.weapon, share),
+            bag: turned(&self.bag, &other.bag, share),
+            cart: moved(&self.cart, &other.cart, share),
             wheels: (
                 blend(self.wheels.0, other.wheels.0, share),
                 blend(self.wheels.1, other.wheels.1, share),

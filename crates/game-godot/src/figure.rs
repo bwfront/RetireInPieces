@@ -18,6 +18,8 @@ mod pose;
 pub(crate) mod preview;
 mod remains;
 mod rig;
+#[cfg(test)]
+mod tests;
 
 use game_sim::{Event, Life, Player, Vec2};
 use godot::classes::light_3d::Param;

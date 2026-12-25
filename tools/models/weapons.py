@@ -1,4 +1,4 @@
-"""Weapons for `opa_bare` and `oma_bare`, and what comes out of them.
+"""Weapons for the pensioners of `people.py`, and what comes out of them.
 
 Every weapon_* model has the origin of the pensioner who carries it: placed on the same spot, it
 sits in the hands. The barrel points along -Y at a height of 0.95 and ends 1.4 to 1.5 in front.
