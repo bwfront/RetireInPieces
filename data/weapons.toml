@@ -226,13 +226,13 @@ knockback = 3.0
 muzzle_distance = 1.5
 aim = "crowd"
 level = [
-    { size_percent = 40.0 },
+    { size_percent = 20.0, damage_percent = 40.0 },
     { pellets = 1 },
     { damage_percent = 80.0, duration_percent = 40.0 },
     { pellets = 1, fire_rate_percent = 40.0 },
-    { size_percent = 70.0, damage_percent = 60.0 },
+    { pellets = 1, size_percent = 20.0, damage_percent = 60.0 },
 ]
-evolution = { needs = "denture_cream", aim = "random", boost = { pellets = 7, size_percent = 60.0, duration_percent = 60.0, damage_percent = 60.0 } }
+evolution = { needs = "denture_cream", aim = "random", boost = { pellets = 9, size_percent = 15.0, duration_percent = 40.0, damage_percent = 90.0 } }
 
 [[weapon]]
 id = "slipper"

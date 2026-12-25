@@ -104,18 +104,31 @@ fn runs_are_fair_for_one() -> Result<(), String> {
     Ok(())
 }
 
-#[test]
-fn runs_are_fair_for_three() -> Result<(), String> {
-    let runs = runs(&care(NORMAL)?, 4, 3)?;
-    assert!(wins(&runs) > 0, "{runs:#?}");
+/// The first half decides whether a team gets going. A whole run of six takes too long for a test.
+fn half_a_run(players: usize) -> Result<(), String> {
+    let mut balance = care(NORMAL)?;
+    balance.mission.minutes = 10.0;
+    let runs = runs(&balance, 4, players)?;
+    assert!(wins(&runs) >= 2, "{runs:#?}");
+    for run in runs.iter().filter(|run| run.won) {
+        assert!((20..=32).contains(&run.level), "{run:?}");
+    }
     Ok(())
 }
 
 #[test]
-fn runs_are_fair_for_six() -> Result<(), String> {
-    let runs = runs(&care(NORMAL)?, 4, 6)?;
-    assert!(wins(&runs) > 0, "{runs:#?}");
-    Ok(())
+fn teams_of_two_get_going() -> Result<(), String> {
+    half_a_run(2)
+}
+
+#[test]
+fn teams_of_four_get_going() -> Result<(), String> {
+    half_a_run(4)
+}
+
+#[test]
+fn teams_of_six_get_going() -> Result<(), String> {
+    half_a_run(6)
 }
 
 /// The first level is for people who just want to have a look.

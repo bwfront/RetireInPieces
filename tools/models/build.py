@@ -20,6 +20,7 @@ import foes  # noqa: E402
 import gadgets  # noqa: E402
 import missions  # noqa: E402
 import objects  # noqa: E402
+import pension  # noqa: E402
 import people  # noqa: E402
 import places  # noqa: E402
 import tiles  # noqa: E402
@@ -29,7 +30,7 @@ import weapons  # noqa: E402
 
 def main():
     names = set(sys.argv[sys.argv.index("--") + 1 :]) if "--" in sys.argv else set()
-    modules = (characters, people, town, tiles, callcenter, places, objects, foes, missions, district, weapons, arsenal, gadgets)
+    modules = (characters, people, town, tiles, callcenter, places, objects, foes, missions, district, weapons, arsenal, gadgets, pension)
     makers = {maker.__name__: maker for module in modules for maker in module.ALL}
     unknown = names - makers.keys()
     if unknown:

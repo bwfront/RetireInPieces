@@ -12,6 +12,7 @@ use crate::batch::{Batch, mesh};
 use crate::effects::{Effects, Piece};
 use crate::figure::{Figure, Track};
 use crate::map::Map;
+use crate::savings::Savings;
 use crate::space::{ease, ground, mix, random, turn, upright, yaw};
 use crate::things::Things;
 
@@ -38,6 +39,7 @@ pub(crate) struct Stage {
     figures: Vec<Figure>,
     map: Map,
     things: Things,
+    savings: Savings,
     hordes: Vec<Horde>,
     arsenal: Arsenal,
     gnomes: Batch,
@@ -136,6 +138,7 @@ impl Stage {
             figures,
             map,
             things: Things::new(&mut root)?,
+            savings: Savings::new(&mut root, world)?,
             hordes,
             arsenal: Arsenal::new(&mut root, world)?,
             gnomes: Batch::new(&mut root, &mesh("gnome")?, 60, true),
@@ -304,6 +307,7 @@ impl Stage {
             self.map.update(player.position, seconds);
         }
         self.things.draw(world, local, seconds);
+        self.savings.draw(world, seconds);
         self.draw_hordes(world, share, seconds);
         let behind = (1.0 - share) * world.seconds_per_tick();
         self.arsenal.draw(world, behind, seconds);
