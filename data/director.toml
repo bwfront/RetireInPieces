@@ -1,13 +1,13 @@
 # Decides when and where enemies appear.
-max_alive = 1200
+max_alive = 900
 first_delay = 1.0
 # Seconds between groups.
 interval = 1.0
 # Each group comes from another direction.
 group_size = 6
 # Enemies per second at the start, and how much is added every minute (percent of the start).
-rate = 9.0
-growth_percent_per_minute = 73.0
+rate = 8.0
+growth_percent_per_minute = 80.0
 extra_percent_per_player = 35.0
 # While the bomb ticks or the bus is on its way.
 alarm_percent = 130.0
@@ -24,20 +24,20 @@ guard_spread = 11.0
 
 [[entry]]
 enemy = "scooter"
-weight = 10
+weight = 60
 from_minute = 0.0
 
 [[entry]]
 enemy = "leaf_blower"
 weight = 3
-from_minute = 1.0
+from_minute = 2.2
 
 [[entry]]
 enemy = "scammer"
-weight = 4
-from_minute = 1.5
+weight = 3
+from_minute = 3.5
 
 [[entry]]
 enemy = "scammer_boss"
 weight = 1
-from_minute = 4.0
+from_minute = 6.0

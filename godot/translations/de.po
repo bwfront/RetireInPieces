@@ -459,6 +459,42 @@ msgstr "Formfehler: Dieser Tod ist ungültig!"
 msgid "banner.urn"
 msgstr "Erbe angetreten. Steuerfrei."
 
+msgid "boost.arc_degrees"
+msgstr "Schwung +{arc_degrees}°"
+
+msgid "boost.bounces"
+msgstr "Abpraller +{bounces}"
+
+msgid "boost.chain"
+msgstr "Springt weiter +{chain}"
+
+msgid "boost.damage_percent"
+msgstr "Schaden +{damage_percent} %"
+
+msgid "boost.duration_percent"
+msgstr "Hält +{duration_percent} % länger"
+
+msgid "boost.fire_rate_percent"
+msgstr "Feuerrate +{fire_rate_percent} %"
+
+msgid "boost.homing_degrees"
+msgstr "Findet selbst hin"
+
+msgid "boost.pellets"
+msgstr "Geschosse +{pellets}"
+
+msgid "boost.pierce"
+msgstr "Durchschlag +{pierce}"
+
+msgid "boost.range_percent"
+msgstr "Reichweite +{range_percent} %"
+
+msgid "boost.size_percent"
+msgstr "Größe +{size_percent} %"
+
+msgid "boost.split"
+msgstr "Teilt sich in +{split}"
+
 msgid "bus.call"
 msgstr "Ruft an der Haltestelle den Bus"
 
@@ -1925,6 +1961,12 @@ msgstr "Leberwurst von 1987"
 msgid "upgrade.liver_sausage.effect"
 msgstr "{explode_percent} % der Treffer explodieren"
 
+msgid "upgrade.loyalty_stamps"
+msgstr "Rabattmarken"
+
+msgid "upgrade.loyalty_stamps.effect"
+msgstr "+{points_percent} % Rentenpunkte"
+
 msgid "upgrade.mothballs"
 msgstr "Mottenkugeln"
 
@@ -1973,6 +2015,12 @@ msgstr "Opas Zweit-Minigun"
 msgid "upgrade.second_barrel.effect"
 msgstr "+{extra_bullets} Kugel pro Schuss"
 
+msgid "upgrade.shopping_trolley"
+msgstr "Hackenporsche"
+
+msgid "upgrade.shopping_trolley.effect"
+msgstr "Rentenpunkte kommen von {magnet_percent} % weiter her zu dir"
+
 msgid "upgrade.stairlift_motor"
 msgstr "Treppenlift-Motor"
 
@@ -2015,11 +2063,23 @@ msgstr "Kegelkanone"
 msgid "weapon.bowling.effect"
 msgstr "Rollt durch ganze Horden"
 
+msgid "weapon.bowling.super"
+msgstr "Betriebsausflug der Alten Neune"
+
+msgid "weapon.bowling.super.effect"
+msgstr "Sechs Kugeln mehr, und keine hört auf"
+
 msgid "weapon.budgies"
 msgstr "Wellensittich-Käfig"
 
 msgid "weapon.budgies.effect"
 msgstr "Die finden jeden von allein"
+
+msgid "weapon.budgies.super"
+msgstr "Hitchcock-Matinee"
+
+msgid "weapon.budgies.super.effect"
+msgstr "Die ganze Voliere ist los, und sie hat Hunger"
 
 msgid "weapon.feedback"
 msgstr "Hörgeräte-Rückkopplung"
@@ -2027,11 +2087,23 @@ msgstr "Hörgeräte-Rückkopplung"
 msgid "weapon.feedback.effect"
 msgstr "Halten zum Aufdrehen: trifft und betäubt alle vor dir"
 
+msgid "weapon.feedback.super"
+msgstr "Rückkopplungs-Ringschluss"
+
+msgid "weapon.feedback.super.effect"
+msgstr "Ein Pfeifen in alle Richtungen. Die Vögel verstummen."
+
 msgid "weapon.fireworks"
 msgstr "Silvesterraketen"
 
 msgid "weapon.fireworks.effect"
 msgstr "Jeder Schuss explodiert"
+
+msgid "weapon.fireworks.super"
+msgstr "Silvester 1999"
+
+msgid "weapon.fireworks.super.effect"
+msgstr "Alles, was noch im Keller lag, auf einmal"
 
 msgid "weapon.flame"
 msgstr "Sauerstoffflasche mit Feuerzeug"
@@ -2039,11 +2111,23 @@ msgstr "Sauerstoffflasche mit Feuerzeug"
 msgid "weapon.flame.effect"
 msgstr "Setzt aus der Nähe ganze Gruppen in Brand"
 
+msgid "weapon.flame.super"
+msgstr "Einäscherung to go"
+
+msgid "weapon.flame.super.effect"
+msgstr "Ein Feuerring. Rauchverbotsschild liegt bei."
+
 msgid "weapon.mines"
 msgstr "Gebissreiniger-Tabletten"
 
 msgid "weapon.mines.effect"
 msgstr "Liegen am Boden, bis einer drauftritt"
+
+msgid "weapon.mines.super"
+msgstr "Frische-Minenfeld"
+
+msgid "weapon.mines.super.effect"
+msgstr "Ein Tablettenteppich, der beim Sprudeln Junge kriegt"
 
 msgid "weapon.minigun"
 msgstr "Minigun"
@@ -2051,11 +2135,23 @@ msgstr "Minigun"
 msgid "weapon.minigun.effect"
 msgstr "Der Klassiker. Hält einfach drauf."
 
+msgid "weapon.minigun.super"
+msgstr "Kugelkarussell"
+
+msgid "weapon.minigun.super.effect"
+msgstr "Feuert in alle Richtungen gleichzeitig"
+
 msgid "weapon.needles"
 msgstr "Stricknadel-Armbrust"
 
 msgid "weapon.needles.effect"
 msgstr "Reißt Gegner mit und nagelt sie an die Wand"
+
+msgid "weapon.needles.super"
+msgstr "Strickmuster Stachelschwein"
+
+msgid "weapon.needles.super.effect"
+msgstr "Zwanzig Nadeln mehr. Eine rechts, eine links, alle durch."
 
 msgid "weapon.remote"
 msgstr "Universalfernbedienung"
@@ -2063,11 +2159,23 @@ msgstr "Universalfernbedienung"
 msgid "weapon.remote.effect"
 msgstr "Blitze, die von Gegner zu Gegner springen"
 
+msgid "weapon.remote.super"
+msgstr "Senderdurchlauf"
+
+msgid "weapon.remote.super.effect"
+msgstr "Schaltet die ganze Straße ab"
+
 msgid "weapon.shotgun"
 msgstr "Opas Jagdflinte"
 
 msgid "weapon.shotgun.effect"
 msgstr "Kurze Reichweite, schlechte Manieren"
+
+msgid "weapon.shotgun.super"
+msgstr "Treibjagd im Kreis"
+
+msgid "weapon.shotgun.super.effect"
+msgstr "Schrot im Vollkreis, und keiner fragt nach dem Jagdschein"
 
 msgid "weapon.slipper"
 msgstr "Bumerang-Pantoffeln"
@@ -2075,11 +2183,23 @@ msgstr "Bumerang-Pantoffeln"
 msgid "weapon.slipper.effect"
 msgstr "Fliegen durch alle durch, und wieder zurück"
 
+msgid "weapon.slipper.super"
+msgstr "Pantoffel-Orkan"
+
+msgid "weapon.slipper.super.effect"
+msgstr "Elf Pantoffeln mehr. Und alle kommen zurück."
+
 msgid "weapon.soup"
 msgstr "Kantinensuppen-Kanone"
 
 msgid "weapon.soup.effect"
 msgstr "Hinterlässt kochende Pfützen"
+
+msgid "weapon.soup.super"
+msgstr "Suppenküche für alle"
+
+msgid "weapon.soup.super.effect"
+msgstr "Sieben Kellen mehr. Nachschlag ist Pflicht."
 
 msgid "weapon.stairlift"
 msgstr "Treppenlift-Railgun"
@@ -2087,11 +2207,23 @@ msgstr "Treppenlift-Railgun"
 msgid "weapon.stairlift.effect"
 msgstr "Halten zum Laden: geht durch alles, auch durch Häuser"
 
+msgid "weapon.stairlift.super"
+msgstr "Zentraler Treppenaufgang"
+
+msgid "weapon.stairlift.super.effect"
+msgstr "Ein Ring aus Schienenstrahlen. Nächster Halt: überall."
+
 msgid "weapon.teeth"
 msgstr "Gebiss-Schleuder"
 
 msgid "weapon.teeth.effect"
 msgstr "Beißt sich von Gegner zu Gegner weiter"
+
+msgid "weapon.teeth.super"
+msgstr "Dritte Zähne, Vollgebiss"
+
+msgid "weapon.teeth.super.effect"
+msgstr "Dutzende Gebisse, die selbst nach Hause finden"
 
 msgid "weapon.walking_stick"
 msgstr "Spazierstock"
@@ -2099,8 +2231,20 @@ msgstr "Spazierstock"
 msgid "weapon.walking_stick.effect"
 msgstr "Trifft alle ringsum und schlägt Telefone zurück. Du steckst mehr ein"
 
+msgid "weapon.walking_stick.super"
+msgstr "Opa Helikopter"
+
+msgid "weapon.walking_stick.super.effect"
+msgstr "Schwingt im vollen Kreis, mit Blitzen"
+
 msgid "weapon.washer"
 msgstr "Hochdruckreiniger"
 
 msgid "weapon.washer.effect"
 msgstr "Spült aus der Nähe alles weg"
+
+msgid "weapon.washer.super"
+msgstr "Rasensprenger des Todes"
+
+msgid "weapon.washer.super.effect"
+msgstr "Hochdruck in alle Richtungen"

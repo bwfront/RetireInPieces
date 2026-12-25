@@ -459,6 +459,42 @@ msgstr "Clerical error: this death is invalid!"
 msgid "banner.urn"
 msgstr "Inheritance collected. Tax-free."
 
+msgid "boost.arc_degrees"
+msgstr "Swing +{arc_degrees}°"
+
+msgid "boost.bounces"
+msgstr "Bounces +{bounces}"
+
+msgid "boost.chain"
+msgstr "Jumps to more enemies +{chain}"
+
+msgid "boost.damage_percent"
+msgstr "Damage +{damage_percent}%"
+
+msgid "boost.duration_percent"
+msgstr "Lasts +{duration_percent}% longer"
+
+msgid "boost.fire_rate_percent"
+msgstr "Fire rate +{fire_rate_percent}%"
+
+msgid "boost.homing_degrees"
+msgstr "Finds its own way"
+
+msgid "boost.pellets"
+msgstr "Projectiles +{pellets}"
+
+msgid "boost.pierce"
+msgstr "Goes through +{pierce}"
+
+msgid "boost.range_percent"
+msgstr "Range +{range_percent}%"
+
+msgid "boost.size_percent"
+msgstr "Size +{size_percent}%"
+
+msgid "boost.split"
+msgstr "Splits into +{split}"
+
 msgid "bus.call"
 msgstr "Call the bus at the stop"
 
@@ -1925,6 +1961,12 @@ msgstr "Liver sausage from 1987"
 msgid "upgrade.liver_sausage.effect"
 msgstr "{explode_percent}% of hits explode"
 
+msgid "upgrade.loyalty_stamps"
+msgstr "Loyalty Stamps"
+
+msgid "upgrade.loyalty_stamps.effect"
+msgstr "+{points_percent}% pension points"
+
 msgid "upgrade.mothballs"
 msgstr "Mothballs"
 
@@ -1973,6 +2015,12 @@ msgstr "Grandpa's second minigun"
 msgid "upgrade.second_barrel.effect"
 msgstr "+{extra_bullets} bullet per shot"
 
+msgid "upgrade.shopping_trolley"
+msgstr "Shopping Trolley"
+
+msgid "upgrade.shopping_trolley.effect"
+msgstr "Pension points come to you from {magnet_percent}% farther away"
+
 msgid "upgrade.stairlift_motor"
 msgstr "Stairlift motor"
 
@@ -2015,11 +2063,23 @@ msgstr "Bowling Cannon"
 msgid "weapon.bowling.effect"
 msgstr "Rolls through whole hordes"
 
+msgid "weapon.bowling.super"
+msgstr "Strike of the Century"
+
+msgid "weapon.bowling.super.effect"
+msgstr "Six more balls that refuse to stop"
+
 msgid "weapon.budgies"
 msgstr "Budgie Cage"
 
 msgid "weapon.budgies.effect"
 msgstr "They find everyone by themselves"
+
+msgid "weapon.budgies.super"
+msgstr "Hitchcock Matinee"
+
+msgid "weapon.budgies.super.effect"
+msgstr "The whole aviary is out, and it is hungry"
 
 msgid "weapon.feedback"
 msgstr "Hearing Aid Feedback"
@@ -2027,11 +2087,23 @@ msgstr "Hearing Aid Feedback"
 msgid "weapon.feedback.effect"
 msgstr "Hold to turn it up: hits and stuns everyone in front"
 
+msgid "weapon.feedback.super"
+msgstr "Wall of Feedback"
+
+msgid "weapon.feedback.super.effect"
+msgstr "One whistle in every direction. The birds fall silent."
+
 msgid "weapon.fireworks"
 msgstr "New Year's Rockets"
 
 msgid "weapon.fireworks.effect"
 msgstr "Every shot explodes"
+
+msgid "weapon.fireworks.super"
+msgstr "New Year's Eve 1999"
+
+msgid "weapon.fireworks.super.effect"
+msgstr "Everything that was left in the basement, at once"
 
 msgid "weapon.flame"
 msgstr "Oxygen Bottle and Lighter"
@@ -2039,11 +2111,23 @@ msgstr "Oxygen Bottle and Lighter"
 msgid "weapon.flame.effect"
 msgstr "Sets whole groups on fire up close"
 
+msgid "weapon.flame.super"
+msgstr "Eternal Flame"
+
+msgid "weapon.flame.super.effect"
+msgstr "A ring of fire. No smoking sign included."
+
 msgid "weapon.mines"
 msgstr "Denture Cleaner Tablets"
 
 msgid "weapon.mines.effect"
 msgstr "Lie on the ground until someone steps on them"
+
+msgid "weapon.mines.super"
+msgstr "Fresh Minefield"
+
+msgid "weapon.mines.super.effect"
+msgstr "A carpet of tablets that multiply when they fizz"
 
 msgid "weapon.minigun"
 msgstr "Minigun"
@@ -2051,11 +2135,23 @@ msgstr "Minigun"
 msgid "weapon.minigun.effect"
 msgstr "The classic. Never lets go."
 
+msgid "weapon.minigun.super"
+msgstr "Rollator Gatling Carousel"
+
+msgid "weapon.minigun.super.effect"
+msgstr "Fires in every direction at once"
+
 msgid "weapon.needles"
 msgstr "Knitting Needle Crossbow"
 
 msgid "weapon.needles.effect"
 msgstr "Carries enemies along and pins them to the wall"
+
+msgid "weapon.needles.super"
+msgstr "Porcupine Pattern"
+
+msgid "weapon.needles.super.effect"
+msgstr "Twenty more needles. One right, one left, all through."
 
 msgid "weapon.remote"
 msgstr "Universal Remote"
@@ -2063,11 +2159,23 @@ msgstr "Universal Remote"
 msgid "weapon.remote.effect"
 msgstr "Lightning that jumps from one enemy to the next"
 
+msgid "weapon.remote.super"
+msgstr "Channel Surfing"
+
+msgid "weapon.remote.super.effect"
+msgstr "Switches off the whole street"
+
 msgid "weapon.shotgun"
 msgstr "Grandpa's Shotgun"
 
 msgid "weapon.shotgun.effect"
 msgstr "Short range, terrible manners"
+
+msgid "weapon.shotgun.super"
+msgstr "Family Hunting Party"
+
+msgid "weapon.shotgun.super.effect"
+msgstr "A full circle of pellets, and nobody asks for a license"
 
 msgid "weapon.slipper"
 msgstr "Boomerang Slippers"
@@ -2075,11 +2183,23 @@ msgstr "Boomerang Slippers"
 msgid "weapon.slipper.effect"
 msgstr "Fly through everyone, and back again"
 
+msgid "weapon.slipper.super"
+msgstr "Slipper Hurricane"
+
+msgid "weapon.slipper.super.effect"
+msgstr "Eleven more slippers. All of them come back."
+
 msgid "weapon.soup"
 msgstr "Canteen Soup Cannon"
 
 msgid "weapon.soup.effect"
 msgstr "Leaves boiling puddles"
+
+msgid "weapon.soup.super"
+msgstr "All You Can Eat"
+
+msgid "weapon.soup.super.effect"
+msgstr "Seven more ladles. Seconds are mandatory."
 
 msgid "weapon.stairlift"
 msgstr "Stairlift Railgun"
@@ -2087,11 +2207,23 @@ msgstr "Stairlift Railgun"
 msgid "weapon.stairlift.effect"
 msgstr "Hold to charge: goes through everyone, even houses"
 
+msgid "weapon.stairlift.super"
+msgstr "Central Stairwell"
+
+msgid "weapon.stairlift.super.effect"
+msgstr "A ring of rail beams. Next stop: everywhere."
+
 msgid "weapon.teeth"
 msgstr "Denture Gatling"
 
 msgid "weapon.teeth.effect"
 msgstr "Bites its way from one enemy to the next"
+
+msgid "weapon.teeth.super"
+msgstr "The Complete Set"
+
+msgid "weapon.teeth.super.effect"
+msgstr "Dozens of dentures that find their own way"
 
 msgid "weapon.walking_stick"
 msgstr "Walking Stick"
@@ -2099,8 +2231,20 @@ msgstr "Walking Stick"
 msgid "weapon.walking_stick.effect"
 msgstr "Hits everyone around, and bats phones back. You take less damage"
 
+msgid "weapon.walking_stick.super"
+msgstr "Helicopter Grandpa"
+
+msgid "weapon.walking_stick.super.effect"
+msgstr "Swings in a full circle, with lightning"
+
 msgid "weapon.washer"
 msgstr "Pressure Washer"
 
 msgid "weapon.washer.effect"
 msgstr "Washes everyone away up close"
+
+msgid "weapon.washer.super"
+msgstr "Rotating Lawn Sprinkler"
+
+msgid "weapon.washer.super.effect"
+msgstr "High pressure in all directions"

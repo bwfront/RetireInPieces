@@ -5,6 +5,13 @@ use crate::loadout::factor;
 /// How much more often the crowd of a twist shows up.
 const CROWD: u32 = 6; // not-balance: "nearly always", the number of enemies stays the same
 
+/// The balance with everything that a care level or a condition changes.
+#[must_use]
+pub fn twisted(mut balance: Balance, twist: &Twist) -> Balance {
+    apply(&mut balance, twist);
+    balance
+}
+
 /// Changes the balance for a trip.
 pub(crate) fn apply(balance: &mut Balance, twist: &Twist) {
     let director = &mut balance.director;

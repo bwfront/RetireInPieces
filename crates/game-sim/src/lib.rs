@@ -66,4 +66,5 @@ pub use run::{Destination, Ending, Run, Vote};
 pub use tally::{Past, Tally};
 pub use throws::Throw;
 pub use town::{Tile, Town};
+pub use twist::twisted;
 pub use world::{Event, MAX_PLAYERS, Member, Score, StartError, Team, Trip, World};

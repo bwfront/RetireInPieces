@@ -9,9 +9,10 @@ const REPLAN_TICKS: u32 = 30;
 const REACTION_TICKS: u32 = 10;
 /// How many directions a bot compares.
 const WAYS: u8 = 16;
-/// From how far away enemies count when a bot looks for a gap, and how far ahead it thinks.
-const SIGHT: f32 = 9.0;
-const AHEAD: f32 = 2.6;
+/// From how far away enemies count when a bot looks for a gap.
+const SIGHT: f32 = 14.0;
+/// How many seconds a bot thinks ahead, and how much each moment counts.
+const MOMENTS: [(f32, f32); 3] = [(0.3, 1.0), (0.7, 0.6), (1.3, 0.3)];
 
 /// A simple but honest player. It walks through the gaps, collects what lies around, and picks the
 /// card that sounds best.
@@ -47,14 +48,11 @@ impl Bot {
         } else {
             self.routes.direction(here)
         };
-        let close = || {
-            let offsets = world.enemies().iter().map(|enemy| enemy.position - here);
-            offsets.filter(|offset| offset.length() < SIGHT)
-        };
-        let pressure = close().filter(|offset| offset.length() < 2.2).count();
+        let mut enemies = world.enemies().iter();
+        let pressed = enemies.any(|enemy| enemy.position.distance(here) < 1.6);
         Input {
-            movement: way(world, here, onward.unwrap_or_default(), close),
-            dash: pressure >= 4,
+            movement: way(world, player, onward.unwrap_or_default()),
+            dash: pressed,
             gadget: wants_gadget(world, player),
             // Bots never aim, because nobody has to.
             pick: world
@@ -66,36 +64,37 @@ impl Bot {
 }
 
 /// The direction with the best mix of getting on and staying alive.
-fn way<I: Iterator<Item = Vec2>>(
-    world: &World,
-    here: Vec2,
-    onward: Vec2,
-    close: impl Fn() -> I,
-) -> Vec2 {
+fn way(world: &World, player: &Player, onward: Vec2) -> Vec2 {
+    let here = player.position;
     let turn = std::f32::consts::TAU / f32::from(WAYS);
     let ways = (0..WAYS).map(|way| Vec2::AHEAD.rotated(f32::from(way) * turn));
+    let enemies: Vec<(Vec2, f32)> = world
+        .enemies()
+        .iter()
+        .filter(|enemy| enemy.awake && enemy.position.distance(here) < SIGHT)
+        .filter_map(|enemy| {
+            let stats = world.balance().enemies.get(enemy.kind)?;
+            Some((enemy.position, stats.speed))
+        })
+        .collect();
     let score = |way: Vec2| {
-        let there = here + way * AHEAD;
-        // Bodies on the way, and how crowded it is where it leads.
-        let threat: f32 = close()
-            .map(|offset| {
-                let along = (offset.x * way.x + offset.y * way.y).clamp(0.0, AHEAD);
-                let gap = offset.distance(way * along);
-                let crowd = offset.distance(way * AHEAD);
-                (1.9 - gap).max(0.0) * 1.6 + (4.5 - crowd).max(0.0) * 0.12
-            })
-            .sum();
-        let droppings = world.droppings().iter();
-        let hit = droppings.filter(|item| item.position.distance(there) < item.radius + 1.0);
-        let walls = if world.town().is_clear(here, there, 0.5) {
-            0.0
-        } else {
-            6.0
-        };
-        (way.x * onward.x + way.y * onward.y) * 1.2
-            - threat
-            - walls
-            - 4.0 * hit.map(|_| 1.0).sum::<f32>()
+        let mut score = way.x.mul_add(onward.x, way.y * onward.y) * 1.5;
+        for (seconds, weight) in MOMENTS {
+            let there = here + way * (player.loadout.speed * seconds);
+            if !world.town().is_clear(here, there, 0.5) {
+                score = weight.mul_add(-5.0, score);
+            }
+            // Everyone who could be there by then.
+            for (place, speed) in &enemies {
+                let gap = place.distance(there) - speed * seconds;
+                score = weight.mul_add(-(1.6 - gap).clamp(0.0, 2.5), score);
+            }
+            let mut droppings = world.droppings().iter();
+            if droppings.any(|item| item.position.distance(there) < item.radius + 1.0) {
+                score = weight.mul_add(-4.0, score);
+            }
+        }
+        score
     };
     let rated = ways.map(|way| (score(way), way));
     let best = rated.max_by(|(a, _), (b, _)| a.total_cmp(b));

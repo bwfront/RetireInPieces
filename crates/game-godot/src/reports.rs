@@ -116,7 +116,7 @@ pub(crate) fn lasting(
     };
     let washing = loudest(|player| on(player.firing && player.loadout.weapon.id == "washer"));
     let burning = loudest(|player| on(player.firing && player.loadout.weapon.id == "flame"));
-    let charging = loudest(|player| charge(player));
+    let charging = loudest(charge);
     [
         (LoopSound::Washer, washing),
         (LoopSound::Flame, burning),
