@@ -129,6 +129,11 @@ impl Rng {
         self.next() % 100 < u64::from(chance) // not-balance: percent
     }
 
+    /// Like `percent`, for chances that are not whole numbers.
+    pub(crate) fn chance(&mut self, percent: f32) -> bool {
+        self.range(0.0, 100.0) < percent // not-balance: percent
+    }
+
     /// Picks one item, or `None` from an empty list.
     pub(crate) fn pick<T: Copy>(&mut self, items: &[T]) -> Option<T> {
         let count = u64::try_from(items.len()).ok().filter(|count| *count > 0)?;

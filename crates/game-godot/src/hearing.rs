@@ -5,6 +5,7 @@ use game_sim::{Bus, Event, Outcome, Stage, Vec2, World};
 use godot::prelude::*;
 
 use crate::figure::BARREL_HEIGHT;
+use crate::foe_sounds;
 use crate::sound::{LoopSound, Sound, Sounds};
 use crate::space::{ground, random};
 
@@ -103,7 +104,23 @@ impl Hearing {
                     };
                     Some((sound, near(*position)))
                 }
-                Event::EnemyDied { position, .. } => Some((Sound::Wreck, near(*position))),
+                Event::EnemyDied { position, kind, .. } => {
+                    Some((foe_sounds::farewell(world, *kind), near(*position)))
+                }
+                Event::WindUp { position, kind } => {
+                    foe_sounds::threat(world, *kind).map(|sound| (sound, near(*position)))
+                }
+                Event::ArmorHit { position } => Some((Sound::ArmorClang, near(*position))),
+                Event::Crashed { position, .. } => Some((Sound::CarCrash, near(*position))),
+                Event::ParcelLanded { position } => Some((Sound::ParcelLand, near(*position))),
+                Event::ParcelBeeped { position } => Some((Sound::ParcelBeep, near(*position))),
+                Event::BagTaken { player: index, .. } => {
+                    Some((Sound::BottlesClink, player(*index)))
+                }
+                Event::WaveCame => {
+                    self.sounds.play_flat(Sound::WaveHorn);
+                    None
+                }
                 Event::Blast { position, .. } | Event::SiteExploded { position } => {
                     Some((Sound::Explosion, near(*position)))
                 }
@@ -185,6 +202,11 @@ impl Hearing {
             .map(|enemy| volume(enemy.position))
             .fold(0.0, f32::max);
         self.sounds.set_loop(LoopSound::LeafBlower, blowing * 0.7);
+        for (id, sound) in [("boombox", LoopSound::Boombox), ("drone", LoopSound::Drone)] {
+            let closest = foe_sounds::closest(world, id, here).filter(|_| running);
+            let loudness = closest.map_or(0.0, |distance| (1.0 - distance / LOOP_REACH).max(0.0));
+            self.sounds.set_loop(sound, loudness);
+        }
 
         let washing = world
             .players()

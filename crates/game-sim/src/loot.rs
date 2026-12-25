@@ -144,8 +144,8 @@ pub(crate) fn drop_offer(world: &mut World, center: Vec2, goods: Goods) {
 /// more.
 pub(crate) fn count_kill(world: &mut World, position: Vec2, threat: f32) {
     let chance = world.balance.mission.loot.pills_percent * threat;
-    if world.rng.range(0.0, 100.0) < chance {
-        world.pills.push(position); // not-balance: percent
+    if world.rng.chance(chance) {
+        world.pills.push(position);
     }
     world.kills_until_drop -= threat;
     if world.kills_until_drop <= 0.0 {

@@ -112,6 +112,24 @@ msgstr "WASD"
 msgid "button.keyboard.use"
 msgstr "E"
 
+msgid "condition.block_party"
+msgstr "Block Party"
+
+msgid "condition.block_party.text"
+msgstr "Loud music makes everyone faster. Pull the plug."
+
+msgid "condition.breadcrumbs"
+msgstr "Breadcrumbs"
+
+msgid "condition.breadcrumbs.text"
+msgstr "Somebody has been feeding the pigeons again."
+
+msgid "condition.cyber_week"
+msgstr "Cyber Week"
+
+msgid "condition.cyber_week.text"
+msgstr "Parcels everywhere. Do not accept any for the neighbors."
+
 msgid "condition.data_leak"
 msgstr "Data Leak"
 
@@ -142,6 +160,18 @@ msgstr "Neighborhood Watch"
 msgid "condition.neighborhood_watch.text"
 msgstr "Twice as many guards everywhere."
 
+msgid "condition.off_leash"
+msgstr "Off the Leash"
+
+msgid "condition.off_leash.text"
+msgstr "They only want to play."
+
+msgid "condition.private_patients"
+msgstr "Private Patients"
+
+msgid "condition.private_patients.text"
+msgstr "Many special enemies. They drop bottles."
+
 msgid "condition.rush_hour"
 msgstr "Rush Hour"
 
@@ -159,6 +189,18 @@ msgstr "Tower Block Estate"
 
 msgid "district.suburb"
 msgstr "Suburb"
+
+msgid "elite.espresso"
+msgstr "Double Espresso"
+
+msgid "elite.heirs"
+msgstr "Community of Heirs"
+
+msgid "elite.private_patient"
+msgstr "Private Patient"
+
+msgid "elite.swollen_battery"
+msgstr "Swollen Battery"
 
 msgid "end.again"
 msgstr "{confirm}: continue"
@@ -183,6 +225,90 @@ msgstr "Mission accomplished"
 
 msgid "end.won_text"
 msgstr "Job done, and some of you are even still alive. The ministry is slightly disappointed."
+
+msgid "enemy.boombox"
+msgstr "Block Party DJ"
+
+msgid "enemy.boombox.hint"
+msgstr "Makes everyone around him faster. Turn him off first."
+
+msgid "enemy.city_pigeon"
+msgstr "City Pigeon"
+
+msgid "enemy.city_pigeon.hint"
+msgstr "Never comes alone. Flies over houses."
+
+msgid "enemy.courier"
+msgstr "Parcel Courier"
+
+msgid "enemy.courier.hint"
+msgstr "You were not at home. Shoot his parcels before someone steps on them."
+
+msgid "enemy.dog"
+msgstr "The Neighbor's Dog"
+
+msgid "enemy.dog.hint"
+msgstr "He only wants to play. When he crouches, step aside."
+
+msgid "enemy.drone"
+msgstr "Delivery Drone"
+
+msgid "enemy.drone.hint"
+msgstr "Drops furniture on the red mark. Do not stand there."
+
+msgid "enemy.leaf_blower"
+msgstr "Leaf Blower"
+
+msgid "enemy.leaf_blower.hint"
+msgstr "Blows you away. At seven in the morning."
+
+msgid "enemy.mower"
+msgstr "Robot Mower"
+
+msgid "enemy.mower.hint"
+msgstr "Steel in front. Shoot it from the side or blow it up."
+
+msgid "enemy.receptionist"
+msgstr "Doctor's Receptionist"
+
+msgid "enemy.receptionist.hint"
+msgstr "Heals the others. You need an appointment. She goes first."
+
+msgid "enemy.salesman"
+msgstr "Door-to-Door Salesman"
+
+msgid "enemy.salesman.hint"
+msgstr "Brings his own door. Shoot him in the back."
+
+msgid "enemy.scammer"
+msgstr "Phone Scammer"
+
+msgid "enemy.scammer.hint"
+msgstr "Throws telephones. \"Grandpa, guess who this is!\""
+
+msgid "enemy.scammer_boss"
+msgstr "Scammer in Chief"
+
+msgid "enemy.scammer_boss.hint"
+msgstr "Four hundred grandmothers, none of them his."
+
+msgid "enemy.scooter"
+msgstr "Rental Scooter"
+
+msgid "enemy.scooter.hint"
+msgstr "Parks wherever it likes. Now on you."
+
+msgid "enemy.skater"
+msgstr "Skateboarder"
+
+msgid "enemy.skater.hint"
+msgstr "Comes in a zigzag. Wait until he is close."
+
+msgid "enemy.suv"
+msgstr "School Run SUV"
+
+msgid "enemy.suv.hint"
+msgstr "Let it hit a wall. Then shoot."
 
 msgid "game.title"
 msgstr "Retire in Pieces"

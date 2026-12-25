@@ -112,6 +112,24 @@ msgstr "WASD"
 msgid "button.keyboard.use"
 msgstr "E"
 
+msgid "condition.block_party"
+msgstr "Straßenfest"
+
+msgid "condition.block_party.text"
+msgstr "Laute Musik macht alle schneller. Dreht sie ab."
+
+msgid "condition.breadcrumbs"
+msgstr "Brotkrumen"
+
+msgid "condition.breadcrumbs.text"
+msgstr "Schon wieder hat jemand die Tauben gefüttert."
+
+msgid "condition.cyber_week"
+msgstr "Cyber Week"
+
+msgid "condition.cyber_week.text"
+msgstr "Überall Pakete. Nehmt nichts für die Nachbarn an."
+
 msgid "condition.data_leak"
 msgstr "Datenleck"
 
@@ -142,6 +160,18 @@ msgstr "Nachbarschaftswache"
 msgid "condition.neighborhood_watch.text"
 msgstr "Überall fast doppelt so viele Wachen."
 
+msgid "condition.off_leash"
+msgstr "Leinenpflicht aufgehoben"
+
+msgid "condition.off_leash.text"
+msgstr "Die wollen nur spielen."
+
+msgid "condition.private_patients"
+msgstr "Nur Privatpatienten"
+
+msgid "condition.private_patients.text"
+msgstr "Viele besondere Gegner. Sie lassen Pfand fallen."
+
 msgid "condition.rush_hour"
 msgstr "Feierabendverkehr"
 
@@ -159,6 +189,18 @@ msgstr "Plattenbausiedlung"
 
 msgid "district.suburb"
 msgstr "Vorort"
+
+msgid "elite.espresso"
+msgstr "Doppelter Espresso"
+
+msgid "elite.heirs"
+msgstr "Erbengemeinschaft"
+
+msgid "elite.private_patient"
+msgstr "Privatpatient"
+
+msgid "elite.swollen_battery"
+msgstr "Geblähter Akku"
 
 msgid "end.again"
 msgstr "{confirm}: weiter"
@@ -183,6 +225,90 @@ msgstr "Einsatz erledigt"
 
 msgid "end.won_text"
 msgstr "Auftrag erledigt, und einige von euch leben sogar noch. Das Ministerium ist leicht enttäuscht."
+
+msgid "enemy.boombox"
+msgstr "Dorfdisco"
+
+msgid "enemy.boombox.hint"
+msgstr "Macht alle um sich herum schneller. Zuerst abschalten."
+
+msgid "enemy.city_pigeon"
+msgstr "Stadttaube"
+
+msgid "enemy.city_pigeon.hint"
+msgstr "Kommt nie allein. Fliegt über Häuser."
+
+msgid "enemy.courier"
+msgstr "Paketbote"
+
+msgid "enemy.courier.hint"
+msgstr "Sie waren nicht zu Hause. Zerschießt seine Pakete, bevor jemand drauftritt."
+
+msgid "enemy.dog"
+msgstr "Nachbars Hund"
+
+msgid "enemy.dog.hint"
+msgstr "Der tut nichts. Wenn er sich duckt: zur Seite."
+
+msgid "enemy.drone"
+msgstr "Lieferdrohne"
+
+msgid "enemy.drone.hint"
+msgstr "Wirft Möbel auf die rote Markierung. Nicht dort stehen."
+
+msgid "enemy.leaf_blower"
+msgstr "Laubbläser"
+
+msgid "enemy.leaf_blower.hint"
+msgstr "Pustet euch weg. Morgens um sieben."
+
+msgid "enemy.mower"
+msgstr "Mähroboter"
+
+msgid "enemy.mower.hint"
+msgstr "Vorne Stahl. Von der Seite schießen oder sprengen."
+
+msgid "enemy.receptionist"
+msgstr "Sprechstundenhilfe"
+
+msgid "enemy.receptionist.hint"
+msgstr "Heilt die anderen. Ihr braucht einen Termin. Sie zuerst."
+
+msgid "enemy.salesman"
+msgstr "Haustürvertreter"
+
+msgid "enemy.salesman.hint"
+msgstr "Bringt seine eigene Tür mit. Schießt ihm in den Rücken."
+
+msgid "enemy.scammer"
+msgstr "Enkeltrickser"
+
+msgid "enemy.scammer.hint"
+msgstr "Wirft mit Telefonen. „Rate mal, wer dran ist!“"
+
+msgid "enemy.scammer_boss"
+msgstr "Ober-Enkeltrickser"
+
+msgid "enemy.scammer_boss.hint"
+msgstr "Vierhundert Omas, keine davon seine."
+
+msgid "enemy.scooter"
+msgstr "Leihroller"
+
+msgid "enemy.scooter.hint"
+msgstr "Parkt, wo er will. Jetzt auf euch."
+
+msgid "enemy.skater"
+msgstr "Skater"
+
+msgid "enemy.skater.hint"
+msgstr "Kommt im Zickzack. Wartet, bis er nah ist."
+
+msgid "enemy.suv"
+msgstr "Elterntaxi"
+
+msgid "enemy.suv.hint"
+msgstr "Lasst es gegen eine Wand fahren. Dann feuern."
 
 msgid "game.title"
 msgstr "Frühableben"

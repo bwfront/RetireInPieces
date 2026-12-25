@@ -10,6 +10,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import combat
+import foes
 import jingles
 import music
 import people
@@ -53,6 +54,16 @@ ONE_SHOTS = (
     (jingles.travel, -16.0, 0),
     (jingles.ui_move, -26.0, 0),
     (jingles.ui_accept, -20.0, 0),
+    (foes.armor_clang, -20.0, 3),
+    (foes.dog_bark, -16.0, 2),
+    (foes.dog_whimper, -19.0, 0),
+    (foes.tire_squeal, -15.0, 0),
+    (foes.car_crash, -13.0, 0),
+    (foes.parcel_land, -19.0, 0),
+    (foes.parcel_beep, -16.0, 0),
+    (foes.feathers, -21.0, 2),
+    (foes.topple, -18.0, 4),
+    (foes.wave_horn, -15.0, 0),
 )
 LOOPS = (
     (combat.minigun_spin, -20.0),
@@ -60,6 +71,8 @@ LOOPS = (
     (combat.washer_loop, -20.0),
     (town.leaf_blower, -20.0),
     (town.bus_engine, -20.0),
+    (foes.boombox_loop, -18.0),
+    (foes.drone_loop, -20.0),
 )
 MUSIC = ((music.music_calm, -18.0), (music.music_fight, -16.0))
 

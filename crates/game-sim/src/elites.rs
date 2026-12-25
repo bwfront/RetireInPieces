@@ -18,8 +18,8 @@ pub struct Bag {
 /// Decides whether an enemy is something special. Returns an index into the elites.
 pub(crate) fn roll(balance: &Balance, minutes: f32, rng: &mut Rng) -> Option<usize> {
     let elites = &balance.elites;
-    if minutes < elites.from_minute || rng.range(0.0, 100.0) >= elites.percent {
-        return None; // not-balance: percent
+    if minutes < elites.from_minute || !rng.chance(elites.percent) {
+        return None;
     }
     let mut lots = Vec::new();
     for (index, elite) in elites.list.iter().enumerate() {
