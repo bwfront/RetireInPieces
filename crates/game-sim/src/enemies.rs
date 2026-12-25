@@ -49,6 +49,8 @@ pub struct Enemy {
     pub(crate) toughness: f32,
     /// Whether nothing was between it and its victim when it last looked.
     sees: bool,
+    /// Has not been in the picture yet. Nobody dies where nobody sees it.
+    pub(crate) arriving: bool,
     /// Walks in a formation.
     pub(crate) march: Option<March>,
     pub(crate) attack_delay: f32,
@@ -90,6 +92,7 @@ impl Enemy {
             strength: 1.0,
             toughness: 1.0,
             sees: false,
+            arriving: false,
             march: None,
             attack_delay: 0.0,
             slowed: (0.0, 1.0),
@@ -104,6 +107,9 @@ impl Enemy {
     }
 
     pub(crate) fn hurt(&mut self, damage: f32, by: Option<usize>) {
+        if self.arriving {
+            return;
+        }
         self.hurt_by = by.or(self.hurt_by);
         self.lose(damage * self.toughness);
     }
@@ -122,6 +128,7 @@ impl Enemy {
         self.velocity = Vec2::ZERO;
         self.act = Act::Free;
         self.sees = false;
+        self.arriving = true;
     }
 
     /// The way of its formation, as long as nobody is right in front of it.
@@ -400,6 +407,7 @@ pub(crate) fn step(world: &mut World, seconds: f32) {
             return false;
         };
         let pace = enemy.suffer(seconds) * enemy.pace * enemy.hurry * everyone;
+        enemy.arriving &= !horde::is_seen(balance, players, enemy.position);
         let target = closest(players, enemy.position);
         let goal = target.as_ref().map(|(_, player)| player.position);
         let distance = goal.map_or(f32::MAX, |goal| goal.distance(enemy.position));

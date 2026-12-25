@@ -13,13 +13,20 @@ use crate::herd::index_of;
 use crate::loadout::factor;
 use crate::math::Rng;
 use crate::world::{Event, World};
-use crate::{Enemy, Vec2, elites};
+use crate::{Enemy, Player, Vec2, elites};
 use edge::Place;
 use episodes::Ongoing;
 use finale::Boss;
 
 /// Every run likes some kinds more than others.
 const MOODS: (f32, f32) = (0.4, 1.8); // not-balance: variety, the number of enemies stays the same
+
+/// Whether this place is in the picture of any player.
+pub(crate) fn is_seen(balance: &Balance, players: &[Player], place: Vec2) -> bool {
+    let view = &balance.horde.view;
+    let mut players = players.iter();
+    players.any(|player| edge::shows(view, place - player.position))
+}
 
 /// Some enemies are more than one of many.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -178,6 +185,7 @@ fn send(world: &mut World, kind: usize, position: Vec2) -> Option<&mut Enemy> {
     let minutes = world.minutes();
     let stats = world.balance.enemies.get(kind)?;
     let mut enemy = Enemy::new(world.next_id, kind, stats, position);
+    enemy.arriving = true;
     enemy.full_health *= factor(stage.health_percent);
     enemy.health = enemy.full_health;
     enemy.strength *= factor(stage.damage_percent);

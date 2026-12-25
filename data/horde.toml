@@ -55,57 +55,57 @@ wave = { enemy = "scooter", count = 70, form = "ring" }
 # In between, everything changes evenly. `crowd` are there at once, and `per_second` come at most.
 [[stage]]
 minute = 0.0
-crowd = 80.0
-per_second = 14.0
+crowd = 65.0
+per_second = 12.0
 health_percent = 0.0
 damage_percent = 0.0
-wave_percent = 60.0
+wave_percent = 55.0
 
 [[stage]]
 minute = 1.0
-crowd = 160.0
-per_second = 22.0
+crowd = 115.0
+per_second = 18.0
 health_percent = 0.0
 damage_percent = 0.0
-wave_percent = 80.0
+wave_percent = 70.0
 
 [[stage]]
 minute = 3.0
-crowd = 320.0
-per_second = 36.0
-health_percent = 20.0
-damage_percent = 10.0
-wave_percent = 110.0
+crowd = 210.0
+per_second = 30.0
+health_percent = 5.0
+damage_percent = 0.0
+wave_percent = 90.0
 
 [[stage]]
 minute = 6.0
-crowd = 560.0
-per_second = 55.0
-health_percent = 60.0
-damage_percent = 25.0
+crowd = 480.0
+per_second = 75.0
+health_percent = 120.0
+damage_percent = 15.0
 wave_percent = 150.0
 
 [[stage]]
 minute = 10.0
-crowd = 850.0
-per_second = 80.0
-health_percent = 140.0
-damage_percent = 50.0
+crowd = 950.0
+per_second = 155.0
+health_percent = 750.0
+damage_percent = 45.0
 wave_percent = 210.0
 
 [[stage]]
 minute = 15.0
-crowd = 1150.0
-per_second = 115.0
-health_percent = 270.0
+crowd = 1280.0
+per_second = 215.0
+health_percent = 2800.0
 damage_percent = 80.0
 wave_percent = 280.0
 
 [[stage]]
 minute = 20.0
-crowd = 1400.0
-per_second = 150.0
-health_percent = 420.0
+crowd = 1450.0
+per_second = 250.0
+health_percent = 6000.0
 damage_percent = 120.0
 wave_percent = 340.0
 

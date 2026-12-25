@@ -95,7 +95,7 @@ impl Targets<'_> {
             .get_or_init(|| Herd::new(self.enemies, &self.balance.enemies));
         let near = herd.around(from, to, reach);
         near.filter_map(|index| self.enemies.get(index))
-            .filter(|enemy| enemy.health > 0.0)
+            .filter(|enemy| enemy.health > 0.0 && !enemy.arriving)
     }
 
     fn find(&self, id: u32) -> Option<&Enemy> {
