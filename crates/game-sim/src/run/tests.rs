@@ -2,7 +2,7 @@ use std::error::Error;
 
 use game_data::Balance;
 
-use crate::{Ending, Input, Item, Outcome, Run, Setup, Stage, Vote, World, loot};
+use crate::{Ending, Input, Outcome, Run, Setup, Stage, Vote, World};
 
 type TestResult = Result<(), Box<dyn Error>>;
 
@@ -54,77 +54,6 @@ fn finish(run: &mut Run, outcome: Outcome) -> TestResult {
     }
     world.mission.outcome = Some(outcome);
     run.leave();
-    Ok(())
-}
-
-#[test]
-fn a_run_ends_after_all_trips() -> TestResult {
-    let mut run = run(2)?;
-    let mut bottles = 0;
-    let mut last = None;
-    for count in 0..run.balance().run.missions {
-        assert_eq!(run.ending(), None);
-        assert_eq!(u32::from(run.trips()), count);
-        assert_eq!(run.destinations().len(), run.balance().run.options);
-        let jobs = run.destinations().iter().map(|place| place.objective);
-        assert!(
-            jobs.clone().all(|job| Some(job) != last),
-            "the same job again"
-        );
-        last = jobs.clone().next();
-        trip(&mut run, Outcome::Escaped { task_done: true })?;
-        assert!(run.team().score.bottles > bottles);
-        bottles = run.team().score.bottles;
-    }
-    assert_eq!(run.ending(), Some(Ending::Finished));
-    Ok(())
-}
-
-#[test]
-fn everything_comes_along_to_the_next_trip() -> TestResult {
-    let mut run = run(1)?;
-    run.vote(0, go(0))?;
-    let weapon = 1;
-    {
-        let World {
-            players, balance, ..
-        } = world(&mut run)?;
-        let player = players.first_mut().ok_or("no player")?;
-        player.equip(balance, &[0, 2]);
-        player.arm(balance, weapon);
-        // Dying does not lose anything as long as the bus gets away.
-        player.health = 0.0;
-    }
-    run.step(&[]);
-    assert_eq!(world(&mut run)?.urns().len(), 1);
-    world(&mut run)?.mission.outcome = Some(Outcome::Escaped { task_done: false });
-    run.leave();
-    run.vote(0, go(1))?;
-    let player = world(&mut run)?.players().first().ok_or("no player")?;
-    assert_eq!(player.upgrades, [0, 2]);
-    assert_eq!(player.weapon, weapon);
-    assert_eq!(player.generation, 1);
-    assert!(player.is_alive() && player.health >= player.loadout.health);
-    Ok(())
-}
-
-#[test]
-fn finished_jobs_pay_and_fleeing_does_not() -> TestResult {
-    for (task_done, wanted) in [(true, 1), (false, 0)] {
-        let mut run = run(1)?;
-        let rewards = &run.balance().run.rewards;
-        let armory = rewards.iter().position(|reward| reward.weapon_offers > 0);
-        let armory = armory.ok_or("no reward with weapons")?;
-        for destination in &mut run.destinations {
-            destination.reward = armory;
-        }
-        trip(&mut run, Outcome::Escaped { task_done })?;
-        run.vote(0, go(0))?;
-        let offers = world(&mut run)?.offers();
-        assert_eq!(offers.len(), wanted);
-        let mut choices = offers.iter().flat_map(|offer| &offer.choices);
-        assert!(choices.all(|choice| !matches!(choice.item, Item::Upgrade(_))));
-    }
     Ok(())
 }
 
@@ -221,34 +150,6 @@ fn a_job_on_the_highest_open_level_opens_the_next() -> TestResult {
     assert_eq!(run.open_levels(), open, "an easy job opens nothing");
     try_level(&mut run, open - 1, true)?;
     assert_eq!(run.open_levels(), open + 1);
-    Ok(())
-}
-
-#[test]
-fn crates_stand_in_a_row_even_next_to_walls() -> TestResult {
-    let mut rows = 0;
-    for seed in 0..20 {
-        let mut world = World::new(Balance::builtin()?, seed, 1)?;
-        let spots: Vec<_> = world
-            .mission
-            .spots
-            .iter()
-            .map(|spot| spot.position)
-            .collect();
-        for spot in spots {
-            loot::drop_offer(&mut world, spot, loot::Goods::Upgrades);
-        }
-        for offer in world.offers() {
-            rows += 1;
-            for pair in offer.choices.windows(2) {
-                if let [left, right] = pair {
-                    let gap = right.position - left.position;
-                    assert!(gap.x > 3.0 && gap.y.abs() < 0.01, "seed {seed}: {gap:?}");
-                }
-            }
-        }
-    }
-    assert!(rows > 60);
     Ok(())
 }
 

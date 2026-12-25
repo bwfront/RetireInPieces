@@ -20,7 +20,7 @@ pub struct Gun {
     /// Where it fires, as long as there is somebody to hit.
     pub target: Option<Vec2>,
     /// Seconds until the next shot, and until it looks for somebody else.
-    wait: f32,
+    pub(crate) wait: f32,
     look: f32,
     /// Weapons that fire all around do not always leave the same gaps.
     turn: f32,

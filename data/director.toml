@@ -1,13 +1,13 @@
 # Decides when and where enemies appear.
-max_alive = 900
+max_alive = 1200
 first_delay = 1.0
 # Seconds between groups.
 interval = 1.0
 # Each group comes from another direction.
 group_size = 6
 # Enemies per second at the start, and how much is added every minute (percent of the start).
-rate = 4.5
-growth_percent_per_minute = 55.0
+rate = 9.0
+growth_percent_per_minute = 73.0
 extra_percent_per_player = 35.0
 # While the bomb ticks or the bus is on its way.
 alarm_percent = 130.0

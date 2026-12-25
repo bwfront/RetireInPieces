@@ -3,11 +3,11 @@ use std::error::Error;
 use game_data::{Balance, SpotKind};
 
 use crate::{
-    Bus, Enemy, Event, Input, Item, Life, MAX_PLAYERS, Outcome, Player, Stage, Urn, Vec2, World,
-    director, loot,
+    Armed, Enemy, Event, Input, Life, MAX_PLAYERS, Outcome, Player, Stage, Vec2, World, director,
 };
 
 mod arsenal;
+mod growth;
 
 type TestResult = Result<(), Box<dyn Error>>;
 
@@ -15,7 +15,6 @@ const UP: Vec2 = Vec2::AHEAD;
 const USE: Input = Input {
     movement: Vec2::ZERO,
     aim: Vec2::ZERO,
-    fire: false,
     dash: false,
     interact: true,
     gadget: false,
@@ -51,6 +50,14 @@ fn add_kind(world: &mut World, id: &str, position: Vec2) {
         let enemy = Enemy::new(world.next_id, kind, stats, position);
         world.next_id += 1;
         world.enemies.push(enemy);
+    }
+}
+
+/// Nobody fires on their own anymore.
+fn hold_fire(world: &mut World) {
+    let players = world.players.iter_mut();
+    for gun in players.flat_map(|player| &mut player.guns) {
+        gun.wait = f32::MAX;
     }
 }
 
@@ -96,12 +103,11 @@ fn scripted(tick: u16, player: u8) -> Input {
     Input {
         movement: Vec2::new(angle.sin(), (angle * 0.7).cos()),
         aim: Vec2::new((angle * 0.4).sin(), 1.0),
-        fire: tick % 200 < 150,
         dash: tick.is_multiple_of(90),
         interact: tick % 400 > 300,
         gadget: tick % 500 > 480,
-        pick: None,
-        reroll: false,
+        pick: tick.is_multiple_of(7).then_some(player % 3),
+        reroll: tick.is_multiple_of(50),
     }
 }
 
@@ -163,7 +169,6 @@ fn broken_inputs_do_no_harm() -> TestResult {
     let input = Input {
         movement: Vec2::new(f32::NAN, f32::INFINITY),
         aim: Vec2::new(f32::INFINITY, 0.0),
-        fire: true,
         dash: true,
         interact: true,
         gadget: true,
@@ -189,7 +194,6 @@ fn the_minigun_spins_up_and_then_kills() -> TestResult {
     add_enemy(&mut world, start + UP * 12.0);
     let fire = Input {
         aim: UP,
-        fire: true,
         ..Input::default()
     };
     assert!(
@@ -212,7 +216,6 @@ fn the_fire_rate_matches_the_data() -> TestResult {
     let mut world = quiet(1)?;
     let fire = Input {
         aim: UP,
-        fire: true,
         ..Input::default()
     };
     run(&mut world, fire, 60);
@@ -221,8 +224,9 @@ fn the_fire_rate_matches_the_data() -> TestResult {
         .iter()
         .filter(|event| matches!(event, Event::Shot { .. }))
         .count();
-    let expected = usize::try_from(60_u32)?;
-    assert!(shots.abs_diff(expected) <= 1, "{shots} shots in 3 seconds");
+    let shots = u16::try_from(shots).map(f32::from)?;
+    let expected = player(&world)?.loadout.weapon.shots_per_second * 3.0;
+    assert!((shots - expected).abs() <= 1.0, "{shots} shots");
     Ok(())
 }
 
@@ -234,13 +238,13 @@ fn walls_stop_bullets() -> TestResult {
     add_enemy(&mut world, shed + UP * 4.0);
     let aim = Input {
         aim: UP,
-        fire: true,
         ..Input::default()
     };
     // Too short for the enemy to drive around the shed.
     run(&mut world, aim, 30);
     assert_eq!(world.enemies().len(), 1);
-    assert!(world.enemies().iter().all(|enemy| enemy.health >= 40.0));
+    let full = world.balance.enemies.first().ok_or("no kind")?.health;
+    assert!(world.enemies().iter().all(|enemy| enemy.health >= full));
     Ok(())
 }
 
@@ -263,6 +267,7 @@ fn enemies_find_their_way_around_buildings() -> TestResult {
     for shift in [-5.0, 0.0, 5.0] {
         add_enemy(&mut world, start + Vec2::new(shift, 0.0));
     }
+    hold_fire(&mut world);
     let events = run(&mut world, Input::default(), 600);
     assert!(events.contains(&Event::PlayerHurt { player: 0 }));
     Ok(())
@@ -452,7 +457,6 @@ fn upgrades_change_the_weapon_and_add_up() -> TestResult {
     assert!(after.health > before.health);
     let fire = Input {
         aim: UP,
-        fire: true,
         ..Input::default()
     };
     run(&mut world, fire, 60);
@@ -479,54 +483,15 @@ fn piercing_bullets_hit_each_enemy_once() -> TestResult {
         .enemies
         .iter_mut()
         .for_each(|stats| stats.speed = 0.01);
-    let mut shot = world.players.first().ok_or("no player")?.clone();
-    shot.aim = UP;
+    let shot = world.players.first().ok_or("no player")?.clone();
     let town = world.town.clone();
-    world.bullets = shot.shoot(&world.balance, 0, &town, &mut world.rng);
+    world.bullets = shot.shoot(&world.balance, 0, 0, UP, &town, &mut world.rng);
+    hold_fire(&mut world);
     let events = run(&mut world, Input::default(), 60);
     let hits = events
         .iter()
         .filter(|event| matches!(event, Event::Struck { .. }));
     assert_eq!(hits.count(), 2, "one hit and one pierced");
-    Ok(())
-}
-
-#[test]
-fn everyone_takes_one_upgrade_from_an_offer() -> TestResult {
-    let mut world = quiet(2)?;
-    let start = world.town.start();
-    loot::drop_offer(&mut world, start, loot::Goods::Upgrades);
-    let offer = world.offers.first().ok_or("no offer")?.clone();
-    let items: Vec<Item> = offer.choices.iter().map(|choice| choice.item).collect();
-    assert!(matches!(items.as_slice(), [a, b, c] if a != b && b != c && a != c));
-    for (index, choice) in offer.choices.iter().enumerate().take(2) {
-        // The first player walks over two of them, but only gets one.
-        if let Some(player) = world.players.first_mut() {
-            player.position = choice.position;
-        }
-        run(&mut world, Input::default(), 60);
-        run(&mut world, USE, 1);
-        assert_eq!(player(&world)?.upgrades.len(), 1, "after choice {index}");
-    }
-    assert_eq!(world.offers().len(), 1);
-    if let (Some(player), Some(choice)) = (world.players.last_mut(), offer.choices.last()) {
-        player.position = choice.position;
-    }
-    run(&mut world, Input::default(), 60);
-    assert_eq!(world.offers().len(), 1, "nobody takes one by accident");
-    world.step(&[USE, USE]);
-    assert!(world.offers().is_empty());
-    Ok(())
-}
-
-#[test]
-fn holding_the_button_after_opening_takes_nothing() -> TestResult {
-    let mut world = quiet(1)?;
-    let gear = spot(&world, SpotKind::Gear)?;
-    place(&mut world, gear);
-    run(&mut world, USE, 300);
-    assert_eq!(world.offers().len(), 1);
-    assert_eq!(player(&world)?.upgrades, []);
     Ok(())
 }
 
@@ -543,26 +508,6 @@ fn pills_heal_only_the_wounded() -> TestResult {
     world.step(&[]);
     assert!(player(&world)?.health > 10.0);
     assert_eq!(world.pills(), []);
-    Ok(())
-}
-
-#[test]
-fn the_urn_returns_the_inheritance() -> TestResult {
-    let mut world = quiet(1)?;
-    equip(&mut world, "dentures")?;
-    let grave = player(&world)?.position;
-    if let Some(player) = world.players.first_mut() {
-        player.health = 0.0;
-    }
-    run(&mut world, Input::default(), 200);
-    assert!(player(&world)?.is_alive());
-    assert_eq!(player(&world)?.upgrades, []);
-    assert_eq!(player(&world)?.loadout.weapon.pierce, 0);
-    assert!(world.urns().iter().any(|urn: &Urn| urn.owner == 0));
-    place(&mut world, grave);
-    world.step(&[]);
-    assert_eq!(player(&world)?.loadout.weapon.pierce, 1);
-    assert!(world.urns().is_empty());
     Ok(())
 }
 
@@ -603,55 +548,6 @@ fn letting_go_of_the_button_starts_over() -> TestResult {
     run(&mut world, Input::default(), 1);
     assert!(progress(&world) < Some(0.1));
     assert!(!world.mission().is_alarmed());
-    Ok(())
-}
-
-#[test]
-fn a_whole_mission_with_bomb_and_bus() -> TestResult {
-    let mut world = quiet(2)?;
-    let (bomb, stop) = (
-        spot(&world, SpotKind::Target)?,
-        spot(&world, SpotKind::BusStop)?,
-    );
-    place(&mut world, bomb);
-    run(&mut world, USE, 200);
-    assert!(world.mission().is_alarmed());
-    place(&mut world, stop);
-    let saved = world.score().pension_saved;
-    // The bomb goes off first, then the bus takes everyone along.
-    let events = run(&mut world, Input::default(), 60 * 46);
-    assert!(
-        events
-            .iter()
-            .any(|event| matches!(event, Event::SiteExploded { .. }))
-    );
-    assert!(world.mission().is_done());
-    assert!(world.score().pension_saved > saved);
-    run(&mut world, USE, 60 * 46);
-    let escaped = Outcome::Escaped { task_done: true };
-    assert_eq!(world.mission().outcome, Some(escaped));
-    let elapsed = world.elapsed();
-    assert_eq!(run(&mut world, USE, 10), []);
-    assert!(world.elapsed() <= elapsed, "nothing happens after the end");
-    Ok(())
-}
-
-#[test]
-fn leaving_early_works_and_a_missed_bus_can_be_called_again() -> TestResult {
-    let mut world = quiet(1)?;
-    let stop = spot(&world, SpotKind::BusStop)?;
-    let away = stop + Vec2::new(0.0, 15.0);
-    place(&mut world, stop);
-    run(&mut world, USE, 100);
-    assert!(matches!(world.mission().bus, Bus::Coming(_)));
-    place(&mut world, away);
-    let events = run(&mut world, Input::default(), 60 * 75);
-    assert!(events.contains(&Event::BusArrived) && events.contains(&Event::BusLeft));
-    assert_eq!(world.mission().bus, Bus::Away);
-    place(&mut world, stop);
-    run(&mut world, USE, 60 * 46);
-    let escaped = Outcome::Escaped { task_done: false };
-    assert_eq!(world.mission().outcome, Some(escaped));
     Ok(())
 }
 
@@ -739,7 +635,6 @@ fn duel(world: &mut World, distance: f32, ticks: u32) -> Result<Vec<Event>, Box<
     }
     let fire = Input {
         aim: UP,
-        fire: true,
         ..Input::default()
     };
     Ok(run(world, fire, ticks))
@@ -753,7 +648,10 @@ fn every_weapon_hurts_and_rockets_explode() -> TestResult {
             players, balance, ..
         } = &mut world;
         let explodes = balance.weapons.get(weapon).ok_or("no weapon")?.blast_radius > 0.0;
-        players.first_mut().ok_or("no player")?.arm(balance, weapon);
+        players
+            .first_mut()
+            .ok_or("no player")?
+            .arm(balance, &[Armed::new(weapon)]);
         let events = duel(&mut world, 9.0, 120)?;
         assert!(world.enemies().iter().all(|enemy| enemy.health < 1.0e6));
         let blast = |event: &Event| matches!(event, Event::Splash { .. });

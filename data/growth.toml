@@ -13,9 +13,9 @@ pills_seconds = 28.0
 
 # Pension points for the next level.
 [level]
-first = 5.0
-more = 6.0
-growth_percent = 4.0
+first = 30.0
+more = 110.0
+growth_percent = 1.0
 
 [cards]
 count = 3

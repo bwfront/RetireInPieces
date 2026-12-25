@@ -44,7 +44,7 @@ arc_reach_per_pierce = 0.5
 [[weapon]]
 id = "minigun"
 projectile = "tracer"
-damage = 9.0
+damage = 13.0
 shots_per_second = 7.0
 spin_up_seconds = 0.3
 spread_degrees = 2.6
@@ -81,10 +81,10 @@ muzzle_distance = 1.5
 aim = "crowd"
 level = [
     { pellets = 3 },
-    { damage_percent = 40.0 },
-    { pellets = 5, pierce = 1 },
-    { fire_rate_percent = 60.0 },
-    { pellets = 6, range_percent = 25.0 },
+    { damage_percent = 50.0 },
+    { pellets = 5, pierce = 2 },
+    { fire_rate_percent = 80.0 },
+    { pellets = 6, range_percent = 25.0, damage_percent = 50.0 },
 ]
 evolution = { needs = "blood_pressure", aim = "around", boost = { pellets = 28, pierce = 3, damage_percent = 80.0, range_percent = 30.0 } }
 
@@ -93,7 +93,7 @@ id = "fireworks"
 projectile = "rocket"
 damage = 12.0
 blast_radius = 2.8
-blast_damage = 34.0
+blast_damage = 26.0
 shots_per_second = 0.9
 spin_up_seconds = 0.08
 spread_degrees = 5.0
@@ -164,7 +164,7 @@ evolution = { needs = "herbal_tea", aim = "around", boost = { pellets = 6, pierc
 id = "walking_stick"
 projectile = "splinter"
 arc_degrees = 190.0
-damage = 38.0
+damage = 36.0
 shots_per_second = 1.3
 spin_up_seconds = 0.04
 spread_degrees = 0.0
@@ -176,9 +176,9 @@ knockback = 14.0
 muzzle_distance = 1.5
 aim = "closest"
 level = [
-    { arc_degrees = 60.0, damage_percent = 25.0 },
-    { fire_rate_percent = 50.0 },
-    { range_percent = 35.0, damage_percent = 40.0 },
+    { arc_degrees = 60.0, damage_percent = 40.0 },
+    { fire_rate_percent = 60.0 },
+    { range_percent = 40.0, damage_percent = 60.0 },
     { arc_degrees = 110.0 },
     { fire_rate_percent = 60.0, damage_percent = 60.0 },
 ]
@@ -187,7 +187,7 @@ evolution = { needs = "stairlift_motor", aim = "around", boost = { range_percent
 [[weapon]]
 id = "teeth"
 projectile = "teeth"
-damage = 15.0
+damage = 23.0
 bounces = 2
 shots_per_second = 1.6
 spin_up_seconds = 0.06
@@ -212,10 +212,10 @@ id = "soup"
 projectile = "soup"
 damage = 8.0
 blast_radius = 2.2
-blast_damage = 16.0
+blast_damage = 12.0
 puddle_radius = 2.4
 puddle_seconds = 5.0
-puddle_damage = 26.0
+puddle_damage = 15.0
 shots_per_second = 0.7
 spin_up_seconds = 0.08
 spread_degrees = 4.0
@@ -265,9 +265,9 @@ price = 160
 projectile = "tablet"
 damage = 6.0
 blast_radius = 3.0
-blast_damage = 44.0
+blast_damage = 30.0
 mine_seconds = 14.0
-shots_per_second = 0.8
+shots_per_second = 0.7
 spin_up_seconds = 0.06
 spread_degrees = 50.0
 bullet_speed = 17.0
@@ -280,17 +280,17 @@ aim = "behind"
 level = [
     { pellets = 1 },
     { size_percent = 35.0, damage_percent = 30.0 },
-    { pellets = 2 },
+    { pellets = 1 },
     { fire_rate_percent = 60.0 },
-    { pellets = 2, damage_percent = 60.0 },
+    { pellets = 2, damage_percent = 40.0 },
 ]
-evolution = { needs = "prune_juice", aim = "around", boost = { pellets = 10, split = 3, size_percent = 40.0, damage_percent = 50.0 } }
+evolution = { needs = "prune_juice", aim = "around", boost = { pellets = 7, split = 2, size_percent = 25.0, damage_percent = 40.0 } }
 
 [[weapon]]
 id = "needles"
 price = 200
 projectile = "needle"
-damage = 28.0
+damage = 34.0
 pierce = 3
 pin_seconds = 2.5
 shots_per_second = 1.1
@@ -315,10 +315,10 @@ evolution = { needs = "reading_glasses", aim = "around", boost = { pellets = 20,
 id = "budgies"
 price = 240
 projectile = "budgie"
-damage = 11.0
-pellets = 2
+damage = 19.0
+pellets = 3
 homing_degrees = 340.0
-shots_per_second = 0.9
+shots_per_second = 1.1
 spin_up_seconds = 0.1
 spread_degrees = 80.0
 bullet_speed = 17.0
@@ -340,7 +340,7 @@ evolution = { needs = "angora_underwear", aim = "around", boost = { pellets = 16
 id = "remote"
 price = 280
 projectile = "signal"
-damage = 13.0
+damage = 26.0
 chain = 3
 stun_seconds = 0.35
 shots_per_second = 1.2
@@ -365,9 +365,9 @@ evolution = { needs = "pacemaker", aim = "random", boost = { pellets = 5, chain 
 id = "flame"
 price = 360
 projectile = "flame"
-damage = 2.4
+damage = 2.2
 pierce = 4
-burn_damage = 34.0
+burn_damage = 20.0
 shots_per_second = 14.0
 spin_up_seconds = 0.12
 spread_degrees = 18.0

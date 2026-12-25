@@ -322,7 +322,9 @@ pub(crate) fn step(world: &mut World, inputs: &[Input], seconds: f32) -> bool {
         return true;
     }
     hand_out(world, &draft);
-    if world.due.is_empty() {
+    if let Some(reward) = world.due.pop_front() {
+        world.draft = Some(open(world, reward));
+    } else {
         world.events.push(Event::CardsPicked);
     }
     true
