@@ -879,13 +879,13 @@ msgid "perk.gnome_sitter"
 msgstr "Zwergen-Pension"
 
 msgid "perk.gnome_sitter.effect"
-msgstr "Die Nachbarn sind im Urlaub. Zwerge, die um dich kreisen: {gnomes}. Du gehst {speed_percent} % langsamer."
+msgstr "Die Nachbarn sind im Urlaub. Zwerge, die um dich kreisen: {gnomes}. Du gehst {speed_percent} % langsamer und machst aus Rücksicht {damage_percent} % weniger Schaden."
 
 msgid "perk.goody_bag"
 msgstr "Wundertüte"
 
 msgid "perk.goody_bag.effect"
-msgstr "Zufällige Upgrades zum Start jedes Runs: {start_upgrades}."
+msgstr "Zufällige Upgrades zum Start jedes Runs: {start_upgrades}. Zuckerschock: {health} Leben weniger."
 
 msgid "perk.grand_entrance"
 msgstr "Großer Auftritt"

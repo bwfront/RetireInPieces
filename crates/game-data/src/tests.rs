@@ -90,7 +90,7 @@ fn broken_progression_names_the_file() -> Result<(), DataError> {
     );
     assert!(career(&|b| b.career.ranks.reverse())?.contains("ranks.toml"));
     assert!(career(&|b| b.perks.most_slots = 9)?.contains("most_slots"));
-    assert!(career(&|b| b.assignments.list.clear())?.contains("perks.toml"));
+    assert!(career(&|b| b.assignments.list.clear())?.contains("nothing unlocks nurse"));
     assert!(
         career(&|b| b
             .characters

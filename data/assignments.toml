@@ -234,7 +234,7 @@ id = "nursing_shortage"
 tier = 4
 measure = "jobs"
 trip = { from_level = 7 }
-step = [{ goal = 3, bottles = 200, slot = true }]
+step = [{ goal = 3, bottles = 300 }]
 
 [[assignment]]
 id = "ernas_finest"

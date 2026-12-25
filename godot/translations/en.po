@@ -879,13 +879,13 @@ msgid "perk.gnome_sitter"
 msgstr "Gnome Sitter"
 
 msgid "perk.gnome_sitter.effect"
-msgstr "The neighbors are on vacation. Gnomes that circle around you: {gnomes}. They slow you down by {speed_percent} %."
+msgstr "The neighbors are on vacation. Gnomes that circle around you: {gnomes}. They slow you down by {speed_percent} %, and you do {damage_percent} % less damage so that nobody gets hurt."
 
 msgid "perk.goody_bag"
 msgstr "Goody Bag"
 
 msgid "perk.goody_bag.effect"
-msgstr "Random upgrades at the start of every run: {start_upgrades}."
+msgstr "Random upgrades at the start of every run: {start_upgrades}. Sugar shock: {health} less health."
 
 msgid "perk.grand_entrance"
 msgstr "Grand Entrance"

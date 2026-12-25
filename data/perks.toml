@@ -4,8 +4,8 @@
 # crates/game-data/src/people.rs. A level replaces the one before. `rank` opens a perk for sale.
 
 slots = 3
-# One more from a rank and one more from an assignment.
-most_slots = 5
+# One more from a rank. With five, bots with the best perks never lost on the usual levels.
+most_slots = 4
 # Upgrades and weapons in one offer.
 most_choices = 4
 close_distance = 7.0
@@ -20,9 +20,11 @@ dash_push = 14.0
 id = "goody_bag"
 [[perk.level]]
 price = 80
+effect.health = -5.0
 effect.habit.start_upgrades = 1
 [[perk.level]]
 price = 700
+effect.health = -10.0
 effect.habit.start_upgrades = 2
 
 [[perk]]
@@ -134,8 +136,8 @@ effect.habit.arrival_blast_percent = 80.0
 effect.habit.respawn_percent = 50.0
 [[perk.level]]
 price = 1000
-effect.habit.arrival_blast_percent = 160.0
-effect.habit.respawn_percent = 100.0
+effect.habit.arrival_blast_percent = 120.0
+effect.habit.respawn_percent = 75.0
 
 [[perk]]
 id = "nearsighted"
@@ -155,6 +157,7 @@ rank = 5
 [[perk.level]]
 price = 440
 effect.gnomes = 1
+effect.damage_percent = -11.0
 effect.speed_percent = -5.3
 
 [[perk]]
@@ -176,8 +179,8 @@ effect.health = -15.0
 effect.habit.stubborn_seconds = 1.5
 [[perk.level]]
 price = 1300
-effect.health = -15.0
-effect.habit.stubborn_seconds = 2.5
+effect.health = -20.0
+effect.habit.stubborn_seconds = 2.0
 
 [[perk]]
 id = "family_silver"
