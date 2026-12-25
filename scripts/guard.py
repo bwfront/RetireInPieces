@@ -35,6 +35,17 @@ UNSAFE_FILE = "crates/game-godot/src/lib.rs"
 ASSET_LICENSES = {"CC0-1.0", "CC-BY-3.0", "CC-BY-4.0", "MIT", "OFL-1.1", "own"}
 ASSET_SIDECARS = {".import", ".uid"}
 
+# The first language is the source; every other one must be complete.
+LANGUAGES = ("en", "de")
+TEXT_KEY = re.compile(r"[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+")
+PLACEHOLDER = re.compile(r"\{(\w+)\}")
+SCENE_TEXT = re.compile(
+    r'^(?:text|title|tooltip_text|placeholder_text|dialog_text|ok_button_text|cancel_button_text)'
+    r' = "((?:\\.|[^"\\])*)"',
+    re.M,
+)
+RUST_TEXT = re.compile(r'\btr(?:_n)?\(\s*"((?:\\.|[^"\\])*)"')
+
 COMMENT_OR_STRING = re.compile(
     r'//[^\n]*|/\*.*?\*/|r(#*)".*?"\1|"(?:\\.|[^"\\])*"|\'(?:\\.[^\']*|[^\'\\])\'', re.S
 )
@@ -204,7 +215,82 @@ def check_assets(root):
     return errors
 
 
+def read_po(path):
+    """Maps each key to its list of texts (several for plurals). Raises ValueError on bad input."""
+    entries, key, texts, target = {}, None, [], None
+
+    def store():
+        if key is not None:
+            if key in entries:
+                raise ValueError(f"{key} is defined twice")
+            entries[key] = texts
+
+    for number, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        match = re.fullmatch(r'(?:(msgid_plural|msgid|msgstr(?:\[\d+\])?)\s+)?("(?:\\.|[^"\\])*")', line)
+        if match is None:
+            raise ValueError(f"line {number} is not valid")
+        keyword, value = match.group(1), json.loads(match.group(2))
+        if keyword == "msgid":
+            store()
+            key, texts, target = value, [], "key"
+        elif keyword == "msgid_plural":
+            target = "plural"
+        elif keyword:
+            texts.append(value)
+            target = "text"
+        elif target == "key":
+            key += value
+        elif target == "text":
+            texts[-1] += value
+    store()
+    entries.pop("", None)
+    return entries
+
+
+def used_text_keys(root):
+    """Yields (file, key) for every text shown by a scene or looked up with `tr` in Rust."""
+    for path in sorted((root / "godot").rglob("*.tscn")):
+        for match in SCENE_TEXT.finditer(path.read_text(encoding="utf-8")):
+            yield path.relative_to(root).as_posix(), match.group(1)
+    for path in sorted((root / "crates/game-godot").rglob("*.rs")):
+        for match in RUST_TEXT.finditer(path.read_text(encoding="utf-8")):
+            yield path.relative_to(root).as_posix(), match.group(1)
+
+
+def check_translations(root):
+    errors, languages = [], {}
+    for language in LANGUAGES:
+        path = root / f"godot/translations/{language}.po"
+        try:
+            languages[language] = read_po(path)
+        except (OSError, ValueError) as error:
+            errors.append(f"{language}.po: {error}.")
+    if errors:
+        return errors
+    source = languages[LANGUAGES[0]]
+    for language, entries in languages.items():
+        errors += [f"{language}.po: {key} is missing." for key in sorted(source.keys() - entries.keys())]
+        errors += [f"{language}.po: {key} is not in {LANGUAGES[0]}.po." for key in sorted(entries.keys() - source.keys())]
+        for key, texts in sorted(entries.items()):
+            if not TEXT_KEY.fullmatch(key):
+                errors.append(f"{language}.po: {key!r} is not a key like menu.start_run.")
+            if not texts or not all(text.strip() for text in texts):
+                errors.append(f"{language}.po: {key} has an empty text.")
+            used = {name for text in texts for name in PLACEHOLDER.findall(text)}
+            expected = {name for text in source.get(key, texts) for name in PLACEHOLDER.findall(text)}
+            if used != expected:
+                errors.append(f"{language}.po: {key} has other placeholders than {LANGUAGES[0]}.po.")
+    for name, key in used_text_keys(root):
+        if key and key not in source:
+            errors.append(f"{name}: {key!r} is not a key in {LANGUAGES[0]}.po. Never hard-code text.")
+    return errors
+
+
 CHECKS = [
+    check_translations,
     check_file_sizes,
     check_shortcuts,
     check_balance_numbers,

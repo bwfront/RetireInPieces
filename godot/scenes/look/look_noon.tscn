@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/look/street.tscn" id="e1"]
+
+[sub_resource type="ProceduralSkyMaterial" id="s1"]
+sky_top_color = Color(0.2471, 0.5608, 0.8588, 1)
+sky_horizon_color = Color(0.8039, 0.9059, 0.9608, 1)
+sky_curve = 0.12
+ground_bottom_color = Color(0.7176, 0.7804, 0.6471, 1)
+ground_horizon_color = Color(0.8039, 0.9059, 0.9608, 1)
+sun_angle_max = 12.0
+sun_curve = 0.08
+
+[sub_resource type="Sky" id="s2"]
+sky_material = SubResource("s1")
+
+[sub_resource type="Environment" id="s3"]
+background_mode = 2
+sky = SubResource("s2")
+ambient_light_source = 3
+ambient_light_energy = 1.1
+tonemap_mode = 4
+tonemap_exposure = 1.1
+tonemap_white = 6.0
+ssao_enabled = true
+ssao_radius = 1.6
+ssao_intensity = 2.4
+ssil_enabled = true
+sdfgi_enabled = true
+sdfgi_use_occlusion = true
+sdfgi_energy = 1.0
+glow_enabled = true
+glow_intensity = 0.45
+glow_bloom = 0.0
+glow_hdr_threshold = 1.4
+fog_enabled = true
+fog_light_color = Color(0.8392, 0.9176, 0.9608, 1)
+fog_density = 0.0006
+fog_sun_scatter = 0.05
+fog_sky_affect = 0.05
+adjustment_enabled = true
+adjustment_saturation = 1.25
+adjustment_contrast = 1.05
+
+[node name="look_noon" type="Node3D"]
+
+[node name="Street1" parent="." instance=ExtResource("e1")]
+transform = Transform3D(1.0000, 0, 0, 0, 1.0000, 0, 0, 0, 1.0000, 0, 0, 0)
+
+[node name="Environment1" type="WorldEnvironment" parent="."]
+environment = SubResource("s3")
+
+[node name="Sun1" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.4856, 0.7351, -0.4730, 0, 0.5411, 0.8409, 0.8742, -0.4084, 0.2628, 0, 0, 0)
+light_color = Color(1.0000, 0.9569, 0.8745, 1)
+light_energy = 2.5
+light_angular_distance = 0.6
+shadow_enabled = true
+shadow_bias = 0.04
+directional_shadow_max_distance = 190.0
+directional_shadow_blend_splits = true
+
+[node name="Hero1" type="Camera3D" parent="."]
+transform = Transform3D(0.9989, 0.0129, 0.0442, 0, 0.9598, -0.2807, -0.0460, 0.2804, 0.9588, 1.1000, 1.1500, 5.6000)
+current = true
+fov = 62.0
+far = 900.0
+
+[node name="Play1" type="Camera3D" parent="."]
+transform = Transform3D(1.0000, 0, 0, 0, 0.7190, 0.6950, 0, -0.6950, 0.7190, 0, 14.5000, 9.5000)
+current = false
+fov = 42.0
+far = 900.0
+
+[node name="Boss1" type="Camera3D" parent="."]
+transform = Transform3D(1.0000, 0, 0, 0, 0.9799, 0.1996, 0, -0.1996, 0.9799, 0, 46.0000, 58.0000)
+current = false
+fov = 50.0
+far = 900.0
+
+[node name="Portrait1" type="Camera3D" parent="."]
+transform = Transform3D(-0.8226, -0.0548, 0.5659, 0, 0.9953, 0.0963, -0.5686, 0.0792, -0.8188, 2.7000, 1.4500, -3.3000)
+current = false
+fov = 40.0
+far = 900.0

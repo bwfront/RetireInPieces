@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "game.title"
+msgstr "Frühableben"
+
+msgid "poster.program"
+msgstr "Operation Abendrot. Ihr Land braucht Ihre Rente."
+
+msgid "poster.thanks_for_leaving"
+msgstr "Danke, dass Sie gehen!"

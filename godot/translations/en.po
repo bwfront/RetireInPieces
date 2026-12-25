@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "game.title"
+msgstr "Retire in Pieces"
+
+msgid "poster.program"
+msgstr "Operation Sunset. Your country needs your pension."
+
+msgid "poster.thanks_for_leaving"
+msgstr "Thank you for leaving!"

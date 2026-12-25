@@ -96,6 +96,35 @@ class GuardTest(unittest.TestCase):
         self.write("godot/main.tscn", '[sub_resource type="GDScript" id="1"]\n')
         self.assertEqual(len(guard.check_godot(self.root)), 2)
 
+    def translations(self, english, german):
+        self.write("godot/translations/en.po", english)
+        self.write("godot/translations/de.po", german)
+        return guard.check_translations(self.root)
+
+    def test_translations(self):
+        header = 'msgid ""\nmsgstr ""\n"Language: x\\n"\n\n'
+        entry = header + 'msgid "a.b"\nmsgstr "{}"\n'
+        self.assertEqual(self.translations(entry.format("Hi {name}"), entry.format("Na {name}")), [])
+        self.assertEqual(len(self.translations(entry.format("Hi"), header)), 1)
+        self.assertEqual(len(self.translations(header, entry.format("Na"))), 1)
+        self.assertEqual(len(self.translations(entry.format("Hi"), entry.format(""))), 1)
+        self.assertEqual(len(self.translations(entry.format("Hi {name}"), entry.format("Na {nme}"))), 1)
+        self.assertEqual(len(self.translations(entry.format("Hi"), entry.format("Na") + 'msgid "a.b"\nmsgstr "x"\n')), 1)
+
+    def test_plural_translations(self):
+        plural = 'msgid "a.b"\nmsgid_plural "a.b"\nmsgstr[0] "{}"\nmsgstr[1] "{}"\n'
+        self.assertEqual(self.translations(plural.format("x", "y"), plural.format("x", "y")), [])
+        self.assertEqual(len(self.translations(plural.format("x", "y"), plural.format("x", ""))), 1)
+
+    def test_hard_coded_text(self):
+        entry = 'msgid "a.b"\nmsgstr "x"\n'
+        self.write("godot/main.tscn", 'text = "a.b"\n')
+        self.write("crates/game-godot/src/lib.rs", 'fn a() { tr("a.b"); }\n')
+        self.assertEqual(self.translations(entry, entry), [])
+        self.write("godot/main.tscn", 'text = "Start"\n')
+        self.write("crates/game-godot/src/lib.rs", 'fn a() { tr("a.c"); }\n')
+        self.assertEqual(len(self.translations(entry, entry)), 2)
+
     def test_assets(self):
         self.write("godot/assets/a.png", png(2048))
         self.assertEqual(len(guard.check_assets(self.root)), 1)
