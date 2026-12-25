@@ -15,12 +15,14 @@ const HAND: f32 = 1.4;
 const ARC: f32 = 3.2;
 const DRONE: f32 = 2.6;
 const BAG_SIZE: f32 = 1.5;
+const CHEST_SIZE: f32 = 1.25;
 const GOLD: Color = Color::from_rgba(1.0, 0.75, 0.1, 0.35);
 
 pub(super) struct Parcels {
     /// One per model.
     cargo: BTreeMap<String, Puppets>,
     bags: Puppets,
+    chests: Puppets,
     age: f32,
 }
 
@@ -59,6 +61,7 @@ impl Parcels {
         Some(Self {
             cargo,
             bags: Puppets::new(parent, &puppet("bottle_bag")?, &material, true),
+            chests: Puppets::new(parent, &puppet("coffin")?, &material, true),
             age: 0.0,
         })
     }
@@ -80,18 +83,26 @@ impl Parcels {
                     .and_then(|kind| game_sim::cargo(balance, kind));
                 cargo == Some(model.as_str())
             });
-            puppets.show(own.map(|parcel| {
+            let poses = own.map(|parcel| {
                 let waits =
                     !matches!(parcel.stage, Delivery::InTheAir(_)) || parcel.share().is_none();
                 let state = [0.0, 0.0, 0.0, blink(parcel)];
                 Pose::new(place(parcel, waits), Color::TRANSPARENT_BLACK, state)
-            }));
+            });
+            puppets.show(&poses.collect::<Vec<_>>());
         }
         let age = self.age;
-        self.bags.show(world.bags().iter().map(|bag| {
+        let bags = world.bags().iter().map(|bag| {
             let hop = age.mul_add(3.0, bag.position.x).sin().mul_add(0.1, 0.12);
             let place = upright(ground(bag.position, hop), age * 1.4, BAG_SIZE);
             Pose::new(place, GOLD, [0.0; 4])
-        }));
+        });
+        self.bags.show(&bags.collect::<Vec<_>>());
+        let chests = world.chests().iter().map(|chest| {
+            let hop = age.mul_add(4.0, chest.x).sin().abs() * 0.35;
+            let place = upright(ground(*chest, hop), age * 1.1, CHEST_SIZE);
+            Pose::new(place, GOLD, [0.0; 4])
+        });
+        self.chests.show(&chests.collect::<Vec<_>>());
     }
 }

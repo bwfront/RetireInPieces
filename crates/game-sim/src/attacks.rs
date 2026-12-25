@@ -3,7 +3,8 @@
 
 use game_data::{Attack, Enemy as Stats};
 
-use crate::enemies::Scene;
+use crate::enemies::{Scene, scatter};
+use crate::horde::Rank;
 use crate::loadout::factor;
 use crate::parcels::Parcel;
 use crate::world::Event;
@@ -108,13 +109,23 @@ impl Enemy {
 
     /// Whoever cannot move does not attack either.
     pub(crate) const fn interrupt(&mut self) {
-        if matches!(self.act, Act::WindUp { .. } | Act::Rush { .. }) {
+        if self.is_attacking() {
             self.act = Act::Free;
         }
     }
 
-    /// Starts to take aim.
+    pub(crate) const fn is_attacking(&self) -> bool {
+        matches!(self.act, Act::WindUp { .. } | Act::Rush { .. })
+    }
+
+    /// Starts to take aim, unless too many others do. Giants never wait.
     pub(crate) fn wind_up(&mut self, stats: &Stats, player: &Player, scene: &mut Scene<'_>) {
+        if scene.attacks_left == 0 && self.rank == Rank::Common {
+            // Everyone asks again at another moment, so it is not always the same few.
+            self.attack_delay = stats.attack.windup() * (1.0 + scatter(self.id));
+            return;
+        }
+        scene.attacks_left = scene.attacks_left.saturating_sub(1);
         self.act = Act::WindUp {
             left: stats.attack.windup(),
             aim: lead(&stats.attack, player),

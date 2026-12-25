@@ -175,6 +175,12 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "models/coffin.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "models/courier.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"

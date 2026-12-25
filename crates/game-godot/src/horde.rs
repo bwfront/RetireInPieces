@@ -26,7 +26,9 @@ const HIT_SECONDS: f32 = 0.11;
 const RUSH: f32 = 2.0;
 const FOLLOW_SECONDS: f32 = 0.22;
 const STARS_PER_SECOND: f32 = 9.0;
-const MOST_REMAINS: usize = 90;
+const MOST_REMAINS: usize = 320;
+/// Whoever moves farther than this in one step starts anew somewhere else.
+const JUMP: f32 = 4.0;
 const HEALED: Color = Color::from_rgba(0.1, 1.0, 0.4, 0.5);
 const SHADOW: Color = Color::from_rgba(0.08, 0.04, 0.14, 0.4);
 
@@ -53,6 +55,8 @@ struct Track {
 struct Kind {
     puppets: Puppets,
     look: Look,
+    /// Collected anew for every frame.
+    poses: Vec<Pose>,
 }
 
 pub(crate) struct Horde {
@@ -82,8 +86,12 @@ impl Horde {
             material.set_shader_parameter("gait", &gait.to_variant());
             material.set_shader_parameter("stride", &look.stride.to_variant());
             material.set_shader_parameter("raise", &look.raise.to_variant());
-            let puppets = Puppets::new(root, &puppet(&enemy.id)?, &material, true);
-            Some(Kind { puppets, look })
+            let puppets = Puppets::new(root, &puppet(&enemy.id)?, &material, look.shadow);
+            Some(Kind {
+                puppets,
+                look,
+                poses: Vec::new(),
+            })
         });
         let kinds = kinds.collect::<Option<Vec<_>>>()?;
         Some(Self {
@@ -148,6 +156,9 @@ impl Horde {
         track.alive = true;
         track.before = track.now;
         track.now = enemy.position;
+        if track.now.distance(track.before) > JUMP {
+            track.before = track.now;
+        }
         let gone = track.now.distance(track.before);
         track.phase = (track.phase + gone / (look.step * enemy.size)).fract();
         let speed = (gone / (stats.speed * seconds).max(0.001)).min(1.0);
@@ -210,29 +221,37 @@ impl Horde {
     pub(crate) fn draw(&mut self, world: &World, share: f32, seconds: f32, effects: &mut Effects) {
         self.remains.retain_mut(|remains| remains.update(seconds));
         let mut marks = Vec::new();
-        for (index, kind) in self.kinds.iter_mut().enumerate() {
+        for kind in &mut self.kinds {
+            kind.poses.clear();
+        }
+        for track in self.tracks.values() {
+            let Some(kind) = self.kinds.get_mut(track.kind) else {
+                continue;
+            };
             let look = kind.look;
-            let tracks = self.tracks.values().filter(|track| track.kind == index);
-            let alive = tracks.map(|track| {
-                let place = mix(track.before, track.now, share);
-                if track.act < 0.0 && random(0.0, 1.0) < STARS_PER_SECOND * seconds {
-                    see_stars(place, track.size, effects);
-                }
-                if let Some(shine) = track.tint.filter(|tint| *tint != HEALED) {
-                    let radius = track.size * 1.15;
-                    marks.push(circle(place, radius, shine.with_alpha(0.9), Style::Ring));
-                } else if look.height > 0.0 {
-                    marks.push(circle(place, track.size * 0.45, SHADOW, Style::Shadow));
-                }
-                Pose::new(
-                    upright(ground(place, look.height), track.yaw, track.size),
-                    track.tint.unwrap_or(Color::TRANSPARENT_BLACK),
-                    [track.phase, track.speed, track.act, track.hit],
-                )
-            });
-            let dead = self.remains.iter().filter(|remains| remains.kind == index);
-            let poses: Vec<Pose> = alive.chain(dead.map(Remains::pose)).collect();
-            kind.puppets.show(poses.into_iter());
+            let place = mix(track.before, track.now, share);
+            if track.act < 0.0 && random(0.0, 1.0) < STARS_PER_SECOND * seconds {
+                see_stars(place, track.size, effects);
+            }
+            if let Some(shine) = track.tint.filter(|tint| *tint != HEALED) {
+                let radius = track.size * 1.15;
+                marks.push(circle(place, radius, shine.with_alpha(0.9), Style::Ring));
+            } else if look.height > 0.0 || !look.shadow {
+                marks.push(circle(place, track.size * 0.45, SHADOW, Style::Shadow));
+            }
+            kind.poses.push(Pose::new(
+                upright(ground(place, look.height), track.yaw, track.size),
+                track.tint.unwrap_or(Color::TRANSPARENT_BLACK),
+                [track.phase, track.speed, track.act, track.hit],
+            ));
+        }
+        for remains in &self.remains {
+            if let Some(kind) = self.kinds.get_mut(remains.kind) {
+                kind.poses.push(remains.pose());
+            }
+        }
+        for kind in &mut self.kinds {
+            kind.puppets.show(&kind.poses);
         }
         self.parcels.draw(world, seconds);
         self.marks.draw(world, marks);

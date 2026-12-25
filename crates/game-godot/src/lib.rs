@@ -39,6 +39,7 @@ mod stats;
 mod texts;
 mod things;
 mod threats;
+mod tidings;
 mod ui;
 mod wares;
 

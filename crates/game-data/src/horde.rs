@@ -17,6 +17,8 @@ pub struct Horde {
     pub interval: f32,
     /// Never more than this at once, whatever anything else says.
     pub most_alive: usize,
+    /// So many take aim or charge at the same time.
+    pub most_attacks: usize,
     pub extra_percent_per_player: f32,
     pub clump_spread: f32,
     /// Whoever is farther away from everyone starts again at the edge of the picture.

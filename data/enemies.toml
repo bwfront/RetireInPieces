@@ -17,10 +17,11 @@ radius = 0.6
 speed = 4.7
 acceleration = 15.0
 worth = 1
-# The battery may explode and take others with it.
-blast_percent = 18
-blast_radius = 3.4
-blast_damage = 45.0
+# The battery may explode and take others with it. In a crowd, less is more: at 20 percent, one shot
+# would clear the whole street.
+blast_percent = 8
+blast_radius = 2.4
+blast_damage = 20.0
 attack = { kind = "ram", damage = 5.0, cooldown = 0.9, recoil = 7.0 }
 
 [[enemy]]
@@ -30,9 +31,9 @@ radius = 0.7
 speed = 3.8
 acceleration = 9.0
 worth = 5
-blast_percent = 45
-blast_radius = 4.0
-blast_damage = 60.0
+blast_percent = 100
+blast_radius = 3.6
+blast_damage = 50.0
 attack = { kind = "blow", damage = 3.0, cooldown = 0.5, range = 7.0, push = 5.0 }
 
 [[enemy]]
@@ -84,9 +85,9 @@ acceleration = 8.0
 worth = 2
 turn_degrees = 95.0
 armor = { arc_degrees = 150.0, percent = 80.0 }
-blast_percent = 25
-blast_radius = 3.4
-blast_damage = 45.0
+blast_percent = 8
+blast_radius = 2.4
+blast_damage = 20.0
 attack = { kind = "ram", damage = 7.0, cooldown = 1.0, recoil = 4.0 }
 
 # He only wants to play.

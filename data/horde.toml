@@ -7,6 +7,8 @@ first_delay = 1.0
 interval = 0.25
 # Never more at once.
 most_alive = 1500
+# So many take aim or charge at the same time. The others wait for their turn, or nobody could dodge.
+most_attacks = 7
 extra_percent_per_player = 35.0
 clump_spread = 2.4
 # Whoever is farther away from everyone starts again at the edge of the picture.

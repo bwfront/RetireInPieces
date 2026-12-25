@@ -37,6 +37,8 @@ pub(super) struct Look {
     /// How far limbs swing, and how far the weapon is raised, in radians.
     pub(super) stride: f32,
     pub(super) raise: f32,
+    /// Small ones only get a dark spot: a real shadow for everybody would cost too much.
+    pub(super) shadow: bool,
 }
 
 const PERSON: Look = Look {
@@ -47,6 +49,7 @@ const PERSON: Look = Look {
     height: 0.0,
     stride: 0.75,
     raise: 1.3,
+    shadow: true,
 };
 const MACHINE: Look = Look {
     size: 1.2,
@@ -60,6 +63,7 @@ pub(super) fn look(id: &str) -> Look {
     match id {
         // Scooters look tiny next to people.
         "scooter" => Look {
+            shadow: false,
             size: 1.4,
             step: 2.3,
             ..MACHINE
@@ -76,14 +80,19 @@ pub(super) fn look(id: &str) -> Look {
             ..PERSON
         },
         "city_pigeon" => Look {
+            shadow: false,
             size: 1.35,
             gait: Gait::Flies,
             death: Death::Burst,
             height: 1.35,
             ..PERSON
         },
-        "mower" => MACHINE,
+        "mower" => Look {
+            shadow: false,
+            ..MACHINE
+        },
         "dog" => Look {
+            shadow: false,
             size: 1.35,
             death: Death::Flee,
             step: 2.3,
@@ -91,12 +100,14 @@ pub(super) fn look(id: &str) -> Look {
             ..PERSON
         },
         "skater" => Look {
+            shadow: false,
             gait: Gait::Rolls,
             step: 3.6,
             stride: 0.35,
             ..PERSON
         },
         "drone" => Look {
+            shadow: false,
             size: 1.3,
             gait: Gait::Flies,
             death: Death::Fall,

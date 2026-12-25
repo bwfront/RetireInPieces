@@ -15,6 +15,7 @@ fn at_minute(minute: f32, players: usize) -> Result<World, Box<dyn Error>> {
     let mut balance = Balance::builtin()?;
     balance.pensioner.health = f32::MAX;
     balance.mission.kills_per_drop = f32::MAX;
+    balance.droppings.first_visit = f32::MAX;
     let mut world = World::new(balance, 11, players)?;
     world.elapsed = minute * 60.0;
     Ok(world)
@@ -95,7 +96,7 @@ fn it_gets_more_and_more() -> TestResult {
     let crowd = |minute: f32, players: usize| -> Result<usize, Box<dyn Error>> {
         let mut world = at_minute(minute, players)?;
         world.horde.next = f32::MAX;
-        for _ in 0..900 {
+        for _ in 0..1500 {
             world.step(&[]);
         }
         Ok(world.enemies.len())

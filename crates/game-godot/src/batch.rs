@@ -7,9 +7,12 @@ use godot::prelude::*;
 
 pub(crate) struct Batch {
     copies: Gd<MultiMesh>,
-    capacity: i32,
-    used: i32,
+    capacity: usize,
+    numbers: Vec<f32>,
 }
+
+/// Numbers per copy.
+const STRIDE: usize = 12;
 
 impl Batch {
     pub(crate) fn new(
@@ -36,22 +39,29 @@ impl Batch {
         parent.add_child(&node);
         Self {
             copies,
-            capacity,
-            used: 0,
+            capacity: usize::try_from(capacity).unwrap_or(0),
+            numbers: Vec::new(),
         }
     }
 
     /// Replaces all copies. Those beyond the capacity are left out.
     pub(crate) fn show(&mut self, places: impl Iterator<Item = Transform3D>) {
-        self.used = 0;
-        for place in places {
-            if self.used == self.capacity {
-                break;
+        self.numbers.clear();
+        for place in places.take(self.capacity) {
+            let Transform3D { basis, origin } = place;
+            for (row, shift) in basis.rows.iter().zip([origin.x, origin.y, origin.z]) {
+                self.numbers.extend([row.x, row.y, row.z, shift]);
             }
-            self.copies.set_instance_transform(self.used, place);
-            self.used += 1;
         }
-        self.copies.set_visible_instance_count(self.used);
+        let used = self.numbers.len() / STRIDE;
+        if used > 0 {
+            // The whole buffer is sent at once, which is much faster than one call per copy.
+            self.numbers.resize(self.capacity * STRIDE, 0.0);
+            self.copies
+                .set_buffer(&PackedFloat32Array::from(self.numbers.as_slice()));
+        }
+        self.copies
+            .set_visible_instance_count(i32::try_from(used).unwrap_or(0));
     }
 }
 

@@ -4,6 +4,7 @@ use crate::attacks::Act;
 use crate::blasts::Blast;
 use crate::herd::Herd;
 use crate::horde::{self, March, Rank};
+use crate::loadout::factor;
 use crate::parcels::Parcel;
 use crate::world::{Event, MAX_PLAYERS, World};
 use crate::{Player, Routes, Throw, Town, Vec2, arms, elites, loot, players, tally};
@@ -270,7 +271,7 @@ impl Enemy {
 }
 
 /// A number from 0 to 1 that belongs to an enemy.
-fn scatter(id: u32) -> f32 {
+pub(crate) fn scatter(id: u32) -> f32 {
     let [low, ..] = id.wrapping_mul(97).to_le_bytes(); // not-balance: any odd number will do
     f32::from(low) / f32::from(u8::MAX)
 }
@@ -284,6 +285,8 @@ pub(crate) struct Scene<'a> {
     pub(crate) events: &'a mut Vec<Event>,
     pub(crate) player_radius: f32,
     pub(crate) elapsed: f32,
+    /// How many may still begin an attack that announces itself.
+    pub(crate) attacks_left: usize,
 }
 
 fn closest(players: &mut [Player], position: Vec2) -> Option<(usize, &mut Player)> {
@@ -375,7 +378,9 @@ pub(crate) fn step(world: &mut World, seconds: f32) {
     let mut lost = Vec::new();
     let crowd = Crowd::new(enemies, &balance.enemies);
     let tick = u32::try_from(*tick % u64::from(LOOK_TICKS)).unwrap_or(0);
+    let busy = enemies.iter().filter(|enemy| enemy.is_attacking());
     let mut scene = Scene {
+        attacks_left: balance.horde.most_attacks.saturating_sub(busy.count()),
         town,
         routes,
         throws,
@@ -456,6 +461,9 @@ fn sees(town: &Town, from: Vec2, to: Vec2, stats: &Stats) -> bool {
 /// Removes dead enemies. Exploding batteries can set off a chain reaction.
 pub(crate) fn bury(world: &mut World) {
     let share = world.balance.rules.blast_on_pensioners_percent / 100.0; // not-balance: percent
+    // Batteries keep up with those they are meant to hurt, but not at the expense of pensioners.
+    let growth = factor(world.stage().health_percent);
+    let share = share / growth;
     loop {
         let dead: Vec<Enemy> = world
             .enemies
@@ -491,7 +499,7 @@ pub(crate) fn bury(world: &mut World) {
                 let blast = Blast {
                     position: enemy.position,
                     radius: stats.blast_radius,
-                    damage: stats.blast_damage,
+                    damage: stats.blast_damage * growth,
                     owner: enemy.hurt_by,
                 };
                 blast.hit_all(world, share);

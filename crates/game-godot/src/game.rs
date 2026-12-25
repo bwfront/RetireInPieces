@@ -22,6 +22,7 @@ use crate::progress::Progress;
 use crate::space::seconds;
 use crate::stage::Stage;
 use crate::threats::Threats;
+use crate::tidings::Tidings;
 use crate::ui::curtain::Curtain;
 use crate::ui::nav::{Nav, Navigator};
 use crate::ui::theme;
@@ -61,6 +62,7 @@ struct Session {
     threats: Threats,
     offers: Offers,
     foe_signs: FoeSigns,
+    tidings: Tidings,
     hearing: Hearing,
     camera: Gd<Camera3D>,
     views: Views,
@@ -150,6 +152,7 @@ impl Session {
             threats: Threats::new(root).ok_or_else(incomplete)?,
             offers: Offers::new(root).ok_or_else(incomplete)?,
             foe_signs: FoeSigns::new(root).ok_or_else(incomplete)?,
+            tidings: Tidings::new(root).ok_or_else(incomplete)?,
             hearing,
             follow: Follow::new(camera.clone(), views.intro, views.play, start),
             camera,
@@ -290,8 +293,9 @@ impl Session {
         self.markers
             .draw(world, LOCAL, self.follow.camera(), status);
         self.offers.draw(world, LOCAL);
+        let may_open = !self.tidings.draw(world, passed);
         self.foe_signs
-            .draw(world, LOCAL, self.follow.camera(), passed);
+            .draw(world, LOCAL, self.follow.camera(), (passed, may_open));
         self.threats
             .draw(world, LOCAL, self.follow.camera(), passed);
         self.hearing.update(world, LOCAL, passed);

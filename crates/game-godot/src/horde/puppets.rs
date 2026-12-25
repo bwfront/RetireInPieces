@@ -171,7 +171,7 @@ impl Puppets {
     }
 
     /// Replaces all copies.
-    pub(super) fn show(&mut self, poses: impl Iterator<Item = Pose>) {
+    pub(super) fn show(&mut self, poses: &[Pose]) {
         self.numbers.clear();
         for pose in poses {
             self.numbers.extend(pose.numbers());

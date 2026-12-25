@@ -88,6 +88,13 @@ fn everything_in_the_data_has_texts() -> Result<(), game_data::DataError> {
     for enemy in &balance.enemies {
         add(&enemy.id, &["enemy.{}", "enemy.{}.hint"]);
     }
+    for episode in &balance.horde.episodes {
+        add(&episode.id, &["episode.{}", "episode.{}.text"]);
+        for giant in &episode.giants {
+            add(giant, &["chief.{}"]);
+        }
+    }
+    add(&balance.horde.finale.enemy, &["chief.{}"]);
     for elite in &balance.elites.list {
         add(&elite.id, &["elite.{}"]);
     }

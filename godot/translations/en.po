@@ -570,6 +570,27 @@ msgstr "Standing still, {steady_damage_percent} % more damage.\nKnees: walks {sp
 msgid "character.officer.text"
 msgstr "Has not retreated since 1974. Mostly because of his knees."
 
+msgid "chief.city_pigeon"
+msgstr "Fat Pigeon"
+
+msgid "chief.courier"
+msgstr "Bulky Goods"
+
+msgid "chief.dog"
+msgstr "Good Boy"
+
+msgid "chief.mower"
+msgstr "Ride-On Mower"
+
+msgid "chief.scammer_boss"
+msgstr "The Grandson"
+
+msgid "chief.scooter"
+msgstr "XXL Scooter"
+
+msgid "chief.suv"
+msgstr "Company Car"
+
 msgid "condition.block_party"
 msgstr "Block Party"
 
@@ -616,7 +637,7 @@ msgid "condition.neighborhood_watch"
 msgstr "Neighborhood Watch"
 
 msgid "condition.neighborhood_watch.text"
-msgstr "Twice as many guards everywhere."
+msgstr "Somebody always sees something. Things happen far more often."
 
 msgid "condition.off_leash"
 msgstr "Off the Leash"
@@ -768,6 +789,180 @@ msgstr "School Run SUV"
 msgid "enemy.suv.hint"
 msgstr "Let it hit a wall. Then shoot."
 
+msgid "episode.ambulance_drill"
+msgstr "Ambulance Drill"
+
+msgid "episode.ambulance_drill.text"
+msgstr "They practise driving. Not stopping."
+
+msgid "episode.bird_feeding"
+msgstr "Digestive Walk"
+
+msgid "episode.bird_feeding.text"
+msgstr "The pigeon had seconds. Watch the shadows."
+
+msgid "episode.bottle_festival"
+msgstr "After the Street Party"
+
+msgid "episode.bottle_festival.text"
+msgstr "Bottles everywhere! Everyone wants them."
+
+msgid "episode.bridge_day"
+msgstr "Long Weekend"
+
+msgid "episode.bridge_day.text"
+msgstr "Everyone works at half speed. More of them, though."
+
+msgid "episode.chief_physician"
+msgstr "Private Patients Only"
+
+msgid "episode.chief_physician.text"
+msgstr "No waiting, no mercy, full bags."
+
+msgid "episode.clearance_sale"
+msgstr "Pharmacy Clearance"
+
+msgid "episode.clearance_sale.text"
+msgstr "Everything must go. Mostly expired, like you."
+
+msgid "episode.coffee_trip"
+msgstr "Coffee Outing"
+
+msgid "episode.coffee_trip.text"
+msgstr "Free coffee for everybody. They run. Points pay better."
+
+msgid "episode.company_car"
+msgstr "Company Car"
+
+msgid "episode.company_car.text"
+msgstr "Tax-deductible, bulletproof, looking for parking."
+
+msgid "episode.critical_mass"
+msgstr "Critical Mass"
+
+msgid "episode.critical_mass.text"
+msgstr "All scooters, one lane, zero brakes."
+
+msgid "episode.delivery_window"
+msgstr "Delivery Window"
+
+msgid "episode.delivery_window.text"
+msgstr "Between 8 and 6. Please stay in the open."
+
+msgid "episode.dog_run"
+msgstr "Off the Leash"
+
+msgid "episode.dog_run.text"
+msgstr "They only want to play. All of them."
+
+msgid "episode.door_to_door"
+msgstr "Door to Door"
+
+msgid "episode.door_to_door.text"
+msgstr "They brought the door. You are surrounded by offers."
+
+msgid "episode.fat_pigeon"
+msgstr "Overfed"
+
+msgid "episode.fat_pigeon.text"
+msgstr "One pigeon ate the others' share. It left a coffin."
+
+msgid "episode.gas_leak"
+msgstr "Smell of Gas"
+
+msgid "episode.gas_leak.text"
+msgstr "The utility company asks you not to smoke. Or stand."
+
+msgid "episode.good_boy"
+msgstr "Good Boy"
+
+msgid "episode.good_boy.text"
+msgstr "He is very big and only wants to play. Bring back the coffin."
+
+msgid "episode.half_pipe"
+msgstr "Youth Outreach"
+
+msgid "episode.half_pipe.text"
+msgstr "The youth reaches out. Move your hip."
+
+msgid "episode.happy_hour"
+msgstr "Happy Hour"
+
+msgid "episode.happy_hour.text"
+msgstr "Double pension points! Also double everybody."
+
+msgid "episode.heavy_load"
+msgstr "XXL Scooter"
+
+msgid "episode.heavy_load.text"
+msgstr "Parked across four driveways. The coffin is yours."
+
+msgid "episode.hotline"
+msgstr "Hello, Grandma?"
+
+msgid "episode.hotline.text"
+msgstr "Your grandson is calling. From every direction."
+
+msgid "episode.lawn_care"
+msgstr "Mowing Hours"
+
+msgid "episode.lawn_care.text"
+msgstr "In a row, so no strip is left standing."
+
+msgid "episode.lawn_king"
+msgstr "Ride-On"
+
+msgid "episode.lawn_king.text"
+msgstr "The caretaker finally got the big one. Take his coffin."
+
+msgid "episode.leaf_season"
+msgstr "Leaf Season"
+
+msgid "episode.leaf_season.text"
+msgstr "There are no leaves. They blow anyway."
+
+msgid "episode.pension_adjustment"
+msgstr "Health Reform"
+
+msgid "episode.pension_adjustment.text"
+msgstr "Everyone loses more than half of their health. Except you."
+
+msgid "episode.pigeon_carpet"
+msgstr "Carpet of Pigeons"
+
+msgid "episode.pigeon_carpet.text"
+msgstr "Somebody has been feeding them. For years."
+
+msgid "episode.same_day"
+msgstr "Same-Day Delivery"
+
+msgid "episode.same_day.text"
+msgstr "The big parcel. For your neighbor. You will do."
+
+msgid "episode.school_run"
+msgstr "School Run"
+
+msgid "episode.school_run.text"
+msgstr "Third row, engine running, late for cello."
+
+msgid "episode.swarm_assembly"
+msgstr "Some Assembly Required"
+
+msgid "episode.swarm_assembly.text"
+msgstr "Delivered by air. The screws come separately."
+
+msgid "episode.town_meeting"
+msgstr "Town Meeting"
+
+msgid "episode.town_meeting.text"
+msgstr "They form a circle. Every opinion counts."
+
+msgid "episode.waiting_room"
+msgstr "Waiting Room"
+
+msgid "episode.waiting_room.text"
+msgstr "Please take a number. Yours is up."
+
 msgid "epitaph.bottles"
 msgstr "Please return the empties."
 
@@ -896,6 +1091,12 @@ msgstr "Personnel file"
 
 msgid "file.went_home"
 msgstr "Home in time for dinner"
+
+msgid "finale.text"
+msgstr "The boss of the call center wants a word. Kill him and go home."
+
+msgid "finale.title"
+msgstr "Closing Time"
 
 msgid "gadget.cuckoo_clock"
 msgstr "Cuckoo Clock"

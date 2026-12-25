@@ -11,6 +11,12 @@ const RED: Color = Color::from_rgba(1.0, 0.16, 0.07, 0.95);
 const ORANGE: Color = Color::from_rgba(1.0, 0.6, 0.05, 0.9);
 const MUSIC: Color = Color::from_rgba(0.95, 0.25, 0.9, 0.55);
 const CARE: Color = Color::from_rgba(0.1, 1.0, 0.45, 0.55);
+const GOLD: Color = Color::from_rgba(1.0, 0.77, 0.2, 0.9);
+/// How clear warnings are on top of a crowd.
+const ABOVE: f32 = 0.45;
+const CREAM: Color = Color::from_rgba(1.0, 0.95, 0.75, 2.2);
+const HERE: f32 = 1.0;
+const CHEST_RADIUS: f32 = 3.2;
 /// Above the ground and everything that lies flat on it.
 const HEIGHT: f32 = 0.09;
 
@@ -36,6 +42,8 @@ impl Style {
 
 pub(super) struct Marks {
     copies: Puppets,
+    /// Warnings once more, faintly on top of everybody who stands there.
+    warnings: Puppets,
 }
 
 /// A marking around the line between two points.
@@ -69,8 +77,11 @@ impl Marks {
         let mut square = PlaneMesh::new_gd();
         square.set_size(Vector2::new(1.0, 1.0));
         let square = square.upcast::<Mesh>();
+        let mut above = material("mark_above")?;
+        above.set_shader_parameter("strength", &ABOVE.to_variant());
         Some(Self {
             copies: Puppets::new(parent, &square, &material("mark")?, false),
+            warnings: Puppets::new(parent, &square, &above, false),
         })
     }
 
@@ -88,6 +99,8 @@ impl Marks {
             .iter()
             .filter(|parcel| matches!(parcel.stage, Delivery::Waiting(_)))
             .map(|parcel| circle(parcel.position, parcel.radius * 0.5, ORANGE, Style::Ring));
+        let chests = world.chests().iter();
+        let chests = chests.map(|chest| circle(*chest, CHEST_RADIUS, GOLD, Style::Waves));
         let warnings = world.warnings().into_iter().map(|warning| {
             let line = (warning.from, warning.to);
             mark(
@@ -99,7 +112,14 @@ impl Marks {
                 0.03,
             )
         });
-        let poses = others.into_iter().chain(auras).chain(waiting);
-        self.copies.show(poses.chain(warnings));
+        let warnings: Vec<Pose> = warnings.collect();
+        // Nobody loses sight of themselves in a crowd.
+        let players = world.players().iter().filter(|player| player.is_alive());
+        let players = players.map(|player| circle(player.position, HERE, CREAM, Style::Ring));
+        let above: Vec<Pose> = warnings.iter().copied().chain(players).collect();
+        self.warnings.show(&above);
+        let poses = others.into_iter().chain(auras).chain(waiting).chain(chests);
+        let poses: Vec<Pose> = poses.chain(warnings).collect();
+        self.copies.show(&poses);
     }
 }

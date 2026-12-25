@@ -394,7 +394,21 @@ def bottle_bag():
     return m
 
 
+def coffin():
+    """What a giant leaves behind. Somebody has furnished it nicely."""
+    m = Puppet("coffin", 91)
+    m.box((0.95, 1.9, 0.42), (0, 0, 0.24), "wood", bevel=0.1, taper=1.12)
+    m.box((1.12, 2.08, 0.1), (0, 0, 0.5), "brass", bevel=0.03)
+    m.box((1.0, 1.94, 0.24), (0, 0, 0.64), "timber", bevel=0.1, taper=0.72)
+    m.box((0.14, 1.1, 0.07), (0, 0, 0.78), "lamp", bevel=0.0)
+    m.box((0.52, 0.14, 0.07), (0, -0.22, 0.78), "lamp", bevel=0.0)
+    for side in (-1, 1):
+        for y in (-0.55, 0.0, 0.55):
+            m.cable([(side * 0.52, y - 0.14, 0.32), (side * 0.62, y, 0.3), (side * 0.52, y + 0.14, 0.32)], 0.035, "brass", seg=5)
+    return m
+
+
 ALL = [
     city_pigeon, mower, dog, skater, courier, drone, boombox, salesman, suv, receptionist,
-    parcel, flatpack, bottle_bag,
+    parcel, flatpack, bottle_bag, coffin,
 ]

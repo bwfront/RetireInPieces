@@ -23,7 +23,7 @@ const PAUSE_SECONDS: f32 = 1.4;
 /// The parts of the screen that belong to other things: left and right, top, and bottom.
 const EDGE: Vector2 = Vector2::new(24.0, 250.0);
 /// Between the texts in the upper corners, there is more room.
-const TOP: f32 = 125.0;
+const TOP: f32 = 180.0;
 const CORNERS: f32 = 480.0;
 const BOTTOM: f32 = 230.0;
 const MOST_NAMES: usize = 8;
@@ -229,7 +229,14 @@ impl FoeSigns {
         })
     }
 
-    pub(crate) fn draw(&mut self, world: &World, local: usize, camera: &Gd<Camera3D>, passed: f32) {
+    /// Introduces somebody new only while there is nothing else to read.
+    pub(crate) fn draw(
+        &mut self,
+        world: &World,
+        local: usize,
+        camera: &Gd<Camera3D>,
+        (passed, may_open): (f32, bool),
+    ) {
         let running = world.mission().outcome.is_none();
         let player = world.players().get(local).filter(|_| running);
         self.name_elites(world, player.map(|player| player.position), camera);
@@ -242,7 +249,7 @@ impl FoeSigns {
         } else {
             self.card.pause -= passed;
         }
-        let ready = self.card.who.is_none() && self.card.pause <= 0.0;
+        let ready = may_open && self.card.who.is_none() && self.card.pause <= 0.0;
         let here = player.filter(|player| ready && player.is_alive());
         if let Some(player) = here
             && let Some((enemy, id)) = newcomer(world, &self.known, player.position)
