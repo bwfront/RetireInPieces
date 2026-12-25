@@ -10,14 +10,19 @@ program is called Operation Sunset (German: Operation Abendrot).
 The pension fund is empty, so the state sends pensioners to war against giant monsters. Dying is
 officially the plan: a dead pensioner bequeaths their gear to the next one.
 
-- Online co-op shooter seen from above, in 3D. Balanced for every player count from 1 to 6.
-- A run is several trips (about 40 minutes) with a choice of destinations in between; the team may go
-  home at any time. Every trip has a freshly generated town.
-- Difficulty works as in Helldivers: the team picks a care level from 1 to 10 for every trip. Harder
-  levels pay more, and a job on the highest open level opens the next one. No easy-or-hard menu.
-- Runs are roguelite: loot and upgrades during the run, inheritance as permanent progression.
-  Permanent progression adds options, not raw power: friends who play rarely must keep up.
-- Controller first, manual aiming. Runs on Windows and Linux.
+- Horde survivor for 1 to 6 players, seen from above, in 3D (as Deep Rock Galactic: Survivor or
+  Swarm). Weapons fire and aim on their own, up to five at the same time; players walk, dodge, and
+  collect. Whoever wants to can aim with the right stick. Online co-op comes later.
+- The kick comes first: crowds of enemies, shots everywhere, stronger every minute.
+- A run is one generated town and 20 minutes, with a boss at the end. Jobs in the town are optional
+  and pay well. No waiting around, no crates to compare on the ground.
+- Enemies drop pension points for a shared team level. On a new level the world stands still until
+  everyone has picked one of three cards; in a team, the game picks after 15 seconds.
+- Care levels from 1 to 10 as in Helldivers: harder ones pay more, and a win on the highest open
+  level opens the next one. No easy-or-hard menu.
+- Deposit bottles buy small upgrades that apply forever. Every run must pay off, and there must be
+  something to reach for dozens of hours: unlocks, super weapons, assignments, characters, towns.
+- Controller first. Runs on Windows and Linux.
 - Dark, absurd, ironic humor that comes from the mechanics, not only from lines of text.
 - Graphics are a core requirement, not late polish.
 - English first, German from the start.

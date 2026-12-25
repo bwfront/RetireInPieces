@@ -119,6 +119,11 @@ impl Hearing {
                 Event::BusArrived | Event::BusLeft => {
                     Some((Sound::BusHorn, near(world.town().bus_stop())))
                 }
+                Event::LevelUp { .. }
+                | Event::CardsPicked
+                | Event::PointTaken { .. }
+                | Event::Evolved { .. }
+                | Event::Wounded { .. } => None,
                 Event::PigeonCame => {
                     self.sounds.play_flat(Sound::PigeonCoo);
                     None

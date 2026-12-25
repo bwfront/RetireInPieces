@@ -9,9 +9,9 @@ use crate::layout::Layout;
 use crate::loot::Goods;
 use crate::math::Rng;
 use crate::{
-    Bullet, Dropping, Enemy, Input, Item, Mission, Offer, Player, Prop, Puddle, Routes, Setup,
-    Throw, Town, Urn, Vec2, Vehicle, bullets, enemies, gadgets, gnomes, loot, mission, people,
-    players, puddles, tally, throws,
+    Bullet, Draft, Dropping, Enemy, Input, Item, Mission, Offer, Player, Point, Prop, Puddle,
+    Routes, Setup, TeamLevel, Throw, Town, Urn, Vec2, Vehicle, bullets, enemies, gadgets, gnomes,
+    loot, mission, people, players, puddles, tally, throws,
 };
 
 pub const MAX_PLAYERS: usize = 6; // not-balance: the game supports 1 to 6 players
@@ -88,6 +88,28 @@ pub enum Event {
     BusArrived,
     /// The bus left without anyone.
     BusLeft,
+    /// The team reached a level. The cards come next.
+    LevelUp {
+        level: u32,
+    },
+    /// The world goes on after everyone has picked a card.
+    CardsPicked,
+    /// A player collected pension points.
+    PointTaken {
+        player: usize,
+        worth: u32,
+    },
+    /// A weapon became its super version.
+    Evolved {
+        player: usize,
+        weapon: usize,
+    },
+    /// All the damage one enemy took in this tick.
+    Wounded {
+        position: Vec2,
+        amount: f32,
+        critical: bool,
+    },
     /// A weapon hit an enemy.
     Struck {
         /// Index into the weapons of the balance data.
@@ -267,6 +289,9 @@ pub struct World {
     /// Gadgets in use, and what they called.
     pub(crate) props: Vec<Prop>,
     pub(crate) vehicles: Vec<Vehicle>,
+    pub(crate) level: TeamLevel,
+    pub(crate) points: Vec<Point>,
+    pub(crate) draft: Option<Draft>,
 }
 
 impl World {
@@ -348,6 +373,9 @@ impl World {
             puddles: Vec::new(),
             props: Vec::new(),
             vehicles: Vec::new(),
+            level: TeamLevel::default(),
+            points: Vec::new(),
+            draft: None,
             balance,
         };
         director::place_guards(&mut world);
@@ -425,6 +453,20 @@ impl World {
 
     pub const fn seconds_per_tick(&self) -> f32 {
         self.balance.rules.tick_rate.recip()
+    }
+
+    pub const fn team_level(&self) -> TeamLevel {
+        self.level
+    }
+
+    /// Pension points on the ground.
+    pub fn points(&self) -> &[Point] {
+        &self.points
+    }
+
+    /// While this is there, the world stands still and waits for [`Input::pick`].
+    pub const fn draft(&self) -> Option<&Draft> {
+        self.draft.as_ref()
     }
 
     pub const fn balance(&self) -> &Balance {

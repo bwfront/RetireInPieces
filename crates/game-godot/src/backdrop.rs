@@ -58,6 +58,8 @@ fn hold_the_road(world: &World, home: Vec2) -> Input {
         dash: false,
         interact: false,
         gadget: false,
+        pick: None,
+        reroll: false,
     }
 }
 

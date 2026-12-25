@@ -12,10 +12,14 @@ const FIRE: Input = Input {
     dash: false,
     interact: false,
     gadget: false,
+    pick: None,
+    reroll: false,
 };
 const THROW: Input = Input {
     fire: false,
     gadget: true,
+    pick: None,
+    reroll: false,
     ..FIRE
 };
 const TOUGH: f32 = 1.0e6;

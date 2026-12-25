@@ -7,6 +7,7 @@ mod arms;
 mod blasts;
 mod bullets;
 mod director;
+mod draft;
 mod droppings;
 mod enemies;
 mod gadgets;
@@ -39,6 +40,7 @@ mod world;
 
 pub use arms::Arms;
 pub use bullets::Bullet;
+pub use draft::{Armed, Card, Draft, Hand, Point, TeamLevel};
 pub use droppings::Dropping;
 pub use enemies::Enemy;
 pub use gadgets::{Prop, Vehicle, gadget_progress};

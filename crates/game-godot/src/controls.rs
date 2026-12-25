@@ -238,6 +238,8 @@ impl Controls {
             dash: self.dash,
             interact: input.is_action_pressed("interact"),
             gadget: self.gadget,
+            pick: None,
+            reroll: false,
         }
     }
 

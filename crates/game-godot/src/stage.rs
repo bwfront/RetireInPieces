@@ -265,7 +265,12 @@ impl Stage {
             | Event::Refused { .. }
             | Event::BusArrived
             | Event::BusLeft
-            | Event::LastStand { .. } => {}
+            | Event::LastStand { .. }
+            | Event::LevelUp { .. }
+            | Event::CardsPicked
+            | Event::PointTaken { .. }
+            | Event::Evolved { .. }
+            | Event::Wounded { .. } => {}
         }
     }
 
