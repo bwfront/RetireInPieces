@@ -18,7 +18,10 @@ use crate::stage::flat_material;
 
 /// Pictures are rendered with twice as many pixels, for large screens.
 const DENSITY: f32 = 2.0;
-const FOV: f32 = 24.0;
+/// Half of the height that the camera sees at the distance of 1 meter.
+const SPREAD: f32 = 0.2126;
+/// Room for weapons that are thrown up in joy, in pixels above the area.
+const HEADROOM: f32 = 200.0;
 /// Turns per second of a stick at its limit, and per pixel of the mouse. In radians.
 const STICK_SPEED: f32 = 4.2;
 const MOUSE_SPEED: f32 = 0.011;
@@ -65,7 +68,8 @@ fn disc(radius: f32, height: f32, top: f32, color: Color) -> Gd<MeshInstance3D> 
 }
 
 /// Light, camera, and pedestal.
-fn studio(view: &mut Gd<SubViewport>, shot: Shot) -> Gd<Node3D> {
+/// `headroom` is relative to the height of the picture below it.
+fn studio(view: &mut Gd<SubViewport>, shot: Shot, headroom: f32) -> Gd<Node3D> {
     let mut environment = Environment::new_gd();
     environment.set_background(BgMode::COLOR);
     environment.set_bg_color(Color::TRANSPARENT_BLACK);
@@ -75,7 +79,8 @@ fn studio(view: &mut Gd<SubViewport>, shot: Shot) -> Gd<Node3D> {
     environment.set_tonemapper(ToneMapper::ACES);
     environment.set_tonemap_white(6.0);
     let mut camera = Camera3D::new_alloc();
-    camera.set_fov(FOV);
+    let spread = SPREAD * (1.0 + headroom);
+    camera.set_fov((2.0 * spread.atan()).to_degrees());
     camera.set_environment(&environment);
     let (from, to) = match shot {
         Shot::Full => (Vector3::new(0.0, 2.1, 8.0), Vector3::new(0.0, 1.0, 0.0)),
@@ -84,6 +89,7 @@ fn studio(view: &mut Gd<SubViewport>, shot: Shot) -> Gd<Node3D> {
     let place = Transform3D::new(Basis::IDENTITY, from);
     view.add_child(&camera);
     camera.set_transform(place.looking_at(to));
+    camera.set_v_offset(headroom * SPREAD * from.distance_to(to));
     let sun = Color::from_rgb(1.0, 0.87, 0.7);
     let mut sun = light(sun, 1.25, (-0.75, 0.65));
     sun.set_shadow(shot == Shot::Full);
@@ -106,13 +112,19 @@ fn studio(view: &mut Gd<SubViewport>, shot: Shot) -> Gd<Node3D> {
 
 impl Podium {
     fn build(parent: &mut Gd<Control>, area: Rect2, shot: Shot, who: (&str, &str)) -> Self {
+        let above = match shot {
+            Shot::Full => HEADROOM,
+            Shot::Portrait => 0.0,
+        };
+        let headroom = above / area.size.y;
+        let area = area.grow_individual(0.0, above, 0.0, 0.0);
         let mut view = SubViewport::new_alloc();
         view.set_size((area.size * DENSITY).to_vector2i());
         view.set_use_own_world_3d(true);
         view.set_transparent_background(true);
         view.set_msaa_3d(Msaa::MSAA_4X);
         parent.add_child(&view);
-        let mut stand = studio(&mut view, shot);
+        let mut stand = studio(&mut view, shot, headroom);
         let (character, weapon) = who;
         let preview = Preview::new(&mut stand, character, weapon);
         let mut picture = TextureRect::new_alloc();

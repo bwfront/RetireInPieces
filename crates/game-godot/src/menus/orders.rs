@@ -225,6 +225,7 @@ pub(crate) struct Orders {
     /// Explains why there is nothing to swap.
     note: Words,
     hint: IconText,
+    /// Whether there is an assignment that still counts as unseen.
     unseen: bool,
 }
 
@@ -294,13 +295,14 @@ impl Orders {
     }
 
     /// Hands the selected assignment back for another one.
-    fn swap(&self, desk: &mut Desk<'_>) -> Option<()> {
+    fn swap(&mut self, desk: &mut Desk<'_>) -> Option<()> {
         let id = desk.progress.profile().active.get(self.grid.selected());
         let id = id?.clone();
         let balance = desk.balance;
         let done = desk
             .progress
             .change(|profile| profile.postpone(balance, &id));
+        self.unseen |= done.is_ok();
         done.ok()
     }
 }

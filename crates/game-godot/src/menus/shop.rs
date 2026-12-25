@@ -231,9 +231,9 @@ impl Shop {
             }
         }
         if look == Look::Owned && goods.price > 0 {
-            let area = theme::rect(260.0, 226.0, 320.0, 92.0);
+            let area = theme::rect(136.0, 650.0, 340.0, 104.0);
             let text = root.tr("shop.paid");
-            let mut stamp = theme::stamp(&mut sheet, &text, 42, theme::GREEN, area);
+            let mut stamp = theme::stamp(&mut sheet, &text, 44, theme::GREEN, area);
             if hit {
                 theme::slam(&mut stamp);
             }

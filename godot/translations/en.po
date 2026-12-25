@@ -872,7 +872,7 @@ msgid "menu.controls"
 msgstr "{heights} choose   {confirm} confirm   {back} back"
 
 msgid "menu.controls_care"
-msgstr "{choose} choose   {confirm} take along   {extra} raise the dose   {back} back"
+msgstr "{choose} choose   {confirm} in / out   {extra} raise the dose   {back} back"
 
 msgid "menu.controls_file"
 msgstr "{heights} ranks   {back} back"

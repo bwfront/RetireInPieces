@@ -483,7 +483,14 @@ impl Profile {
         let place = self.active.iter().position(|open| open == id);
         let place = place.ok_or(Refusal::Unknown)?;
         self.postponed.push(self.active.remove(place));
+        let others = self.active.clone();
         self.refresh(balance);
+        // The new one lies where the old one was.
+        let new = self.active.iter().position(|id| !others.contains(id));
+        if let Some(new) = new {
+            let id = self.active.remove(new);
+            self.active.insert(place.min(self.active.len()), id);
+        }
         self.swapped = true;
         Ok(())
     }
