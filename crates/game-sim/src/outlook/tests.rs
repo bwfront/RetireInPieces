@@ -83,7 +83,8 @@ fn someone_is_always_on_duty() -> Result<(), Box<dyn Error>> {
 
 #[test]
 fn a_run_shows_how_far_it_is_before_it_ends() -> Result<(), Box<dyn Error>> {
-    let balance = Balance::builtin()?;
+    let mut balance = Balance::builtin()?;
+    balance.pensioner.health = f32::MAX;
     let mut profile = Profile::default();
     profile.refresh(&balance);
     let mut run = Run::new(
@@ -100,8 +101,14 @@ fn a_run_shows_how_far_it_is_before_it_ends() -> Result<(), Box<dyn Error>> {
     };
     // Shorter runs do not count.
     let ticks = balance.career.pay.least_seconds * 60 + 60;
+    let picks = Input {
+        pick: Some(0),
+        ..Input::default()
+    };
     for _ in 0..ticks {
-        run.step(&[walk]);
+        // Every draft needs a fresh press.
+        let is_drafting = run.world().draft().is_some_and(|draft| draft.fresh <= 0.0);
+        run.step(&[if is_drafting { picks } else { walk }]);
     }
     let before = profile.clone();
     let meters = profile.so_far(&balance, &run, 0).into_iter();

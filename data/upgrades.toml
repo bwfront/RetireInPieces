@@ -1,5 +1,6 @@
 # `weight` is how often something turns up. `price` in deposit bottles unlocks it for good; 0 is free.
-# Percentages add up when someone finds the same upgrade again.
+# Taking the same upgrade again raises its level, up to `most` times. Percentages of all levels add up.
+most = 5
 explosion_radius = 2.2
 explosion_damage = 26.0
 dash_blast_radius = 4.0
@@ -47,6 +48,7 @@ refusal_damage = 200.0
 
 [[upgrade]]
 id = "dentures"
+most = 3
 weight = 8
 pierce = 1
 
@@ -67,6 +69,7 @@ speed_percent = 12.0
 
 [[upgrade]]
 id = "prune_juice"
+most = 1
 rarity = "rare"
 weight = 6
 dash_blast = true
@@ -80,11 +83,13 @@ kill_heal = 1.5
 
 [[upgrade]]
 id = "liver_sausage"
+most = 5
 weight = 7
 explode_percent = 9
 
 [[upgrade]]
 id = "second_barrel"
+most = 3
 rarity = "rare"
 weight = 4
 extra_bullets = 1
@@ -140,6 +145,7 @@ burn_damage = 16.0
 
 [[upgrade]]
 id = "life_insurance"
+most = 1
 rarity = "rare"
 price = 170
 weight = 5
@@ -158,10 +164,21 @@ weight = 7
 knockback_percent = 60.0
 damage_percent = 10.0
 
+[[upgrade]]
+id = "shopping_trolley"
+weight = 9
+habit.magnet_percent = 45.0
+
+[[upgrade]]
+id = "loyalty_stamps"
+weight = 8
+habit.points_percent = 10.0
+
 # Upgrades that change how a run plays.
 
 [[upgrade]]
 id = "mothballs"
+most = 3
 weight = 8
 bounces = 1
 
@@ -189,6 +206,7 @@ dash_haste_percent = 80.0
 
 [[upgrade]]
 id = "rear_mirror"
+most = 3
 rarity = "rare"
 weight = 8
 rear_shots = 1
@@ -208,12 +226,14 @@ dash_puddle_damage = 60.0
 
 [[upgrade]]
 id = "bingo"
+most = 3
 rarity = "legendary"
 weight = 8
 frenzy_kills = 35
 
 [[upgrade]]
 id = "thin_nerves"
+most = 4
 rarity = "rare"
 price = 100
 weight = 8
@@ -221,6 +241,7 @@ hurt_blast_damage = 90.0
 
 [[upgrade]]
 id = "firelighter"
+most = 3
 rarity = "rare"
 price = 120
 weight = 8
@@ -229,6 +250,7 @@ fire_spread_percent = 60
 
 [[upgrade]]
 id = "guide_dog"
+most = 3
 rarity = "rare"
 price = 130
 weight = 8
@@ -236,6 +258,7 @@ homing_degrees = 150.0
 
 [[upgrade]]
 id = "twin_pack"
+most = 3
 rarity = "rare"
 price = 150
 weight = 8
@@ -250,6 +273,7 @@ chain_percent = 15
 
 [[upgrade]]
 id = "crematorium"
+most = 3
 rarity = "legendary"
 price = 220
 weight = 8
@@ -257,6 +281,7 @@ kill_blast_percent = 30
 
 [[upgrade]]
 id = "clerical_error"
+most = 2
 rarity = "legendary"
 price = 300
 weight = 8
@@ -264,6 +289,7 @@ extra_lives = 1
 
 [[upgrade]]
 id = "inheritance"
+most = 2
 rarity = "legendary"
 price = 350
 weight = 8

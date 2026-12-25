@@ -54,7 +54,6 @@ fn hold_the_road(world: &World, home: Vec2) -> Input {
             Vec2::ZERO
         },
         aim: target.unwrap_or(Vec2::AHEAD),
-        fire: target.is_some(),
         dash: false,
         interact: false,
         gadget: false,
@@ -69,8 +68,9 @@ impl Backdrop {
         balance.director.spawn_arc_degrees = FRONT_DEGREES;
         balance.director.first_delay = FIRST_DELAY;
         balance.director.rate *= CROWD;
-        // Nobody is there to pick anything up.
-        balance.mission.kills_per_drop = f32::MAX;
+        // Nobody is there to pick a card, and the menu has no closing time.
+        balance.growth.level.first = f32::MAX;
+        balance.mission.minutes = f32::MAX;
         Ok(Self {
             world: World::starring(balance.clone(), seed, std::slice::from_ref(&star))?,
             used_up: 0,
@@ -143,8 +143,8 @@ mod tests {
         let mut fired = false;
         for _ in 0..60 * 120 {
             let input = hold_the_road(&backdrop.world, home);
-            fired |= input.fire;
             backdrop.world.step(&[input]);
+            fired |= backdrop.world.players().iter().any(|player| player.firing);
             assert!(backdrop.world.mission().outcome.is_none());
         }
         assert!(fired && backdrop.world.score().kills > 0);

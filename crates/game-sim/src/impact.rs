@@ -21,11 +21,9 @@ pub(crate) struct Field<'a> {
     pub(crate) splashes: Vec<(usize, Blast)>,
     pub(crate) shards: Vec<Bullet>,
     pub(crate) puddles: Vec<Puddle>,
-    /// Players who caught what came back to them.
-    pub(crate) caught: Vec<usize>,
 }
 
-impl Field<'_> {
+impl<'a> Field<'a> {
     /// Lets something hit the world, and then takes care of what is left behind.
     pub(crate) fn with(world: &mut World, work: impl FnOnce(&mut Field<'_>)) {
         let mut field = Field {
@@ -41,7 +39,6 @@ impl Field<'_> {
             splashes: Vec::new(),
             shards: Vec::new(),
             puddles: Vec::new(),
-            caught: Vec::new(),
         };
         work(&mut field);
         let Field {
@@ -49,7 +46,6 @@ impl Field<'_> {
             splashes,
             shards,
             puddles,
-            caught,
             ..
         } = field;
         world.bullets.extend(shards);
@@ -67,12 +63,6 @@ impl Field<'_> {
         for blast in explosions {
             blast.hit(&mut world.enemies, &mut world.events);
         }
-        for index in caught {
-            if let Some(player) = world.players.get_mut(index) {
-                player.reload();
-                world.events.push(Event::Caught { player: index });
-            }
-        }
     }
 
     /// Where a player is, as long as they live.
@@ -81,10 +71,15 @@ impl Field<'_> {
         player.is_alive().then_some(player.position)
     }
 
-    /// The weapon of a player with everything their upgrades do to it.
-    pub(crate) fn weapon_of(&self, index: usize) -> Option<&Weapon> {
-        let player = self.players.get(index)?;
-        Some(&player.loadout.weapon)
+    /// A weapon with everything its level and the upgrades of the owner do to it. Indexes into the
+    /// players and into the weapons of the balance data.
+    pub(crate) fn weapon_of(&self, owner: usize, weapon: usize) -> Option<&'a Weapon> {
+        let own = self.players.get(owner).and_then(|player| {
+            let mut armed = player.armed.iter();
+            let slot = armed.position(|armed| armed.weapon == weapon)?;
+            player.loadout.weapon(slot)
+        });
+        own.or_else(|| self.balance.weapons.get(weapon))
     }
 
     /// Something hits an enemy: damage, explosions, and lightning.

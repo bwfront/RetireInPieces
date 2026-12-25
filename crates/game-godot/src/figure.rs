@@ -24,6 +24,7 @@ use godot::prelude::*;
 use crate::batch::model;
 use crate::held::Held;
 use crate::looks::look;
+use crate::reports::charge;
 use crate::space::{ease, ground, mix, random, turn, yaw};
 use actor::{Actor, Cues};
 use grips::{Grip, HEIGHT};
@@ -321,7 +322,7 @@ impl Figure {
         });
         self.marker.show(ring);
         self.tint(player, seconds);
-        self.held.update(self.muzzle(), player.arms.charge, seconds);
+        self.held.update(self.muzzle(), charge(player), seconds);
         let neck = self.body.pose.hips.origin.y + 0.5;
         let above = feet + Vector3::UP * (neck * SIZE);
         self.fly_chute((altitude > 0.0).then_some(above), seconds);

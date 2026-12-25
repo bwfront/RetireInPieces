@@ -1,10 +1,9 @@
 use std::error::Error;
 
-use game_data::{Balance, Habit, SpotKind, Upgrade};
+use game_data::{Balance, Habit, Upgrade};
 
 use crate::{
-    Bus, Enemy, Event, Input, Item, Life, Member, Place, Player, Run, Setup, StartError, Vec2,
-    World, loot,
+    Enemy, Event, Input, Life, Member, Place, Player, Run, Setup, StartError, Vec2, World,
 };
 
 type TestResult = Result<(), Box<dyn Error>>;
@@ -78,7 +77,6 @@ fn damage(habit_: Habit, distance: f32, movement: Vec2) -> Result<f32, Box<dyn E
     let input = Input {
         movement,
         aim: UP,
-        fire: true,
         ..Input::default()
     };
     for _ in 0..90 {
@@ -180,7 +178,9 @@ fn runs_start_with_what_the_care_plan_promises() -> TestResult {
     let family = run(&["large_family", "large_family"])?;
     let more = family.world().reserves() - plain.world().reserves();
     assert_eq!(more, 2);
-    assert_eq!(run(&["attic_find"])?.world().offers().len(), 1);
+    let mut attic = run(&["attic_find"])?;
+    attic.step(&[]);
+    assert!(attic.world().draft().is_some_and(|draft| draft.is_bonus));
     Ok(())
 }
 
@@ -261,27 +261,6 @@ fn a_dash_hits_everyone_in_its_way_once() -> TestResult {
 }
 
 #[test]
-fn the_first_upgrades_go_straight_to_the_heir() -> TestResult {
-    let mut world = habit(
-        Habit {
-            kept_upgrades: 2,
-            ..Habit::default()
-        },
-        1,
-    )?;
-    let balance = world.balance.clone();
-    change(&mut world, |player| player.equip(&balance, &[3, 1, 4, 0]));
-    kill(&mut world);
-    let urn = world.urns.first().ok_or("no urn")?;
-    assert_eq!(urn.upgrades, [4, 0]);
-    let member = world.team().members.first().cloned().ok_or("no member")?;
-    assert_eq!(member.upgrades, [3, 1, 4, 0], "nothing is lost on the bus");
-    wait(&mut world, Input::default(), 60 * 4);
-    assert_eq!(player(&world)?.upgrades.get(..2), Some([3, 1].as_slice()));
-    Ok(())
-}
-
-#[test]
 fn whoever_withdraws_from_death_gets_up_at_the_grave() -> TestResult {
     let mut world = habit(
         Habit {
@@ -319,103 +298,18 @@ fn a_living_will_buys_a_moment_after_death() -> TestResult {
     kill(&mut world);
     assert!(world.events().contains(&Event::LastStand { player: 0 }));
     change(&mut world, |player| player.heal(500.0));
-    let shots = wait(
-        &mut world,
-        Input {
-            fire: true,
-            ..Input::default()
-        },
-        50,
-    );
-    assert!(shots.contains(&Event::Shot { player: 0 }));
+    let aims = Input {
+        aim: UP,
+        ..Input::default()
+    };
+    let shots = wait(&mut world, aims, 50);
+    let shot = |event: &Event| matches!(event, Event::Shot { .. });
+    assert!(shots.iter().any(shot));
     assert!(player(&world)?.is_alive());
     assert_eq!((world.score.deaths, world.score.bottles), (0, 0));
     wait(&mut world, Input::default(), 20);
     assert!(matches!(player(&world)?.life, Life::Waiting(_)));
     assert_eq!((world.score.deaths, world.score.bottles), (1, 7));
-    Ok(())
-}
-
-#[test]
-fn offers_have_what_the_care_plan_adds() -> TestResult {
-    let mut world = habit(
-        Habit {
-            extra_choices: 9,
-            crate_bottles: 5,
-            rerolls: 1,
-            ..Habit::default()
-        },
-        2,
-    )?;
-    world.rerolls = 1;
-    let here = player(&world)?.position;
-    loot::drop_offer(&mut world, here, loot::Goods::Upgrades);
-    let items = |world: &World| -> Vec<Item> {
-        let choices = world.offers.iter().flat_map(|offer| &offer.choices);
-        choices.map(|choice| choice.item).collect()
-    };
-    let before = items(&world);
-    let upgrades = world.balance.perks.most_choices;
-    assert_eq!(before.len(), upgrades + 2, "a limit, bottles, and a reroll");
-    let mut take = |wanted: Item| -> TestResult {
-        let mut choices = world.offers.iter().flat_map(|offer| &offer.choices);
-        let choice = choices.find(|choice| choice.item == wanted);
-        let place = choice.ok_or("no such crate")?.position;
-        change(&mut world, |player| player.position = place);
-        wait(&mut world, Input::default(), 60);
-        let press = Input {
-            interact: true,
-            ..Input::default()
-        };
-        assert_ne!(wait(&mut world, press, 1), []);
-        Ok(())
-    };
-    take(Item::Reroll)?;
-    take(Item::Bottles(5))?;
-    let after = items(&world);
-    assert!(!after.contains(&Item::Reroll), "used up");
-    assert!(
-        before
-            .iter()
-            .take(upgrades)
-            .all(|item| !after.contains(item))
-    );
-    assert_eq!(world.score.bottles, 5);
-    assert_eq!(
-        world.offers.first().map(|o| o.taken.clone()),
-        Some(vec![true, false])
-    );
-    Ok(())
-}
-
-#[test]
-fn keys_and_tickets_save_time() -> TestResult {
-    let call = |habit_: Habit| -> Result<(u32, f32), Box<dyn Error>> {
-        let mut world = habit(habit_, 1)?;
-        let mut spots = world.mission.spots.iter();
-        let stop = spots.find(|spot| spot.kind == SpotKind::BusStop);
-        let stop = stop.ok_or("no bus stop")?.position;
-        change(&mut world, |player| player.position = stop);
-        let hold = Input {
-            interact: true,
-            ..Input::default()
-        };
-        for tick in 0..600 {
-            if let Bus::Coming(left) = world.mission.bus {
-                return Ok((tick, left));
-            }
-            world.step(&[hold]);
-        }
-        Err("the bus never came".into())
-    };
-    let plain = call(Habit::default())?;
-    let quick = call(Habit {
-        use_percent: 100.0,
-        bus_percent: 100.0,
-        ..Habit::default()
-    })?;
-    assert!(quick.0.abs_diff(plain.0 / 2) <= 2, "{quick:?} {plain:?}");
-    assert!((plain.1 / quick.1 - 2.0).abs() < 0.01);
     Ok(())
 }
 

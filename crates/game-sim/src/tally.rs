@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::time::Duration;
 
-use crate::world::World;
+use crate::world::{Event, World};
 use crate::{Ending, Enemy, Player, Score};
 
 /// The deeds of one player.
@@ -124,7 +124,16 @@ pub(crate) fn whole(amount: f32) -> u32 {
 }
 
 /// Gives everyone the credit for the damage they did to this enemy.
-pub(crate) fn credit(players: &mut [Player], enemy: &mut Enemy) {
+pub(crate) fn credit(players: &mut [Player], enemy: &mut Enemy, events: &mut Vec<Event>) {
+    let amount: f32 = enemy.wounds.iter().sum();
+    if amount <= 0.0 {
+        return;
+    }
+    events.push(Event::Wounded {
+        position: enemy.position,
+        amount,
+        critical: std::mem::take(&mut enemy.critical),
+    });
     for (player, damage) in players.iter_mut().zip(&mut enemy.wounds) {
         player.tally.damage += std::mem::take(damage);
     }
@@ -132,6 +141,6 @@ pub(crate) fn credit(players: &mut [Player], enemy: &mut Enemy) {
 
 pub(crate) fn step(world: &mut World) {
     for enemy in &mut world.enemies {
-        credit(&mut world.players, enemy);
+        credit(&mut world.players, enemy, &mut world.events);
     }
 }

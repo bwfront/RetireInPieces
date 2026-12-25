@@ -5,6 +5,7 @@ use crate::arsenal::{Gadget, Mechanics};
 use crate::career::{Assignments, Career};
 use crate::foes::{Director, Droppings, Enemy};
 use crate::gear::{Upgrades, Weapon};
+use crate::growth::Growth;
 use crate::mission::{Mission, Objective};
 use crate::people::{Character, Perks, validate_characters};
 use crate::run::RunPlan;
@@ -27,6 +28,7 @@ pub struct Balance {
     /// How the special things that weapons can do work.
     pub mechanics: Mechanics,
     pub gadgets: Vec<Gadget>,
+    pub growth: Growth,
     pub characters: Vec<Character>,
     pub perks: Perks,
     pub assignments: Assignments,
@@ -52,7 +54,6 @@ pub struct Pensioner {
     pub radius: f32,
     pub speed: f32,
     pub acceleration: f32,
-    pub firing_speed_factor: f32,
     pub dash_speed: f32,
     pub dash_seconds: f32,
     pub dash_cooldown: f32,
@@ -177,6 +178,7 @@ impl Balance {
             mechanics: weapons.mechanics,
             gadgets: gadgets.gadget,
             enemies: enemies.enemy,
+            growth: parse("growth.toml", include_str!("../../../data/growth.toml"))?,
             upgrades: parse("upgrades.toml", include_str!("../../../data/upgrades.toml"))?,
             director: parse("director.toml", include_str!("../../../data/director.toml"))?,
             mission: parse("mission.toml", include_str!("../../../data/mission.toml"))?,
@@ -239,6 +241,7 @@ impl Balance {
         self.director.validate(&self.enemies)?;
         self.droppings.validate()?;
         self.upgrades.validate()?;
+        self.validate_growth()?;
         self.mission.validate()?;
         self.town.validate()?;
         self.run.validate(&self.enemies)?;
@@ -262,7 +265,6 @@ impl Balance {
                 ("radius", pensioner.radius),
                 ("speed", pensioner.speed),
                 ("acceleration", pensioner.acceleration),
-                ("firing_speed_factor", pensioner.firing_speed_factor),
                 ("dash_speed", pensioner.dash_speed),
                 ("dash_seconds", pensioner.dash_seconds),
                 ("dash_cooldown", pensioner.dash_cooldown),

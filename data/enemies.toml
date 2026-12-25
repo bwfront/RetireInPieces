@@ -2,45 +2,49 @@
 
 [[enemy]]
 id = "scooter"
-health = 40.0
+health = 14.0
 radius = 0.6
-speed = 7.6
+speed = 4.7
 acceleration = 15.0
+worth = 1
 # The battery may explode and take others with it.
 blast_percent = 18
 blast_radius = 3.4
 blast_damage = 45.0
-attack = { kind = "ram", damage = 13.0, cooldown = 0.9, recoil = 7.0 }
+attack = { kind = "ram", damage = 5.0, cooldown = 0.9, recoil = 7.0 }
 
 [[enemy]]
 id = "leaf_blower"
-health = 110.0
+health = 60.0
 radius = 0.7
-speed = 4.6
+speed = 3.8
 acceleration = 9.0
+worth = 5
 blast_percent = 45
 blast_radius = 4.0
 blast_damage = 60.0
-attack = { kind = "blow", damage = 4.0, cooldown = 0.5, range = 7.0, push = 5.0 }
+attack = { kind = "blow", damage = 3.0, cooldown = 0.5, range = 7.0, push = 5.0 }
 
 [[enemy]]
 id = "scammer"
-health = 65.0
+health = 26.0
 radius = 0.5
-speed = 4.4
+speed = 3.6
 acceleration = 12.0
+worth = 3
 blast_percent = 0
 blast_radius = 1.0
 blast_damage = 1.0
-attack = { kind = "throw", damage = 12.0, cooldown = 2.2, range = 15.0, speed = 13.0, radius = 0.35 }
+attack = { kind = "throw", damage = 8.0, cooldown = 2.4, range = 15.0, speed = 13.0, radius = 0.35 }
 
 [[enemy]]
 id = "scammer_boss"
-health = 650.0
+health = 420.0
 radius = 0.9
-speed = 3.6
+speed = 3.4
 acceleration = 9.0
+worth = 25
 blast_percent = 100
 blast_radius = 5.0
 blast_damage = 90.0
-attack = { kind = "throw", damage = 20.0, cooldown = 0.8, range = 17.0, speed = 15.0, radius = 0.45 }
+attack = { kind = "throw", damage = 14.0, cooldown = 0.8, range = 17.0, speed = 15.0, radius = 0.45 }

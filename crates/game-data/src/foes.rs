@@ -17,6 +17,13 @@ pub struct Enemy {
     pub blast_radius: f32,
     pub blast_damage: f32,
     pub attack: Attack,
+    /// Pension points it leaves behind.
+    #[serde(default = "one")]
+    pub worth: u32,
+}
+
+const fn one() -> u32 {
+    1
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]

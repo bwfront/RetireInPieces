@@ -68,6 +68,16 @@ fn everything_in_the_data_has_texts() -> Result<(), game_data::DataError> {
     }
     for weapon in &balance.weapons {
         add(&weapon.id, &["weapon.{}", "weapon.{}.effect"]);
+        let evolution = weapon.evolution.as_ref();
+        if evolution.is_some() {
+            add(&weapon.id, &["weapon.{}.super", "weapon.{}.super.effect"]);
+        }
+        let boosts = evolution.map(|evolution| &evolution.boost);
+        for boost in weapon.levels.iter().chain(boosts) {
+            for (name, _) in boost.numbers() {
+                add(name, &["boost.{}"]);
+            }
+        }
     }
     for gadget in &balance.gadgets {
         add(&gadget.id, &["gadget.{}", "gadget.{}.effect"]);

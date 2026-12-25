@@ -3,7 +3,7 @@
 use game_data::{Balance, Character, Gadget, Weapon};
 
 use crate::people;
-use crate::{Advance, Article, Loadout, Profile, Run, Source, Ware};
+use crate::{Advance, Armed, Article, Loadout, Profile, Run, Source, Ware};
 
 /// Parts of the home of a player where something new can wait.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -29,8 +29,10 @@ pub fn way_to(balance: &Balance, id: &str) -> Option<Source> {
 pub fn loadout(balance: &Balance, character: &str, weapon: &str) -> Option<Loadout> {
     let mut characters = balance.characters.iter();
     let character = characters.position(|item| item.id == character)?;
+    let mut weapons = balance.weapons.iter();
+    let weapon = weapons.position(|item| item.id == weapon)?;
     let effects: Vec<_> = people::effects(balance, character, &[], &[]).collect();
-    Some(Loadout::new(balance, balance.weapon(weapon)?, &effects))
+    Loadout::new(balance, &[Armed::new(weapon)], &effects)
 }
 
 /// Everything that rewards the player: ranks and then assignments, with what they unlock.

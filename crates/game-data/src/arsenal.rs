@@ -35,8 +35,8 @@ pub struct Mechanics {
     /// Swings hit thrown things back, with this share of their damage.
     pub bat_percent: f32,
     pub bat_speed: f32,
-    /// Force of a shot that is not charged at all.
-    pub charge_least_percent: f32,
+    /// How far apart projectiles fly when a weapon fires more of them than on its first level.
+    pub barrel_degrees: f32,
     /// Swings do not pierce, so every pierced enemy makes them longer.
     pub arc_reach_per_pierce: f32,
 }
@@ -144,7 +144,7 @@ impl Mechanics {
                 ("catch_radius", self.catch_radius),
                 ("bat_percent", self.bat_percent),
                 ("bat_speed", self.bat_speed),
-                ("charge_least_percent", self.charge_least_percent),
+                ("barrel_degrees", self.barrel_degrees),
                 ("arc_reach_per_pierce", self.arc_reach_per_pierce),
             ],
         )

@@ -135,6 +135,9 @@ fn find_place(world: &mut World) -> Option<Vec2> {
 
 pub(crate) fn step(world: &mut World, seconds: f32) {
     let minutes = world.minutes();
+    if minutes >= world.balance.mission.minutes {
+        return;
+    }
     let alarm = world.mission.is_alarmed();
     let rate = rate(&world.balance, minutes, world.players.len(), alarm);
     world.director.delay -= seconds;

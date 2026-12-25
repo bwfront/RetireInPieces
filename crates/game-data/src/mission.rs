@@ -12,7 +12,8 @@ pub struct Mission {
     pub reserves_per_extra_player: u32,
     pub use_radius: f32,
     pub pickup_radius: f32,
-    pub kills_per_drop: f32,
+    /// Until the finale.
+    pub minutes: f32,
     pub bus: Bus,
     pub loot: Loot,
 }
@@ -63,12 +64,8 @@ pub struct Bus {
 #[serde(deny_unknown_fields)]
 pub struct Loot {
     pub open_seconds: f32,
-    pub read_seconds: f32,
     pub heal: f32,
     pub recruits: u32,
-    pub weapon_percent: u8,
-    pub gadget_percent: u8,
-    pub pills_percent: u8,
     pub pills_heal: f32,
 }
 
@@ -79,7 +76,7 @@ impl Mission {
             &[
                 ("use_radius", self.use_radius),
                 ("pickup_radius", self.pickup_radius),
-                ("kills_per_drop", self.kills_per_drop),
+                ("minutes", self.minutes),
                 ("bus.call_seconds", self.bus.call_seconds),
                 ("bus.arrive_seconds", self.bus.arrive_seconds),
                 ("bus.wait_seconds", self.bus.wait_seconds),
@@ -89,7 +86,6 @@ impl Mission {
                 ("bus.half_length", self.bus.half_length),
                 ("loot.open_seconds", self.loot.open_seconds),
                 ("loot.heal", self.loot.heal),
-                ("loot.read_seconds", self.loot.read_seconds),
                 ("loot.pills_heal", self.loot.pills_heal),
             ],
         )

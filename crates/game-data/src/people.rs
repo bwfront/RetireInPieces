@@ -145,6 +145,7 @@ impl Upgrade {
             id: _,
             price: _,
             weight: _,
+            most: _,
             damage_percent,
             wounded_damage_percent,
             fire_rate_percent,
