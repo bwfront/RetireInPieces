@@ -3,7 +3,7 @@
 use game_data::{Balance, Character, Gadget, Weapon};
 
 use crate::people;
-use crate::{Advance, Article, Loadout, Profile, Run, Source, Ware};
+use crate::{Advance, Armed, Article, Loadout, Profile, Run, Source, Ware};
 
 /// Parts of the home of a player where something new can wait.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -15,33 +15,35 @@ pub enum Topic {
     Assignments,
     Rank,
     Gadgets,
+    Districts,
 }
 
 /// Who or what unlocks a weapon, a gadget, an upgrade, or a character, unless it is only for sale.
 pub fn way_to(balance: &Balance, id: &str) -> Option<Source> {
     let mut ways = sources(balance);
-    ways.find(|(_, unlock, _)| *unlock == Some(id))
-        .map(|(source, _, _)| source)
+    ways.find(|(_, unlock)| *unlock == Some(id))
+        .map(|(source, _)| source)
 }
 
 /// What a fresh pensioner can do. `None` when one of the IDs does not exist.
 pub fn loadout(balance: &Balance, character: &str, weapon: &str) -> Option<Loadout> {
     let mut characters = balance.characters.iter();
     let character = characters.position(|item| item.id == character)?;
+    let mut weapons = balance.weapons.iter();
+    let weapon = weapons.position(|item| item.id == weapon)?;
     let effects: Vec<_> = people::effects(balance, character, &[], &[]).collect();
-    Some(Loadout::new(balance, balance.weapon(weapon)?, &effects))
+    Loadout::new(balance, &[Armed::new(weapon)], &effects)
 }
 
-/// Everything that rewards the player: ranks and then assignments, with what they unlock and whether
-/// they bring a slot.
-fn sources(balance: &Balance) -> impl Iterator<Item = (Source, Option<&str>, bool)> {
+/// Everything that rewards the player: ranks and then assignments, with what they unlock.
+fn sources(balance: &Balance) -> impl Iterator<Item = (Source, Option<&str>)> {
     let ranks = balance.career.ranks.iter().enumerate();
     let ranks = ranks.map(|(index, rank)| {
         let source = Source::Rank {
             id: rank.id.clone(),
             number: index + 1,
         };
-        (source, rank.unlock.as_deref(), rank.slot)
+        (source, rank.unlock.as_deref())
     });
     let steps = balance.assignments.list.iter().flat_map(|assignment| {
         let steps = assignment.steps.iter().enumerate();
@@ -50,7 +52,7 @@ fn sources(balance: &Balance) -> impl Iterator<Item = (Source, Option<&str>, boo
                 id: assignment.id.clone(),
                 step: index,
             };
-            (source, step.unlock.as_deref(), step.slot)
+            (source, step.unlock.as_deref())
         })
     });
     ranks.chain(steps)
@@ -93,14 +95,6 @@ impl Profile {
         }
     }
 
-    /// What opens the slots in the care plan that are still closed, one after the other.
-    pub fn ways_to_slots(&self, balance: &Balance) -> Vec<Source> {
-        sources(balance)
-            .filter(|(source, _, slot)| *slot && !self.has_done(balance, source))
-            .map(|(source, _, _)| source)
-            .collect()
-    }
-
     /// Everything the player could pay for right now, the cheapest first.
     pub fn affordable(&self, balance: &Balance) -> Vec<Article> {
         let mut articles = self.articles(balance);
@@ -126,6 +120,7 @@ impl Profile {
             Topic::Upgrades => Ware::Upgrade,
             Topic::Gadgets => Ware::Gadget,
             Topic::Perks => Ware::Perk,
+            Topic::Districts => Ware::District,
             Topic::Assignments => return self.unseen(self.active.iter().cloned()),
             Topic::Rank => {
                 let (number, ..) = self.rank(balance);
@@ -144,6 +139,10 @@ impl Profile {
             Ware::Weapon => balance.weapon(id).is_some(),
             Ware::Upgrade => balance.upgrades.list.iter().any(|item| item.id == *id),
             Ware::Gadget => balance.gadgets.iter().any(|item| item.id == *id),
+            Ware::District => {
+                let mut districts = balance.town.districts.iter();
+                districts.any(|item| item.id == *id)
+            }
             Ware::Perk => false,
         });
         self.unseen(for_sale.chain(unlocked))
@@ -162,7 +161,7 @@ impl Profile {
     /// How far a run that is still going has brought the assignments, if it ended now.
     pub fn so_far(&self, balance: &Balance, run: &Run, player: usize) -> Vec<Advance> {
         self.clone()
-            .finish_run(balance, &run.interrupted(), player)
+            .finish_run(balance, &run.past(), player)
             .advances
     }
 }

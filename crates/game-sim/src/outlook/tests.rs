@@ -3,7 +3,7 @@ use std::error::Error;
 use game_data::Balance;
 
 use super::{Topic, loadout, way_to};
-use crate::{Input, Profile, Run, Setup, Source, Vec2, Vote, Ware};
+use crate::{Input, Place, Profile, Run, Setup, Source, Vec2, Ware};
 
 #[test]
 fn news_are_only_new_once() -> Result<(), Box<dyn Error>> {
@@ -11,7 +11,7 @@ fn news_are_only_new_once() -> Result<(), Box<dyn Error>> {
     let mut profile = Profile::default();
     assert_eq!(profile.news(&balance, Topic::Perks).len(), 0);
     let cheapest = balance.perks.list.first().ok_or("no perks")?;
-    let price = cheapest.levels.first().ok_or("no level")?.price;
+    let price = cheapest.price;
     profile.bottles = price;
     let first = format!("{}:1", cheapest.id);
     assert!(profile.news(&balance, Topic::Perks).contains(&first));
@@ -42,10 +42,6 @@ fn whoever_is_earned_is_news_and_says_how() -> Result<(), Box<dyn Error>> {
     let news = profile.news(&balance, Topic::Characters);
     assert_eq!(news, ["officer"]);
     assert_eq!(profile.news(&balance, Topic::Rank).len(), 1);
-    assert_eq!(profile.ways_to_slots(&balance), []);
-    let fresh = Profile::default();
-    let slots = fresh.slots(&balance) + fresh.ways_to_slots(&balance).len();
-    assert_eq!(slots, balance.perks.most_slots);
     Ok(())
 }
 
@@ -87,25 +83,39 @@ fn someone_is_always_on_duty() -> Result<(), Box<dyn Error>> {
 
 #[test]
 fn a_run_shows_how_far_it_is_before_it_ends() -> Result<(), Box<dyn Error>> {
-    let balance = Balance::builtin()?;
+    let mut balance = Balance::builtin()?;
+    balance.pensioner.health = f32::MAX;
     let mut profile = Profile::default();
     profile.refresh(&balance);
-    let mut run = Run::new(balance.clone(), 1, &[Setup::default()], 0, &[])?;
+    let mut run = Run::new(
+        balance.clone(),
+        1,
+        &[Setup::default()],
+        Place::default(),
+        &[],
+    )?;
     assert_eq!(profile.so_far(&balance, &run, 0), []);
-    run.vote(0, Vote::Go { place: 0, level: 0 })?;
     let walk = Input {
         movement: Vec2::AHEAD,
         ..Input::default()
     };
-    for _ in 0..300 {
-        run.step(&[walk]);
+    // Shorter runs do not count.
+    let ticks = balance.career.pay.least_seconds * 60 + 60;
+    let picks = Input {
+        pick: Some(0),
+        ..Input::default()
+    };
+    for _ in 0..ticks {
+        // Every draft needs a fresh press.
+        let is_drafting = run.world().draft().is_some_and(|draft| draft.fresh <= 0.0);
+        run.step(&[if is_drafting { picks } else { walk }]);
     }
     let before = profile.clone();
     let meters = profile.so_far(&balance, &run, 0).into_iter();
     let meters = meters.filter(|advance| advance.id == "long_walk");
     assert!(meters.map(|advance| advance.after).sum::<u32>() > 1);
     assert_eq!(profile, before);
-    assert!(run.ending().is_none() && run.world().is_some());
+    assert!(run.ending().is_none());
     Ok(())
 }
 

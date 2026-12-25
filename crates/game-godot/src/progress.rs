@@ -14,9 +14,6 @@ use godot::prelude::*;
 use format::Saved;
 use vault::{Origin, Vault};
 
-/// The care level that the ministry recommends.
-const USUAL_LEVEL: usize = 2;
-
 pub(crate) struct Progress {
     vault: Vault,
     saved: Saved,
@@ -49,10 +46,5 @@ impl Progress {
             godot_warn!("The progress cannot be saved: {error}");
         }
         result
-    }
-
-    /// The care level to suggest for the next trip, counted from 0.
-    pub(crate) fn level(&self) -> usize {
-        self.profile().level.unwrap_or(USUAL_LEVEL)
     }
 }

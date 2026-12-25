@@ -3,7 +3,6 @@
 use game_data::{Balance, Habit, Upgrade};
 
 use crate::bullets::contact;
-use crate::loadout::factor;
 use crate::world::{Member, StartError, World};
 
 /// What one player picked before the run.
@@ -61,11 +60,6 @@ impl Setup {
         let perks: Option<Vec<usize>> = perks.collect();
         let mut perks = perks.ok_or(StartError::Unknown)?;
         perks.sort_unstable();
-        let mut different = perks.clone();
-        different.dedup();
-        if different.len() > balance.perks.most_slots {
-            return Err(StartError::PerkCount(different.len()));
-        }
         Ok(Member {
             character: self.character(balance).ok_or(StartError::Unknown)?,
             weapon: weapons
@@ -88,11 +82,10 @@ pub(crate) fn effects<'a>(
     upgrades: &'a [usize],
 ) -> impl Iterator<Item = &'a Upgrade> {
     let nature = balance.characters.get(character);
-    let list = &balance.perks.list;
-    let care = list.iter().enumerate().filter_map(|(index, perk)| {
-        let level = perks.iter().filter(|own| **own == index).count();
-        let level = level.min(perk.levels.len()).checked_sub(1)?;
-        Some(&perk.levels.get(level)?.effect)
+    let care = perks.iter().enumerate().filter_map(move |(place, index)| {
+        let perk = balance.perks.list.get(*index)?;
+        let before = perks.iter().take(place).filter(|own| *own == index).count();
+        (before < usize::from(perk.levels)).then_some(&perk.effect)
     });
     let found = upgrades.iter();
     nature
@@ -143,13 +136,6 @@ pub(crate) fn step(world: &mut World, seconds: f32) {
             }
         }
     }
-}
-
-/// The best of the team counts, so nobody has to do everything on their own.
-pub(crate) fn best(world: &World, percent: fn(&Habit) -> f32) -> f32 {
-    let players = world.players.iter();
-    let most = players.map(|player| percent(&player.loadout.habit));
-    factor(most.fold(0.0, f32::max))
 }
 
 #[cfg(test)]

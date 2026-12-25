@@ -19,8 +19,6 @@ pub(crate) enum Prize {
     Bottles(u32),
     /// Kind and ID, as in the keys of the texts.
     Thing(&'static str, String),
-    /// One more slot in the care plan.
-    Slot,
     Epitaph(String),
     /// A care level, counted from 1.
     Level(usize),
@@ -36,6 +34,8 @@ pub(crate) fn kind(balance: &Balance, id: &str) -> &'static str {
         "perk"
     } else if balance.gadgets.iter().any(|item| item.id == id) {
         "gadget"
+    } else if balance.town.districts.iter().any(|item| item.id == id) {
+        "district"
     } else {
         "upgrade"
     }
@@ -52,8 +52,7 @@ pub(crate) fn effect(root: &Gd<impl Inherits<Node>>, balance: &Balance, id: &str
         }
         "perk" => {
             let perk = balance.perks.list.iter().find(|item| item.id == id);
-            let level = perk.and_then(|perk| perk.levels.first());
-            level.map(|level| level.effect.numbers())
+            perk.map(|perk| perk.effect.numbers())
         }
         "character" => {
             let mut characters = balance.characters.iter();
@@ -96,14 +95,12 @@ impl Prize {
         balance: &Balance,
         bottles: u32,
         unlock: Option<&String>,
-        slot: bool,
         epitaph: Option<&String>,
     ) -> Vec<Self> {
         let thing = unlock.map(|id| Self::Thing(kind(balance, id), id.clone()));
-        let slot = slot.then_some(Self::Slot);
         let epitaph = epitaph.map(|id| Self::Epitaph(id.clone()));
         let bottles = (bottles > 0).then_some(Self::Bottles(bottles));
-        let all = [thing, slot, epitaph, bottles];
+        let all = [thing, epitaph, bottles];
         all.into_iter().flatten().collect()
     }
 
@@ -115,7 +112,7 @@ impl Prize {
                 let rank = number.checked_sub(1).and_then(|index| ranks.get(index));
                 rank.map_or_else(Vec::new, |rank| {
                     let (unlock, epitaph) = (rank.unlock.as_ref(), rank.epitaph.as_ref());
-                    Self::list(balance, rank.bottles, unlock, rank.slot, epitaph)
+                    Self::list(balance, rank.bottles, unlock, epitaph)
                 })
             }
             Source::Assignment { id, step } => {
@@ -123,7 +120,7 @@ impl Prize {
                 let assignment = list.find(|item| item.id == *id);
                 let step = assignment.and_then(|item| item.steps.get(*step));
                 step.map_or_else(Vec::new, |step| {
-                    Self::list(balance, step.bottles, step.unlock.as_ref(), step.slot, None)
+                    Self::list(balance, step.bottles, step.unlock.as_ref(), None)
                 })
             }
         }
@@ -132,7 +129,7 @@ impl Prize {
     /// What an award has brought.
     pub(crate) fn given(balance: &Balance, award: &Award) -> Vec<Self> {
         let (unlock, epitaph) = (award.unlock.as_ref(), award.epitaph.as_ref());
-        Self::list(balance, award.bottles, unlock, award.slot, epitaph)
+        Self::list(balance, award.bottles, unlock, epitaph)
     }
 
     pub(crate) fn text(&self, root: &Gd<impl Inherits<Node>>) -> GString {
@@ -143,7 +140,6 @@ impl Prize {
                 fill(&root.tr("shop.price"), "n", &count)
             }
             Self::Thing(kind, id) => root.tr(&format!("{kind}.{id}")),
-            Self::Slot => root.tr("prize.slot"),
             Self::Epitaph(id) => {
                 let words = root.tr(&format!("epitaph.{id}")).to_string();
                 fill(&root.tr("prize.epitaph"), "text", &words)
@@ -158,9 +154,6 @@ impl Prize {
                 theme::image(parent, "sign_bottle", area);
             }
             Self::Thing(kind, id) => picture(parent, area, kind, id),
-            Self::Slot => {
-                theme::image(parent, "sign_slot", area);
-            }
             Self::Epitaph(_) => {
                 theme::image(parent, "sign_grave", area);
             }

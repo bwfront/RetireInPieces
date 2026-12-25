@@ -1,7 +1,7 @@
 //! Texts and bars on top of the game.
 
 use game_data::SpotKind;
-use game_sim::{Bus, Event, Item, Mission, Outcome, Stage, World};
+use game_sim::{Bus, Event, Item, Mission, Outcome, Player, Stage, World};
 use godot::classes::{CanvasLayer, Control, Label, ProgressBar, RichTextLabel};
 use godot::prelude::*;
 
@@ -147,7 +147,7 @@ impl Hud {
     }
 
     /// Gets ready for a trip.
-    pub(crate) fn start(&mut self, level: &GString, condition: Option<&str>) {
+    pub(crate) fn start(&mut self, level: usize, condition: Option<&str>) {
         let mut text = level.to_string();
         if let Some(id) = condition {
             let condition = self.condition.tr(&format!("condition.{id}"));
@@ -204,7 +204,7 @@ impl Hud {
                 }
                 Event::PlayerArrived { player } if *player == local => {
                     let text = self.layer.tr("hud.banner_arrived");
-                    let weapon = world.players().get(local).map(|player| player.weapon);
+                    let weapon = world.players().get(local).map(Player::weapon);
                     let weapon = weapon.map(Item::Weapon);
                     let key = weapon.and_then(|item| item_key(world.balance(), item));
                     let weapon = key.map(|(key, _)| self.layer.tr(&key).to_string());

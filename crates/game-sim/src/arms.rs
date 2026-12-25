@@ -12,8 +12,6 @@ use crate::{Enemy, Player, Vec2};
 pub(crate) struct Tricks {
     /// Chance that the lightning of a hit jumps on.
     pub(crate) chain_percent: u8,
-    /// Projectiles that come out of the first hit.
-    pub(crate) split: u8,
     /// Shots that also go backwards.
     pub(crate) rear: u8,
     /// Damage factor against the slowed and stunned.
@@ -51,7 +49,6 @@ impl Tricks {
         });
         Self {
             chain_percent: count(|upgrade| upgrade.chain_percent),
-            split: count(|upgrade| upgrade.split),
             rear: count(|upgrade| upgrade.rear_shots),
             mean: factor(sum(|upgrade| upgrade.helpless_damage_percent)),
             haste: factor(sum(|upgrade| upgrade.dash_haste_percent)),
@@ -79,6 +76,9 @@ pub(crate) fn tune(balance: &Balance, weapon: Weapon, found: &[&Upgrade]) -> Wea
     let bounces = found
         .iter()
         .fold(0_u8, |all, upgrade| all.saturating_add(upgrade.bounces));
+    let splits = found
+        .iter()
+        .fold(0_u8, |all, upgrade| all.saturating_add(upgrade.split));
     let swings = weapon.arc_degrees > 0.0;
     let mut range = weapon.range;
     if swings {
@@ -99,6 +99,7 @@ pub(crate) fn tune(balance: &Balance, weapon: Weapon, found: &[&Upgrade]) -> Wea
             .chain
             .saturating_add(if swings { bounces } else { 0 }),
         bounces: weapon.bounces.saturating_add(bounces),
+        split: weapon.split.saturating_add(splits),
         charge_seconds: weapon.charge_seconds / factor(sum(|upgrade| upgrade.fire_rate_percent)),
         burn_damage: weapon
             .burn_damage
@@ -120,11 +121,7 @@ pub struct Arms {
     pub stock: u8,
     /// Seconds until there is one more.
     pub recharge: f32,
-    /// How far the next shot is charged, from 0 to 1.
-    pub charge: f32,
-    /// How much of its full force the current shot has.
-    pub(crate) power: f32,
-    /// Seconds in which the weapon still goes wild.
+    /// Seconds in which all weapons still go wild.
     pub frenzy: f32,
     /// Kills since the last time it did.
     pub kills: u32,
@@ -143,15 +140,8 @@ impl Arms {
         Self {
             gadget,
             stock: 1,
-            power: 1.0,
             ..Self::default()
         }
-    }
-
-    /// Swaps the gadget. The pockets are full at once.
-    pub(crate) fn pocket(&mut self, gadget: usize) {
-        self.gadget = gadget;
-        self.stock = self.stock.max(1);
     }
 
     /// Time passes. The pockets fill up one by one.
@@ -170,7 +160,7 @@ impl Arms {
         }
     }
 
-    /// How much faster the weapon works right now.
+    /// How much faster the weapons work right now.
     pub(crate) fn pace(&self, tricks: &Tricks, combo: &Combo) -> f32 {
         let haste = if self.haste > 0.0 { tricks.haste } else { 1.0 };
         if self.frenzy > 0.0 {
@@ -178,20 +168,6 @@ impl Arms {
         } else {
             haste
         }
-    }
-
-    /// Charges the next shot while the trigger is held. Says when it goes off: with full force, or
-    /// when the trigger is released.
-    pub(crate) fn charge_up(&mut self, trigger: bool, least: f32, step: f32) -> bool {
-        if trigger {
-            self.charge = (self.charge + step).min(1.0);
-        }
-        let goes_off = self.charge >= 1.0 || (!trigger && self.charge > 0.0);
-        if goes_off {
-            self.power = self.charge.max(least);
-            self.charge = 0.0;
-        }
-        goes_off
     }
 }
 

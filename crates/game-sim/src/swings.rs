@@ -24,12 +24,14 @@ impl Sweep {
     }
 }
 
-/// The player with this index swings the weapon.
-pub(crate) fn swing(world: &mut World, index: usize) {
+/// The player with this index swings the weapon in this place.
+pub(crate) fn swing(world: &mut World, index: usize, slot: usize, aim: Vec2) {
     let Some(player) = world.players.get(index).cloned() else {
         return;
     };
-    let weapon = &player.loadout.weapon;
+    let Some(weapon) = player.loadout.weapon(slot) else {
+        return;
+    };
     let half = weapon.arc_degrees.to_radians() * 0.5;
     let sweep = |facing: Vec2| Sweep {
         center: player.position,
@@ -37,10 +39,15 @@ pub(crate) fn swing(world: &mut World, index: usize) {
         range: weapon.range,
         edge: half.min(std::f32::consts::PI).cos(),
     };
-    let ahead = (0..player.loadout.bullets).map(|_| sweep(player.aim));
-    let behind = (0..player.loadout.tricks.rear).map(|_| sweep(player.aim * -1.0));
+    // More of them go to the other sides.
+    let count = f32::from(weapon.pellets);
+    let ahead = (0..weapon.pellets)
+        .map(|number| sweep(aim.rotated(f32::from(number) / count * std::f32::consts::TAU)));
+    let behind = (0..player.loadout.tricks.rear).map(|_| sweep(aim * -1.0));
     for sweep in ahead.chain(behind) {
-        let punch = player.punch(&world.balance, index, &mut world.rng);
+        let Some(punch) = player.punch(&world.balance, index, slot, &mut world.rng) else {
+            return;
+        };
         Field::with(world, |field| {
             // Everyone may set off an explosion, but one per swing is plenty.
             let mut punch = punch;
@@ -57,22 +64,24 @@ pub(crate) fn swing(world: &mut World, index: usize) {
                 }
             }
         });
-        bat(world, &sweep, &player, index);
+        bat(world, &sweep, &player, (index, slot));
     }
 }
 
 /// Hits phones back to where they came from.
-fn bat(world: &mut World, sweep: &Sweep, player: &crate::Player, index: usize) {
+fn bat(world: &mut World, sweep: &Sweep, player: &crate::Player, (index, slot): (usize, usize)) {
     let mechanics = &world.balance.mechanics;
     let throws = world
         .throws
         .extract_if(.., |throw| sweep.covers(throw.position, throw.radius));
     let batted: Vec<Throw> = throws.collect();
     for throw in batted {
-        let mut punch = player.punch(&world.balance, index, &mut world.rng);
+        let punch = player.punch(&world.balance, index, slot, &mut world.rng);
+        let Some((mut punch, weapon)) = punch.zip(player.loadout.weapon(slot)) else {
+            return;
+        };
         punch.force.damage = throw.damage * mechanics.bat_percent / 100.0; // not-balance: percent
         let direction = throw.velocity.direction().unwrap_or(sweep.facing) * -1.0;
-        let weapon = &player.loadout.weapon;
         let mut bullet = Bullet::new(weapon, punch, throw.position, direction);
         bullet.velocity = direction * mechanics.bat_speed;
         bullet.radius = throw.radius;

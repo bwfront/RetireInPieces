@@ -244,35 +244,6 @@ impl Town {
         self.bus_stop + right * bus.lane
     }
 
-    /// The waiting bus is as solid as a house.
-    pub(crate) fn park_bus(&mut self, bus: &game_data::Bus) {
-        let (long, wide) = (bus.half_length, bus.half_width);
-        let solid = Solid {
-            center: self.bus_place(bus),
-            half: Vec2::new(
-                self.bus_heading
-                    .x
-                    .abs()
-                    .mul_add(long, self.bus_heading.y.abs() * wide),
-                self.bus_heading
-                    .y
-                    .abs()
-                    .mul_add(long, self.bus_heading.x.abs() * wide),
-            ),
-        };
-        let cell = self.grid.cell(self.bus_stop);
-        if let Some(tile) = self.tiles.get_mut(cell) {
-            tile.solids.push(solid);
-        }
-    }
-
-    pub(crate) fn release_bus(&mut self) {
-        let cell = self.grid.cell(self.bus_stop);
-        if let Some(tile) = self.tiles.get_mut(cell) {
-            tile.solids.pop();
-        }
-    }
-
     fn solids_at(&self, point: Vec2) -> &[Solid] {
         self.tiles
             .get(self.grid.cell(point))

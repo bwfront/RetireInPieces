@@ -80,8 +80,8 @@ fn broken_progression_names_the_file() -> Result<(), DataError> {
     };
     assert_eq!(career(&|_| {})?, "");
     assert!(order(&|a| a.enemy = Some("bus".into()))?.contains("only kills"));
-    assert!(order(&|a| a.trip.objective = Some("bank".into()))?.contains("bank does not exist"));
-    assert!(order(&|a| a.trip.from_level = 99)?.contains("care level"));
+    assert!(order(&|a| a.run.district = Some("bank".into()))?.contains("bank does not exist"));
+    assert!(order(&|a| a.run.from_level = 99)?.contains("care level"));
     assert!(order(&|a| a.steps.clear())?.contains("goal"));
     assert!(
         order(&|a| a
@@ -91,7 +91,6 @@ fn broken_progression_names_the_file() -> Result<(), DataError> {
         .contains("nothing to unlock is called minigun")
     );
     assert!(career(&|b| b.career.ranks.reverse())?.contains("ranks.toml"));
-    assert!(career(&|b| b.perks.most_slots = 9)?.contains("most_slots"));
     assert!(career(&|b| b.assignments.list.clear())?.contains("nothing unlocks nurse"));
     assert!(
         career(&|b| b
@@ -109,8 +108,7 @@ fn broken_progression_names_the_file() -> Result<(), DataError> {
             .for_each(|c| c.weapon = Some("stick".into())))?
         .contains("unknown weapon stick")
     );
-    assert!(problem(|b| b.perks.slots = 0)?.contains("slots"));
-    assert!(problem(|b| b.perks.list.iter_mut().for_each(|p| p.levels.clear()))?.contains("level"));
+    assert!(problem(|b| b.perks.list.iter_mut().for_each(|p| p.levels = 0))?.contains("level"));
     let mut negative = Balance::builtin()?;
     for upgrade in &mut negative.upgrades.list {
         upgrade.habit.bus_percent = -5.0;
@@ -136,4 +134,8 @@ fn numbers_for_texts_say_how_much_less() {
             ("health", 12.0)
         ]
     );
+    let twice = effect.numbers_of(2);
+    let speed = twice.iter().find(|(name, _)| *name == "speed_percent");
+    let speed = speed.map_or(0.0, |(_, amount)| *amount);
+    assert!((speed - 33.333).abs() < 0.01, "not 40 percent: {speed}");
 }

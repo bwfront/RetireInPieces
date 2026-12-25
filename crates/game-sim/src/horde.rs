@@ -335,7 +335,7 @@ fn open_chests(world: &mut World) {
         finder.is_none()
     });
     for (player, position) in opened {
-        world.level.points = world.level.points.saturating_add(world.level.needed);
+        world.due.push_back(None);
         for player in &mut world.players {
             player.heal(world.balance.horde.giant.heal);
         }

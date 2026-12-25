@@ -27,19 +27,18 @@ mod question;
 mod report;
 mod settings;
 mod shop;
+mod start;
 mod tiles;
 mod title;
-mod trip;
 
 use game_data::Balance;
-use game_sim::{Run, Vote};
+use game_sim::Run;
 use godot::classes::Control;
 use godot::prelude::*;
 
 pub(crate) use self::pause::Reason;
 pub(crate) use self::question::Question;
 pub(crate) use self::report::RunResult;
-pub(crate) use self::trip::level_name;
 use crate::device::Device;
 use crate::options::Options;
 use crate::progress::Progress;
@@ -58,8 +57,8 @@ pub(crate) enum Page {
     /// What the coffee fund can buy.
     Shop,
     Settings,
-    /// Where to go next.
-    Trip,
+    /// Where to go, under which circumstances, and on which care level.
+    Start,
     Pause(Reason),
     Question(Question),
     /// What the last run has brought: [`Desk::result`].
@@ -76,9 +75,9 @@ pub(crate) enum Page {
 /// What a menu wants from the game.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Command {
+    /// Goes where the player was last, or wants to go now.
     StartRun,
-    Vote(Vote),
-    /// Back to the trip after a break.
+    /// Back to the run after a break.
     Continue,
     /// Ends the run, wherever the team is.
     GiveUp,
@@ -148,7 +147,7 @@ fn open(page: Page, cursor: usize, desk: &Desk<'_>) -> Box<dyn Screen> {
         Page::Title => Box::new(title::Title::new(desk, cursor)),
         Page::Shop => Box::new(shop::Shop::new(desk, cursor)),
         Page::Settings => Box::new(settings::Settings::new(desk, cursor)),
-        Page::Trip => Box::new(trip::Trip::new(desk, cursor)),
+        Page::Start => Box::new(start::Start::new(desk)),
         Page::Pause(reason) => Box::new(pause::Pause::new(desk, reason, cursor)),
         Page::Question(question) => Box::new(question::Ask::new(desk, question)),
         Page::Report => match desk.result {

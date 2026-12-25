@@ -45,7 +45,8 @@ impl Vec2 {
         }
     }
 
-    pub(crate) fn rotated(self, radians: f32) -> Self {
+    #[must_use]
+    pub fn rotated(self, radians: f32) -> Self {
         let (sin, cos) = radians.sin_cos();
         Self::new(
             self.x.mul_add(cos, -(self.y * sin)),

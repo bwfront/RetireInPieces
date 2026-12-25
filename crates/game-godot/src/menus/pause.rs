@@ -24,14 +24,11 @@ pub(crate) struct Pause {
     sheet: Sheet,
     list: List,
     hint: IconText,
-    /// Whether the team is on a trip, and not between two of them.
-    underway: bool,
 }
 
 impl Pause {
     pub(crate) fn new(desk: &Desk<'_>, reason: Reason, cursor: usize) -> Self {
         let root = desk.root;
-        let underway = desk.run.is_some_and(|run| run.world().is_some());
         let mut sheet = Sheet::new(root, 0.55, Vector2::new(0.0, -70.0));
         let page = &mut sheet.page;
         let paper = theme::panel(&theme::paper());
@@ -51,15 +48,10 @@ impl Pause {
         });
         theme::place(&mut paper, &text, theme::rect(34.0, 146.0, 612.0, 90.0));
         theme::rule(&mut paper, 34.0, 140.0, 612.0);
-        let leave = if underway {
-            root.tr("pause.leave")
-        } else {
-            root.tr("pause.go_home")
-        };
         let entries = [
             root.tr("pause.continue"),
             root.tr("menu.settings"),
-            leave,
+            root.tr("pause.leave"),
             root.tr("pause.quit"),
         ];
         let entries = entries.map(|text| Entry { text, value: None });
@@ -69,21 +61,7 @@ impl Pause {
         let slip = theme::rect(1346.0, 250.0, 500.0, 480.0);
         super::orders::slip(page, desk, slip, true);
         let hint = hint(page);
-        Self {
-            sheet,
-            list,
-            hint,
-            underway,
-        }
-    }
-
-    /// Back to the trip, or to the choice of the next one.
-    const fn resume(&self) -> Step {
-        if self.underway {
-            Step::Go(Command::Continue)
-        } else {
-            Step::Back
-        }
+        Self { sheet, list, hint }
     }
 }
 
@@ -93,16 +71,13 @@ impl Screen for Pause {
             .set(&self.sheet.page.tr("menu.controls"), desk.device);
         if nav.back || nav.pause {
             desk.cue = Some(Cue::Back);
-            return self.resume();
+            return Step::Go(Command::Continue);
         }
         match self.list.update(nav) {
-            Some(Act::Chose(0)) => self.resume(),
+            Some(Act::Chose(0)) => Step::Go(Command::Continue),
             Some(Act::Chose(1)) => Step::Open(Page::Settings),
-            // Between trips, going home costs nothing, so nobody has to ask.
-            Some(Act::Chose(2)) if self.underway => Step::Open(Page::Question(Question::GiveUp)),
-            Some(Act::Chose(2)) => Step::Go(Command::GiveUp),
-            Some(Act::Chose(_)) if self.underway => Step::Open(Page::Question(Question::Quit)),
-            Some(Act::Chose(_)) => Step::Go(Command::Quit),
+            Some(Act::Chose(2)) => Step::Open(Page::Question(Question::GiveUp)),
+            Some(Act::Chose(_)) => Step::Open(Page::Question(Question::Quit)),
             Some(_) => {
                 desk.cue = Some(Cue::Move);
                 Step::Stay

@@ -1,19 +1,9 @@
-# A run is a row of trips. Between two trips the team chooses where to go next, or goes home.
-missions = 5
-# Destinations to choose from.
-options = 3
-# Whoever dies out loses this share of the deposit bottles.
-lost_percent = 50
-# Chance that a destination has a condition from the list below.
-condition_percent = 60
-# Later enemies come this many minutes earlier with every trip.
-head_start_per_trip = 0.8
-# Pensioners that join after every trip, on top of those who are left.
-fresh_reserves = 3
-fresh_reserves_per_extra_player = 1
+# Where the team goes: a town, a care level, and a condition if it wants one.
 
-# Care levels that are open from the start. Every job on the highest open level opens the next one.
+# Care levels that are open from the start. A win on the highest open level opens the next one.
 open_levels = 3
+# What the ministry recommends to new players.
+usual_level = 2
 
 # What a care level or a condition changes. 50 is half as much again, 100 is twice as much, -100 is
 # half as much, and -200 is a third.
@@ -22,10 +12,9 @@ open_levels = 3
 #   episodes_percent   how often something happens        droppings_percent   how often the pigeon visits
 #   head_start_minutes later enemies come this much earlier; below 0, later
 #   crowd              this enemy comes far more often
-#   bottles_percent    more deposit bottles for the job
-#   offers             more choices of upgrades for the job, at the start of the next trip
+#   bottles_percent    more deposit bottles for everything
 
-# The team picks a care level for every trip. Harder levels pay better.
+# The team picks a care level for every run. Harder levels pay better.
 [[care_level]]
 id = "coach_trip"
 enemies_percent = -50.0
@@ -73,7 +62,6 @@ droppings_percent = 15.0
 elites_percent = 65.0
 head_start_minutes = 1.4
 bottles_percent = 100
-offers = 1
 
 [[care_level]]
 id = "basic_insurance"
@@ -86,7 +74,6 @@ droppings_percent = 30.0
 elites_percent = 100.0
 head_start_minutes = 2.1
 bottles_percent = 150
-offers = 1
 
 [[care_level]]
 id = "nursing_shortage"
@@ -99,7 +86,6 @@ droppings_percent = 45.0
 elites_percent = 150.0
 head_start_minutes = 2.8
 bottles_percent = 210
-offers = 1
 
 [[care_level]]
 id = "intensive_care"
@@ -112,7 +98,6 @@ droppings_percent = 60.0
 elites_percent = 210.0
 head_start_minutes = 3.5
 bottles_percent = 290
-offers = 2
 
 [[care_level]]
 id = "near_death"
@@ -125,7 +110,6 @@ droppings_percent = 80.0
 elites_percent = 290.0
 head_start_minutes = 4.2
 bottles_percent = 380
-offers = 2
 
 [[care_level]]
 id = "retire_in_pieces"
@@ -138,7 +122,6 @@ droppings_percent = 100.0
 elites_percent = 400.0
 head_start_minutes = 5.0
 bottles_percent = 500
-offers = 3
 
 [[condition]]
 id = "mating_season"
@@ -199,20 +182,3 @@ enemies_percent = -25.0
 health_percent = 60.0
 damage_percent = 25.0
 bottles_percent = 50
-
-# What a finished job brings. The team gets it at the start of the next trip.
-[[reward]]
-id = "upgrades"
-offers = 1
-
-[[reward]]
-id = "weapons"
-weapon_offers = 1
-
-[[reward]]
-id = "pensioners"
-reserves = 3
-
-[[reward]]
-id = "deposit"
-bottles_percent = 80

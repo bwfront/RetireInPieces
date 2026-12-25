@@ -1,12 +1,11 @@
 use std::error::Error;
 
-use crate::tests::{TestResult, UP, add_kind, player, quiet, run, tile_with};
-use crate::{Act, Delivery, Enemy, Event, Input, Vec2, World};
+use crate::tests::{TestResult, UP, add_kind, hold_fire, player, quiet, run, tile_with};
+use crate::{Act, Armed, Delivery, Enemy, Event, Input, Vec2, World};
 
 const STILL: Input = Input {
     movement: Vec2::ZERO,
     aim: Vec2::ZERO,
-    fire: false,
     dash: false,
     interact: false,
     gadget: false,
@@ -16,7 +15,6 @@ const STILL: Input = Input {
 const FIRE: Input = Input {
     movement: Vec2::ZERO,
     aim: UP,
-    fire: true,
     dash: false,
     interact: false,
     gadget: false,
@@ -26,7 +24,6 @@ const FIRE: Input = Input {
 const RIGHT: Input = Input {
     movement: Vec2::new(1.0, 0.0),
     aim: UP,
-    fire: false,
     dash: false,
     interact: false,
     gadget: false,
@@ -43,7 +40,17 @@ fn duel(kind: &str, distance: f32) -> Result<World, Box<dyn Error>> {
     let mut world = quiet(1)?;
     let start = player(&world)?.position;
     add_kind(&mut world, kind, start + UP * distance);
+    hold_fire(&mut world);
+    world.level.needed = u32::MAX;
     Ok(world)
+}
+
+/// Everybody may shoot after all.
+fn open_fire(world: &mut World) {
+    let players = world.players.iter_mut();
+    for gun in players.flat_map(|player| &mut player.guns) {
+        gun.wait = 0.0;
+    }
 }
 
 fn promote(world: &mut World, id: &str) -> TestResult {
@@ -84,6 +91,7 @@ fn a_car_that_hits_a_wall_is_helpless() -> TestResult {
     for player in &mut world.players {
         player.position = house - UP * 20.0;
     }
+    hold_fire(&mut world);
     add_kind(&mut world, "suv", house - UP * 12.0);
     let stats = world.balance.enemies.iter().find(|stats| stats.id == "suv");
     let stats = stats.ok_or("no car")?.clone();
@@ -116,6 +124,7 @@ fn armor_stops_shots_from_the_front_only() -> TestResult {
             enemy.facing = facing;
             enemy.health = 1.0e4;
         }
+        open_fire(&mut world);
         let events = run(&mut world, FIRE, 60);
         let stopped = events.iter().any(|e| matches!(e, Event::ArmorHit { .. }));
         assert_eq!(stopped, facing.y < 0.0);
@@ -181,6 +190,7 @@ fn a_shot_returns_the_parcel_to_its_sender() -> TestResult {
     let mut world = delivered()?;
     let place = world.parcels().first().ok_or("no parcel")?.position;
     add_kind(&mut world, "scammer", place + Vec2::new(1.5, 0.0));
+    open_fire(&mut world);
     let events = run(&mut world, FIRE, 90);
     assert!(world.parcels().is_empty());
     assert!(!events.contains(&Event::ParcelBeeped { position: place }));
@@ -275,31 +285,13 @@ fn elites_leave_heirs_or_a_warning() -> TestResult {
     Ok(())
 }
 
-#[test]
-fn every_upgrade_of_a_trip_costs_more_than_the_last() -> TestResult {
-    let mut world = quiet(1)?;
-    let mut prices = Vec::new();
-    let mut spent = 0;
-    while prices.len() < 4 {
-        crate::loot::count_kill(&mut world, Vec2::ZERO);
-        spent += 1;
-        let count = world.offers().len();
-        if count > prices.len() {
-            prices.push(spent);
-            spent = 0;
-        }
-    }
-    assert!(prices.is_sorted_by(|a, b| a < b), "{prices:?}");
-    Ok(())
-}
-
 /// The only pensioner throws this gadget to the front, and it lands.
 fn throw(world: &mut World, id: &str) -> TestResult {
     let gadget = world.balance.gadgets.iter().position(|item| item.id == id);
     let player = world.players.first_mut().ok_or("no player")?;
-    player.arms.pocket(gadget.ok_or("no such gadget")?);
+    player.arms.gadget = gadget.ok_or("no such gadget")?;
+    player.arms.stock = 1;
     let input = Input {
-        fire: false,
         gadget: true,
         ..FIRE
     };
@@ -332,6 +324,8 @@ fn pigeons_fly_over_folding_chairs_and_puddles() -> TestResult {
         let place = enemy(&world)?.position;
         let force = crate::targets::Force {
             owner: 0,
+            weapon: None,
+            critical: false,
             damage: 5.0,
             knockback: 0.0,
             glue: 1.0,
@@ -381,10 +375,16 @@ fn armor_stops_a_stick_and_large_elites_are_easier_to_hit() -> TestResult {
         players, balance, ..
     } = &mut world;
     let player = players.first_mut().ok_or("no player")?;
-    player.arm(balance, stick);
+    let armed = Armed {
+        weapon: stick,
+        level: 1,
+        evolved: false,
+    };
+    player.arm(balance, &[armed]);
     for enemy in &mut world.enemies {
         enemy.facing = UP * -1.0;
     }
+    open_fire(&mut world);
     let events = run(&mut world, FIRE, 60);
     assert!(events.iter().any(|e| matches!(e, Event::ArmorHit { .. })));
 

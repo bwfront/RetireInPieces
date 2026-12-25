@@ -3,9 +3,10 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use game_data::{Assignment, Balance, Character, Measure, Rank, Scope, Step};
+use game_data::{Assignment, Balance, Character, District, Rank, Step};
 
-use crate::{Ending, Run, Setup, orders};
+use crate::tally::whole;
+use crate::{Ending, Past, Payslip, Place, Setup, Tally, orders};
 
 /// How far an assignment is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -18,16 +19,17 @@ pub struct Standing {
 /// The best and the sum of all runs.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Records {
-    /// Highest care level with a finished job, counted from 1.
+    /// Highest care level somebody has finished, counted from 1.
     pub highest_level: usize,
-    /// Seconds of the fastest run with all trips.
-    pub fastest_run: Option<u32>,
+    /// Highest level of a team.
+    pub best_team_level: u32,
+    /// In seconds.
+    pub longest_run: u32,
     pub most_kills: u32,
     pub longest_streak: u32,
     pub most_bottles: u32,
     pub runs: u32,
     pub finished: u32,
-    pub went_home: u32,
     pub lost: u32,
     pub jobs: u32,
     pub kills: u32,
@@ -44,8 +46,9 @@ pub struct Records {
 pub enum Record {
     /// Counted from 1.
     HighestLevel(usize),
+    TeamLevel(u32),
     /// In seconds.
-    FastestRun(u32),
+    LongestRun(u32),
     MostKills(u32),
     LongestStreak(u32),
     MostBottles(u32),
@@ -64,8 +67,6 @@ pub enum Refusal {
     TooExpensive,
     #[error("the rank is too low")]
     RankTooLow,
-    #[error("the care plan is full")]
-    NoSlot,
     #[error("only one assignment can be swapped between two runs")]
     AlreadySwapped,
 }
@@ -78,6 +79,7 @@ pub enum Ware {
     Character,
     Perk,
     Gadget,
+    District,
 }
 
 /// Something the player can buy now or later.
@@ -108,9 +110,8 @@ pub struct Award {
     pub source: Source,
     /// Deposit bottles, also instead of something that the player already owned.
     pub bottles: u32,
-    /// ID of a weapon, an upgrade, or a character that is new.
+    /// ID of a weapon, a gadget, an upgrade, a character, or a district that is new.
     pub unlock: Option<String>,
-    pub slot: bool,
     pub epitaph: Option<String>,
 }
 
@@ -126,22 +127,22 @@ pub struct Advance {
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Earnings {
     /// Deposit bottles from the run itself.
-    pub bottles: u32,
-    /// The part of them that the ministry added because there were so few.
-    pub allowance: u32,
+    pub pay: Payslip,
     pub experience: u32,
     pub advances: Vec<Advance>,
     pub awards: Vec<Award>,
     pub records: Vec<Record>,
     /// The highest open care level, counted from 1, if it is a new one.
     pub opened_level: Option<usize>,
+    /// The care level that the character has finished for the first time, counted from 1.
+    pub stamp: Option<usize>,
 }
 
 impl Earnings {
     /// All deposit bottles together.
     pub fn all_bottles(&self) -> u32 {
         let awards = self.awards.iter().map(|award| award.bottles);
-        awards.fold(self.bottles, u32::saturating_add)
+        awards.fold(self.pay.total(), u32::saturating_add)
     }
 }
 
@@ -149,15 +150,19 @@ impl Earnings {
 /// copes with values that no longer fit the data.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Profile {
-    /// The care level from last time, counted from 0. `None` before the first trip.
+    /// The care level from last time, counted from 0. `None` before the first run.
     pub level: Option<usize>,
+    /// ID of the district from last time. Empty for the first one.
+    pub district: String,
+    /// ID of the condition from last time. Empty without one.
+    pub condition: String,
     pub bottles: u32,
-    /// IDs of bought weapons, gadgets, upgrades, and characters.
+    /// IDs of bought weapons, gadgets, upgrades, characters, and districts.
     pub bought: BTreeSet<String>,
     /// Levels of the bought perks.
-    pub perks: BTreeMap<String, usize>,
-    /// IDs of the perks in the slots.
-    pub equipped: Vec<String>,
+    pub perks: BTreeMap<String, u8>,
+    /// The highest care level every character has finished, counted from 1.
+    pub stamps: BTreeMap<String, usize>,
     /// ID of the chosen character. Empty for the first one.
     pub character: String,
     /// ID of the chosen weapon. Empty for the character's own.
@@ -189,7 +194,10 @@ fn price(balance: &Balance, id: &str) -> Option<u32> {
     let characters = balance.characters.iter();
     let characters = characters.map(|item| (&item.id, item.price));
     let gadgets = balance.gadgets.iter().map(|item| (&item.id, item.price));
-    let mut all = weapons.chain(gadgets).chain(upgrades).chain(characters);
+    let districts = balance.town.districts.iter();
+    let districts = districts.map(|item| (&item.id, item.price));
+    let all = weapons.chain(gadgets).chain(upgrades);
+    let mut all = all.chain(characters).chain(districts);
     all.find(|(other, _)| *other == id).map(|(_, price)| price)
 }
 
@@ -231,20 +239,13 @@ impl Profile {
             .unwrap_or_default()
     }
 
-    /// How many perks fit into the care plan.
-    pub fn slots(&self, balance: &Balance) -> usize {
-        let ranks = self.ranks(balance).filter(|rank| rank.slot).count();
-        let steps = self.steps(balance).filter(|step| step.slot).count();
-        (balance.perks.slots + ranks + steps).min(balance.perks.most_slots)
-    }
-
     /// IDs of the texts the player may put on the grave.
     pub fn epitaphs<'a>(&self, balance: &'a Balance) -> Vec<&'a str> {
         let ranks = self.ranks(balance);
         ranks.filter_map(|rank| rank.epitaph.as_deref()).collect()
     }
 
-    /// IDs of all weapons, gadgets, upgrades, and characters that were bought or earned.
+    /// IDs of everything that was bought or earned, without perks.
     pub fn unlocked(&self, balance: &Balance) -> Vec<String> {
         let ranks = self.ranks(balance).filter_map(|rank| rank.unlock.as_ref());
         let steps = self.steps(balance).filter_map(|step| step.unlock.as_ref());
@@ -272,6 +273,37 @@ impl Profile {
         })
     }
 
+    /// Every town, and whether the player may go there.
+    pub fn districts<'a>(&self, balance: &'a Balance) -> Vec<(&'a District, bool)> {
+        let own = self.unlocked(balance);
+        let districts = balance.town.districts.iter();
+        districts
+            .map(|item| (item, item.is_free() || own.contains(&item.id)))
+            .collect()
+    }
+
+    /// Care levels the player may pick from.
+    pub fn levels(&self, balance: &Balance) -> usize {
+        let plan = &balance.run;
+        self.open_levels
+            .clamp(plan.open_levels, plan.care_levels.len())
+    }
+
+    /// Where the next run goes: the same place as last time, as far as it is possible.
+    pub fn place(&self, balance: &Balance) -> Place {
+        let districts = self.districts(balance);
+        let mut districts = districts.iter();
+        let district = districts.position(|(item, open)| *open && item.id == self.district);
+        let mut conditions = balance.run.conditions.iter();
+        let highest = self.levels(balance) - 1;
+        let usual = balance.run.usual_level.saturating_sub(1);
+        Place {
+            district: district.unwrap_or(0),
+            condition: conditions.position(|item| item.id == self.condition),
+            level: self.level.unwrap_or(usual).min(highest),
+        }
+    }
+
     /// Everyone the player can choose, and everyone they cannot choose yet.
     pub fn characters<'a>(&self, balance: &'a Balance) -> Vec<(&'a Character, bool)> {
         let characters = balance.characters.iter();
@@ -293,7 +325,10 @@ impl Profile {
         let characters = characters.map(|item| (Ware::Character, &item.id, item.price));
         let gadgets = balance.gadgets.iter();
         let gadgets = gadgets.map(|item| (Ware::Gadget, &item.id, item.price));
-        let things = weapons.chain(gadgets).chain(upgrades).chain(characters);
+        let districts = balance.town.districts.iter();
+        let districts = districts.map(|item| (Ware::District, &item.id, item.price));
+        let things = weapons.chain(gadgets).chain(upgrades);
+        let things = things.chain(characters).chain(districts);
         let things = things.filter(|(_, id, price)| *price > 0 && !unlocked.contains(id));
         let things = things.map(|(ware, id, price)| Article {
             ware,
@@ -308,8 +343,8 @@ impl Profile {
             Some(Article {
                 ware: Ware::Perk,
                 id: perk.id.clone(),
-                price: perk.levels.get(level)?.price,
-                level: level + 1,
+                price: perk.price_after(level)?,
+                level: usize::from(level) + 1,
                 rank: perk.rank,
                 is_open: perk.rank <= rank,
             })
@@ -322,7 +357,7 @@ impl Profile {
         all
     }
 
-    /// Buys something, or the next level of a perk. A new perk goes into a free slot right away.
+    /// Buys something, or the next level of a perk.
     ///
     /// # Errors
     /// Says why not.
@@ -343,37 +378,11 @@ impl Profile {
         let left = self.bottles.checked_sub(article.price);
         self.bottles = left.ok_or(Refusal::TooExpensive)?;
         if ware == Ware::Perk {
-            self.perks.insert(article.id, article.level);
-            if article.level == 1 && self.equipped.len() < self.slots(balance) {
-                self.equipped.push(id.to_owned());
-            }
+            *self.perks.entry(article.id).or_default() += 1;
         } else {
             self.bought.insert(article.id);
         }
         Ok(())
-    }
-
-    /// Puts a perk into a free slot.
-    ///
-    /// # Errors
-    /// Says why not.
-    pub fn equip(&mut self, balance: &Balance, perk: &str) -> Result<(), Refusal> {
-        if !self.perks.contains_key(perk) {
-            return Err(Refusal::NotOwned);
-        }
-        if self.equipped.iter().any(|own| own == perk) {
-            return Ok(());
-        }
-        if self.equipped.len() >= self.slots(balance) {
-            return Err(Refusal::NoSlot);
-        }
-        self.equipped.push(perk.to_owned());
-        Ok(())
-    }
-
-    /// Takes a perk out of its slot.
-    pub fn unequip(&mut self, perk: &str) {
-        self.equipped.retain(|own| own != perk);
     }
 
     /// Chooses who goes on the next run. They bring their own weapon.
@@ -432,17 +441,10 @@ impl Profile {
         let mut characters = balance.characters.iter();
         let character = characters.find(|character| character.id == self.character);
         let character = character.filter(|character| self.has_character(balance, character));
-        let mut perks: Vec<(&String, usize)> = Vec::new();
-        for id in &self.equipped {
-            let mut list = balance.perks.list.iter();
-            let level = self.perks.get(id).copied().unwrap_or(0);
-            let known = list.find(|perk| perk.id == *id);
-            let level = known.map_or(0, |perk| level.min(perk.levels.len()));
-            if level > 0 && perks.iter().all(|(other, _)| *other != id) {
-                perks.push((id, level));
-            }
-        }
-        perks.truncate(self.slots(balance));
+        let perks = balance.perks.list.iter().flat_map(|perk| {
+            let level = self.perks.get(&perk.id).copied().unwrap_or(0);
+            (0..level.min(perk.levels)).map(|_| perk.id.clone())
+        });
         Setup {
             character: character.map_or_else(String::new, |character| character.id.clone()),
             weapon: if self.has_weapon(balance, &self.weapon) {
@@ -455,10 +457,7 @@ impl Profile {
             } else {
                 String::new()
             },
-            perks: perks
-                .into_iter()
-                .flat_map(|(id, level)| (0..level).map(|_| id.clone()))
-                .collect(),
+            perks: perks.collect(),
         }
     }
 
@@ -466,11 +465,18 @@ impl Profile {
     fn is_possible(&self, balance: &Balance, assignment: &Assignment) -> bool {
         let characters = self.characters(balance);
         let mut own = characters.iter().filter(|(_, has)| *has);
-        let open = self.open_levels.max(balance.run.open_levels);
+        let district = assignment.run.district.as_ref();
+        let evolved = assignment.run.evolved.as_ref();
+        let districts = self.districts(balance);
         let character = assignment.run.character.as_ref();
         let weapon = assignment.weapon.as_ref();
         let gadget = assignment.gadget.as_ref();
-        assignment.trip.from_level <= open
+        assignment.run.from_level <= self.levels(balance)
+            && district.is_none_or(|id| {
+                let mut open = districts.iter().filter(|(_, open)| *open);
+                open.any(|(district, _)| district.id == *id)
+            })
+            && evolved.is_none_or(|id| self.has_weapon(balance, id))
             && character.is_none_or(|id| own.clone().any(|(character, _)| character.id == *id))
             && gadget.is_none_or(|id| self.has_gadget(balance, id))
             && weapon.is_none_or(|id| {
@@ -540,36 +546,20 @@ impl Profile {
             .collect()
     }
 
-    /// Remembers the care levels a run has opened, so that nothing is lost when the game is closed.
-    pub fn open(&mut self, run: &Run) {
-        self.open_levels = self.open_levels.max(run.open_levels());
-    }
-
-    /// Everything a finished run brings to one of its players. `balance` is the full one, because the
-    /// one of the run lacks what is locked. Call it once per run.
-    pub fn finish_run(&mut self, balance: &Balance, run: &Run, player: usize) -> Earnings {
-        let Some(ending) = run.ending() else {
-            return Earnings::default();
-        };
-        let saved = run.team().score.bottles;
+    /// Everything a finished run brings to one of its players. Call it once per run.
+    pub fn finish_run(&mut self, balance: &Balance, past: &Past, player: usize) -> Earnings {
         // Whoever turns around at the front door has not worked.
-        if run.log().is_empty() {
-            self.bottles = self.bottles.saturating_add(saved);
-            return Earnings {
-                bottles: saved,
-                ..Earnings::default()
-            };
+        if whole(past.seconds) < balance.career.pay.least_seconds {
+            return Earnings::default();
         }
-        let bottles = saved.max(balance.career.least_bottles);
-        let known = self.open_levels.max(balance.run.open_levels);
-        self.open(run);
         let mut earnings = Earnings {
-            bottles,
-            allowance: bottles - saved,
-            experience: experience(balance, run, player),
-            opened_level: (self.open_levels > known).then_some(self.open_levels),
+            pay: Payslip::new(balance, past, player),
+            experience: experience(balance, past, player),
             ..Earnings::default()
         };
+        if past.ending == Ending::Finished {
+            self.win(balance, past, player, &mut earnings);
+        }
         // Whatever the player owned before is worth its price when they earn it.
         let owned = self.unlocked(balance);
         let refund = |id: Option<&String>| {
@@ -578,7 +568,7 @@ impl Profile {
         };
         let fresh = |id: &Option<String>| id.clone().filter(|id| !owned.contains(id));
         for (assignment, before) in self.orders(balance) {
-            let after = advance(assignment, before, orders::count(assignment, run, player));
+            let after = advance(assignment, before, orders::count(assignment, past, player));
             if after == before {
                 continue;
             }
@@ -596,7 +586,6 @@ impl Profile {
                 },
                 bottles: prize.bottles + refund(prize.unlock.as_ref()),
                 unlock: fresh(&prize.unlock),
-                slot: prize.slot,
                 epitaph: None,
             }));
             self.assignments.insert(assignment.id.clone(), after);
@@ -611,22 +600,36 @@ impl Profile {
             },
             bottles: rank.bottles + refund(rank.unlock.as_ref()),
             unlock: fresh(&rank.unlock),
-            slot: rank.slot,
             epitaph: rank.epitaph.clone(),
         }));
-        earnings.records = self.records.add(run, player, ending);
+        earnings.records = self.records.add(past, player);
         self.records.bottles = self.records.bottles.saturating_add(earnings.all_bottles());
         self.bottles = self.bottles.saturating_add(earnings.all_bottles());
         self.swapped = false;
         self.refresh(balance);
         earnings
     }
+
+    /// The boss is dead: that opens the next care level and brings a stamp.
+    fn win(&mut self, balance: &Balance, past: &Past, player: usize, earnings: &mut Earnings) {
+        let open = self.levels(balance);
+        if past.level + 1 == open {
+            self.open_levels = (open + 1).min(balance.run.care_levels.len());
+            earnings.opened_level = (self.open_levels > open).then_some(self.open_levels);
+        }
+        if let Some(deeds) = past.deeds.get(player) {
+            let stamp = self.stamps.entry(deeds.character.clone()).or_default();
+            if past.level + 1 > *stamp {
+                *stamp = past.level + 1;
+                earnings.stamp = Some(*stamp);
+            }
+        }
+    }
 }
 
 /// Where an assignment stands after this much more.
 fn advance(assignment: &Assignment, before: Standing, amount: u32) -> Standing {
-    let adds_up = assignment.within == Scope::Career && assignment.measure != Measure::Streak;
-    let count = if adds_up {
+    let count = if orders::adds_up(assignment) {
         before.count.saturating_add(amount)
     } else {
         before.count.max(amount)
@@ -638,75 +641,65 @@ fn advance(assignment: &Assignment, before: Standing, amount: u32) -> Standing {
     }
 }
 
-fn experience(balance: &Balance, run: &Run, player: usize) -> u32 {
+fn experience(balance: &Balance, past: &Past, player: usize) -> u32 {
     let worth = &balance.career.experience;
-    let mut all = worth.run;
-    for trip in run.log() {
-        if trip.outcome != crate::Outcome::Lost {
-            all += worth.trip;
-        }
-        if trip.is_job_done() {
-            let level = u32::try_from(trip.level).unwrap_or_default();
-            all += worth.job + worth.job * worth.level_percent * level / 100; // not-balance: percent
-        }
+    let count = |amount: usize| u32::try_from(amount).unwrap_or(u32::MAX);
+    let mut work = whole(past.seconds) * worth.minute / 60; // not-balance: seconds per minute
+    work += count(past.jobs.len()) * worth.job;
+    if past.ending == Ending::Finished {
+        work += worth.win;
     }
-    let tally = run.tally(player);
-    all += tally.all_kills() / worth.kills_per_point + tally.deaths * worth.death;
-    if run.ending() == Some(Ending::Finished) {
-        all += worth.finished;
-    }
-    all
+    work += work * worth.level_percent * count(past.level) / 100; // not-balance: percent
+    let tally = past.deeds.get(player).map(|own| &own.tally);
+    let kills = tally.map_or(0, Tally::all_kills) / worth.kills_per_point;
+    let deaths = tally.map_or(0, |tally| tally.deaths) * worth.death;
+    worth.run + work + kills + deaths
 }
 
 impl Records {
     /// Adds a run and returns the records it broke. The first run breaks none.
-    fn add(&mut self, run: &Run, player: usize, ending: Ending) -> Vec<Record> {
+    fn add(&mut self, past: &Past, player: usize) -> Vec<Record> {
         let old = self.clone();
-        let tally = run.tally(player);
-        let seconds = run.duration();
-        let score = run.team().score;
-        let done = || run.log().iter().filter(|trip| trip.is_job_done());
+        let nothing = Tally::default();
+        let tally = past.deeds.get(player).map_or(&nothing, |own| &own.tally);
+        let seconds = whole(past.seconds);
         let kills = tally.all_kills();
         let sum = |all: &mut u32, more: u32| *all = all.saturating_add(more);
+        let won = past.ending == Ending::Finished;
         sum(&mut self.runs, 1);
-        sum(
-            match ending {
-                Ending::Finished => &mut self.finished,
-                Ending::WentHome => &mut self.went_home,
-                Ending::Lost | Ending::Deserted => &mut self.lost,
-            },
-            1,
-        );
-        sum(&mut self.jobs, u32::try_from(done().count()).unwrap_or(0));
+        let ended = if won {
+            &mut self.finished
+        } else {
+            &mut self.lost
+        };
+        sum(ended, 1);
+        sum(&mut self.jobs, u32::try_from(past.jobs.len()).unwrap_or(0));
         sum(&mut self.kills, kills);
         sum(&mut self.deaths, tally.deaths);
-        sum(&mut self.meters, crate::tally::whole(tally.meters));
+        sum(&mut self.meters, whole(tally.meters));
         sum(&mut self.seconds, seconds);
-        self.pension_saved = self.pension_saved.saturating_add(score.pension_saved);
-        let highest = done().map(|trip| trip.level + 1).max().unwrap_or(0);
+        self.pension_saved = self.pension_saved.saturating_add(past.score.pension_saved);
+        let highest = if won { past.level + 1 } else { 0 };
         self.highest_level = self.highest_level.max(highest);
+        self.best_team_level = self.best_team_level.max(past.team_level);
+        self.longest_run = self.longest_run.max(seconds);
         self.most_kills = self.most_kills.max(kills);
         self.longest_streak = self.longest_streak.max(tally.best_streak);
-        self.most_bottles = self.most_bottles.max(score.bottles);
-        if ending == Ending::Finished {
-            self.fastest_run = Some(self.fastest_run.map_or(seconds, |best| best.min(seconds)));
-        }
-        let fastest = self.fastest_run.filter(|_| old.fastest_run.is_some());
-        let fastest = fastest.filter(|_| self.fastest_run != old.fastest_run);
-        [
+        self.most_bottles = self.most_bottles.max(past.score.bottles);
+        let broken = [
             (self.highest_level > old.highest_level)
                 .then_some(Record::HighestLevel(self.highest_level)),
-            fastest.map(Record::FastestRun),
+            (self.best_team_level > old.best_team_level)
+                .then_some(Record::TeamLevel(self.best_team_level)),
+            (self.longest_run > old.longest_run).then_some(Record::LongestRun(self.longest_run)),
             (self.most_kills > old.most_kills).then_some(Record::MostKills(self.most_kills)),
             (self.longest_streak > old.longest_streak)
                 .then_some(Record::LongestStreak(self.longest_streak)),
             (self.most_bottles > old.most_bottles)
                 .then_some(Record::MostBottles(self.most_bottles)),
-        ]
-        .into_iter()
-        .flatten()
-        .filter(|_| old.runs > 0)
-        .collect()
+        ];
+        let broken = broken.into_iter().flatten();
+        broken.filter(|_| old.runs > 0).collect()
     }
 }
 

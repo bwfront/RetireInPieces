@@ -4,19 +4,20 @@ use game_data::{Balance, Form, Wave};
 
 use super::{Rank, edge, episodes, finale, regroup};
 use crate::mission::Outcome;
-use crate::tests::{add_kind, player, quiet};
+use crate::tests::{add_kind, hold_fire, player, quiet};
 use crate::world::{Event, World};
 use crate::{Enemy, Input, Vec2, twist};
 
 type TestResult = Result<(), Box<dyn Error>>;
 
-/// A run at this minute, in which nobody can die.
+/// A run at this minute, in which nobody can die or fight back.
 fn at_minute(minute: f32, players: usize) -> Result<World, Box<dyn Error>> {
     let mut balance = Balance::builtin()?;
     balance.pensioner.health = f32::MAX;
-    balance.mission.kills_per_drop = f32::MAX;
+    balance.growth.level.first = f32::MAX;
     balance.droppings.first_visit = f32::MAX;
     let mut world = World::new(balance, 11, players)?;
+    hold_fire(&mut world);
     world.elapsed = minute * 60.0;
     Ok(world)
 }
@@ -233,7 +234,7 @@ fn every_episode_does_something() -> TestResult {
 }
 
 #[test]
-fn a_giant_leaves_a_chest_with_a_whole_level() -> TestResult {
+fn a_giant_leaves_a_chest_with_better_cards() -> TestResult {
     let mut world = quiet(1)?;
     let giant = world
         .balance
@@ -252,7 +253,6 @@ fn a_giant_leaves_a_chest_with_a_whole_level() -> TestResult {
         enemy.health = 0.0;
         enemy.rank == Rank::Giant
     });
-    world.level.needed = 50;
     let mut events = Vec::new();
     for _ in 0..3 {
         world.step(&[]);
@@ -261,7 +261,7 @@ fn a_giant_leaves_a_chest_with_a_whole_level() -> TestResult {
     let opened = |event: &Event| matches!(event, Event::ChestOpened { player: 0, .. });
     assert!(events.iter().any(opened));
     assert_eq!(world.chests(), []);
-    assert_eq!(world.level.points, 50);
+    assert!(world.draft().is_some_and(|draft| draft.is_bonus));
     Ok(())
 }
 

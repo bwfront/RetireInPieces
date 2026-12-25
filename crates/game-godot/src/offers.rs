@@ -100,7 +100,7 @@ impl Board {
         };
         let state = match item {
             Item::Upgrade(index) => player.upgrades.iter().filter(|own| **own == index).count(),
-            Item::Weapon(_) => player.weapon,
+            Item::Weapon(_) => player.weapon(),
             Item::Gadget(_) => player.arms.gadget,
             Item::Bottles(_) | Item::Reroll => 0,
         };
@@ -136,7 +136,7 @@ impl Board {
             Item::Upgrade(_) | Item::Bottles(_) | Item::Reroll => None,
             Item::Weapon(_) | Item::Gadget(_) => {
                 let held = if matches!(item, Item::Weapon(_)) {
-                    Item::Weapon(player.weapon)
+                    Item::Weapon(player.weapon())
                 } else {
                     Item::Gadget(player.arms.gadget)
                 };

@@ -1,21 +1,28 @@
-# What every run brings, even a lost one.
-
-# Funeral allowance: a run pays at least this many deposit bottles.
-least_bottles = 20
+# Deposit bottles for a run. Care levels and conditions from run.toml add their percentage to all of it.
+[pay]
+# Funeral allowance: a run pays at least this much.
+least = 30
+# Whoever turns around before has not worked.
+least_seconds = 60
+minute = 3
+# For every team level.
+level = 1
+job = 15
+# For the boss.
+win = 60
 
 [experience]
 run = 20
-# For every trip that ended on the bus.
-trip = 10
+minute = 4
 job = 30
-# A job is worth this much more with every care level above the first.
+win = 80
+# Minutes, jobs, and the boss are worth this much more with every care level above the first.
 level_percent = 20
-kills_per_point = 20
+kills_per_point = 100
 death = 3
-finished = 60
 
-# `experience` is the sum of a whole life. A rank may bring `bottles`, a `slot` in the care plan, an
-# `unlock` (a weapon, an upgrade, or a character), and an `epitaph` for the own grave.
+# `experience` is the sum of a whole life. A rank may bring `bottles`, an `unlock` (a weapon, a gadget,
+# an upgrade, a character, or a district), and an `epitaph` for the own grave.
 [[rank]]
 id = "trainee"
 experience = 0
@@ -59,7 +66,7 @@ epitaph = "pigeon"
 [[rank]]
 id = "care_4"
 experience = 2800
-slot = true
+bottles = 70
 
 [[rank]]
 id = "chair"

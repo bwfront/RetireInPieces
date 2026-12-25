@@ -9,6 +9,7 @@ use godot::global::{JoyAxis, JoyButton, Key, MouseButton};
 use godot::prelude::*;
 
 use crate::device::Device;
+use crate::draft::KEYS;
 use crate::space::ground;
 
 const STICK_DEADZONE: f32 = 0.2;
@@ -106,6 +107,15 @@ fn register_menus() {
     ] {
         let events = std::iter::once(button(pad)).chain(keys.into_iter().map(key));
         add(name, TRIGGER_DEADZONE, events.collect());
+    }
+    let cards = [
+        (Key::KEY_1, Key::KP_1),
+        (Key::KEY_2, Key::KP_2),
+        (Key::KEY_3, Key::KP_3),
+        (Key::KEY_4, Key::KP_4),
+    ];
+    for (name, (number, pad)) in KEYS.into_iter().zip(cards) {
+        add(name, TRIGGER_DEADZONE, vec![key(number), key(pad)]);
     }
     for (name, wheel) in [
         ("wheel_up", MouseButton::WHEEL_UP),
@@ -226,7 +236,9 @@ impl Controls {
         let stick = input.get_vector("aim_left", "aim_right", "aim_down", "aim_up");
         self.dash |= input.is_action_just_pressed("dash");
         self.gadget |= input.is_action_just_pressed("gadget");
-        let aim = if stick == Vector2::ZERO && self.device == Device::Keyboard {
+        // Everything fires on its own. Holding the button points the first weapon at the mouse.
+        let by_mouse = stick == Vector2::ZERO && self.device == Device::Keyboard;
+        let aim = if by_mouse && input.is_action_pressed("fire") {
             mouse_target(camera).map_or(Vec2::ZERO, |target| target - from)
         } else {
             Vec2::new(stick.x, stick.y)
@@ -234,7 +246,6 @@ impl Controls {
         Wish {
             movement: Vec2::new(walk.x, walk.y),
             aim,
-            fire: input.is_action_pressed("fire"),
             dash: self.dash,
             interact: input.is_action_pressed("interact"),
             gadget: self.gadget,

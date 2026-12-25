@@ -1,3 +1,4 @@
+use std::collections::VecDeque;
 use std::fmt::{self, Write};
 use std::hash::{DefaultHasher, Hasher};
 
@@ -6,13 +7,12 @@ use game_data::{Balance, DataError, Habit, SpotKind};
 use crate::droppings::{self, Pigeon};
 use crate::horde::{self, Timeline};
 use crate::layout::Layout;
-use crate::loot::Goods;
 use crate::math::Rng;
 use crate::{
     Bag, Bullet, Draft, Dropping, Enemy, Input, Item, Mission, Offer, Parcel, Player, Point, Prop,
-    Puddle, Routes, Setup, TeamLevel, Throw, Town, Urn, Vec2, Vehicle, auras, bullets, elites,
-    enemies, gadgets, gnomes, loot, mission, parcels, people, players, puddles, tally, throws,
-    twist,
+    Puddle, Routes, Setup, TeamLevel, Throw, Town, Urn, Vec2, Vehicle, auras, bullets, cards,
+    elites, enemies, gadgets, gnomes, guns, loot, mission, parcels, people, players, points,
+    puddles, tally, throws, twist,
 };
 
 pub const MAX_PLAYERS: usize = 6; // not-balance: the game supports 1 to 6 players
@@ -26,6 +26,9 @@ const LOCALS: f32 = 3.0; // not-balance: "typical for here", the number of enemi
 pub enum Event {
     Shot {
         player: usize,
+        /// Index into the weapons of the balance data.
+        weapon: usize,
+        direction: Vec2,
     },
     Dashed {
         player: usize,
@@ -144,6 +147,10 @@ pub enum Event {
     PointTaken {
         player: usize,
         worth: u32,
+    },
+    /// Everything on the ground comes to the players now.
+    MagnetTaken {
+        player: usize,
     },
     /// A weapon became its super version.
     Evolved {
@@ -284,7 +291,7 @@ impl Team {
 pub struct Trip {
     pub district: usize,
     pub objective: usize,
-    /// Choices that wait at the start.
+    /// Rewards that are drafted right at the start.
     pub offers: u32,
     pub weapon_offers: u32,
 }
@@ -295,8 +302,6 @@ pub enum StartError {
     PlayerCount(usize),
     #[error("unknown character, weapon, gadget, perk, district, or objective")]
     Unknown,
-    #[error("{0} perks do not fit into the care plan")]
-    PerkCount(usize),
     #[error(transparent)]
     Data(#[from] DataError),
 }
@@ -327,13 +332,8 @@ pub struct World {
     pub(crate) offers: Vec<Offer>,
     pub(crate) urns: Vec<Urn>,
     pub(crate) pills: Vec<Vec2>,
-    /// How often the team may still swap an offer.
-    pub(crate) rerolls: u8,
     /// Pensioners the team may still use up.
     pub(crate) reserves: u32,
-    pub(crate) kills_until_drop: f32,
-    /// What the last upgrade has cost, in the threat of dead enemies.
-    pub(crate) drop_price: f32,
     pub(crate) score: Score,
     pub(crate) events: Vec<Event>,
     pub(crate) next_id: u32,
@@ -344,6 +344,14 @@ pub struct World {
     pub(crate) level: TeamLevel,
     pub(crate) points: Vec<Point>,
     pub(crate) draft: Option<Draft>,
+    /// Drafts that come next: the levels they are for, or `None` for a reward.
+    pub(crate) due: VecDeque<Option<u32>>,
+    pub(crate) magnets: Vec<Vec2>,
+    /// Seconds until the next enemy leaves a magnet or medicine behind.
+    pub(crate) magnet_delay: f32,
+    pub(crate) pills_delay: f32,
+    /// Parts of points that are not enough for a whole one yet.
+    pub(crate) earned: f32,
 }
 
 impl World {
@@ -400,9 +408,10 @@ impl World {
             })
             .collect::<Option<Vec<_>>>()
             .ok_or(StartError::Unknown)?;
-        let rerolls = players.iter().map(|player| player.loadout.habit.rerolls);
-        let rerolls = rerolls.fold(0, u8::saturating_add);
-        let mut world = Self {
+        // What the team brings along is drafted before the first step.
+        let gifts = trip.offers.saturating_add(trip.weapon_offers);
+        let due = (0..gifts).map(|_| None).collect();
+        let world = Self {
             tick: 0,
             elapsed: 0.0,
             rng,
@@ -422,10 +431,7 @@ impl World {
             offers: Vec::new(),
             urns: Vec::new(),
             pills: Vec::new(),
-            rerolls,
             reserves: team.reserves,
-            kills_until_drop: loot::kills_per_drop(&balance, count),
-            drop_price: loot::kills_per_drop(&balance, count),
             town,
             score: team.score,
             events: Vec::new(),
@@ -433,25 +439,17 @@ impl World {
             puddles: Vec::new(),
             props: Vec::new(),
             vehicles: Vec::new(),
-            level: TeamLevel::default(),
+            level: points::level(&balance, 1, 0, count),
             points: Vec::new(),
             draft: None,
+            due,
+            magnets: Vec::new(),
+            magnet_delay: balance.growth.points.magnet_seconds,
+            pills_delay: balance.growth.points.pills_seconds,
+            earned: 0.0,
             balance,
         };
-        world.unload(trip);
         Ok(world)
-    }
-
-    /// Puts what the team earned on the road ahead of the start.
-    fn unload(&mut self, trip: Trip) {
-        let goods = (0..trip.weapon_offers)
-            .map(|_| Goods::Weapons)
-            .chain((0..trip.offers).map(|_| Goods::Upgrades));
-        let mut place = self.town.start();
-        for goods in goods {
-            place += Vec2::AHEAD * (self.balance.mission.pickup_radius * 2.0);
-            loot::drop_offer(self, place, goods);
-        }
     }
 
     /// Everyone who gets on the bus, with everything they own. Urns come along.
@@ -489,9 +487,13 @@ impl World {
             return;
         }
         self.tick += 1;
+        if cards::step(self, inputs, seconds) {
+            return;
+        }
         self.elapsed += seconds;
         horde::step(self, seconds);
         players::step(self, inputs, seconds);
+        guns::step(self, inputs, seconds);
         people::step(self, seconds);
         self.update_routes(seconds);
         bullets::step(self, seconds);
@@ -505,7 +507,8 @@ impl World {
         elites::step(self);
         gadgets::hold_back(self, seconds);
         droppings::step(self, seconds);
-        loot::step(self, seconds);
+        loot::step(self);
+        points::step(self, seconds);
         mission::step(self, seconds);
         tally::step(self);
         enemies::bury(self);
@@ -524,6 +527,11 @@ impl World {
     /// Pension points on the ground.
     pub fn points(&self) -> &[Point] {
         &self.points
+    }
+
+    /// Magnets on the ground.
+    pub fn magnets(&self) -> &[Vec2] {
+        &self.magnets
     }
 
     /// While this is there, the world stands still and waits for [`Input::pick`].
@@ -606,11 +614,6 @@ impl World {
 
     pub fn urns(&self) -> &[Urn] {
         &self.urns
-    }
-
-    /// How often the team may still swap an offer.
-    pub const fn rerolls(&self) -> u8 {
-        self.rerolls
     }
 
     /// Pensioners the team may still use up.

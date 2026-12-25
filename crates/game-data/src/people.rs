@@ -49,6 +49,16 @@ pub struct Habit {
     pub dash_damage: f32,
     /// The pigeon aims at enemies instead.
     pub pigeon_friend: bool,
+    /// More pension points from everything on the ground.
+    pub points_percent: f32,
+    /// Points fly over from further away.
+    pub magnet_percent: f32,
+    /// Better cards.
+    pub luck_percent: f32,
+    /// Projectiles fly faster.
+    pub bullet_speed_percent: f32,
+    /// More deposit bottles from every run.
+    pub bottles_percent: f32,
 }
 
 impl Habit {
@@ -78,11 +88,16 @@ impl Habit {
             steady_damage_percent: self.steady_damage_percent + other.steady_damage_percent,
             dash_damage: self.dash_damage + other.dash_damage,
             pigeon_friend: self.pigeon_friend || other.pigeon_friend,
+            points_percent: self.points_percent + other.points_percent,
+            magnet_percent: self.magnet_percent + other.magnet_percent,
+            luck_percent: self.luck_percent + other.luck_percent,
+            bullet_speed_percent: self.bullet_speed_percent + other.bullet_speed_percent,
+            bottles_percent: self.bottles_percent + other.bottles_percent,
         }
     }
 
     /// Everything with an amount, by the name that texts use as a placeholder.
-    fn numbers(&self) -> [(&'static str, f32); 19] {
+    fn numbers(&self) -> [(&'static str, f32); 24] {
         [
             ("start_upgrades", self.start_upgrades.into()),
             ("start_weapon_offers", self.start_weapon_offers.into()),
@@ -103,6 +118,11 @@ impl Habit {
             ("close_damage_percent", self.close_damage_percent),
             ("steady_damage_percent", self.steady_damage_percent),
             ("dash_damage", self.dash_damage),
+            ("points_percent", self.points_percent),
+            ("magnet_percent", self.magnet_percent),
+            ("luck_percent", self.luck_percent),
+            ("bullet_speed_percent", self.bullet_speed_percent),
+            ("bottles_percent", self.bottles_percent),
         ]
     }
 
@@ -115,11 +135,17 @@ impl Upgrade {
     /// Every amount this changes, by the name that texts use as a placeholder. Texts say what gets
     /// better or worse, so there are no signs.
     pub fn numbers(&self) -> Vec<(&'static str, f32)> {
+        self.numbers_of(1)
+    }
+
+    /// The same for something that somebody has several times. Effects add up.
+    pub fn numbers_of(&self, count: u8) -> Vec<(&'static str, f32)> {
         // Without `..`, so that nobody forgets a new field.
         let Self {
             id: _,
             price: _,
             weight: _,
+            most: _,
             damage_percent,
             wounded_damage_percent,
             fire_rate_percent,
@@ -199,6 +225,7 @@ impl Upgrade {
         .chain(habit.numbers())
         .filter(|(_, amount)| *amount != 0.0)
         .map(|(name, amount)| {
+            let amount = amount * f32::from(count);
             // -100 is half as much, so 50 percent less.
             let share = if amount < 0.0 && name.ends_with("percent") {
                 amount / (amount / 100.0 - 1.0)
@@ -249,13 +276,10 @@ impl Character {
     }
 }
 
-/// The care plan: things a player buys once and then takes along in a limited number of slots.
+/// The care plan: things a player buys once and then has on every run.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Perks {
-    /// How many perks fit into the care plan at first, and at most.
-    pub slots: usize,
-    pub most_slots: usize,
     /// Upgrades and weapons in one offer, at most.
     pub most_choices: usize,
     /// "Close" for `close_damage_percent`.
@@ -278,16 +302,38 @@ pub struct Perk {
     /// The number of the rank that opens it, counted from 1. 0 is open from the start.
     #[serde(default)]
     pub rank: usize,
-    #[serde(rename = "level")]
-    pub levels: Vec<PerkLevel>,
+    /// How often it can be bought.
+    #[serde(default = "once")]
+    pub levels: u8,
+    /// Deposit bottles for the first level.
+    pub price: u32,
+    /// How much more every level costs than the one before.
+    #[serde(default)]
+    pub growth_percent: u32,
+    /// What every level adds.
+    pub effect: Upgrade,
 }
 
-/// One level of a perk. It replaces the one before.
-#[derive(Debug, Clone, PartialEq, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct PerkLevel {
-    pub price: u32,
-    pub effect: Upgrade,
+const fn once() -> u8 {
+    1
+}
+
+/// Prices end in 0 or 5.
+const COIN: u32 = 5;
+
+impl Perk {
+    /// Something special that is bought only once.
+    pub const fn is_special(&self) -> bool {
+        self.levels == 1
+    }
+
+    /// Deposit bottles for the next level, when so many are bought already.
+    pub fn price_after(&self, bought: u8) -> Option<u32> {
+        let grown = (0..bought).fold(self.price, |price, _| {
+            price.saturating_add(price.saturating_mul(self.growth_percent) / 100)
+        });
+        (bought < self.levels).then(|| grown.next_multiple_of(COIN))
+    }
 }
 
 pub(crate) fn validate_characters(
@@ -328,21 +374,13 @@ impl Perks {
             ],
         )?;
         unique(file, self.list.iter().map(|perk| perk.id.as_str()))?;
-        if self.slots == 0 || self.slots > self.most_slots {
-            return Err(invalid(file, "0 < slots <= most_slots must hold"));
-        }
         for perk in &self.list {
-            if perk.levels.is_empty() {
-                return Err(invalid(file, format!("{} has no level", perk.id)));
-            }
-            for level in &perk.levels {
-                level.effect.validate_effect(file, &perk.id)?;
-                if level.price == 0 || level.effect == Upgrade::default() {
-                    return Err(invalid(
-                        file,
-                        format!("{}: a level costs or does nothing", perk.id),
-                    ));
-                }
+            perk.effect.validate_effect(file, &perk.id)?;
+            if perk.levels == 0 || perk.price == 0 || perk.effect == Upgrade::default() {
+                return Err(invalid(
+                    file,
+                    format!("{} has no level, no price, or no effect", perk.id),
+                ));
             }
         }
         Ok(())

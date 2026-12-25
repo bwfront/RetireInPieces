@@ -239,14 +239,29 @@ pub(crate) fn slam(stamp: &mut Gd<Control>) {
     tween.tween_property(&*stamp, "modulate", &shown, 0.1);
 }
 
+/// A little jump, for something that has just changed.
+pub(crate) fn bounce(node: &mut Gd<Control>) {
+    if !node.is_inside_tree() {
+        return;
+    }
+    let middle = node.get_size() * 0.5;
+    node.set_pivot_offset(middle);
+    let mut tween = node.create_tween();
+    for (size, seconds) in [(1.05, 0.06), (1.0, 0.12)] {
+        let size = Vector2::splat(size).to_variant();
+        tween.tween_property(&*node, "scale", &size, seconds);
+    }
+}
+
 /// Says no without words.
 pub(crate) fn shake(node: &mut Gd<Control>) {
     if !node.is_inside_tree() {
         return;
     }
     let mut tween = node.create_tween();
+    let rest = node.get_position();
     for shift in [14.0, -12.0, 8.0, -5.0, 0.0] {
-        let place = Vector2::new(shift, 0.0).to_variant();
+        let place = (rest + Vector2::new(shift, 0.0)).to_variant();
         tween.tween_property(&*node, "position", &place, 0.05);
     }
 }

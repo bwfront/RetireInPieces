@@ -53,6 +53,11 @@ impl Dossier {
         self.sheet.clone()
     }
 
+    /// Something on the paper has just become better.
+    pub(crate) fn bounce(&mut self) {
+        theme::bounce(&mut self.paper);
+    }
+
     /// What the confirm button does, and the one next to it. `None` hides the button.
     pub(crate) fn offer(&mut self, confirm: Option<GString>, extra: Option<GString>) {
         self.texts = [confirm, extra];

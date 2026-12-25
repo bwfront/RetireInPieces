@@ -4,13 +4,21 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "assignment.arms_race"
+msgstr "Wettrüsten im Altersheim"
+
+msgid "assignment.arms_race.text"
+msgid_plural "assignment.arms_race.text"
+msgstr[0] "Hol dir {n} Superwaffe in einem Run."
+msgstr[1] "Hol dir {n} Superwaffen in einem Run."
+
 msgid "assignment.bungee"
 msgstr "Lebenserwartung"
 
 msgid "assignment.bungee.text"
 msgid_plural "assignment.bungee.text"
 msgstr[0] "Erledige {n} Gegner, ohne dabei zu sterben."
-msgstr[1] "Erledige {n} Gegner in einem Einsatz, ohne dazwischen zu sterben."
+msgstr[1] "Erledige {n} Gegner in einem Run, ohne dazwischen zu sterben."
 
 msgid "assignment.caller_id"
 msgstr "Rufnummer unterdrückt"
@@ -19,6 +27,14 @@ msgid "assignment.caller_id.text"
 msgid_plural "assignment.caller_id.text"
 msgstr[0] "Erledige {n} Enkeltrick-Boss."
 msgstr[1] "Erledige {n} Enkeltrick-Bosse."
+
+msgid "assignment.civic_duty"
+msgstr "Ehrenamt"
+
+msgid "assignment.civic_duty.text"
+msgid_plural "assignment.civic_duty.text"
+msgstr[0] "Erledige {n} Auftrag in der Stadt."
+msgstr[1] "Erledige {n} Aufträge in der Stadt."
 
 msgid "assignment.civil_servant"
 msgstr "Beamter auf Lebenszeit"
@@ -33,32 +49,24 @@ msgstr "Schlecht für die Statistik"
 
 msgid "assignment.clean_sheet.text"
 msgid_plural "assignment.clean_sheet.text"
-msgstr[0] "Schaff einen ganzen Run mit höchstens {deaths} Todesfällen."
-msgstr[1] "Schaff {n} ganze Runs mit jeweils höchstens {deaths} Todesfällen."
+msgstr[0] "Überleb einen Run, ohne ein einziges Mal zu sterben."
+msgstr[1] "Überleb {n} Runs, ohne ein einziges Mal zu sterben."
 
-msgid "assignment.deposit_baron"
-msgstr "Pfandbaron"
+msgid "assignment.demographic_peak"
+msgstr "Alterspyramide"
 
-msgid "assignment.deposit_baron.text"
-msgid_plural "assignment.deposit_baron.text"
-msgstr[0] "Fahr freiwillig heim, mit mindestens {bottles} Pfandflaschen."
-msgstr[1] "Fahr {n}-mal freiwillig heim, mit mindestens {bottles} Pfandflaschen."
+msgid "assignment.demographic_peak.text"
+msgid_plural "assignment.demographic_peak.text"
+msgstr[0] "Erreich Teamstufe {n} in einem Run."
+msgstr[1] "Erreich Teamstufe {n} in einem Run."
 
 msgid "assignment.dinner_time"
-msgstr "Um sechs wird gegessen"
+msgstr "Kinder, wie die Zeit vergeht"
 
 msgid "assignment.dinner_time.text"
 msgid_plural "assignment.dinner_time.text"
-msgstr[0] "Fahr freiwillig heim, mit mindestens {bottles} Pfandflaschen."
-msgstr[1] "Fahr {n}-mal freiwillig heim, mit mindestens {bottles} Pfandflaschen."
-
-msgid "assignment.early_bus"
-msgstr "Der frühe Bus"
-
-msgid "assignment.early_bus.text"
-msgid_plural "assignment.early_bus.text"
-msgstr[0] "Erledige einen Auftrag auf Stufe {level} oder höher und sitz nach höchstens {minutes} Minuten im Bus."
-msgstr[1] "Erledige {n} Aufträge in einem Einsatz auf Stufe {level} oder höher und sitz nach höchstens {minutes} Minuten im Bus."
+msgstr[0] "Erreich Teamstufe {n} in einem Run."
+msgstr[1] "Erreich Teamstufe {n} in einem Run."
 
 msgid "assignment.empties"
 msgstr "Private Altersvorsorge"
@@ -73,8 +81,8 @@ msgstr "Kaffee und Kuchen"
 
 msgid "assignment.ernas_finest.text"
 msgid_plural "assignment.ernas_finest.text"
-msgstr[0] "Schaff einen ganzen Run als Erna mit höchstens {deaths} Todesfällen."
-msgstr[1] "Schaff {n} ganze Runs als Erna mit jeweils höchstens {deaths} Todesfällen."
+msgstr[0] "Überleb einen Run als Erna auf Stufe {level} oder höher mit höchstens {deaths} Todesfällen."
+msgstr[1] "Überleb {n} Runs als Erna auf Stufe {level} oder höher mit jeweils höchstens {deaths} Todesfällen."
 
 msgid "assignment.first_aid"
 msgstr "Erste Hilfe"
@@ -89,8 +97,8 @@ msgstr "Einsteigen, bitte"
 
 msgid "assignment.first_trip.text"
 msgid_plural "assignment.first_trip.text"
-msgstr[0] "Fahr einmal mit dem Bus heim."
-msgstr[1] "Fahr {n}-mal mit dem Bus heim."
+msgstr[0] "Überleb {n} Minute an der Front."
+msgstr[1] "Überleb {n} Minuten an der Front."
 
 msgid "assignment.frequent_dier"
 msgstr "Vielsterberprogramm"
@@ -105,8 +113,8 @@ msgstr "Schlafwandler"
 
 msgid "assignment.full_moon_party.text"
 msgid_plural "assignment.full_moon_party.text"
-msgstr[0] "Erledige {n} Auftrag bei Vollmond."
-msgstr[1] "Erledige {n} Aufträge bei Vollmond."
+msgstr[0] "Überleb {n} Run bei Vollmond."
+msgstr[1] "Überleb {n} Runs bei Vollmond."
 
 msgid "assignment.handbag_thieves"
 msgstr "Handtaschendiebe"
@@ -121,8 +129,8 @@ msgstr "Zwergenaufstand"
 
 msgid "assignment.hands_off.text"
 msgid_plural "assignment.hands_off.text"
-msgstr[0] "Erledige {n} Gegner in einem Run als Kleingärtner."
-msgstr[1] "Erledige {n} Gegner in einem Run als Kleingärtner."
+msgstr[0] "Erreich Teamstufe {n} als Kleingärtner."
+msgstr[1] "Erreich Teamstufe {n} als Kleingärtner."
 
 msgid "assignment.hang_up"
 msgstr "Kein Anschluss"
@@ -132,21 +140,13 @@ msgid_plural "assignment.hang_up.text"
 msgstr[0] "Spreng {n} Callcenter."
 msgstr[1] "Spreng {n} Callcenter."
 
-msgid "assignment.heirlooms"
-msgstr "Erbstücke"
-
-msgid "assignment.heirlooms.text"
-msgid_plural "assignment.heirlooms.text"
-msgstr[0] "Sammle deine eigene Urne ein."
-msgstr[1] "Sammle {n} deiner eigenen Urnen ein."
-
 msgid "assignment.horsts_shift"
 msgstr "Volle Schicht"
 
 msgid "assignment.horsts_shift.text"
 msgid_plural "assignment.horsts_shift.text"
-msgstr[0] "Schaff einen ganzen Run als Horst."
-msgstr[1] "Schaff {n} ganze Runs als Horst."
+msgstr[0] "Überleb einen Run als Horst auf Stufe {level} oder höher."
+msgstr[1] "Überleb {n} Runs als Horst auf Stufe {level} oder höher."
 
 msgid "assignment.hospital_regular"
 msgstr "Stammpatient"
@@ -161,16 +161,16 @@ msgstr "Früh, aber nicht abgelebt"
 
 msgid "assignment.in_pieces.text"
 msgid_plural "assignment.in_pieces.text"
-msgstr[0] "Erledige {n} Auftrag auf Stufe {level}. Der Minister tobt."
-msgstr[1] "Erledige {n} Aufträge auf Stufe {level}. Der Minister tobt."
+msgstr[0] "Überleb {n} Run auf Stufe {level}. Der Minister tobt."
+msgstr[1] "Überleb {n} Runs auf Stufe {level}. Der Minister tobt."
 
 msgid "assignment.intensive_course"
 msgstr "Intensivkurs"
 
 msgid "assignment.intensive_course.text"
 msgid_plural "assignment.intensive_course.text"
-msgstr[0] "Erledige {n} Auftrag auf Stufe {level} oder höher."
-msgstr[1] "Erledige {n} Aufträge auf Stufe {level} oder höher."
+msgstr[0] "Überleb {n} Run auf Stufe {level} oder höher."
+msgstr[1] "Überleb {n} Runs auf Stufe {level} oder höher."
 
 msgid "assignment.long_walk"
 msgstr "Jakobsweg"
@@ -193,64 +193,64 @@ msgstr "Schirm nicht vergessen"
 
 msgid "assignment.mating_call.text"
 msgid_plural "assignment.mating_call.text"
-msgstr[0] "Erledige {n} Auftrag in der Paarungszeit mit höchstens {deaths} Todesfall."
-msgstr[1] "Erledige {n} Aufträge in der Paarungszeit mit jeweils höchstens {deaths} Todesfall."
+msgstr[0] "Überleb {n} Run in der Paarungszeit mit höchstens {deaths} Todesfällen."
+msgstr[1] "Überleb {n} Runs in der Paarungszeit mit jeweils höchstens {deaths} Todesfällen."
 
 msgid "assignment.minimalist"
-msgstr "Kein Antrag gestellt"
+msgstr "Eine reicht"
 
 msgid "assignment.minimalist.text"
 msgid_plural "assignment.minimalist.text"
-msgstr[0] "Schaff einen ganzen Run mit leerem Pflegeplan."
-msgstr[1] "Schaff {n} ganze Runs mit leerem Pflegeplan."
+msgstr[0] "Überleb {n} Minute in einem Run mit höchstens {weapons} Waffe."
+msgstr[1] "Überleb {n} Minuten in einem Run mit höchstens {weapons} Waffe."
 
 msgid "assignment.mint_condition"
 msgstr "Wie neu"
 
 msgid "assignment.mint_condition.text"
 msgid_plural "assignment.mint_condition.text"
-msgstr[0] "Spreng ein Callcenter auf Stufe {level} oder höher und steck im ganzen Einsatz höchstens {damage} Schaden ein."
-msgstr[1] "Spreng {n} Callcenter in einem Einsatz auf Stufe {level} oder höher und steck höchstens {damage} Schaden ein."
+msgstr[0] "Halt in einem Run auf Stufe {level} oder höher {n} Minute durch, ohne zu sterben."
+msgstr[1] "Halt in einem Run auf Stufe {level} oder höher {n} Minuten durch, ohne zu sterben."
 
 msgid "assignment.near_death"
 msgstr "Ich hab ein Licht gesehen"
 
 msgid "assignment.near_death.text"
 msgid_plural "assignment.near_death.text"
-msgstr[0] "Erledige {n} Auftrag auf Stufe {level} oder höher."
-msgstr[1] "Erledige {n} Aufträge auf Stufe {level} oder höher."
-
-msgid "assignment.no_ambulance"
-msgstr "Kein Rettungswagen"
-
-msgid "assignment.no_ambulance.text"
-msgid_plural "assignment.no_ambulance.text"
-msgstr[0] "Erledige einen Auftrag auf Stufe {level} oder höher, ohne zu sterben."
-msgstr[1] "Erledige {n} Aufträge in einem Einsatz auf Stufe {level} oder höher, ohne zu sterben."
+msgstr[0] "Überleb {n} Run auf Stufe {level} oder höher."
+msgstr[1] "Überleb {n} Runs auf Stufe {level} oder höher."
 
 msgid "assignment.nursing_shortage"
 msgstr "Einer muss es ja machen"
 
 msgid "assignment.nursing_shortage.text"
 msgid_plural "assignment.nursing_shortage.text"
-msgstr[0] "Erledige {n} Auftrag auf Stufe {level} oder höher."
-msgstr[1] "Erledige {n} Aufträge auf Stufe {level} oder höher."
+msgstr[0] "Überleb {n} Run auf Stufe {level} oder höher."
+msgstr[1] "Überleb {n} Runs auf Stufe {level} oder höher."
+
+msgid "assignment.one_trick"
+msgstr "Das haben wir immer so gemacht"
+
+msgid "assignment.one_trick.text"
+msgid_plural "assignment.one_trick.text"
+msgstr[0] "Überleb einen Run mit höchstens {weapons} Waffen."
+msgstr[1] "Überleb {n} Runs mit höchstens {weapons} Waffen."
 
 msgid "assignment.open_house"
 msgstr "Gratisproben"
 
 msgid "assignment.open_house.text"
 msgid_plural "assignment.open_house.text"
-msgstr[0] "Nimm {n} Upgrade aus einer Kiste."
-msgstr[1] "Nimm {n} Upgrades aus Kisten."
+msgstr[0] "Erreich {n} Teamstufe, auch über mehrere Runs."
+msgstr[1] "Erreich {n} Teamstufen, auch über mehrere Runs."
 
 msgid "assignment.overtime"
 msgstr "Überstunden"
 
 msgid "assignment.overtime.text"
 msgid_plural "assignment.overtime.text"
-msgstr[0] "Verbring {n} Minute im Einsatz."
-msgstr[1] "Verbring {n} Minuten im Einsatz."
+msgstr[0] "Verbring {n} Minute an der Front."
+msgstr[1] "Verbring {n} Minuten an der Front."
 
 msgid "assignment.pest_control"
 msgstr "Generationenvertrag"
@@ -305,16 +305,16 @@ msgstr "Reaktiviert"
 
 msgid "assignment.retirement_is_over.text"
 msgid_plural "assignment.retirement_is_over.text"
-msgstr[0] "Erledige {n} Auftrag auf Stufe {level} oder höher."
-msgstr[1] "Erledige {n} Aufträge auf Stufe {level} oder höher."
+msgstr[0] "Überleb {n} Run auf Stufe {level} oder höher."
+msgstr[1] "Überleb {n} Runs auf Stufe {level} oder höher."
 
 msgid "assignment.round_trips"
 msgstr "Dauerkarte"
 
 msgid "assignment.round_trips.text"
 msgid_plural "assignment.round_trips.text"
-msgstr[0] "Schaff {n} ganzen Run."
-msgstr[1] "Schaff {n} ganze Runs."
+msgstr[0] "Überleb {n} ganzen Run."
+msgstr[1] "Überleb {n} ganze Runs."
 
 msgid "assignment.scooter_scrap"
 msgstr "Sperrmüll"
@@ -356,13 +356,21 @@ msgid_plural "assignment.sprinter.text"
 msgstr[0] "Sprinte {n}-mal."
 msgstr[1] "Sprinte {n}-mal."
 
+msgid "assignment.super_weapon"
+msgstr "Der Fortschritt ist nicht aufzuhalten"
+
+msgid "assignment.super_weapon.text"
+msgid_plural "assignment.super_weapon.text"
+msgstr[0] "Mach aus {n} Waffe ihre Superversion."
+msgstr[1] "Mach aus {n} Waffen ihre Superversion."
+
 msgid "assignment.untouchable"
 msgstr "Steht nicht auf der Liste"
 
 msgid "assignment.untouchable.text"
 msgid_plural "assignment.untouchable.text"
 msgstr[0] "Erledige {n} Gegner, ohne dabei zu sterben."
-msgstr[1] "Erledige {n} Gegner in einem Einsatz, ohne dazwischen zu sterben."
+msgstr[1] "Erledige {n} Gegner in einem Run, ohne dazwischen zu sterben."
 
 msgid "assignment.walk_in_the_park"
 msgstr "Bewegung tut gut"
@@ -372,21 +380,29 @@ msgid_plural "assignment.walk_in_the_park.text"
 msgstr[0] "Geh {n} Meter. Sagt der Arzt."
 msgstr[1] "Geh {n} Meter. Sagt der Arzt."
 
+msgid "assignment.weapons_inspector"
+msgstr "Technische Abnahme"
+
+msgid "assignment.weapons_inspector.text"
+msgid_plural "assignment.weapons_inspector.text"
+msgstr[0] "Mach aus {n} Waffe ihre Superversion."
+msgstr[1] "Mach aus {n} Waffen ihre Superversion."
+
 msgid "assignment.whole_tour"
 msgstr "Große Rundfahrt"
 
 msgid "assignment.whole_tour.text"
 msgid_plural "assignment.whole_tour.text"
-msgstr[0] "Schaff einen ganzen Run."
-msgstr[1] "Schaff {n} ganze Runs."
+msgstr[0] "Überleb einen ganzen Run."
+msgstr[1] "Überleb {n} ganze Runs."
 
 msgid "assignment.work_till_eighty"
 msgstr "Überqualifiziert"
 
 msgid "assignment.work_till_eighty.text"
 msgid_plural "assignment.work_till_eighty.text"
-msgstr[0] "Erledige {n} Auftrag auf Stufe {level} oder höher."
-msgstr[1] "Erledige {n} Aufträge auf Stufe {level} oder höher."
+msgstr[0] "Überleb {n} Run auf Stufe {level} oder höher."
+msgstr[1] "Überleb {n} Runs auf Stufe {level} oder höher."
 
 msgid "assignment.wrong_number"
 msgstr "Falsch verbunden"
@@ -459,6 +475,42 @@ msgstr "Formfehler: Dieser Tod ist ungültig!"
 msgid "banner.urn"
 msgstr "Erbe angetreten. Steuerfrei."
 
+msgid "boost.arc_degrees"
+msgstr "Schwung +{arc_degrees}°"
+
+msgid "boost.bounces"
+msgstr "Abpraller +{bounces}"
+
+msgid "boost.chain"
+msgstr "Springt weiter +{chain}"
+
+msgid "boost.damage_percent"
+msgstr "Schaden +{damage_percent} %"
+
+msgid "boost.duration_percent"
+msgstr "Hält +{duration_percent} % länger"
+
+msgid "boost.fire_rate_percent"
+msgstr "Feuerrate +{fire_rate_percent} %"
+
+msgid "boost.homing_degrees"
+msgstr "Findet selbst hin"
+
+msgid "boost.pellets"
+msgstr "Geschosse +{pellets}"
+
+msgid "boost.pierce"
+msgstr "Durchschlag +{pierce}"
+
+msgid "boost.range_percent"
+msgstr "Reichweite +{range_percent} %"
+
+msgid "boost.size_percent"
+msgstr "Größe +{size_percent} %"
+
+msgid "boost.split"
+msgstr "Teilt sich in +{split}"
+
 msgid "bus.call"
 msgstr "Ruft an der Haltestelle den Bus"
 
@@ -474,38 +526,17 @@ msgstr "Alle einsteigen! Abfahrt in {n} s"
 msgid "care.buy"
 msgstr "{confirm} für {n} {bottle} verschreiben"
 
-msgid "care.equip"
-msgstr "{confirm} mitnehmen"
-
-msgid "care.equipped"
-msgstr "Im Plan"
-
-msgid "care.free_slot"
-msgstr "Platz frei. Von allein wird es nicht besser."
-
-msgid "care.full"
-msgstr "Der Pflegeplan ist voll. Nimm erst etwas heraus."
-
-msgid "care.improve"
-msgstr "{extra} Dosis erhöhen: {n} {bottle}"
-
-msgid "care.locked_slot"
-msgstr "Öffnet bei {way}"
+msgid "care.complete"
+msgstr "Komplett"
 
 msgid "care.next_level"
 msgstr "Stufe {n}:"
 
-msgid "care.owned"
-msgstr "Im Schrank"
-
 msgid "care.rank"
 msgstr "Rang {n}"
 
-msgid "care.remove"
-msgstr "{confirm} herausnehmen"
-
 msgid "care.text"
-msgstr "Einmal verschrieben, gilt bis zum Tod und darüber hinaus. Mit kommt nur, was einen Platz hat."
+msgstr "Einmal verschrieben, wirkt bis zum Tod und darüber hinaus."
 
 msgid "care.title"
 msgstr "Pflegeplan"
@@ -660,14 +691,68 @@ msgstr "Roller. Nur noch Roller."
 msgid "district.allotments"
 msgstr "Kleingartenverein"
 
+msgid "district.allotments.text"
+msgstr "Die Satzung hat 214 Seiten. Krieg steht auf Seite 98."
+
 msgid "district.cemetery"
 msgstr "Friedhofsviertel"
+
+msgid "district.cemetery.text"
+msgstr "Kurze Wege für alle Beteiligten."
 
 msgid "district.estate"
 msgstr "Plattenbausiedlung"
 
+msgid "district.estate.text"
+msgstr "Der Aufzug ist kaputt. Der Rest auch."
+
 msgid "district.suburb"
 msgstr "Vorort"
+
+msgid "district.suburb.text"
+msgstr "Hecken, auf den Millimeter gestutzt."
+
+msgid "draft.bottles"
+msgstr "Tüte Leergut"
+
+msgid "draft.bottles.effect"
+msgstr "+{n} Pfandflaschen"
+
+msgid "draft.comfort"
+msgstr "Trostpreis"
+
+msgid "draft.heal"
+msgstr "Kurgutschein"
+
+msgid "draft.heal.effect"
+msgstr "+{n} Leben, Fango inklusive"
+
+msgid "draft.hint"
+msgstr "{sides} wählen   {confirm} nehmen"
+
+msgid "draft.hint_swap"
+msgstr "{sides} wählen   {confirm} nehmen   {extra} andere Karten (noch {n})"
+
+msgid "draft.new"
+msgstr "NEU"
+
+msgid "draft.others"
+msgstr "{n} von {all} haben entschieden"
+
+msgid "draft.partner"
+msgstr "Mit {name}: Superwaffe!"
+
+msgid "draft.super"
+msgstr "Superwaffe"
+
+msgid "draft.title"
+msgstr "Level {n}!"
+
+msgid "draft.title_bonus"
+msgstr "Sonderzustellung!"
+
+msgid "draft.title_super"
+msgstr "SUPERWAFFE!"
 
 msgid "elite.espresso"
 msgstr "Doppelter Espresso"
@@ -1020,11 +1105,8 @@ msgstr "Pfandflaschen gesammelt"
 msgid "file.deaths"
 msgstr "Erben verbraucht"
 
-msgid "file.fastest_run"
-msgstr "Schnellster ganzer Run"
-
 msgid "file.finished"
-msgstr "Ganze Runs überlebt"
+msgstr "Überlebte Runs"
 
 msgid "file.form"
 msgstr "Personalakte · Vertraulich · Kaffeeflecken: 1"
@@ -1040,6 +1122,9 @@ msgstr "Ärgernisse beseitigt"
 
 msgid "file.last_rank"
 msgstr "Darüber kommt nichts mehr. Nur noch die Taube."
+
+msgid "file.longest_run"
+msgstr "Längster Run"
 
 msgid "file.longest_streak"
 msgstr "Gegner in einem Leben"
@@ -1072,13 +1157,16 @@ msgid "file.records"
 msgstr "Rekorde"
 
 msgid "file.runs"
-msgstr "Runs begonnen"
+msgstr "Runs"
 
 msgid "file.saved"
 msgstr "Dem Staat an Rente gespart"
 
 msgid "file.sums"
 msgstr "Bisher insgesamt"
+
+msgid "file.team_level"
+msgstr "Höchste Teamstufe"
 
 msgid "file.text"
 msgstr "Jeder Run bringt Erfahrung, auch ein verlorener. Das Ministerium nennt es lebenslanges Lernen."
@@ -1088,9 +1176,6 @@ msgstr "Zeit im Dienst"
 
 msgid "file.title"
 msgstr "Personalakte"
-
-msgid "file.went_home"
-msgstr "Zum Abendbrot daheim"
 
 msgid "finale.text"
 msgstr "Der Chef will euch persönlich sprechen. Legt ihn um, dann ist Schluss."
@@ -1257,14 +1342,11 @@ msgstr "Pfandflaschen: {n}"
 msgid "menu.care"
 msgstr "Pflegeplan"
 
-msgid "menu.choose_destination"
-msgstr "Wohin geht die Fahrt? Einsatz {n} von {all}"
-
 msgid "menu.controls"
 msgstr "{heights} wählen   {confirm} bestätigen   {back} zurück"
 
 msgid "menu.controls_care"
-msgstr "{choose} wählen   {confirm} rein / raus   {extra} Dosis erhöhen   {back} zurück"
+msgstr "{choose} wählen   {confirm} kaufen   {back} zurück"
 
 msgid "menu.controls_file"
 msgstr "{heights} Ränge   {back} zurück"
@@ -1290,8 +1372,8 @@ msgstr "{tabs} Regal   {choose} wählen   {confirm} kaufen   {back} zurück"
 msgid "menu.controls_shop"
 msgstr "{choose} wählen   {confirm} kaufen   {back} zurück"
 
-msgid "menu.controls_trip"
-msgstr "{sides} Ziel   {heights} Pflegestufe   {confirm} abfahren   {back} zurück"
+msgid "menu.controls_start"
+msgstr "{heights} Zeile   {sides} wählen   {confirm} los   {back} zurück"
 
 msgid "menu.file"
 msgstr "Personalakte"
@@ -1299,20 +1381,8 @@ msgstr "Personalakte"
 msgid "menu.form"
 msgstr "Formular FA-67 · Nur ein Kreuz!"
 
-msgid "menu.go_home"
-msgstr "Heimfahren"
-
-msgid "menu.go_home.text"
-msgstr "Reicht für heute. Alle {n} Pfandflaschen gehören euch.\n\nWer weitermacht und alle verliert, behält nur die Hälfte."
-
 msgid "menu.level"
 msgstr "Stufe {n}: {name}"
-
-msgid "menu.level_offers"
-msgstr "Upgrade-Kisten extra für den Job: {n}."
-
-msgid "menu.level_opens"
-msgstr "Schafft hier einen Auftrag, dann öffnet sich Stufe {n}."
 
 msgid "menu.next_in_line"
 msgstr "Als Nächstes dran"
@@ -1328,9 +1398,6 @@ msgstr "In den Krieg"
 
 msgid "menu.quit"
 msgstr "Feierabend"
-
-msgid "menu.reward"
-msgstr "Für den Job: {reward}"
 
 msgid "menu.settings"
 msgstr "Einstellungen"
@@ -1512,9 +1579,6 @@ msgstr "Du hast weggeschaut. Alle warten höflich. Sogar die Roller."
 msgid "pause.form"
 msgstr "Formular FA-12 · Pausenantrag"
 
-msgid "pause.go_home"
-msgstr "Mit allem heimfahren"
-
 msgid "pause.leave"
 msgstr "Fahnenflucht"
 
@@ -1531,7 +1595,7 @@ msgid "perk.assortment"
 msgstr "Keksmischung"
 
 msgid "perk.assortment.effect"
-msgstr "Mehr Auswahl in jedem Angebot: {extra_choices}. Die guten sind trotzdem zuerst weg."
+msgstr "Mehr Karten zur Auswahl auf jeder Stufe: {extra_choices}. Die guten sind trotzdem zuerst weg."
 
 msgid "perk.attic_find"
 msgstr "Dachbodenfund"
@@ -1543,7 +1607,19 @@ msgid "perk.bar_stool"
 msgstr "Klapphocker"
 
 msgid "perk.bar_stool.effect"
-msgstr "Im Stehen {steady_damage_percent} % mehr Schaden. Mit dem Ding unterm Arm gehst du {speed_percent} % langsamer."
+msgstr "Im Stehen machst du {steady_damage_percent} % mehr Schaden."
+
+msgid "perk.chicken_soup"
+msgstr "Hühnersuppe"
+
+msgid "perk.chicken_soup.effect"
+msgstr "Du erholst dich um {regeneration} Leben pro Sekunde. Hat noch immer geholfen."
+
+msgid "perk.contribution_years"
+msgstr "Beitragsjahre"
+
+msgid "perk.contribution_years.effect"
+msgstr "Rentenpunkte sind {points_percent} % mehr wert."
 
 msgid "perk.death_benefit"
 msgstr "Sterbegeld"
@@ -1551,35 +1627,41 @@ msgstr "Sterbegeld"
 msgid "perk.death_benefit.effect"
 msgstr "Jeder Tod von dir bringt dem Team {death_bottles} Pfandflaschen."
 
+msgid "perk.deep_pockets"
+msgstr "Tiefe Taschen"
+
+msgid "perk.deep_pockets.effect"
+msgstr "Dein Gadget ist {gadget_cooldown_percent} % schneller wieder bereit. In der Handtasche ist immer noch eins."
+
 msgid "perk.deposit_slip"
 msgstr "Pfandbon"
 
 msgid "perk.deposit_slip.effect"
-msgstr "In jedem Angebot liegt auch eine Kiste mit {crate_bottles} Pfandflaschen. Gier oder Überleben, beides geht nicht."
+msgstr "{bottles_percent} % mehr Pfandflaschen für jeden Run."
 
 msgid "perk.elbows"
 msgstr "Ellenbogen"
 
 msgid "perk.elbows.effect"
-msgstr "Dein Sprint macht {dash_damage} Schaden an allen im Weg, braucht aber {dash_cooldown_percent} % länger. Geübt am Buffet."
-
-msgid "perk.family_silver"
-msgstr "Familiensilber"
-
-msgid "perk.family_silver.effect"
-msgstr "Deine ältesten Upgrades landen nicht in der Urne, sondern direkt beim Erben: {kept_upgrades}."
+msgstr "Dein Sprint macht {dash_damage} Schaden an allen im Weg. Geübt am Buffet."
 
 msgid "perk.gnome_sitter"
 msgstr "Zwergen-Pension"
 
 msgid "perk.gnome_sitter.effect"
-msgstr "Die Nachbarn sind im Urlaub. Zwerge, die um dich kreisen: {gnomes}. Du gehst {speed_percent} % langsamer und machst aus Rücksicht {damage_percent} % weniger Schaden."
+msgstr "Die Nachbarn sind im Urlaub. Zwerge, die um dich kreisen: {gnomes}."
+
+msgid "perk.good_eye"
+msgstr "Gutes Auge"
+
+msgid "perk.good_eye.effect"
+msgstr "{critical_chance} % mehr kritische Treffer. Das andere ist nur Deko."
 
 msgid "perk.goody_bag"
 msgstr "Wundertüte"
 
 msgid "perk.goody_bag.effect"
-msgstr "Zufällige Upgrades zum Start jedes Runs: {start_upgrades}. Zuckerschock: {health} Leben weniger."
+msgstr "Zufällige Upgrades zum Start jedes Runs: {start_upgrades}."
 
 msgid "perk.grand_entrance"
 msgstr "Großer Auftritt"
@@ -1591,25 +1673,37 @@ msgid "perk.hypertension"
 msgstr "Bluthochdruck"
 
 msgid "perk.hypertension.effect"
-msgstr "Unter halbem Leben {wounded_damage_percent} % mehr Schaden. Der Arzt nimmt dafür {health} Leben."
+msgstr "Unter halbem Leben machst du {wounded_damage_percent} % mehr Schaden."
 
 msgid "perk.large_family"
 msgstr "Kinderreiche Familie"
 
 msgid "perk.large_family.effect"
-msgstr "Mehr Erben fürs Team zum Start: {reserves}. Dafür gab es weniger zu essen: {health} Leben weniger."
+msgstr "Mehr Erben fürs Team in jedem Run: {reserves}."
 
 msgid "perk.living_will"
 msgstr "Patientenverfügung"
 
 msgid "perk.living_will.effect"
-msgstr "Nach deinem Tod kämpfst du noch {stubborn_seconds} Sekunden weiter. Keiner zieht den Stecker. Der Notar nimmt {health} Leben."
+msgstr "Nach deinem Tod kämpfst du noch {stubborn_seconds} Sekunden weiter. Keiner zieht den Stecker."
+
+msgid "perk.lottery_ticket"
+msgstr "Lottoschein"
+
+msgid "perk.lottery_ticket.effect"
+msgstr "Seltene Karten kommen {luck_percent} % öfter. Seit 1974 dieselben Zahlen."
+
+msgid "perk.magnet_bracelet"
+msgstr "Magnetarmband"
+
+msgid "perk.magnet_bracelet.effect"
+msgstr "Du sammelst Rentenpunkte aus {magnet_percent} % mehr Entfernung. Wirkt nachweislich, sagt der Verkaufssender."
 
 msgid "perk.nearsighted"
 msgstr "Kurzsichtig"
 
 msgid "perk.nearsighted.effect"
-msgstr "Aus der Nähe {close_damage_percent} % mehr Schaden. Der Rest ist unscharf: allgemein {damage_percent} % weniger Schaden."
+msgstr "Aus der Nähe machst du {close_damage_percent} % mehr Schaden. Der Rest ist eh unscharf."
 
 msgid "perk.pigeon_feeder"
 msgstr "Tauben füttern"
@@ -1621,31 +1715,67 @@ msgid "perk.right_of_withdrawal"
 msgstr "Widerrufsrecht"
 
 msgid "perk.right_of_withdrawal.effect"
-msgstr "Du kannst deinen Tod zurückgeben und stehst am Grab wieder auf. So oft pro Einsatz: {free_returns}. Rücksendung: {health} Leben."
+msgstr "Du kannst deinen Tod zurückgeben und stehst am Grab wieder auf. So oft pro Run: {free_returns}."
 
 msgid "perk.rollator"
 msgstr "Getunter Rollator"
 
 msgid "perk.rollator.effect"
-msgstr "Du gehst {speed_percent} % schneller, aber dein Sprint braucht {dash_cooldown_percent} % länger."
+msgstr "Du gehst {speed_percent} % schneller. Ohne Straßenzulassung."
+
+msgid "perk.second_breakfast"
+msgstr "Zweites Frühstück"
+
+msgid "perk.second_breakfast.effect"
+msgstr "{health} Leben mehr. Zwei Stunden nach dem ersten."
 
 msgid "perk.second_opinion"
 msgstr "Zweitmeinung"
 
 msgid "perk.second_opinion.effect"
-msgstr "Tauscht den Inhalt eines Angebots aus. So oft pro Einsatz: {rerolls}."
+msgstr "So oft darfst du deine Karten in jedem Run zusätzlich tauschen: {rerolls}."
 
 msgid "perk.senior_ticket"
 msgstr "Seniorenticket"
 
 msgid "perk.senior_ticket.effect"
-msgstr "Der Bus fährt {bus_percent} % schneller. Der Fahrer ist auch schon 81."
+msgstr "Dein Sprint ist {dash_cooldown_percent} % schneller wieder bereit. Gilt ab 9 Uhr."
+
+msgid "perk.strong_coffee"
+msgstr "Starker Kaffee"
+
+msgid "perk.strong_coffee.effect"
+msgstr "Alles feuert {fire_rate_percent} % schneller. Der Löffel steht von allein."
+
+msgid "perk.tailwind"
+msgstr "Rückenwind"
+
+msgid "perk.tailwind.effect"
+msgstr "Geschosse fliegen {bullet_speed_percent} % schneller. Das waren die Bohnen."
 
 msgid "perk.thermos"
 msgstr "Omas Thermoskanne"
 
 msgid "perk.thermos.effect"
 msgstr "Alles, was dich heilt, wirkt {healing_percent} % besser. Frag nicht, was drin ist."
+
+msgid "perk.vitamin_shots"
+msgstr "Vitaminspritze"
+
+msgid "perk.vitamin_shots.effect"
+msgstr "{damage_percent} % mehr Schaden, mit allem. Der Arzt zählt nicht mehr mit."
+
+msgid "perk.wide_gestures"
+msgstr "Ausladende Gesten"
+
+msgid "perk.wide_gestures.effect"
+msgstr "Schwünge, Geschosse und Pfützen werden {size_percent} % größer, Explosionen {blast_percent} %."
+
+msgid "perk.wool_vest"
+msgstr "Strickweste"
+
+msgid "perk.wool_vest.effect"
+msgstr "Treffer tun {armor_percent} % weniger weh. Sie kratzt, aber das gehört so."
 
 msgid "personnel.brings"
 msgstr "Bringt mit: {weapon}"
@@ -1749,9 +1879,6 @@ msgstr "„{text}“"
 msgid "prize.level"
 msgstr "Pflegestufe {n} ist offen"
 
-msgid "prize.slot"
-msgstr "Ein Platz mehr im Pflegeplan"
-
 msgid "prompt.boarding"
 msgstr "Alle steigen ein …"
 
@@ -1786,10 +1913,10 @@ msgid "prompt.recruit"
 msgstr "{use} halten: jemanden aus der Laube zerren"
 
 msgid "question.give_up"
-msgstr "Ohne Bus abhauen?"
+msgstr "Desertieren?"
 
 msgid "question.give_up.text"
-msgstr "Der Run ist vorbei, und das Ministerium behält {n} % eurer Pfandflaschen.\nWer den Bus nimmt, behält alle."
+msgstr "Der Run endet hier. Bezahlt wird, was ihr bis jetzt geschafft habt. Stolz ist aber keiner auf euch."
 
 msgid "question.go"
 msgstr "Trotzdem abhauen"
@@ -1906,10 +2033,7 @@ msgid "report.affordable"
 msgstr "Jetzt drin: {name}"
 
 msgid "report.again"
-msgstr "Gleich nochmal in den Krieg"
-
-msgid "report.allowance"
-msgstr "Davon {n} Sterbegeld vom Amt"
+msgstr "Gleich nochmal!"
 
 msgid "report.assignment"
 msgstr "Dienstauftrag erledigt"
@@ -1930,19 +2054,22 @@ msgid "report.deserted.stamp"
 msgstr "Fahnenflucht"
 
 msgid "report.deserted.text"
-msgstr "Zu Fuß, an der Haltestelle vorbei. Einen Teil vom Pfand hat das Ministerium behalten."
+msgstr "Zu Fuß, durch die Hecken. Das Ministerium zahlt die Zeit bis dahin."
+
+msgid "report.elsewhere"
+msgstr "Woanders hin"
 
 msgid "report.experience"
 msgstr "+{n} Erfahrung"
 
 msgid "report.finished"
-msgstr "Den ganzen Run überlebt"
+msgstr "Schicht überlebt"
 
 msgid "report.finished.stamp"
 msgstr "Lebt noch"
 
 msgid "report.finished.text"
-msgstr "Alle Einsätze geschafft. Die Rentenkasse bittet Sie, das zu überdenken."
+msgstr "Zwanzig Minuten und ein Boss. Die Rentenkasse bittet euch, das zu überdenken."
 
 msgid "report.form"
 msgstr "Formular FA-99 · Abschlussbericht, dreifach"
@@ -1966,7 +2093,7 @@ msgid "report.lost.stamp"
 msgstr "Kasse gerettet"
 
 msgid "report.lost.text"
-msgstr "Alles lief nach Plan. Einen Teil vom Pfand hat die Erbschaftssteuer geholt."
+msgstr "Alles lief nach Plan. Das Ministerium zahlt eine Aufwandsentschädigung."
 
 msgid "report.mourning"
 msgstr "Wir trauern um {names}. Kurz."
@@ -1978,6 +2105,33 @@ msgstr[1] "Wir trauern um {names} und {n} weitere. Kurz."
 
 msgid "report.nobody_died"
 msgstr "Niemand zu betrauern. Die Buchhaltung ist besorgt."
+
+msgid "report.pay.allowance"
+msgstr "Sterbegeld {n}"
+
+msgid "report.pay.bonus"
+msgstr "Gefahrenzulage {n}"
+
+msgid "report.pay.care"
+msgstr "Pfandbon {n}"
+
+msgid "report.pay.found"
+msgstr "Gefunden {n}"
+
+msgid "report.pay.jobs"
+msgstr "Aufträge {n}"
+
+msgid "report.pay.level"
+msgstr "Teamstufe {n}"
+
+msgid "report.pay.time"
+msgstr "Zeit {n}"
+
+msgid "report.pay.win"
+msgstr "Boss {n}"
+
+msgid "report.place"
+msgstr "Wo"
 
 msgid "report.promoted"
 msgstr "Beförderung auf Rang {n}"
@@ -1991,32 +2145,20 @@ msgstr "Noch {n} Flaschen bis: {name}"
 msgid "report.saved"
 msgstr "Rente gespart"
 
+msgid "report.stamp"
+msgstr "Stempel für Pflegestufe {n}"
+
+msgid "report.stamp.text"
+msgstr "Überlebt, und es steht jetzt in der Akte. Das nimmt keiner mehr weg."
+
+msgid "report.team_level"
+msgstr "Teamstufe"
+
 msgid "report.time"
 msgstr "Zeit an der Front"
 
-msgid "report.trips"
-msgstr "Einsätze überstanden"
-
-msgid "report.went_home"
-msgstr "Zum Abendbrot daheim"
-
-msgid "report.went_home.stamp"
-msgstr "Lebt"
-
-msgid "report.went_home.text"
-msgstr "Das ganze Pfand ist da. Ihr leider auch, das wird geprüft."
-
-msgid "reward.deposit"
-msgstr "ein Haufen Pfand"
-
-msgid "reward.pensioners"
-msgstr "drei Rentner mehr"
-
-msgid "reward.upgrades"
-msgstr "ein Upgrade extra"
-
-msgid "reward.weapons"
-msgstr "eine neue Waffe"
+msgid "report.where"
+msgstr "{name}, Stufe {n}"
 
 msgid "shop.buy"
 msgstr "{confirm} {n} {bottle} einwerfen"
@@ -2047,6 +2189,36 @@ msgstr "Kaffeekasse"
 
 msgid "shop.upgrades"
 msgstr "Hausmittel"
+
+msgid "start.buy"
+msgstr "{confirm} Fahrkarte für {n} {bottle} kaufen"
+
+msgid "start.go"
+msgstr "{confirm} Ab in den Krieg"
+
+msgid "start.locked"
+msgstr "Geschlossen"
+
+msgid "start.more"
+msgstr "+{n} % Pfandflaschen"
+
+msgid "start.opens"
+msgstr "Überlebe hier, um Stufe {n} zu öffnen."
+
+msgid "start.ordinary"
+msgstr "Ganz normaler Tag"
+
+msgid "start.ordinary.text"
+msgstr "Keine besonderen Umstände. Bis auf den Krieg."
+
+msgid "start.pay"
+msgstr "vom üblichen Pfand"
+
+msgid "start.text"
+msgstr "Eine Stadt, zwanzig Minuten. Das Ministerium hätte euch gern zurück. In Urnen."
+
+msgid "start.title"
+msgstr "Wohin geht's?"
 
 msgid "task.bottles"
 msgstr "Plündert die Altglascontainer"
@@ -2252,6 +2424,12 @@ msgstr "Leberwurst von 1987"
 msgid "upgrade.liver_sausage.effect"
 msgstr "{explode_percent} % der Treffer explodieren"
 
+msgid "upgrade.loyalty_stamps"
+msgstr "Rabattmarken"
+
+msgid "upgrade.loyalty_stamps.effect"
+msgstr "+{points_percent} % Rentenpunkte"
+
 msgid "upgrade.mothballs"
 msgstr "Mottenkugeln"
 
@@ -2300,6 +2478,12 @@ msgstr "Opas Zweit-Minigun"
 msgid "upgrade.second_barrel.effect"
 msgstr "+{extra_bullets} Kugel pro Schuss"
 
+msgid "upgrade.shopping_trolley"
+msgstr "Hackenporsche"
+
+msgid "upgrade.shopping_trolley.effect"
+msgstr "Rentenpunkte kommen von {magnet_percent} % weiter her zu dir"
+
 msgid "upgrade.stairlift_motor"
 msgstr "Treppenlift-Motor"
 
@@ -2342,11 +2526,23 @@ msgstr "Kegelkanone"
 msgid "weapon.bowling.effect"
 msgstr "Rollt durch ganze Horden"
 
+msgid "weapon.bowling.super"
+msgstr "Betriebsausflug der Alten Neune"
+
+msgid "weapon.bowling.super.effect"
+msgstr "Sechs Kugeln mehr, und keine hört auf"
+
 msgid "weapon.budgies"
 msgstr "Wellensittich-Käfig"
 
 msgid "weapon.budgies.effect"
 msgstr "Die finden jeden von allein"
+
+msgid "weapon.budgies.super"
+msgstr "Hitchcock-Matinee"
+
+msgid "weapon.budgies.super.effect"
+msgstr "Die ganze Voliere ist los, und sie hat Hunger"
 
 msgid "weapon.feedback"
 msgstr "Hörgeräte-Rückkopplung"
@@ -2354,11 +2550,23 @@ msgstr "Hörgeräte-Rückkopplung"
 msgid "weapon.feedback.effect"
 msgstr "Halten zum Aufdrehen: trifft und betäubt alle vor dir"
 
+msgid "weapon.feedback.super"
+msgstr "Rückkopplungs-Ringschluss"
+
+msgid "weapon.feedback.super.effect"
+msgstr "Ein Pfeifen in alle Richtungen. Die Vögel verstummen."
+
 msgid "weapon.fireworks"
 msgstr "Silvesterraketen"
 
 msgid "weapon.fireworks.effect"
 msgstr "Jeder Schuss explodiert"
+
+msgid "weapon.fireworks.super"
+msgstr "Silvester 1999"
+
+msgid "weapon.fireworks.super.effect"
+msgstr "Alles, was noch im Keller lag, auf einmal"
 
 msgid "weapon.flame"
 msgstr "Sauerstoffflasche mit Feuerzeug"
@@ -2366,11 +2574,23 @@ msgstr "Sauerstoffflasche mit Feuerzeug"
 msgid "weapon.flame.effect"
 msgstr "Setzt aus der Nähe ganze Gruppen in Brand"
 
+msgid "weapon.flame.super"
+msgstr "Einäscherung to go"
+
+msgid "weapon.flame.super.effect"
+msgstr "Ein Feuerring. Rauchverbotsschild liegt bei."
+
 msgid "weapon.mines"
 msgstr "Gebissreiniger-Tabletten"
 
 msgid "weapon.mines.effect"
 msgstr "Liegen am Boden, bis einer drauftritt"
+
+msgid "weapon.mines.super"
+msgstr "Frische-Minenfeld"
+
+msgid "weapon.mines.super.effect"
+msgstr "Ein Tablettenteppich, der beim Sprudeln Junge kriegt"
 
 msgid "weapon.minigun"
 msgstr "Minigun"
@@ -2378,11 +2598,23 @@ msgstr "Minigun"
 msgid "weapon.minigun.effect"
 msgstr "Der Klassiker. Hält einfach drauf."
 
+msgid "weapon.minigun.super"
+msgstr "Kugelkarussell"
+
+msgid "weapon.minigun.super.effect"
+msgstr "Feuert in alle Richtungen gleichzeitig"
+
 msgid "weapon.needles"
 msgstr "Stricknadel-Armbrust"
 
 msgid "weapon.needles.effect"
 msgstr "Reißt Gegner mit und nagelt sie an die Wand"
+
+msgid "weapon.needles.super"
+msgstr "Strickmuster Stachelschwein"
+
+msgid "weapon.needles.super.effect"
+msgstr "Zwanzig Nadeln mehr. Eine rechts, eine links, alle durch."
 
 msgid "weapon.remote"
 msgstr "Universalfernbedienung"
@@ -2390,11 +2622,23 @@ msgstr "Universalfernbedienung"
 msgid "weapon.remote.effect"
 msgstr "Blitze, die von Gegner zu Gegner springen"
 
+msgid "weapon.remote.super"
+msgstr "Senderdurchlauf"
+
+msgid "weapon.remote.super.effect"
+msgstr "Schaltet die ganze Straße ab"
+
 msgid "weapon.shotgun"
 msgstr "Opas Jagdflinte"
 
 msgid "weapon.shotgun.effect"
 msgstr "Kurze Reichweite, schlechte Manieren"
+
+msgid "weapon.shotgun.super"
+msgstr "Treibjagd im Kreis"
+
+msgid "weapon.shotgun.super.effect"
+msgstr "Schrot im Vollkreis, und keiner fragt nach dem Jagdschein"
 
 msgid "weapon.slipper"
 msgstr "Bumerang-Pantoffeln"
@@ -2402,11 +2646,23 @@ msgstr "Bumerang-Pantoffeln"
 msgid "weapon.slipper.effect"
 msgstr "Fliegen durch alle durch, und wieder zurück"
 
+msgid "weapon.slipper.super"
+msgstr "Pantoffel-Orkan"
+
+msgid "weapon.slipper.super.effect"
+msgstr "Elf Pantoffeln mehr. Und alle kommen zurück."
+
 msgid "weapon.soup"
 msgstr "Kantinensuppen-Kanone"
 
 msgid "weapon.soup.effect"
 msgstr "Hinterlässt kochende Pfützen"
+
+msgid "weapon.soup.super"
+msgstr "Suppenküche für alle"
+
+msgid "weapon.soup.super.effect"
+msgstr "Sieben Kellen mehr. Nachschlag ist Pflicht."
 
 msgid "weapon.stairlift"
 msgstr "Treppenlift-Railgun"
@@ -2414,11 +2670,23 @@ msgstr "Treppenlift-Railgun"
 msgid "weapon.stairlift.effect"
 msgstr "Halten zum Laden: geht durch alles, auch durch Häuser"
 
+msgid "weapon.stairlift.super"
+msgstr "Zentraler Treppenaufgang"
+
+msgid "weapon.stairlift.super.effect"
+msgstr "Ein Ring aus Schienenstrahlen. Nächster Halt: überall."
+
 msgid "weapon.teeth"
 msgstr "Gebiss-Schleuder"
 
 msgid "weapon.teeth.effect"
 msgstr "Beißt sich von Gegner zu Gegner weiter"
+
+msgid "weapon.teeth.super"
+msgstr "Dritte Zähne, Vollgebiss"
+
+msgid "weapon.teeth.super.effect"
+msgstr "Dutzende Gebisse, die selbst nach Hause finden"
 
 msgid "weapon.walking_stick"
 msgstr "Spazierstock"
@@ -2426,8 +2694,20 @@ msgstr "Spazierstock"
 msgid "weapon.walking_stick.effect"
 msgstr "Trifft alle ringsum und schlägt Telefone zurück. Du steckst mehr ein"
 
+msgid "weapon.walking_stick.super"
+msgstr "Opa Helikopter"
+
+msgid "weapon.walking_stick.super.effect"
+msgstr "Schwingt im vollen Kreis, mit Blitzen"
+
 msgid "weapon.washer"
 msgstr "Hochdruckreiniger"
 
 msgid "weapon.washer.effect"
 msgstr "Spült aus der Nähe alles weg"
+
+msgid "weapon.washer.super"
+msgstr "Rasensprenger des Todes"
+
+msgid "weapon.washer.super.effect"
+msgstr "Hochdruck in alle Richtungen"

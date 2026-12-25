@@ -3,8 +3,8 @@
 use std::collections::BTreeMap;
 use std::time::Duration;
 
-use crate::world::World;
-use crate::{Destination, Enemy, Outcome, Player};
+use crate::world::{Event, World};
+use crate::{Ending, Enemy, Player, Score};
 
 /// The deeds of one player.
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -50,7 +50,7 @@ impl Tally {
         self.streak = 0;
     }
 
-    /// Adds what happened later. Streaks do not go on from one trip to the next.
+    /// Adds what happened in another town. Streaks do not go on.
     pub fn add(&mut self, later: &Self) {
         for (key, count) in &later.kills {
             *self.kills.entry(*key).or_default() += count;
@@ -71,35 +71,73 @@ impl Tally {
     }
 }
 
-/// A trip the team has behind it.
-#[derive(Debug, Clone, PartialEq)]
-pub struct Past {
-    pub destination: Destination,
-    /// Index of the care level.
-    pub level: usize,
-    pub outcome: Outcome,
-    pub seconds: f32,
-    /// Deposit bottles of this trip, before anything is lost.
-    pub bottles: u32,
-    /// One per player.
-    pub tallies: Vec<Tally>,
+/// Kills of one enemy with one weapon or gadget.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Kills {
+    pub enemy: String,
+    /// Empty when it was a gadget.
+    pub weapon: String,
+    /// Empty when it was a weapon.
+    pub gadget: String,
+    pub count: u32,
 }
 
-impl Past {
-    pub fn is_job_done(&self) -> bool {
-        self.outcome == Outcome::Escaped { task_done: true }
-    }
+/// A weapon somebody had in the end.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Carried {
+    pub weapon: String,
+    pub level: u8,
+    pub evolved: bool,
+}
+
+/// What a player did in a run.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Deeds {
+    pub character: String,
+    pub weapons: Vec<Carried>,
+    pub kills: Vec<Kills>,
+    /// More deposit bottles, from the care plan.
+    pub bottles_percent: f32,
+    pub tally: Tally,
+}
+
+/// A run that is over. It holds IDs instead of indexes, because a run does not know about things that
+/// nobody in the team has unlocked.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Past {
+    pub ending: Ending,
+    pub district: String,
+    pub condition: Option<String>,
+    /// Index of the care level.
+    pub level: usize,
+    pub seconds: f32,
+    pub team_level: u32,
+    /// IDs of the finished jobs.
+    pub jobs: Vec<String>,
+    pub score: Score,
+    /// One per player.
+    pub deeds: Vec<Deeds>,
 }
 
 /// The whole part of an amount.
 pub(crate) fn whole(amount: f32) -> u32 {
     // Rust has no conversion that reports what does not fit, except for times.
-    let time = Duration::try_from_secs_f32(amount).unwrap_or_default();
+    let most = 4.0e9; // not-balance: about as much as fits
+    let time = Duration::try_from_secs_f32(amount.min(most)).unwrap_or_default();
     u32::try_from(time.as_secs()).unwrap_or(u32::MAX)
 }
 
 /// Gives everyone the credit for the damage they did to this enemy.
-pub(crate) fn credit(players: &mut [Player], enemy: &mut Enemy) {
+pub(crate) fn credit(players: &mut [Player], enemy: &mut Enemy, events: &mut Vec<Event>) {
+    let amount: f32 = enemy.wounds.iter().sum();
+    if amount <= 0.0 {
+        return;
+    }
+    events.push(Event::Wounded {
+        position: enemy.position,
+        amount,
+        critical: std::mem::take(&mut enemy.critical),
+    });
     for (player, damage) in players.iter_mut().zip(&mut enemy.wounds) {
         player.tally.damage += std::mem::take(damage);
     }
@@ -107,6 +145,6 @@ pub(crate) fn credit(players: &mut [Player], enemy: &mut Enemy) {
 
 pub(crate) fn step(world: &mut World) {
     for enemy in &mut world.enemies {
-        credit(&mut world.players, enemy);
+        credit(&mut world.players, enemy, &mut world.events);
     }
 }

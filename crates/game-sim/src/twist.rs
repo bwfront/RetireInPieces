@@ -38,6 +38,13 @@ pub(crate) fn prefer(horde: &mut Horde, enemies: &[String], times: f32) {
     }
 }
 
+/// The balance with everything that a care level or a condition changes.
+#[must_use]
+pub fn twisted(mut balance: Balance, twist: &Twist) -> Balance {
+    apply(&mut balance, twist);
+    balance
+}
+
 /// Changes the balance for a trip.
 pub(crate) fn apply(balance: &mut Balance, twist: &Twist) {
     let horde = &mut balance.horde;
@@ -48,7 +55,9 @@ pub(crate) fn apply(balance: &mut Balance, twist: &Twist) {
         stage.wave_percent *= enemies;
     }
     // More enemies must not mean more upgrades.
-    balance.mission.kills_per_drop *= enemies;
+    let curve = &mut balance.growth.level;
+    curve.first *= enemies;
+    curve.more *= enemies;
     horde.calendar.every_seconds /= factor(twist.episodes_percent);
     horde.giant.health *= factor(twist.health_percent);
     horde.finale.health *= factor(twist.health_percent);

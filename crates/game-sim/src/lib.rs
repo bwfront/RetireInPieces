@@ -3,11 +3,13 @@
 //! [`World::step`] advances everything by one tick. The same balance, seed, and inputs always give
 //! the same run. Positions are in meters around the middle of the map: x points east, y north.
 
+mod aim;
 mod arms;
 mod attacks;
 mod auras;
 mod blasts;
 mod bullets;
+mod cards;
 mod draft;
 mod droppings;
 mod elites;
@@ -15,6 +17,7 @@ mod enemies;
 mod gadgets;
 mod gnomes;
 mod grid;
+mod guns;
 mod herd;
 mod horde;
 mod impact;
@@ -28,6 +31,7 @@ mod outlook;
 mod parcels;
 mod people;
 mod players;
+mod points;
 mod profile;
 mod puddles;
 mod routes;
@@ -53,11 +57,13 @@ pub use elites::Bag;
 pub use enemies::Enemy;
 pub use gadgets::{Prop, Vehicle, gadget_progress};
 pub use gnomes::gnome_places;
+pub use guns::Gun;
 pub use horde::Rank;
 pub use loadout::Loadout;
 pub use loot::{Choice, Item, Offer, Urn};
 pub use math::Vec2;
 pub use mission::{Bus, Mission, Outcome, Spot, Stage};
+pub use orders::Payslip;
 pub use outlook::{Topic, loadout, way_to};
 pub use parcels::{Delivery, Parcel, cargo};
 pub use people::Setup;
@@ -67,9 +73,10 @@ pub use profile::{
 };
 pub use puddles::Puddle;
 pub use routes::Routes;
-pub use run::{Destination, Ending, Run, Vote};
-pub use tally::{Past, Tally};
+pub use run::{Ending, Place, Run};
+pub use tally::{Carried, Deeds, Kills, Past, Tally};
 pub use throws::Throw;
 pub use town::{Tile, Town};
+pub use twist::twisted;
 pub use warnings::Warning;
 pub use world::{Event, MAX_PLAYERS, Member, Score, StartError, Team, Trip, World};

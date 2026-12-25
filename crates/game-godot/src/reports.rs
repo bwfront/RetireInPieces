@@ -48,10 +48,7 @@ pub(crate) fn report(world: &World, event: &Event) -> Option<(Sound, Vec2)> {
         weapon.map_or("", |weapon| weapon.id.as_str())
     };
     match event {
-        Event::Shot { player } => {
-            let shooter = world.players().get(*player)?;
-            Some((shot(&shooter.loadout.weapon.id)?, shooter.position))
-        }
+        Event::Shot { player, weapon, .. } => Some((shot(id(*weapon))?, place(*player))),
         Event::Struck {
             weapon, position, ..
         } => Some((strike(id(*weapon))?, *position)),
@@ -119,13 +116,18 @@ pub(crate) fn lasting(
     };
     let washing = loudest(|player| on(player.firing && player.loadout.weapon.id == "washer"));
     let burning = loudest(|player| on(player.firing && player.loadout.weapon.id == "flame"));
-    let charging = loudest(|player| player.arms.charge);
+    let charging = loudest(charge);
     [
         (LoopSound::Washer, washing),
         (LoopSound::Flame, burning),
         (LoopSound::Charge, charging),
     ]
     .into_iter()
+}
+
+/// How far the first weapon is charged that needs it.
+pub(crate) fn charge(player: &Player) -> f32 {
+    player.guns.iter().map(|gun| gun.charge).fold(0.0, f32::max)
 }
 
 const fn on(value: bool) -> f32 {

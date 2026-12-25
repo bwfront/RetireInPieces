@@ -20,7 +20,7 @@ use crate::ui::words::Words;
 /// The entries from top to bottom: the key of the text, what happens, and what can be new there.
 /// Nine of them fit. The first one leads to the first fight with two presses.
 const ENTRIES: [(&str, Step, &[Topic]); 8] = [
-    ("menu.play", Step::Go(Command::StartRun), &[]),
+    ("menu.play", Step::Open(Page::Start), &[Topic::Districts]),
     (
         "menu.personnel",
         Step::Open(Page::Personnel(0)),

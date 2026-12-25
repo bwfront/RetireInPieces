@@ -7,7 +7,7 @@ use crate::horde::{self, March, Rank};
 use crate::loadout::factor;
 use crate::parcels::Parcel;
 use crate::world::{Event, MAX_PLAYERS, World};
-use crate::{Player, Routes, Throw, Town, Vec2, arms, elites, loot, players, tally};
+use crate::{Player, Routes, Throw, Town, Vec2, arms, elites, players, points, tally};
 
 /// Enemies recognize pensioners up to this distance; farther away they follow the routes.
 const SIGHT: f32 = 30.0; // not-balance: saves work, routes lead to the same place
@@ -62,6 +62,10 @@ pub struct Enemy {
     pub(crate) hurt_by: Option<usize>,
     /// The gadget that killed it, as an index into the balance data.
     pub(crate) finished_by: Option<usize>,
+    /// The weapon that hit it last, as an index into the balance data.
+    pub(crate) weapon: Option<usize>,
+    /// Whether one of the last hits was critical.
+    pub(crate) critical: bool,
     /// Damage by player since the last tick.
     pub(crate) wounds: [f32; MAX_PLAYERS],
 }
@@ -93,6 +97,8 @@ impl Enemy {
             gnome_delay: 0.0,
             hurt_by: None,
             finished_by: None,
+            weapon: None,
+            critical: false,
             wounds: [0.0; MAX_PLAYERS],
         }
     }
@@ -473,7 +479,7 @@ pub(crate) fn bury(world: &mut World) {
             return;
         }
         for mut enemy in dead {
-            tally::credit(&mut world.players, &mut enemy);
+            tally::credit(&mut world.players, &mut enemy, &mut world.events);
             world.score.kills += 1;
             world.events.push(Event::EnemyDied {
                 id: enemy.id,
@@ -487,12 +493,15 @@ pub(crate) fn bury(world: &mut World) {
             };
             if let Some(player) = enemy.hurt_by.and_then(|by| world.players.get_mut(by)) {
                 player.heal(player.loadout.kill_heal);
+                let weapon = enemy.weapon.unwrap_or_else(|| player.weapon());
                 let tally = &mut player.tally;
-                tally.kill(enemy.kind, player.weapon, enemy.finished_by);
+                tally.kill(enemy.kind, weapon, enemy.finished_by);
                 tally.elites += u32::from(enemy.elite.is_some());
             }
             arms::count_kill(world, &enemy);
-            loot::count_kill(world, enemy.position);
+            let worth = world.worth(&enemy);
+            let rules = &world.balance.growth.points;
+            points::drop(rules, &mut world.points, enemy.position, worth);
             horde::mourn(world, &enemy);
             elites::bequeath(world, &enemy, &stats);
             if world.rng.percent(stats.blast_percent) {

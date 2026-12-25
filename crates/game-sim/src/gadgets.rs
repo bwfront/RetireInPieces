@@ -106,6 +106,8 @@ impl Prop {
                     let away = (place - self.position).direction();
                     let force = Force {
                         owner: self.owner,
+                        weapon: None,
+                        critical: false,
                         damage: 0.0,
                         knockback: stats.knockback,
                         glue: 1.0,
@@ -191,6 +193,8 @@ impl Vehicle {
         let path = self.velocity * seconds;
         let force = Force {
             owner: self.owner,
+            weapon: None,
+            critical: false,
             damage: self.drive.damage,
             knockback: self.drive.knockback,
             glue: 1.0,

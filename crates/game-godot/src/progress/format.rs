@@ -40,14 +40,13 @@ fn list(items: impl IntoIterator<Item = impl AsRef<str>>) -> String {
 }
 
 /// Numbers of the records, by their key.
-fn numbers(records: &mut Records) -> [(&'static str, &mut u32); 14] {
+const fn numbers(records: &mut Records) -> [(&'static str, &mut u32); 14] {
     [
         ("most_kills", &mut records.most_kills),
         ("longest_streak", &mut records.longest_streak),
         ("most_bottles", &mut records.most_bottles),
         ("runs", &mut records.runs),
         ("finished", &mut records.finished),
-        ("went_home", &mut records.went_home),
         ("lost", &mut records.lost),
         ("jobs", &mut records.jobs),
         ("kills", &mut records.kills),
@@ -55,8 +54,8 @@ fn numbers(records: &mut Records) -> [(&'static str, &mut u32); 14] {
         ("bottles", &mut records.bottles),
         ("meters", &mut records.meters),
         ("seconds", &mut records.seconds),
-        // Zero is no record.
-        ("fastest_run", records.fastest_run.get_or_insert_default()),
+        ("team_level", &mut records.best_team_level),
+        ("longest_run", &mut records.longest_run),
     ]
 }
 
@@ -64,10 +63,12 @@ pub(super) fn write(saved: &Saved) -> String {
     // Without `..`, so that nobody forgets to save a new field.
     let Profile {
         level,
+        district,
+        condition,
         bottles,
         bought,
         perks,
-        equipped,
+        stamps,
         character,
         weapon,
         gadget,
@@ -85,7 +86,8 @@ pub(super) fn write(saved: &Saved) -> String {
         ("version".to_owned(), saved.version.max(VERSION).to_string()),
         ("bottles".into(), bottles.to_string()),
         ("bought".into(), list(bought)),
-        ("equipped".into(), list(equipped)),
+        ("district".into(), district.clone()),
+        ("condition".into(), condition.clone()),
         ("character".into(), character.clone()),
         ("weapon".into(), weapon.clone()),
         ("gadget".into(), gadget.clone()),
@@ -100,6 +102,8 @@ pub(super) fn write(saved: &Saved) -> String {
     lines.extend(level.map(|level| ("care_level".into(), level.to_string())));
     let perks = perks.iter();
     lines.extend(perks.map(|(id, level)| (format!("perk.{id}"), level.to_string())));
+    let stamps = stamps.iter();
+    lines.extend(stamps.map(|(id, level)| (format!("stamp.{id}"), level.to_string())));
     lines.extend(assignments.iter().map(|(id, standing)| {
         let Standing { count, steps } = standing;
         (format!("assignment.{id}"), format!("{count},{steps}"))
@@ -157,18 +161,23 @@ fn read_line(saved: &mut Saved, key: &str, value: &str) -> Option<bool> {
             profile.level = value.parse().ok();
             return Some(profile.level.is_some());
         }
+        "district" => value.clone_into(&mut profile.district),
+        "condition" => value.clone_into(&mut profile.condition),
         "character" => value.clone_into(&mut profile.character),
         "weapon" => value.clone_into(&mut profile.weapon),
         "gadget" => value.clone_into(&mut profile.gadget),
         "epitaph" => value.clone_into(&mut profile.epitaph),
         "bought" => profile.bought = items(value),
-        "equipped" => profile.equipped = items(value),
         "active" => profile.active = items(value),
         "seen" => profile.seen = items(value),
         "postponed" => profile.postponed = items(value),
         _ => {
             if let Some(id) = key.strip_prefix("perk.") {
                 let level = profile.perks.entry(id.to_owned()).or_default();
+                return Some(set(level, value));
+            }
+            if let Some(id) = key.strip_prefix("stamp.") {
+                let level = profile.stamps.entry(id.to_owned()).or_default();
                 return Some(set(level, value));
             }
             if let Some(id) = key.strip_prefix("assignment.") {
@@ -202,8 +211,6 @@ pub(super) fn read(text: &str) -> (Saved, bool) {
             None => saved.unknown.push((key.to_owned(), value.to_owned())),
         }
     }
-    let records = &mut saved.profile.records;
-    records.fastest_run = records.fastest_run.filter(|seconds| *seconds > 0);
     let intact = intact && ended && saved.version > 0;
     (saved, intact)
 }

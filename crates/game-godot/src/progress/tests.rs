@@ -15,10 +15,12 @@ fn veteran() -> Profile {
     let ids = |ids: &[&str]| ids.iter().map(|id| (*id).to_owned()).collect::<Vec<_>>();
     Profile {
         level: Some(4),
+        district: "estate".into(),
+        condition: "full_moon".into(),
         bottles: 321,
         bought: ids(&["bowling", "crutches"]).into_iter().collect(),
         perks: [("goody_bag".to_owned(), 2), ("elbows".to_owned(), 1)].into(),
-        equipped: ids(&["goody_bag"]),
+        stamps: [("grandma".to_owned(), 3)].into(),
         character: "grandma".into(),
         weapon: "bowling".into(),
         gadget: "cuckoo_clock".into(),
@@ -32,13 +34,13 @@ fn veteran() -> Profile {
         seen: ["goody_bag:2".to_owned()].into(),
         records: Records {
             highest_level: 5,
-            fastest_run: Some(1500),
+            best_team_level: 14,
+            longest_run: 1500,
             most_kills: 1,
             longest_streak: 2,
             most_bottles: 3,
             runs: 4,
             finished: 5,
-            went_home: 6,
             lost: 7,
             jobs: 8,
             kills: 9,
@@ -204,10 +206,8 @@ fn people_perks_and_assignments_explain_themselves() -> TestResult {
     }
     for perk in &balance.perks.list {
         keys.push((format!("perk.{}", perk.id), vec![]));
-        for level in &perk.levels {
-            let numbers = level.effect.numbers().into_iter().map(|(name, _)| name);
-            keys.push((format!("perk.{}.effect", perk.id), numbers.collect()));
-        }
+        let numbers = perk.effect.numbers().into_iter().map(|(name, _)| name);
+        keys.push((format!("perk.{}.effect", perk.id), numbers.collect()));
     }
     for assignment in &balance.assignments.list {
         let numbers = assignment.numbers().into_iter().map(|(name, _)| name);

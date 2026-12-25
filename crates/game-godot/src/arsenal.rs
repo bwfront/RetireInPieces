@@ -142,8 +142,10 @@ impl Arsenal {
             player.map_or(Vec2::ZERO, |player| player.position)
         };
         match event {
-            Event::Shot { player } => {
-                if let Some(player) = world.players().get(*player) {
+            Event::Shot { player, weapon, .. } => {
+                let shooter = world.players().get(*player);
+                // The others hang on the back and do not flash in the hands.
+                if let Some(player) = shooter.filter(|shooter| shooter.weapon() == *weapon) {
                     self.fire(player, muzzle);
                 }
             }

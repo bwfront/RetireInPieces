@@ -4,6 +4,7 @@ use game_data::{Attack, SpotKind};
 use game_sim::{Bus, Event, Item, Outcome, Stage, Vec2, World};
 use godot::prelude::*;
 
+use crate::draft::DraftCue;
 use crate::figure::BARREL_HEIGHT;
 use crate::foe_sounds;
 use crate::menus::Cue;
@@ -41,13 +42,9 @@ impl Hearing {
         })
     }
 
-    /// Gets ready for a trip.
-    pub(crate) const fn start(&mut self) {
+    /// Gets ready for a run, with a jingle for the way to the town.
+    pub(crate) fn start(&mut self) {
         self.ended = false;
-    }
-
-    /// The jingle for the way to the next town.
-    pub(crate) fn travel(&mut self) {
         self.sounds.play_flat(Sound::Travel);
     }
 
@@ -71,6 +68,16 @@ impl Hearing {
             });
         }
         self.sounds.update(seconds, 0.0);
+    }
+
+    pub(crate) fn draft(&mut self, cue: DraftCue) {
+        self.sounds.play_flat(match cue {
+            DraftCue::Move => Sound::UiMove,
+            DraftCue::Pick(false) => Sound::Upgrade,
+            DraftCue::Pick(true) => Sound::ObjectiveDone,
+            DraftCue::Swap => Sound::CrateOpen,
+            DraftCue::Refuse => Sound::UiRefuse,
+        });
     }
 
     pub(crate) fn react(&mut self, world: &World) {
@@ -137,6 +144,7 @@ impl Hearing {
                 Event::FinaleWon
                 | Event::LevelUp { .. }
                 | Event::CardsPicked
+                | Event::MagnetTaken { .. }
                 | Event::PointTaken { .. }
                 | Event::Evolved { .. }
                 | Event::Wounded { .. } => None,

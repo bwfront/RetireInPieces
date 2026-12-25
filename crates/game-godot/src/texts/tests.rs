@@ -42,8 +42,7 @@ fn texts_of_upgrades_only_use_amounts_that_exist() -> Result<(), game_data::Data
 #[test]
 fn percentages_are_whole() -> Result<(), game_data::DataError> {
     let balance = Balance::builtin()?;
-    let perks = balance.perks.list.iter().flat_map(|perk| &perk.levels);
-    let perks = perks.map(|level| &level.effect);
+    let perks = balance.perks.list.iter().map(|perk| &perk.effect);
     let characters = balance.characters.iter().map(|item| &item.effect);
     let upgrades = balance.upgrades.list.iter();
     for effect in upgrades.chain(perks).chain(characters) {
@@ -69,6 +68,16 @@ fn everything_in_the_data_has_texts() -> Result<(), game_data::DataError> {
     }
     for weapon in &balance.weapons {
         add(&weapon.id, &["weapon.{}", "weapon.{}.effect"]);
+        let evolution = weapon.evolution.as_ref();
+        if evolution.is_some() {
+            add(&weapon.id, &["weapon.{}.super", "weapon.{}.super.effect"]);
+        }
+        let boosts = evolution.map(|evolution| &evolution.boost);
+        for boost in weapon.levels.iter().chain(boosts) {
+            for (name, _) in boost.numbers() {
+                add(name, &["boost.{}"]);
+            }
+        }
     }
     for gadget in &balance.gadgets {
         add(&gadget.id, &["gadget.{}", "gadget.{}.effect"]);
@@ -99,13 +108,10 @@ fn everything_in_the_data_has_texts() -> Result<(), game_data::DataError> {
         add(&elite.id, &["elite.{}"]);
     }
     for district in &balance.town.districts {
-        add(&district.id, &["district.{}"]);
+        add(&district.id, &["district.{}", "district.{}.text"]);
     }
     for condition in &balance.run.conditions {
         add(&condition.id, &["condition.{}", "condition.{}.text"]);
-    }
-    for reward in &balance.run.rewards {
-        add(&reward.id, &["reward.{}"]);
     }
     for level in &balance.run.care_levels {
         add(&level.id, &["level.{}", "level.{}.text"]);
