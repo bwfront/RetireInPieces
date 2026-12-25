@@ -19,10 +19,10 @@ const CONTROLS_SECONDS: f32 = 22.0;
 /// The controls come back for this long when the player changes the device.
 const CONTROLS_AGAIN_SECONDS: f32 = 8.0;
 /// First the picture, then the verdict, then the report.
-const VERDICT_SECONDS: f32 = 0.35;
-const END_SECONDS: f32 = 3.2;
+const VERDICT_SECONDS: f32 = 0.9;
+const END_SECONDS: f32 = 3.8;
 /// Whoever still dashes when the result appears must not skip it.
-const READ_SECONDS: f32 = 1.3;
+const READ_SECONDS: f32 = 1.9;
 
 struct Verdict {
     shade: Gd<ColorRect>,

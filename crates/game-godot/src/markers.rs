@@ -14,6 +14,8 @@ const EDGE: Vector2 = Vector2::new(130.0, 168.0);
 const BELT: Vector2 = Vector2::new(590.0, 290.0);
 /// The numbers, the job, and the kill streak in the upper right corner.
 const TEAM: Vector2 = Vector2::new(590.0, 450.0);
+/// The bar of a boss and announcements in the upper middle: half the width, and where they end.
+const NEWS: Vector2 = Vector2::new(520.0, 345.0);
 const BOTTOM: f32 = 240.0;
 /// So close, a signpost only hides the view.
 const ARRIVED: f32 = 9.0;
@@ -132,6 +134,8 @@ impl Markers {
                 point.y = BELT.y;
             } else if point.x > size.x - TEAM.x && point.y < TEAM.y {
                 point.y = TEAM.y;
+            } else if (size.x.mul_add(-0.5, point.x)).abs() < NEWS.x && point.y < NEWS.y {
+                point.y = NEWS.y;
             }
             let step = if point.y > middle.y { -64.0 } else { 64.0 };
             for _ in 0..MOST {

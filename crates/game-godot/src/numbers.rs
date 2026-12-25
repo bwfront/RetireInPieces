@@ -225,6 +225,9 @@ impl Numbers {
     pub(crate) fn draw(&mut self, camera: &Gd<Camera3D>, seconds: f32) {
         self.heap.update(seconds);
         self.buffer.clear();
+        let width = camera
+            .get_viewport()
+            .map_or(0.0, |view| view.get_visible_rect().size.x);
         // Critical hits come last, so that they lie on top.
         for is_critical in [false, true] {
             let numbers = self.heap.numbers.iter();
@@ -233,6 +236,10 @@ impl Numbers {
                 let risen = (1.0 - share.min(1.0)).mul_add(-(1.0 - share.min(1.0)), 1.0);
                 let place = camera.unproject_position(ground(number.place, START));
                 let place = place + Vector2::new(number.drift, RISE * -risen);
+                // Nobody could read the numbers of the HUD behind them.
+                if is_covered(place, width) {
+                    continue;
+                }
                 write(&mut self.buffer, number, place);
             }
         }
@@ -245,6 +252,13 @@ impl Numbers {
         self.copies
             .set_visible_instance_count(i32::try_from(used).unwrap_or(0));
     }
+}
+
+/// Whether the HUD needs this place: the belt on the left, the team on the right.
+fn is_covered(place: Vector2, width: f32) -> bool {
+    let left = place.x < 500.0 && place.y < 260.0;
+    let right = place.x > width - 460.0 && place.y < 410.0;
+    left || right || place.y < 40.0
 }
 
 /// Adds the signs of a number to the buffer for the graphics card.

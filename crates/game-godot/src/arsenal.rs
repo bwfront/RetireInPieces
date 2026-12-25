@@ -38,6 +38,27 @@ pub(crate) struct Arsenal {
     age: f32,
 }
 
+/// How much of the growth of a projectile is visible, and the largest visible size.
+const GROWTH: f32 = 0.4;
+const LARGEST: f32 = 1.7;
+/// With more projectiles than this, all of them shrink, down to this share.
+const CROWD: f32 = 120.0;
+const SMALLEST: f32 = 0.4;
+/// Larger fireballs would hide the whole street.
+const LARGEST_BLAST: f32 = 4.0;
+
+/// How large something looks compared to its usual size. It grows less than it really does, and
+/// even less when the air is full: enemies must stay visible behind hundreds of shots.
+fn visible_size(size: f32, crowd: usize) -> f32 {
+    let grown = if size > 1.0 {
+        (size - 1.0).mul_add(GROWTH, 1.0).min(LARGEST)
+    } else {
+        size
+    };
+    let crowd = u16::try_from(crowd).map_or(f32::MAX, f32::from);
+    grown * (CROWD / crowd.max(CROWD)).sqrt().max(SMALLEST)
+}
+
 /// Whether something that happens this often per second happens in this frame.
 fn chance(per_second: f32, seconds: f32) -> bool {
     random(0.0, 1.0) < per_second * seconds
@@ -293,6 +314,7 @@ impl Arsenal {
     ) {
         let (_, weapon) = weapon_of(world, weapon);
         let place = ground(position, 0.3);
+        let radius = radius.min(LARGEST_BLAST);
         if weapon.is_some_and(|weapon| weapon.puddle_radius > 0.0) {
             self.bits.pop(Bit::Splash, place, radius * 1.1);
             self.bits
@@ -339,6 +361,7 @@ impl Arsenal {
 
     fn fly(&mut self, world: &World, behind: f32, seconds: f32) {
         let age = self.age;
+        let crowd = world.bullets().len();
         for (projectile, batch) in &mut self.projectiles {
             let shown = world.bullets().iter().filter(|bullet| !bullet.batted);
             let shown = shown.filter_map(|bullet| {
@@ -351,8 +374,14 @@ impl Arsenal {
                 let share = 1.0 - (bullet.range_left / weapon.range).clamp(0.0, 1.0);
                 let pose = pose(look, bullet, place, share, age);
                 // Thick glasses make everything bigger, also the slippers.
-                let size = bullet.radius / weapon.bullet_radius;
-                let basis = pose.basis * Basis::from_scale(Vector3::splat(size));
+                let size = visible_size(bullet.radius / weapon.bullet_radius, crowd);
+                // Light from a barrel only becomes thinner, not shorter.
+                let long = if look.motion == Motion::Straight {
+                    size.max(1.0)
+                } else {
+                    size
+                };
+                let basis = pose.basis * Basis::from_scale(Vector3::new(size, size, long));
                 Some(Transform3D::new(basis, pose.origin))
             });
             batch.show(shown);
@@ -402,5 +431,19 @@ impl Arsenal {
                 self.bits.burst(bit, place, Vec2::ZERO, 1, 1.4);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{LARGEST, visible_size};
+
+    #[test]
+    fn projectiles_never_hide_everything() {
+        assert!((visible_size(1.0, 10) - 1.0).abs() < 1.0e-5);
+        assert!(visible_size(2.0, 10) > visible_size(1.0, 10));
+        assert!(visible_size(50.0, 10) <= LARGEST);
+        assert!(visible_size(50.0, 900) < 1.0);
+        assert!(visible_size(1.0, 100_000) > 0.3);
     }
 }

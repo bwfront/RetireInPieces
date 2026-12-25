@@ -36,7 +36,10 @@ impl Pace {
     pub(crate) fn react(&mut self, events: &[Event]) {
         for event in events {
             match event {
-                Event::Evolved { .. } | Event::SiteExploded { .. } => self.hit(MOST_STOP),
+                Event::Evolved { .. }
+                | Event::SiteExploded { .. }
+                | Event::GiantDied { .. }
+                | Event::FinaleWon => self.hit(MOST_STOP),
                 Event::PlayerDied { .. } => self.hit(0.07),
                 _ => {}
             }

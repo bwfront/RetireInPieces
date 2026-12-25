@@ -105,7 +105,7 @@ impl Waves {
                     Color::from_rgb(1.0, 0.25, 0.3),
                 );
             }
-            Event::SiteExploded { position } => {
+            Event::SiteExploded { position } | Event::GiantDied { position } => {
                 self.start(*position, 34.0, (0.0, 0.9), HOT);
             }
             _ => {}
