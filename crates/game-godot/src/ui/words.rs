@@ -31,7 +31,10 @@ fn fitting(font: Font, text: &GString, size: i32, room: Vector2, wraps: bool) ->
             let whole = font.get_multiline_string_size_ex(text);
             let whole = whole.width(room.x).font_size(size).done();
             let longest = text.to_string();
-            let longest = longest.split_whitespace().map(|word| {
+            let words = longest.split_whitespace();
+            // Lines may also end after a hyphen.
+            let words = words.flat_map(|word| word.split_inclusive('-'));
+            let longest = words.map(|word| {
                 let word = GString::from(word);
                 font.get_string_size_ex(&word).font_size(size).done().x
             });

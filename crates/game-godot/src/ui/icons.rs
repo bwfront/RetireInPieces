@@ -3,7 +3,7 @@
 use crate::device::Device;
 
 /// Texts write these names in braces. Pictures for Xbox, `PlayStation`, and the keyboard.
-const BUTTONS: [(&str, [&[&str]; 3]); 16] = [
+const BUTTONS: [(&str, [&[&str]; 3]); 17] = [
     (
         "move",
         [
@@ -15,6 +15,7 @@ const BUTTONS: [(&str, [&[&str]; 3]); 16] = [
     ("aim", [&["stick_r"], &["stick_r"], &["mouse"]]),
     ("fire", [&["xbox_rt"], &["ps_r2"], &["mouse_left"]]),
     ("dash", [&["xbox_a"], &["ps_cross"], &["key_space"]]),
+    ("gadget", [&["xbox_lb"], &["ps_l1"], &["key_q"]]),
     ("use", [&["xbox_x"], &["ps_square"], &["key_e"]]),
     ("choose", [&["stick_l"], &["stick_l"], &["arrows"]]),
     (

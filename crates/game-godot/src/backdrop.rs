@@ -57,6 +57,7 @@ fn hold_the_road(world: &World, home: Vec2) -> Input {
         fire: target.is_some(),
         dash: false,
         interact: false,
+        gadget: false,
     }
 }
 

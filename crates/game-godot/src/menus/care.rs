@@ -8,7 +8,7 @@ use godot::prelude::*;
 use super::tiles::{Look, buy, missing, price};
 use super::{Cue, Desk, Screen, Step, hint};
 use crate::device::Device;
-use crate::texts::{condition, effect, fill};
+use crate::texts::{condition, fill, fill_amounts};
 use crate::ui::dossier::Dossier;
 use crate::ui::grid::{Act, Grid, Layout};
 use crate::ui::header::Header;
@@ -275,7 +275,7 @@ impl Care {
         let text = |level: usize| {
             let level = perk.levels.get(level).or_else(|| perk.levels.last());
             let numbers = level.map_or_else(Vec::new, |level| level.effect.numbers());
-            effect(root, &format!("perk.{id}.effect"), &numbers)
+            fill_amounts(&root.tr(&format!("perk.{id}.effect")), &numbers)
         };
         let area = theme::rect(EDGE, 162.0, ROOM, 164.0);
         Words::new(&mut sheet, (Font::Text, 28, theme::INK), area)

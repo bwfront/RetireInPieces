@@ -33,6 +33,8 @@ pub struct Assignment {
     pub enemy: Option<String>,
     /// Only kills with this weapon in hand count, for `kills`.
     pub weapon: Option<String>,
+    /// Only kills by this gadget count, for `kills`.
+    pub gadget: Option<String>,
     /// Only trips like this count.
     #[serde(default)]
     pub trip: TripFilter,
@@ -121,7 +123,7 @@ pub struct Step {
     pub goal: u32,
     /// Deposit bottles for reaching it.
     pub bottles: u32,
-    /// ID of a weapon, an upgrade, or a character.
+    /// ID of a weapon, a gadget, an upgrade, or a character.
     pub unlock: Option<String>,
     /// One more slot in the care plan.
     #[serde(default)]
@@ -212,8 +214,11 @@ impl Assignment {
 
     fn problem(&self, balance: &Balance) -> Option<String> {
         let kills = self.measure == Measure::Kills;
-        if !kills && (self.enemy.is_some() || self.weapon.is_some()) {
-            return Some("only kills have an enemy or a weapon".into());
+        if !kills && (self.enemy.is_some() || self.weapon.is_some() || self.gadget.is_some()) {
+            return Some("only kills have an enemy, a weapon, or a gadget".into());
+        }
+        if self.weapon.is_some() && self.gadget.is_some() {
+            return Some("nobody dies of a weapon and a gadget".into());
         }
         let goals = || self.steps.iter().map(|step| step.goal);
         if self.steps.is_empty() || !goals().zip(goals().skip(1)).all(|(a, b)| a < b) {
@@ -239,6 +244,10 @@ impl Assignment {
             (
                 &self.weapon,
                 balance.weapons.iter().map(|item| &item.id).collect(),
+            ),
+            (
+                &self.gadget,
+                balance.gadgets.iter().map(|item| &item.id).collect(),
             ),
             (
                 &self.trip.objective,
@@ -304,12 +313,14 @@ impl Career {
 }
 
 impl Balance {
-    /// Whether this ID belongs to a locked weapon, upgrade, or character.
+    /// Whether this ID belongs to a locked weapon, gadget, upgrade, or character.
     fn can_unlock(&self, id: &str) -> bool {
         let mut weapons = self.weapons.iter();
+        let mut gadgets = self.gadgets.iter();
         let mut upgrades = self.upgrades.list.iter();
         let mut characters = self.characters.iter();
         weapons.any(|weapon| weapon.id == id && weapon.price > 0)
+            || gadgets.any(|gadget| gadget.id == id && gadget.price > 0)
             || upgrades.any(|upgrade| upgrade.id == id && upgrade.price > 0)
             || characters.any(|character| character.id == id && !character.is_free())
     }
@@ -321,10 +332,12 @@ impl Balance {
     /// Names the file and the first problem in it.
     pub fn validate_career(&self) -> Result<(), DataError> {
         let weapons = self.weapons.iter().map(|item| item.id.as_str());
+        let gadgets = self.gadgets.iter().map(|item| item.id.as_str());
         let upgrades = self.upgrades.list.iter().map(|item| item.id.as_str());
         let characters = self.characters.iter().map(|item| item.id.as_str());
         // They share one list of what is unlocked.
-        unique("characters.toml", weapons.chain(upgrades).chain(characters))?;
+        let goods = weapons.chain(gadgets).chain(upgrades).chain(characters);
+        unique("characters.toml", goods)?;
         self.assignments.validate(self)?;
         self.career.validate(self)?;
         let steps = self.assignments.list.iter().flat_map(|item| &item.steps);

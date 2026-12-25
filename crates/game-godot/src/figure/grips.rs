@@ -34,8 +34,6 @@ pub(super) struct Grip {
     pub(super) ahead: f32,
     /// How far in front of `REACH` the shots come out.
     pub(super) muzzle: f32,
-    /// Whether a shot makes a flash.
-    pub(super) flash: bool,
 }
 
 const fn v(x: f32, y: f32, z: f32) -> Vector3 {
@@ -50,13 +48,6 @@ const GUN: Grip = Grip {
     aside: -0.1,
     ahead: 0.0,
     muzzle: 1.0,
-    flash: true,
-};
-
-/// The same without a flash.
-const QUIET: Grip = Grip {
-    flash: false,
-    ..GUN
 };
 
 const GRIPS: &[(&str, Grip)] = &[
@@ -95,7 +86,6 @@ const GRIPS: &[(&str, Grip)] = &[
             right: v(-0.2, 0.25, -0.12),
             left: v(0.2, 0.25, -0.08),
             aside: 0.0,
-            flash: false,
             ..GUN
         },
     ),
@@ -104,7 +94,6 @@ const GRIPS: &[(&str, Grip)] = &[
         Grip {
             right: v(-0.15, 0.0, -0.14),
             left: v(0.0, -0.09, 0.4),
-            flash: false,
             ..GUN
         },
     ),
@@ -116,7 +105,7 @@ const GRIPS: &[(&str, Grip)] = &[
             right: v(-0.12, -0.13, -0.1),
             left: v(0.31, 0.2, -0.02),
             aside: -0.02,
-            ..QUIET
+            ..GUN
         },
     ),
     (
@@ -127,7 +116,7 @@ const GRIPS: &[(&str, Grip)] = &[
             left: v(0.24, 0.42, 0.0),
             aside: 0.0,
             ahead: 0.1,
-            ..QUIET
+            ..GUN
         },
     ),
     // By the handles of the pot.
@@ -139,7 +128,7 @@ const GRIPS: &[(&str, Grip)] = &[
             left: v(0.43, 0.15, 0.0),
             aside: 0.0,
             ahead: 0.12,
-            ..QUIET
+            ..GUN
         },
     ),
     (
@@ -148,9 +137,9 @@ const GRIPS: &[(&str, Grip)] = &[
             hold: Hold::Heavy,
             right: v(-0.31, -0.08, 0.0),
             left: v(0.31, -0.08, 0.06),
+            muzzle: 1.15,
             aside: 0.0,
             ahead: 0.1,
-            ..QUIET
         },
     ),
     (
@@ -161,7 +150,7 @@ const GRIPS: &[(&str, Grip)] = &[
             left: v(0.24, -0.02, 0.05),
             aside: 0.0,
             ahead: 0.2,
-            ..QUIET
+            ..GUN
         },
     ),
     (
@@ -169,7 +158,7 @@ const GRIPS: &[(&str, Grip)] = &[
         Grip {
             right: v(0.0, -0.14, -0.06),
             left: v(0.0, -0.07, 0.28),
-            ..QUIET
+            ..GUN
         },
     ),
     // Pointed with a stretched arm, or it does not work.
@@ -178,7 +167,7 @@ const GRIPS: &[(&str, Grip)] = &[
         Grip {
             hold: Hold::OneHanded,
             right: v(-0.15, 0.0, -0.06),
-            ..QUIET
+            ..GUN
         },
     ),
     (
@@ -188,7 +177,7 @@ const GRIPS: &[(&str, Grip)] = &[
             left: v(0.0, -0.05, 0.44),
             aside: -0.08,
             ahead: 0.08,
-            ..QUIET
+            ..GUN
         },
     ),
     (
@@ -196,7 +185,7 @@ const GRIPS: &[(&str, Grip)] = &[
         Grip {
             right: v(0.0, -0.13, -0.1),
             left: v(0.0, 0.4, -0.08),
-            ..QUIET
+            ..GUN
         },
     ),
     (
@@ -204,7 +193,8 @@ const GRIPS: &[(&str, Grip)] = &[
         Grip {
             hold: Hold::Swing,
             right: v(0.18, 0.05, -0.12),
-            ..QUIET
+            muzzle: 1.4,
+            ..GUN
         },
     ),
     (
@@ -212,7 +202,8 @@ const GRIPS: &[(&str, Grip)] = &[
         Grip {
             hold: Hold::Throw,
             right: v(0.05, 0.02, 0.1),
-            ..QUIET
+            muzzle: 0.4,
+            ..GUN
         },
     ),
 ];

@@ -2,12 +2,34 @@
 
 use game_data::{Assignment, Balance};
 use game_sim::Source;
+use godot::classes::Engine;
 use godot::prelude::*;
 
 /// Replaces `{name}` in a translated text.
 pub(crate) fn fill(template: &GString, name: &str, value: &str) -> GString {
     let text = template.to_string().replace(&format!("{{{name}}}"), value);
     GString::from(text.as_str())
+}
+
+/// One decimal at most, and only when there is one.
+fn amount(number: f32, separator: &str) -> String {
+    let text = format!("{number:.1}");
+    let whole = text.strip_suffix(".0");
+    whole.map_or_else(|| text.replace('.', separator), str::to_owned)
+}
+
+/// Replaces the names of all amounts, such as the ones from `Balance::upgrade_numbers`.
+pub(crate) fn fill_amounts(template: &GString, amounts: &[(&str, f32)]) -> GString {
+    let separator = Engine::singleton()
+        .get_main_loop()
+        .map_or_else(GString::new, |game| game.tr("number.decimal_separator"));
+    let separator = separator.to_string();
+    let texts = amounts
+        .iter()
+        .map(|(name, number)| (*name, amount(*number, &separator)));
+    texts.fold(template.clone(), |text, (name, number)| {
+        fill(&text, name, &number)
+    })
 }
 
 /// Writes 1234567 as 1,234,567 with the separator of the language.
@@ -30,28 +52,10 @@ pub(crate) fn number<T: Inherits<Object>>(root: &Gd<T>, amount: u64) -> GString 
     GString::from(grouped(amount, &separator).as_str())
 }
 
-/// Whole numbers without anything behind the point, everything else with one digit.
-fn rounded(amount: f32, point: &str) -> String {
-    if (amount - amount.round()).abs() < 0.06 {
-        format!("{amount:.0}")
-    } else {
-        format!("{amount:.1}").replace('.', point)
-    }
-}
-
 /// An amount with at most one digit behind the point.
-pub(crate) fn short(root: &Gd<Node3D>, amount: f32) -> GString {
-    let point = root.tr("number.decimal_point").to_string();
-    GString::from(rounded(amount, &point).as_str())
-}
-
-/// Fills in what an effect changes: `numbers` comes from [`game_data::Upgrade::numbers`].
-pub(crate) fn effect(root: &Gd<Node3D>, key: &str, numbers: &[(&str, f32)]) -> GString {
-    let point = root.tr("number.decimal_point").to_string();
-    let text = root.tr(key);
-    numbers.iter().fold(text, |text, (name, amount)| {
-        fill(&text, name, &rounded(*amount, &point))
-    })
+pub(crate) fn short(root: &Gd<Node3D>, number: f32) -> GString {
+    let separator = root.tr("number.decimal_separator").to_string();
+    GString::from(amount(number, &separator).as_str())
 }
 
 /// What has to be done for a step of an assignment, counted from 0.
@@ -91,9 +95,9 @@ pub(crate) fn condition(root: &Gd<Node3D>, balance: &Balance, source: &Source) -
 
 #[cfg(test)]
 mod tests {
-    use game_data::Balance;
+    use game_data::{Balance, Rarity};
 
-    use super::{grouped, rounded};
+    use super::{amount, grouped};
 
     #[test]
     fn amounts_are_grouped() {
@@ -101,8 +105,52 @@ mod tests {
         assert_eq!(grouped(999, ","), "999");
         assert_eq!(grouped(187_200, "."), "187.200");
         assert_eq!(grouped(1_234_567, ","), "1,234,567");
-        assert_eq!(rounded(17.98, ","), "18");
-        assert_eq!(rounded(1.5, ","), "1,5");
+    }
+
+    #[test]
+    fn amounts_have_a_decimal_only_when_they_need_one() {
+        for (number, wanted) in [(25.0, "25"), (19.999_998, "20"), (2.5, "2,5"), (0.0, "0")] {
+            assert_eq!(amount(number, ","), wanted);
+        }
+    }
+
+    /// Nobody should have to read `{damage_percent}`.
+    #[test]
+    fn texts_of_upgrades_only_use_amounts_that_exist() -> Result<(), game_data::DataError> {
+        let balance = Balance::builtin()?;
+        for texts in [
+            include_str!("../../../godot/translations/en.po"),
+            include_str!("../../../godot/translations/de.po"),
+        ] {
+            for upgrade in &balance.upgrades.list {
+                let key = format!("\"upgrade.{}.effect\"\n", upgrade.id);
+                let text = texts.split_once(&key).map_or("", |(_, rest)| rest);
+                let mut text = text.lines().next().unwrap_or_default().to_owned();
+                for (name, _) in balance.upgrade_numbers(upgrade) {
+                    text = text.replace(&format!("{{{name}}}"), "");
+                }
+                assert!(!text.is_empty() && !text.contains('{'), "{key}: {text}");
+            }
+        }
+        Ok(())
+    }
+
+    /// "9.9 % slower" looks like a bill.
+    #[test]
+    fn percentages_are_whole() -> Result<(), game_data::DataError> {
+        let balance = Balance::builtin()?;
+        let perks = balance.perks.list.iter().flat_map(|perk| &perk.levels);
+        let perks = perks.map(|level| &level.effect);
+        let characters = balance.characters.iter().map(|item| &item.effect);
+        let upgrades = balance.upgrades.list.iter();
+        for effect in upgrades.chain(perks).chain(characters) {
+            let numbers = effect.numbers().into_iter();
+            for (name, number) in numbers.filter(|(name, _)| name.ends_with("_percent")) {
+                let shown = amount(number, ".");
+                assert!(!shown.contains('.'), "{}: {name} is {shown}", effect.id);
+            }
+        }
+        Ok(())
     }
 
     /// These keys are put together from IDs, so the guard cannot see them.
@@ -118,6 +166,12 @@ mod tests {
         }
         for weapon in &balance.weapons {
             add(&weapon.id, &["weapon.{}", "weapon.{}.effect"]);
+        }
+        for gadget in &balance.gadgets {
+            add(&gadget.id, &["gadget.{}", "gadget.{}.effect"]);
+        }
+        for rarity in [Rarity::Common, Rarity::Rare, Rarity::Legendary] {
+            add(rarity.id(), &["rarity.{}"]);
         }
         for objective in &balance.objectives {
             add(

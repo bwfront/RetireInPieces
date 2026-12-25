@@ -194,6 +194,7 @@ const fn counter(ware: Ware) -> Page {
         Ware::Weapon => Page::Personnel(1),
         Ware::Perk => Page::Care,
         Ware::Upgrade => Page::Shop,
+        Ware::Gadget => Page::Personnel(2),
     }
 }
 
@@ -208,6 +209,7 @@ fn choices(desk: &Desk<'_>) -> (Vec<Entry>, Vec<Step>) {
             Ware::Weapon => "weapon",
             Ware::Perk => "perk",
             Ware::Upgrade => "upgrade",
+            Ware::Gadget => "gadget",
         };
         let name = root.tr(&format!("{kind}.{}", article.id)).to_string();
         let missing = article.price.saturating_sub(profile.bottles);

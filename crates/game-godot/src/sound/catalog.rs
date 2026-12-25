@@ -1,5 +1,7 @@
 //! All sounds and how they behave in the game.
 
+use super::arsenal;
+
 /// How far most sounds reach, in meters from the camera, and how far the huge ones do.
 const NEAR: f32 = 90.0;
 const FAR: f32 = 170.0;
@@ -38,6 +40,32 @@ pub(crate) enum Sound {
     RunWon,
     UiMove,
     UiAccept,
+    StickSwing,
+    StickHit,
+    TeethShot,
+    TeethBite,
+    SoupShot,
+    SoupSplat,
+    SlipperThrow,
+    SlipperSlap,
+    SlipperCatch,
+    TabletDrop,
+    NeedleShot,
+    NeedlePin,
+    BudgieShot,
+    RemoteZap,
+    FeedbackShot,
+    StairliftShot,
+    GadgetThrow,
+    GadgetReady,
+    ChairsUnfold,
+    CorkPop,
+    PillAlarm,
+    Cuckoo,
+    Siren,
+    Bingo,
+    Refusal,
+    BatBack,
     UiBack,
     UiRefuse,
 }
@@ -49,6 +77,8 @@ pub(crate) enum LoopSound {
     BombTick,
     BusEngine,
     Washer,
+    Flame,
+    Charge,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -68,7 +98,7 @@ pub(super) struct Recipe {
 }
 
 impl Recipe {
-    const fn new(file: &'static str, variants: u8, volume: f32) -> Self {
+    pub(super) const fn new(file: &'static str, variants: u8, volume: f32) -> Self {
         Self {
             file,
             variants,
@@ -80,22 +110,22 @@ impl Recipe {
         }
     }
 
-    const fn detune(self, detune: f32) -> Self {
+    pub(super) const fn detune(self, detune: f32) -> Self {
         Self { detune, ..self }
     }
 
-    const fn crowd(self, limit: usize, gap: f32) -> Self {
+    pub(super) const fn crowd(self, limit: usize, gap: f32) -> Self {
         Self { limit, gap, ..self }
     }
 
-    const fn huge(self) -> Self {
+    pub(super) const fn huge(self) -> Self {
         Self { reach: FAR, ..self }
     }
 }
 
 impl Sound {
     /// In the order of the enum.
-    pub(super) const ALL: [Self; 32] = [
+    pub(super) const ALL: [Self; 58] = [
         Self::MinigunShot,
         Self::ShotgunShot,
         Self::FireworksLaunch,
@@ -126,6 +156,32 @@ impl Sound {
         Self::RunWon,
         Self::UiMove,
         Self::UiAccept,
+        Self::StickSwing,
+        Self::StickHit,
+        Self::TeethShot,
+        Self::TeethBite,
+        Self::SoupShot,
+        Self::SoupSplat,
+        Self::SlipperThrow,
+        Self::SlipperSlap,
+        Self::SlipperCatch,
+        Self::TabletDrop,
+        Self::NeedleShot,
+        Self::NeedlePin,
+        Self::BudgieShot,
+        Self::RemoteZap,
+        Self::FeedbackShot,
+        Self::StairliftShot,
+        Self::GadgetThrow,
+        Self::GadgetReady,
+        Self::ChairsUnfold,
+        Self::CorkPop,
+        Self::PillAlarm,
+        Self::Cuckoo,
+        Self::Siren,
+        Self::Bingo,
+        Self::Refusal,
+        Self::BatBack,
         Self::UiBack,
         Self::UiRefuse,
     ];
@@ -195,6 +251,7 @@ impl Sound {
             Self::UiAccept => Recipe::new("ui_accept", 0, -2.0).crowd(2, 0.03),
             Self::UiBack => Recipe::new("ui_back", 0, -2.0).crowd(2, 0.03),
             Self::UiRefuse => Recipe::new("ui_refuse", 0, -3.0).crowd(1, 0.1),
+            _ => arsenal::recipe(self),
         }
     }
 
@@ -214,11 +271,13 @@ impl Sound {
 
 impl LoopSound {
     /// In the order of the enum.
-    pub(crate) const ALL: [Self; 4] = [
+    pub(crate) const ALL: [Self; 6] = [
         Self::LeafBlower,
         Self::BombTick,
         Self::BusEngine,
         Self::Washer,
+        Self::Flame,
+        Self::Charge,
     ];
 
     pub(super) const fn file(self) -> &'static str {
@@ -227,6 +286,8 @@ impl LoopSound {
             Self::BombTick => "bomb_tick",
             Self::BusEngine => "bus_engine",
             Self::Washer => "washer_loop",
+            Self::Flame => "flame_loop",
+            Self::Charge => "charge_loop",
         }
     }
 
@@ -235,7 +296,8 @@ impl LoopSound {
         match self {
             Self::LeafBlower | Self::Washer => -7.0,
             Self::BombTick => -1.0,
-            Self::BusEngine => -4.0,
+            Self::BusEngine | Self::Flame => -4.0,
+            Self::Charge => -9.0,
         }
     }
 }

@@ -8,7 +8,7 @@ use godot::prelude::*;
 use super::{Desk, Done, Layout, PAPER, Page, SHELF, Set};
 use crate::menus::tiles::{Look, Tile, buy, missing, price};
 use crate::stats::traits;
-use crate::texts::{condition, effect, fill};
+use crate::texts::{condition, fill, fill_amounts};
 use crate::ui::many;
 use crate::ui::meter::Meter;
 use crate::ui::theme::{self, Font};
@@ -143,6 +143,7 @@ impl Page for People {
                     Look::Affordable | Look::TooExpensive => price(root, character.price),
                 },
                 look,
+                strip: None,
                 is_new: news.contains(&character.id),
             };
             tile.paint(cell, CELL)
@@ -169,7 +170,7 @@ impl Page for People {
             .with(&root.tr(&format!("character.{id}.text")));
         theme::rule(&mut sheet, LEFT, 176.0, WIDTH);
         let numbers = character.effect.numbers();
-        let effect = effect(root, &format!("character.{id}.effect"), &numbers);
+        let effect = fill_amounts(&root.tr(&format!("character.{id}.effect")), &numbers);
         strengths(&mut sheet, &effect, 190.0);
         theme::rule(&mut sheet, LEFT, 364.0, WIDTH);
         compare(root, &mut sheet, desk, &character);

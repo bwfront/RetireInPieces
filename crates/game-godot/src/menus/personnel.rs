@@ -1,4 +1,4 @@
-//! Who goes to war next, with which weapon, and what will stand on the grave.
+//! Who goes to war next, with which weapon and gadget, and what will stand on the grave.
 
 mod graves;
 mod people;
@@ -25,9 +25,10 @@ const STAND: Rect2 = Rect2::new(Vector2::new(626.0, 236.0), Vector2::new(574.0, 
 const PAPER: Rect2 = Rect2::new(Vector2::new(1212.0, 250.0), Vector2::new(612.0, 736.0));
 
 /// The pages, with what can be new there.
-const PAGES: [(&str, Option<Topic>); 3] = [
+const PAGES: [(&str, Option<Topic>); 4] = [
     ("personnel.people", Some(Topic::Characters)),
     ("personnel.rack", Some(Topic::Weapons)),
+    ("personnel.pocket", Some(Topic::Gadgets)),
     ("personnel.graves", None),
 ];
 
@@ -90,7 +91,8 @@ fn build(
 ) -> (Box<dyn Page>, Gd<Control>, Set) {
     let mut page: Box<dyn Page> = match index {
         0 => Box::new(people::People),
-        1 => Box::new(rack::Rack::new(desk)),
+        1 => Box::new(rack::Rack::weapons(desk)),
+        2 => Box::new(rack::Rack::gadgets(desk)),
         _ => Box::new(graves::Graves::new(&mut sheet.page)),
     };
     let mut floor = Control::new_alloc();

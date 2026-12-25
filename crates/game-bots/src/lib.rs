@@ -1,6 +1,6 @@
 //! Headless bots that play runs to check balance and budgets.
 
-use game_data::SpotKind;
+use game_data::{Gadget, SpotKind};
 use game_sim::{Bus, Input, Player, Routes, Run, Stage, StartError, Vec2, Vote, World};
 
 /// How long bots keep to their way before they look at the map again, in ticks.
@@ -43,10 +43,16 @@ impl Bot {
         let enemy = world
             .enemies()
             .iter()
-            .map(|enemy| enemy.position - here)
-            .filter(|offset| offset.length() < player.loadout.weapon.range)
-            .min_by(|a, b| a.length().total_cmp(&b.length()))
-            .filter(|offset| world.town().is_clear(here, here + *offset, 0.2));
+            .map(|enemy| (enemy.position - here, enemy.velocity))
+            .filter(|(offset, _)| offset.length() < player.loadout.weapon.range)
+            .min_by(|(a, _), (b, _)| a.length().total_cmp(&b.length()))
+            .filter(|(offset, _)| world.town().is_clear(here, here + *offset, 0.2));
+        let aim = enemy.map(|(offset, velocity)| {
+            // Slow projectiles need a place where the enemy will be, not where it is.
+            let speed = player.loadout.weapon.bullet_speed;
+            offset + velocity * (offset.length() / speed)
+        });
+        let enemy = enemy.map(|(offset, _)| offset);
         let distance = enemy.map_or(f32::MAX, Vec2::length);
         let arrived = self.goal.distance(here) < 1.0;
         let onward = if arrived {
@@ -57,10 +63,15 @@ impl Bot {
                 .or_else(|| (self.goal - here).direction())
                 .unwrap_or_default()
         };
+        let is_short = player.loadout.weapon.range < 6.0 && distance < 9.0;
         let movement = match (danger, enemy) {
             (Some(dropping), _) => (here - dropping.position)
                 .direction()
                 .unwrap_or(Vec2::new(1.0, 0.0)),
+            // Whoever swings a stick has to go where it hurts, but not all the way.
+            (None, Some(offset)) if is_short && distance > player.loadout.weapon.range * 0.7 => {
+                offset.direction().unwrap_or_default() + onward * 0.5
+            }
             // Circle around whatever comes too close.
             (None, Some(offset)) if distance < 6.0 => {
                 Vec2::new(offset.y, -offset.x) * -0.4 - offset + onward
@@ -79,13 +90,49 @@ impl Bot {
             } else {
                 movement
             },
-            aim: enemy.unwrap_or(onward),
-            fire: distance < player.loadout.weapon.range * 0.7 && !busy,
-            dash: distance < 1.8 || (danger.is_some() && player.dash_cooldown <= 0.0),
+            aim: aim.unwrap_or(onward),
+            fire: distance < reach_of(player) && !busy,
+            dash: (distance < 1.8 && !is_short)
+                || (danger.is_some() && player.dash_cooldown <= 0.0),
             interact: (busy && self.goal.distance(here) < reach)
                 || (can_take && !player.interacting),
+            gadget: !busy && wants_gadget(world, player),
         }
     }
+}
+
+/// From how far away it makes sense to fire.
+fn reach_of(player: &Player) -> f32 {
+    let weapon = &player.loadout.weapon;
+    let share = if weapon.mine_seconds > 0.0 {
+        // They come to the mines, not the other way around.
+        1.7
+    } else if weapon.arc_degrees > 0.0 {
+        0.95
+    } else {
+        0.7
+    };
+    weapon.range * share
+}
+
+/// Whether the gadget would help right now.
+fn wants_gadget(world: &World, player: &Player) -> bool {
+    let Some(gadget) = world.balance().gadgets.get(player.arms.gadget) else {
+        return false;
+    };
+    let Gadget {
+        throw_range,
+        radius,
+        heal,
+        ..
+    } = gadget;
+    if *heal > 0.0 {
+        return player.health < player.loadout.health * 0.55;
+    }
+    let place = player.position + player.aim * *throw_range;
+    let enemies = world.enemies().iter().filter(|enemy| enemy.awake);
+    let close = enemies.filter(|enemy| enemy.position.distance(place) < radius.max(5.0));
+    close.count() >= 4
 }
 
 /// The next thing worth walking to.

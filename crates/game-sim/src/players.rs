@@ -1,12 +1,16 @@
 use game_data::Balance;
 
 use crate::loadout::factor;
-use crate::math::Rng;
+use crate::targets::Force;
 use crate::world::{Event, MAX_PLAYERS, Member, World};
-use crate::{Bullet, Loadout, Tally, Town, Urn, Vec2, blasts, people};
+use crate::{Arms, Loadout, Puddle, Tally, Town, Urn, Vec2, arms, blasts, gadgets, people, swings};
 
 /// What one player wants to do in one tick.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "one for each button, held or not"
+)]
 pub struct Input {
     pub movement: Vec2,
     /// Where to aim. Without a direction, the pensioner looks where they walk.
@@ -15,6 +19,8 @@ pub struct Input {
     pub dash: bool,
     /// Held while planting, opening, or calling.
     pub interact: bool,
+    /// Throws the gadget.
+    pub gadget: bool,
 }
 
 impl Input {
@@ -80,6 +86,8 @@ pub struct Player {
     shot_delay: f32,
     /// Leaf blowers push people around. Lasts one tick.
     pub(crate) wind: Vec2,
+    /// The gadget, and everything that builds up in a fight.
+    pub arms: Arms,
     /// Deaths left on this trip after which the same pensioner gets up again.
     pub returns: u8,
     /// Where the same pensioner gets up again instead of sending an heir.
@@ -98,6 +106,7 @@ impl Player {
             ref perks,
             ref upgrades,
             generation,
+            gadget,
         } = *member;
         let effects: Vec<_> = people::effects(balance, character, perks, upgrades).collect();
         let loadout = Loadout::new(balance, balance.weapons.get(weapon)?, &effects);
@@ -125,6 +134,7 @@ impl Player {
             dash_direction: Vec2::ZERO,
             shot_delay: 0.0,
             wind: Vec2::ZERO,
+            arms: Arms::new(gadget),
             grave: None,
             stubborn: None,
             rammed: Vec::new(),
@@ -146,6 +156,11 @@ impl Player {
         self.weapon = weapon;
         self.spin = 0.0;
         self.refresh(balance);
+    }
+
+    /// What came back can be thrown again at once.
+    pub(crate) const fn reload(&mut self) {
+        self.shot_delay = 0.0;
     }
 
     fn refresh(&mut self, balance: &Balance) {
@@ -177,6 +192,7 @@ impl Player {
             weapon: self.weapon,
             perks: self.perks.clone(),
             upgrades: self.upgrades.clone(),
+            gadget: self.arms.gadget,
         }
     }
 
@@ -231,8 +247,26 @@ impl Player {
     }
 
     /// Spins the weapon up or down and says whether it is time for a shot.
-    fn pull_trigger(&mut self, trigger: bool, seconds: f32) -> bool {
+    fn pull_trigger(&mut self, balance: &Balance, trigger: bool, seconds: f32) -> bool {
+        let combo = &balance.upgrades.combo;
+        let quick = seconds * self.arms.pace(&self.loadout.tricks, combo);
         let weapon = &self.loadout.weapon;
+        if weapon.charge_seconds > 0.0 {
+            self.firing = trigger;
+            self.spin = self.arms.charge;
+            self.shot_delay = (self.shot_delay - quick).max(0.0);
+            if self.shot_delay > 0.0 {
+                return false;
+            }
+            let least = balance.mechanics.charge_least_percent / 100.0; // not-balance: percent
+            let step = quick / weapon.charge_seconds;
+            let shoots = self.arms.charge_up(trigger, least, step);
+            if shoots {
+                self.shot_delay = weapon.shots_per_second.recip();
+            }
+            return shoots;
+        }
+        self.arms.power = 1.0;
         let change = seconds / weapon.spin_up_seconds;
         self.spin = if trigger {
             (self.spin + change).min(1.0)
@@ -240,74 +274,12 @@ impl Player {
             (self.spin - change).max(0.0)
         };
         self.firing = trigger && self.spin >= 1.0;
-        self.shot_delay = (self.shot_delay - seconds).max(-seconds);
+        self.shot_delay = (self.shot_delay - quick).max(-quick);
         let shoots = self.firing && self.shot_delay <= 0.0;
         if shoots {
             self.shot_delay += weapon.shots_per_second.recip();
         }
         shoots
-    }
-
-    pub(crate) fn shoot(
-        &self,
-        balance: &Balance,
-        index: usize,
-        town: &Town,
-        rng: &mut Rng,
-    ) -> Vec<Bullet> {
-        let critical = balance.upgrades.critical_percent / 100.0; // not-balance: percent
-        let weapon = &self.loadout.weapon;
-        // More barrels spread more, more pellets do not.
-        let barrels = f32::from(self.loadout.bullets) / f32::from(weapon.pellets.max(1));
-        let half = weapon.spread_degrees.to_radians() * barrels * 0.5;
-        let wounded = self.health < self.loadout.health * 0.5;
-        let rage = if wounded {
-            self.loadout.wounded_factor
-        } else {
-            1.0
-        };
-        let habit = &self.loadout.habit;
-        let steady = self.velocity.length() < balance.perks.steady_speed;
-        let rage = if steady {
-            rage * factor(habit.steady_damage_percent)
-        } else {
-            rage
-        };
-        // The barrels must not reach through a wall.
-        let muzzle = self.position + self.aim * weapon.muzzle_distance;
-        let position = if town.is_clear(self.position, muzzle, weapon.bullet_radius) {
-            muzzle
-        } else {
-            self.position
-        };
-        (0..self.loadout.bullets)
-            .map(|_| Bullet {
-                owner: index,
-                weapon: self.weapon,
-                position,
-                velocity: self.aim.rotated(rng.range(-half, half)) * weapon.bullet_speed,
-                radius: weapon.bullet_radius,
-                range_left: weapon.range,
-                close: (
-                    weapon.range - balance.perks.close_distance,
-                    factor(habit.close_damage_percent),
-                ),
-                damage: if rng.percent(self.loadout.critical_chance) {
-                    weapon.damage * rage * critical
-                } else {
-                    weapon.damage * rage
-                },
-                knockback: weapon.knockback,
-                pierce: weapon.pierce,
-                blast: (weapon.blast_radius > 0.0)
-                    .then_some((weapon.blast_radius, weapon.blast_damage * rage)),
-                blast_factor: self.loadout.blast_factor,
-                glue: self.loadout.glue,
-                burn: self.loadout.burn,
-                explosive: rng.percent(self.loadout.explode_percent),
-                last_hit: None,
-            })
-            .collect()
     }
 }
 
@@ -389,6 +361,10 @@ pub(crate) fn step(world: &mut World, inputs: &[Input], seconds: f32) {
         events,
         ..
     } = world;
+    let combo = &balance.upgrades.combo;
+    let mut swinging = Vec::new();
+    let mut throwing = Vec::new();
+    let mut spills = Vec::new();
     for (index, player) in players.iter_mut().enumerate() {
         if !player.is_alive() {
             continue;
@@ -403,8 +379,47 @@ pub(crate) fn step(world: &mut World, inputs: &[Input], seconds: f32) {
             player.aim = aim;
         }
         let (dashed, ended) = player.walk(balance, town, input, seconds);
+        if let Some(gadget) = balance.gadgets.get(player.arms.gadget) {
+            player.arms.rest(&player.loadout.tricks, gadget, seconds);
+        }
+        if input.gadget && player.arms.stock > 0 {
+            throwing.push(index);
+        }
         if dashed {
+            player.arms.haste = combo.haste_seconds;
             events.push(Event::Dashed { player: index });
+        }
+        let gap = player.position.distance(player.arms.spilled);
+        if player.dash_left > 0.0
+            && player.loadout.tricks.dash_puddle > 0.0
+            && gap > combo.dash_puddle_radius * 0.5
+        {
+            player.arms.spilled = player.position;
+            let force = Force {
+                owner: index,
+                damage: player.loadout.tricks.dash_puddle,
+                knockback: 0.0,
+                glue: player.loadout.glue,
+                burn: player.loadout.weapon.burn_damage,
+                stun: 0.0,
+                mean: player.loadout.tricks.mean,
+            };
+            let radius = combo.dash_puddle_radius;
+            let puddle = Puddle::new(player.position, radius, force);
+            spills.push(puddle.lasting(combo.dash_puddle_seconds));
+        }
+        if player.arms.snapped {
+            player.arms.snapped = false;
+            player.arms.temper = combo.hurt_blast_cooldown;
+            let damage = player.loadout.tricks.hurt_blast;
+            let blast = arms::outburst(player, index, combo.hurt_blast_radius, damage);
+            blast.hit(enemies, events);
+            for enemy in enemies.iter_mut() {
+                let offset = enemy.position - blast.position;
+                if offset.length() < blast.radius {
+                    enemy.velocity += offset.limited(1.0) * combo.hurt_blast_push;
+                }
+            }
         }
         if ended && player.loadout.dash_blast {
             let upgrades = &balance.upgrades;
@@ -416,10 +431,23 @@ pub(crate) fn step(world: &mut World, inputs: &[Input], seconds: f32) {
             };
             blast.hit(enemies, events);
         }
-        if player.pull_trigger(input.fire && !input.interact, seconds) {
+        if player.pull_trigger(balance, input.fire && !input.interact, seconds) {
             events.push(Event::Shot { player: index });
-            bullets.extend(player.shoot(balance, index, town, rng));
+            if player.loadout.weapon.arc_degrees > 0.0 {
+                swinging.push(index);
+            } else {
+                bullets.extend(player.shoot(balance, index, town, rng));
+            }
         }
+    }
+    for puddle in spills {
+        puddle.pour(world);
+    }
+    for index in throwing {
+        gadgets::throw(world, index);
+    }
+    for index in swinging {
+        swings::swing(world, index);
     }
 }
 
@@ -431,6 +459,10 @@ pub(crate) fn hurt(player: &mut Player, index: usize, damage: f32, events: &mut 
         player.health -= damage;
         player.tally.damage_taken += damage;
         events.push(Event::PlayerHurt { player: index });
+        if player.loadout.tricks.hurt_blast > 0.0 && player.arms.temper <= 0.0 {
+            player.arms.snapped = true;
+            player.arms.temper = f32::MAX;
+        }
     }
 }
 
@@ -439,6 +471,13 @@ pub(crate) fn bury(world: &mut World) {
     let mut farewells = Vec::new();
     for (index, player) in world.players.iter_mut().enumerate() {
         if !player.is_alive() || player.health > 0.0 {
+            continue;
+        }
+        let combo = &world.balance.upgrades.combo;
+        let refusal = player.stubborn.is_none().then_some(());
+        if let Some(blast) = refusal.and_then(|()| arms::refuse(player, index, combo)) {
+            world.events.push(Event::Refused { player: index });
+            farewells.push(blast);
             continue;
         }
         player.health = 0.0;

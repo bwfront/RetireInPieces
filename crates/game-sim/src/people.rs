@@ -13,6 +13,8 @@ pub struct Setup {
     pub character: String,
     /// ID of the weapon to start with. Empty for the character's own.
     pub weapon: String,
+    /// ID of the gadget to start with. Empty for the one from the ministry.
+    pub gadget: String,
     /// IDs from the care plan. A perk on level 3 is in it three times.
     pub perks: Vec<String>,
 }
@@ -38,9 +40,20 @@ impl Setup {
         }
     }
 
+    /// ID of the gadget to start with.
+    pub fn start_gadget<'a>(&'a self, balance: &'a Balance) -> &'a str {
+        if self.gadget.is_empty() {
+            &balance.pensioner.gadget
+        } else {
+            &self.gadget
+        }
+    }
+
     pub(crate) fn member(&self, balance: &Balance) -> Result<Member, StartError> {
         let start = self.start_weapon(balance);
         let mut weapons = balance.weapons.iter();
+        let pocket = self.start_gadget(balance);
+        let mut gadgets = balance.gadgets.iter();
         let perks = self.perks.iter().map(|id| {
             let mut perks = balance.perks.list.iter();
             perks.position(|perk| perk.id == *id)
@@ -57,6 +70,9 @@ impl Setup {
             character: self.character(balance).ok_or(StartError::Unknown)?,
             weapon: weapons
                 .position(|weapon| weapon.id == start)
+                .ok_or(StartError::Unknown)?,
+            gadget: gadgets
+                .position(|gadget| gadget.id == pocket)
                 .ok_or(StartError::Unknown)?,
             perks,
             ..Member::default()

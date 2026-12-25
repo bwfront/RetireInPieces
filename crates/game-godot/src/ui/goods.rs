@@ -11,7 +11,7 @@ use godot::prelude::*;
 use super::podium::Podium;
 use super::preview::Preview;
 use super::theme;
-use crate::texts::{fill, number};
+use crate::texts::{fill, fill_amounts, number};
 
 /// Something good for the player.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -34,9 +34,37 @@ pub(crate) fn kind(balance: &Balance, id: &str) -> &'static str {
         "character"
     } else if balance.perks.list.iter().any(|item| item.id == id) {
         "perk"
+    } else if balance.gadgets.iter().any(|item| item.id == id) {
+        "gadget"
     } else {
         "upgrade"
     }
+}
+
+/// What a thing does, with all numbers. Of a perk, only the first level counts.
+pub(crate) fn effect(root: &Gd<impl Inherits<Node>>, balance: &Balance, id: &str) -> GString {
+    let kind = kind(balance, id);
+    let numbers = match kind {
+        "upgrade" => {
+            let mut upgrades = balance.upgrades.list.iter();
+            let upgrade = upgrades.find(|item| item.id == id);
+            upgrade.map(|item| balance.upgrade_numbers(item))
+        }
+        "perk" => {
+            let perk = balance.perks.list.iter().find(|item| item.id == id);
+            let level = perk.and_then(|perk| perk.levels.first());
+            level.map(|level| level.effect.numbers())
+        }
+        "character" => {
+            let mut characters = balance.characters.iter();
+            let character = characters.find(|item| item.id == id);
+            character.map(|item| item.effect.numbers())
+        }
+        _ => None,
+    };
+    let root = root.clone().upcast::<Node>();
+    let text = root.tr(&format!("{kind}.{id}.effect"));
+    fill_amounts(&text, &numbers.unwrap_or_default())
 }
 
 /// The model of a thing without a drawn picture.

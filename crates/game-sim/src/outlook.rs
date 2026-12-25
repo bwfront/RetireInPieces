@@ -1,6 +1,6 @@
 //! Why someone should play again: what is new, how far everything is, and what unlocks the rest.
 
-use game_data::{Balance, Character, Weapon};
+use game_data::{Balance, Character, Gadget, Weapon};
 
 use crate::people;
 use crate::{Advance, Article, Loadout, Profile, Run, Source, Ware};
@@ -14,9 +14,10 @@ pub enum Topic {
     Perks,
     Assignments,
     Rank,
+    Gadgets,
 }
 
-/// Who or what unlocks a weapon, an upgrade, or a character, unless it is only for sale.
+/// Who or what unlocks a weapon, a gadget, an upgrade, or a character, unless it is only for sale.
 pub fn way_to(balance: &Balance, id: &str) -> Option<Source> {
     let mut ways = sources(balance);
     ways.find(|(_, unlock, _)| *unlock == Some(id))
@@ -70,6 +71,13 @@ impl Profile {
         Some((character, weapon))
     }
 
+    /// What they carry in their pocket on the next run.
+    pub fn pocketed<'a>(&self, balance: &'a Balance) -> Option<&'a Gadget> {
+        let setup = self.setup(balance);
+        let id = setup.start_gadget(balance);
+        balance.gadgets.iter().find(|gadget| gadget.id == id)
+    }
+
     /// ID of the text on the grave.
     pub fn grave_text<'a>(&self, balance: &'a Balance) -> Option<&'a str> {
         let known = self.epitaphs(balance);
@@ -116,6 +124,7 @@ impl Profile {
             Topic::Characters => Ware::Character,
             Topic::Weapons => Ware::Weapon,
             Topic::Upgrades => Ware::Upgrade,
+            Topic::Gadgets => Ware::Gadget,
             Topic::Perks => Ware::Perk,
             Topic::Assignments => return self.unseen(self.active.iter().cloned()),
             Topic::Rank => {
@@ -134,6 +143,7 @@ impl Profile {
             Ware::Character => balance.characters.iter().any(|item| item.id == *id),
             Ware::Weapon => balance.weapon(id).is_some(),
             Ware::Upgrade => balance.upgrades.list.iter().any(|item| item.id == *id),
+            Ware::Gadget => balance.gadgets.iter().any(|item| item.id == *id),
             Ware::Perk => false,
         });
         self.unseen(for_sale.chain(unlocked))

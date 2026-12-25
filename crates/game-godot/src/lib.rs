@@ -4,24 +4,31 @@
     reason = "Godot requires an unsafe entry point; the only one allowed"
 )]
 
+mod arsenal;
 mod backdrop;
 mod batch;
+mod bits;
 mod camera;
 mod cards;
 mod controls;
 mod device;
 mod effects;
 mod figure;
+mod gadget_slot;
 mod game;
 mod hearing;
+mod held;
 mod hud;
+mod looks;
 mod map;
 mod markers;
 mod menus;
 mod names;
 mod offers;
 mod options;
+mod pockets;
 mod progress;
+mod reports;
 mod sound;
 mod space;
 mod stage;
@@ -30,6 +37,7 @@ mod texts;
 mod things;
 mod threats;
 mod ui;
+mod wares;
 
 use godot::prelude::{ExtensionLibrary, gdextension};
 

@@ -20,22 +20,23 @@ effect.habit.close_damage_percent = 35.0
 [[character]]
 id = "gardener"
 price = 350
-weapon = "fireworks"
+weapon = "washer"
 effect.gnomes = 2
 effect.damage_percent = -17.6
 
 [[character]]
 id = "nurse"
 earned = true
-weapon = "washer"
-effect.damage_percent = -11.0
+weapon = "needles"
+effect.damage_percent = -17.6
 effect.habit.aura_heal = 2.0
 effect.habit.healing_percent = 50.0
 
 [[character]]
 id = "officer"
 earned = true
-effect.speed_percent = -11.0
+weapon = "stairlift"
+effect.speed_percent = -11.1
 effect.habit.steady_damage_percent = 45.0
 
 [[character]]

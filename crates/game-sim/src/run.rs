@@ -76,8 +76,9 @@ const fn plus_percent(amount: u32, percent: u32) -> u32 {
 }
 
 impl Run {
-    /// Starts a run. `unlocked` holds the IDs of weapons and upgrades someone in the team has paid
-    /// for (nobody has to pay for the weapon they start with), and `open_levels` how many care levels someone in the team has opened.
+    /// Starts a run. `unlocked` holds the IDs of weapons, gadgets, and upgrades someone in the team has paid
+    /// for (nobody has to pay for what they start with), and `open_levels` how many care levels someone
+    /// in the team has opened.
     ///
     /// # Errors
     /// When the balance data is invalid or the number of players is not supported.
@@ -99,6 +100,11 @@ impl Run {
             .upgrades
             .list
             .retain(|upgrade| is_open(upgrade.price, &upgrade.id));
+        let pockets = setups.iter().map(|setup| setup.start_gadget(&balance));
+        let pockets: Vec<String> = pockets.map(str::to_owned).collect();
+        balance
+            .gadgets
+            .retain(|gadget| pockets.contains(&gadget.id) || is_open(gadget.price, &gadget.id));
         let plan = &balance.run;
         let open_levels = open_levels.clamp(plan.open_levels, plan.care_levels.len());
         let mut run = Self {

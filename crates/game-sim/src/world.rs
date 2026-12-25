@@ -9,8 +9,9 @@ use crate::layout::Layout;
 use crate::loot::Goods;
 use crate::math::Rng;
 use crate::{
-    Bullet, Dropping, Enemy, Input, Item, Mission, Offer, Player, Routes, Setup, Throw, Town, Urn,
-    Vec2, bullets, enemies, gnomes, loot, mission, people, players, tally, throws,
+    Bullet, Dropping, Enemy, Input, Item, Mission, Offer, Player, Prop, Puddle, Routes, Setup,
+    Throw, Town, Urn, Vec2, Vehicle, bullets, enemies, gadgets, gnomes, loot, mission, people,
+    players, puddles, tally, throws,
 };
 
 pub const MAX_PLAYERS: usize = 6; // not-balance: the game supports 1 to 6 players
@@ -87,6 +88,61 @@ pub enum Event {
     BusArrived,
     /// The bus left without anyone.
     BusLeft,
+    /// A weapon hit an enemy.
+    Struck {
+        /// Index into the weapons of the balance data.
+        weapon: usize,
+        position: Vec2,
+        direction: Vec2,
+        critical: bool,
+    },
+    /// A projectile exploded.
+    Splash {
+        weapon: usize,
+        position: Vec2,
+        radius: f32,
+    },
+    /// Lightning jumped from one enemy to another.
+    Zapped {
+        from: Vec2,
+        to: Vec2,
+    },
+    /// A projectile sticks where it ended.
+    Stuck {
+        weapon: usize,
+        position: Vec2,
+        direction: Vec2,
+    },
+    /// Someone caught what came back.
+    Caught {
+        player: usize,
+    },
+    /// Someone hit a phone back.
+    Batted {
+        position: Vec2,
+    },
+    GadgetUsed {
+        player: usize,
+        /// Index into the gadgets of the balance data.
+        gadget: usize,
+    },
+    GadgetBurst {
+        gadget: usize,
+        position: Vec2,
+        radius: f32,
+    },
+    FireSpread {
+        position: Vec2,
+        radius: f32,
+    },
+    /// Bingo! The weapon goes wild.
+    Frenzy {
+        player: usize,
+    },
+    /// Someone should have died, but did not feel like it.
+    Refused {
+        player: usize,
+    },
     /// Someone is dead but fights on for a moment.
     LastStand {
         player: usize,
@@ -116,6 +172,8 @@ pub struct Member {
     pub weapon: usize,
     /// Indexes into the upgrades of the balance data.
     pub upgrades: Vec<usize>,
+    /// Index into the gadgets of the balance data.
+    pub gadget: usize,
 }
 
 impl Member {
@@ -167,7 +225,7 @@ pub struct Trip {
 pub enum StartError {
     #[error("a run needs 1 to {MAX_PLAYERS} players, not {0}")]
     PlayerCount(usize),
-    #[error("unknown character, weapon, perk, district, or objective")]
+    #[error("unknown character, weapon, gadget, perk, district, or objective")]
     Unknown,
     #[error("{0} perks do not fit into the care plan")]
     PerkCount(usize),
@@ -205,6 +263,10 @@ pub struct World {
     pub(crate) score: Score,
     pub(crate) events: Vec<Event>,
     pub(crate) next_id: u32,
+    pub(crate) puddles: Vec<Puddle>,
+    /// Gadgets in use, and what they called.
+    pub(crate) props: Vec<Prop>,
+    pub(crate) vehicles: Vec<Vehicle>,
 }
 
 impl World {
@@ -283,6 +345,9 @@ impl World {
             score: team.score,
             events: Vec::new(),
             next_id: 0,
+            puddles: Vec::new(),
+            props: Vec::new(),
+            vehicles: Vec::new(),
             balance,
         };
         director::place_guards(&mut world);
@@ -344,8 +409,11 @@ impl World {
         self.update_routes(seconds);
         bullets::step(self, seconds);
         gnomes::step(self);
+        puddles::step(self, seconds);
+        gadgets::step(self, seconds);
         enemies::step(self, seconds);
         throws::step(self, seconds);
+        gadgets::hold_back(self, seconds);
         droppings::step(self, seconds);
         loot::step(self, seconds);
         mission::step(self, seconds);
@@ -398,6 +466,19 @@ impl World {
 
     pub fn throws(&self) -> &[Throw] {
         &self.throws
+    }
+
+    pub fn puddles(&self) -> &[Puddle] {
+        &self.puddles
+    }
+
+    /// Gadgets that fly or lie around.
+    pub fn props(&self) -> &[Prop] {
+        &self.props
+    }
+
+    pub fn vehicles(&self) -> &[Vehicle] {
+        &self.vehicles
     }
 
     pub fn offers(&self) -> &[Offer] {

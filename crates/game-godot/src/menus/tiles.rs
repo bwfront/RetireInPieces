@@ -30,6 +30,8 @@ pub(super) struct Tile<'a> {
     /// The price or the state in a few words. May contain signs in braces.
     pub(super) tag: GString,
     pub(super) look: Look,
+    /// A strip in the color of a rarity.
+    pub(super) strip: Option<Color>,
     pub(super) is_new: bool,
 }
 
@@ -73,6 +75,10 @@ impl Tile<'_> {
         theme::place(cell, &frame, Rect2::new(Vector2::ZERO, size));
         let area = theme::rect(10.0, 6.0, size.x - 20.0, high);
         goods::picture(&mut frame, area, self.kind, self.id);
+        if let Some(color) = self.strip {
+            let strip = theme::panel(&theme::surface(color, 5));
+            theme::place(cell, &strip, theme::rect(8.0, 5.0, size.x - 16.0, 9.0));
+        }
         if self.look == Look::Locked {
             // Only the outline of what is to come.
             frame.set_modulate(Color::from_rgba(0.16, 0.12, 0.14, 0.72));
@@ -92,7 +98,7 @@ impl Tile<'_> {
         // Signs look the same on every device.
         tag.set(&self.tag, Device::Keyboard);
         if self.is_new {
-            theme::badge(cell, Vector2::new(size.x - 14.0, 16.0), 46.0);
+            theme::badge(cell, Vector2::new(size.x - 14.0, 23.0), 46.0);
         }
         self.look.color()
     }

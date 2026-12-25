@@ -21,6 +21,7 @@ fn veteran() -> Profile {
         equipped: ids(&["goody_bag"]),
         character: "grandma".into(),
         weapon: "bowling".into(),
+        gadget: "cuckoo_clock".into(),
         epitaph: "queue".into(),
         open_levels: 6,
         experience: 1234,

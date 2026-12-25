@@ -76,6 +76,14 @@ msgid_plural "assignment.ernas_finest.text"
 msgstr[0] "Schaff einen ganzen Run als Erna mit höchstens {deaths} Todesfällen."
 msgstr[1] "Schaff {n} ganze Runs als Erna mit jeweils höchstens {deaths} Todesfällen."
 
+msgid "assignment.first_aid"
+msgstr "Erste Hilfe"
+
+msgid "assignment.first_aid.text"
+msgid_plural "assignment.first_aid.text"
+msgstr[0] "Lass den Rettungswagen {n} Gegner überfahren. Er war eh gerade unterwegs."
+msgstr[1] "Lass den Rettungswagen {n} Gegner überfahren. Er war eh gerade unterwegs."
+
 msgid "assignment.first_trip"
 msgstr "Einsteigen, bitte"
 
@@ -99,6 +107,14 @@ msgid "assignment.full_moon_party.text"
 msgid_plural "assignment.full_moon_party.text"
 msgstr[0] "Erledige {n} Auftrag bei Vollmond."
 msgstr[1] "Erledige {n} Aufträge bei Vollmond."
+
+msgid "assignment.handbag_thieves"
+msgstr "Handtaschendiebe"
+
+msgid "assignment.handbag_thieves.text"
+msgid_plural "assignment.handbag_thieves.text"
+msgstr[0] "Erledige {n} Gegner mit der Handtaschengranate."
+msgstr[1] "Erledige {n} Gegner mit der Handtaschengranate."
 
 msgid "assignment.hands_off"
 msgstr "Zwergenaufstand"
@@ -380,6 +396,9 @@ msgid_plural "assignment.wrong_number.text"
 msgstr[0] "Leg bei {n} Enkeltrickser auf. Endgültig."
 msgstr[1] "Leg bei {n} Enkeltricksern auf. Endgültig."
 
+msgid "banner.bingo"
+msgstr "BINGO! {n} Sekunden doppelte Feuerrate."
+
 msgid "banner.bottles"
 msgstr "Rente aufgestockt: 25 Cent."
 
@@ -433,6 +452,9 @@ msgstr "Ihr Antrag ist abgelehnt. Der Nächste, bitte!"
 
 msgid "banner.recruit"
 msgstr "Zwei weitere Rentner melden sich freiwillig. So ungefähr."
+
+msgid "banner.refused"
+msgstr "Formfehler: Dieser Tod ist ungültig!"
 
 msgid "banner.urn"
 msgstr "Erbe angetreten. Steuerfrei."
@@ -620,8 +642,6 @@ msgstr "Einsatz erledigt"
 msgid "end.won_text"
 msgstr "Auftrag erledigt, und einige von euch leben sogar noch. Das Ministerium ist leicht enttäuscht."
 
-msgid "game.logo"
-msgstr "logo_de"
 msgid "epitaph.bottles"
 msgstr "Leergut bitte zurückbringen."
 
@@ -751,6 +771,45 @@ msgstr "Personalakte"
 msgid "file.went_home"
 msgstr "Zum Abendbrot daheim"
 
+msgid "gadget.cuckoo_clock"
+msgstr "Kuckucksuhr"
+
+msgid "gadget.cuckoo_clock.effect"
+msgstr "Schlägt zur vollen Stunde: Alle ringsum erstarren"
+
+msgid "gadget.egg_liqueur"
+msgstr "Omas Eierlikör"
+
+msgid "gadget.egg_liqueur.effect"
+msgstr "Eine Runde für alle: heilt dich und wer neben dir steht"
+
+msgid "gadget.emergency_button"
+msgstr "Hausnotruf"
+
+msgid "gadget.emergency_button.effect"
+msgstr "Der Rettungswagen kommt sofort. Mitten durch alle durch."
+
+msgid "gadget.folding_chairs"
+msgstr "Reservierte Klappstühle"
+
+msgid "gadget.folding_chairs.effect"
+msgstr "Alles besetzt: Keiner kommt durch, nur deine Schüsse"
+
+msgid "gadget.handbag"
+msgstr "Handtaschengranate"
+
+msgid "gadget.handbag.effect"
+msgstr "Da ist ein Ziegelstein drin. Explodiert."
+
+msgid "gadget.pill_dispenser"
+msgstr "Piepsende Pillendose"
+
+msgid "gadget.pill_dispenser.effect"
+msgstr "Alle rennen hin, dann explodiert sie"
+
+msgid "game.logo"
+msgstr "logo_de"
+
 msgid "game.title"
 msgstr "Frühableben"
 
@@ -781,8 +840,14 @@ msgstr "{name} braucht keine Rente mehr."
 msgid "hud.banner_died_rich"
 msgstr "{name} braucht keine Rente mehr. Die Upgrades liegen in der Urne: folg dem grünen Pfeil!"
 
+msgid "hud.bingo"
+msgstr "Bingo: {n}/{all}"
+
+msgid "hud.bingo_now"
+msgstr "BINGO!"
+
 msgid "hud.controls"
-msgstr "{move} gehen   {aim} zielen   {fire} feuern\n{dash} Rollator-Sprint   {use} halten: benutzen   {pause} Pause"
+msgstr "{move} gehen   {aim} zielen   {fire} feuern\n{dash} Rollator-Sprint   {gadget} Helferlein   {use} halten: benutzen   {pause} Pause"
 
 msgid "hud.euros"
 msgstr "{amount} €"
@@ -949,7 +1014,7 @@ msgstr "Kaffeekasse ({n})"
 msgid "menu.used_up"
 msgstr "Verbrauchte Rentner, während Sie hier warten: {n}"
 
-msgid "number.decimal_point"
+msgid "number.decimal_separator"
 msgstr ","
 
 msgid "number.thousands_separator"
@@ -966,6 +1031,12 @@ msgstr "Davon hast du schon {n}."
 
 msgid "offer.replaces"
 msgstr "Ersetzt: {weapon}"
+
+msgid "offer.reroll"
+msgstr "Zweitmeinung"
+
+msgid "offer.reroll.effect"
+msgstr "Tauscht die Kisten darüber aus. Du darfst danach noch wählen."
 
 msgid "options.effects"
 msgstr "Geräusche"
@@ -1081,6 +1152,27 @@ msgstr "Im Fenster kann man nebenbei die Straße beobachten."
 msgid "options.window.window"
 msgstr "Im Fenster"
 
+msgid "orders.career"
+msgstr "Auf Lebenszeit"
+
+msgid "orders.done"
+msgstr "Erledigt"
+
+msgid "orders.none"
+msgstr "Alles erledigt. Das Ministerium ist sprachlos."
+
+msgid "orders.swap"
+msgstr "{confirm} zurückgeben und einen anderen holen"
+
+msgid "orders.swapped"
+msgstr "Schon getauscht. Der Sachbearbeiter ist nach dem nächsten Run zurück."
+
+msgid "orders.text"
+msgstr "Unterschrieben, gestempelt, gestern fällig. Sie zählen in jedem Run, egal wen du schickst."
+
+msgid "orders.title"
+msgstr "Dienstaufträge"
+
 msgid "pause.continue"
 msgstr "Zurück an die Front"
 
@@ -1107,32 +1199,6 @@ msgstr "Genehmigt. Auch die Monster haben einen Betriebsrat."
 
 msgid "pause.title"
 msgstr "Mittagsruhe"
-msgid "offer.reroll"
-msgstr "Zweitmeinung"
-
-msgid "offer.reroll.effect"
-msgstr "Tauscht die Kisten darüber aus. Du darfst danach noch wählen."
-
-msgid "orders.career"
-msgstr "Auf Lebenszeit"
-
-msgid "orders.done"
-msgstr "Erledigt"
-
-msgid "orders.none"
-msgstr "Alles erledigt. Das Ministerium ist sprachlos."
-
-msgid "orders.swap"
-msgstr "{confirm} zurückgeben und einen anderen holen"
-
-msgid "orders.swapped"
-msgstr "Schon getauscht. Der Sachbearbeiter ist nach dem nächsten Run zurück."
-
-msgid "orders.text"
-msgstr "Unterschrieben, gestempelt, gestern fällig. Sie zählen in jedem Run, egal wen du schickst."
-
-msgid "orders.title"
-msgstr "Dienstaufträge"
 
 msgid "perk.assortment"
 msgstr "Keksmischung"
@@ -1272,6 +1338,9 @@ msgstr "Im Dienst"
 msgid "personnel.people"
 msgstr "Rentner"
 
+msgid "personnel.pocket"
+msgstr "Helferlein"
+
 msgid "personnel.rack"
 msgstr "Waffenschrank"
 
@@ -1316,6 +1385,15 @@ msgstr "Verstärkung"
 
 msgid "place.urn"
 msgstr "Deine Urne"
+
+msgid "pocket.price.text"
+msgstr "Einmal gekauft, für immer deins. Ab dann liegt es auch unterwegs herum."
+
+msgid "pocket.ready"
+msgstr "Deins"
+
+msgid "pocket.text"
+msgstr "Damit startet die Familie in jeden Run. Die Erben finden es im selben Mantel."
 
 msgid "poster.program"
 msgstr "Operation Abendrot. Ihr Land braucht Ihre Rente."
@@ -1413,59 +1491,6 @@ msgstr "{confirm} einpacken"
 msgid "rack.text"
 msgstr "Damit startet die Familie in jeden Run. Die Erben nehmen, was übrig ist."
 
-msgid "report.bottles"
-msgstr "Pfandflaschen heimgebracht"
-
-msgid "report.deaths"
-msgstr "Rentner verbraucht"
-
-msgid "report.deserted"
-msgstr "Unerlaubt entfernt"
-
-msgid "report.deserted.stamp"
-msgstr "Fahnenflucht"
-
-msgid "report.deserted.text"
-msgstr "Zu Fuß, an der Haltestelle vorbei. Einen Teil vom Pfand hat das Ministerium behalten."
-
-msgid "report.finished"
-msgstr "Den ganzen Run überlebt"
-
-msgid "report.finished.stamp"
-msgstr "Lebt noch"
-
-msgid "report.finished.text"
-msgstr "Alle Einsätze geschafft. Die Rentenkasse bittet Sie, das zu überdenken."
-
-msgid "report.form"
-msgstr "Formular FA-99 · Abschlussbericht, dreifach"
-
-msgid "report.kills"
-msgstr "Ärgernisse beseitigt"
-
-msgid "report.lost"
-msgstr "Niemand kam zurück"
-
-msgid "report.lost.stamp"
-msgstr "Kasse gerettet"
-
-msgid "report.lost.text"
-msgstr "Alles lief nach Plan. Einen Teil vom Pfand hat die Erbschaftssteuer geholt."
-
-msgid "report.saved"
-msgstr "Rente gespart"
-
-msgid "report.trips"
-msgstr "Einsätze überstanden"
-
-msgid "report.went_home"
-msgstr "Zum Abendbrot daheim"
-
-msgid "report.went_home.stamp"
-msgstr "Lebt"
-
-msgid "report.went_home.text"
-msgstr "Das ganze Pfand ist da. Ihr leider auch, das wird geprüft."
 msgid "rank.bingo"
 msgstr "Bingo-Stammgast"
 
@@ -1526,6 +1551,15 @@ msgstr "Rentner auf Probe"
 msgid "rank.warden"
 msgstr "Falschparker-Melder"
 
+msgid "rarity.common"
+msgstr "Gewöhnlich"
+
+msgid "rarity.legendary"
+msgstr "Legendär"
+
+msgid "rarity.rare"
+msgstr "Selten"
+
 msgid "record.fastest_run"
 msgstr "Schnellster Run: {time}"
 
@@ -1556,17 +1590,56 @@ msgstr "Dienstauftrag erledigt"
 msgid "report.assignment.text"
 msgstr "Das Ministerium dankt. Damit hatte es nicht gerechnet."
 
+msgid "report.bottles"
+msgstr "Pfandflaschen heimgebracht"
+
+msgid "report.deaths"
+msgstr "Rentner verbraucht"
+
+msgid "report.deserted"
+msgstr "Unerlaubt entfernt"
+
+msgid "report.deserted.stamp"
+msgstr "Fahnenflucht"
+
+msgid "report.deserted.text"
+msgstr "Zu Fuß, an der Haltestelle vorbei. Einen Teil vom Pfand hat das Ministerium behalten."
+
 msgid "report.experience"
 msgstr "+{n} Erfahrung"
 
+msgid "report.finished"
+msgstr "Den ganzen Run überlebt"
+
+msgid "report.finished.stamp"
+msgstr "Lebt noch"
+
+msgid "report.finished.text"
+msgstr "Alle Einsätze geschafft. Die Rentenkasse bittet Sie, das zu überdenken."
+
+msgid "report.form"
+msgstr "Formular FA-99 · Abschlussbericht, dreifach"
+
 msgid "report.home"
 msgstr "Zum Hauptmenü"
+
+msgid "report.kills"
+msgstr "Ärgernisse beseitigt"
 
 msgid "report.level"
 msgstr "Neue Pflegestufe"
 
 msgid "report.level.text"
 msgstr "Härter, besser bezahlt und kürzer. In jeder Hinsicht."
+
+msgid "report.lost"
+msgstr "Niemand kam zurück"
+
+msgid "report.lost.stamp"
+msgstr "Kasse gerettet"
+
+msgid "report.lost.text"
+msgstr "Alles lief nach Plan. Einen Teil vom Pfand hat die Erbschaftssteuer geholt."
 
 msgid "report.mourning"
 msgstr "Wir trauern um {names}. Kurz."
@@ -1588,8 +1661,23 @@ msgstr "Mit Urkunde und Händedruck. Ohne mehr Rente."
 msgid "report.save_up"
 msgstr "Noch {n} Flaschen bis: {name}"
 
+msgid "report.saved"
+msgstr "Rente gespart"
+
 msgid "report.time"
 msgstr "Zeit an der Front"
+
+msgid "report.trips"
+msgstr "Einsätze überstanden"
+
+msgid "report.went_home"
+msgstr "Zum Abendbrot daheim"
+
+msgid "report.went_home.stamp"
+msgstr "Lebt"
+
+msgid "report.went_home.text"
+msgstr "Das ganze Pfand ist da. Ihr leider auch, das wird geprüft."
 
 msgid "reward.deposit"
 msgstr "ein Haufen Pfand"
@@ -1654,17 +1742,29 @@ msgstr "Zieht eine Nummer beim Rentenamt"
 msgid "task.stay"
 msgstr "Noch {n} s bis zum Aufruf. Bleibt im blauen Ring!"
 
+msgid "trait.cooldown"
+msgstr "Sekunden bis zum nächsten"
+
 msgid "trait.damage"
 msgstr "Schaden"
 
 msgid "trait.dash"
 msgstr "Sprint"
 
+msgid "trait.harm"
+msgstr "Schaden"
+
+msgid "trait.heal"
+msgstr "Leben für alle in der Nähe"
+
 msgid "trait.health"
 msgstr "Leben"
 
 msgid "trait.punch"
 msgstr "Schaden pro Schuss"
+
+msgid "trait.radius"
+msgstr "Radius in Metern"
 
 msgid "trait.range"
 msgstr "Reichweite in Metern"
@@ -1675,35 +1775,59 @@ msgstr "Schüsse pro Sekunde"
 msgid "trait.speed"
 msgstr "Tempo"
 
+msgid "trait.stun"
+msgstr "Sekunden Verwirrung"
+
+msgid "trait.wall"
+msgstr "Meter Mauer"
+
 msgid "upgrade.angora_underwear"
 msgstr "Angora-Unterwäsche"
 
 msgid "upgrade.angora_underwear.effect"
-msgstr "+30 Leben"
+msgstr "+{health} Leben"
 
 msgid "upgrade.beta_blockers"
 msgstr "Abgelaufene Betablocker"
 
 msgid "upgrade.beta_blockers.effect"
-msgstr "+22 % Feuerrate"
+msgstr "+{fire_rate_percent} % Feuerrate"
+
+msgid "upgrade.bingo"
+msgstr "Bingo!"
+
+msgid "upgrade.bingo.effect"
+msgstr "Alle {frenzy_kills} Abschüsse: {frenzy_seconds} Sekunden doppelte Feuerrate"
 
 msgid "upgrade.blood_pressure"
 msgstr "Blutdruck 220"
 
 msgid "upgrade.blood_pressure.effect"
-msgstr "+60 % Schaden unter halbem Leben"
+msgstr "+{wounded_damage_percent} % Schaden unter halbem Leben"
+
+msgid "upgrade.clerical_error"
+msgstr "Formfehler"
+
+msgid "upgrade.clerical_error.effect"
+msgstr "Dein Tod ist ungültig: Du überlebst ihn ein Mal, und zwar mit Knall"
+
+msgid "upgrade.crematorium"
+msgstr "Gutschein fürs Krematorium"
+
+msgid "upgrade.crematorium.effect"
+msgstr "{kill_blast_percent} % der Abschüsse explodieren"
 
 msgid "upgrade.crutches"
 msgstr "Alu-Krücken"
 
 msgid "upgrade.crutches.effect"
-msgstr "+60 % Rückstoß, +10 % Schaden"
+msgstr "+{knockback_percent} % Rückstoß, +{damage_percent} % Schaden"
 
 msgid "upgrade.denture_cream"
 msgstr "Haftcreme"
 
 msgid "upgrade.denture_cream.effect"
-msgstr "Treffer verkleben Gegner: viel langsamer"
+msgstr "Treffer machen Gegner {slow_percent} % klebriger"
 
 msgid "upgrade.dentures"
 msgstr "Ersatzgebiss"
@@ -1711,35 +1835,83 @@ msgstr "Ersatzgebiss"
 msgid "upgrade.dentures.effect"
 msgstr "Kugeln beißen sich durch einen Gegner mehr"
 
+msgid "upgrade.espresso"
+msgstr "Espresso vom Enkel"
+
+msgid "upgrade.espresso.effect"
+msgstr "Nach dem Sprint: kurz +{dash_haste_percent} % Feuerrate"
+
+msgid "upgrade.firelighter"
+msgstr "Grillanzünder"
+
+msgid "upgrade.firelighter.effect"
+msgstr "Treffer brennen, und beim Tod springt das Feuer über"
+
+msgid "upgrade.flypaper"
+msgstr "Fliegenfänger"
+
+msgid "upgrade.flypaper.effect"
+msgstr "Treffer bremsen. +{helpless_damage_percent} % Schaden gegen Gebremste"
+
+msgid "upgrade.full_pot"
+msgstr "Volle Kanne"
+
+msgid "upgrade.full_pot.effect"
+msgstr "Dein Sprint verschüttet kochende Pfützen"
+
 msgid "upgrade.garden_gnome"
 msgstr "Leibgartenzwerg"
 
 msgid "upgrade.garden_gnome.effect"
 msgstr "Ein Zwerg kreist um dich und beißt"
 
+msgid "upgrade.guide_dog"
+msgstr "Blindenhund"
+
+msgid "upgrade.guide_dog.effect"
+msgstr "Deine Schüsse finden selbst zum Gegner"
+
 msgid "upgrade.gunpowder"
 msgstr "Schwarzpulver im Keller"
 
 msgid "upgrade.gunpowder.effect"
-msgstr "+30 % auf jede Explosion"
+msgstr "+{blast_percent} % auf jede Explosion"
+
+msgid "upgrade.handbag_pockets"
+msgstr "Handtasche mit Seitenfächern"
+
+msgid "upgrade.handbag_pockets.effect"
+msgstr "Helferlein sind {gadget_cooldown_percent} % früher bereit"
 
 msgid "upgrade.hearing_aid"
 msgstr "Hörgerät auf Anschlag"
 
 msgid "upgrade.hearing_aid.effect"
-msgstr "+25 % Schaden"
+msgstr "+{damage_percent} % Schaden"
 
 msgid "upgrade.heating_blanket"
 msgstr "Heizdecke von der Kaffeefahrt"
 
 msgid "upgrade.heating_blanket.effect"
-msgstr "Du steckst mehr ein"
+msgstr "Du steckst {armor_percent} % mehr ein"
+
+msgid "upgrade.heating_pad"
+msgstr "Defektes Heizkissen"
+
+msgid "upgrade.heating_pad.effect"
+msgstr "{chain_percent} % der Treffer schlagen Blitze auf {chain_jumps} weitere Gegner"
 
 msgid "upgrade.herbal_tea"
 msgstr "Kräutertee"
 
 msgid "upgrade.herbal_tea.effect"
 msgstr "Heilt dich langsam, aber immer"
+
+msgid "upgrade.inheritance"
+msgstr "Erbteilung"
+
+msgid "upgrade.inheritance.effect"
+msgstr "Jeder Schuss teilt sich beim Treffer in {split} weitere"
 
 msgid "upgrade.life_insurance"
 msgstr "Sterbegeldversicherung"
@@ -1751,7 +1923,13 @@ msgid "upgrade.liver_sausage"
 msgstr "Leberwurst von 1987"
 
 msgid "upgrade.liver_sausage.effect"
-msgstr "9 % der Kugeln explodieren"
+msgstr "{explode_percent} % der Treffer explodieren"
+
+msgid "upgrade.mothballs"
+msgstr "Mottenkugeln"
+
+msgid "upgrade.mothballs.effect"
+msgstr "Schüsse prallen noch ein Mal ab, auch von Wänden"
 
 msgid "upgrade.pacemaker"
 msgstr "Übertakteter Schrittmacher"
@@ -1769,7 +1947,19 @@ msgid "upgrade.reading_glasses"
 msgstr "Lesebrille"
 
 msgid "upgrade.reading_glasses.effect"
-msgstr "14 % der Treffer machen 2,5-fachen Schaden"
+msgstr "{critical_chance} % der Treffer machen {critical_times}-fachen Schaden"
+
+msgid "upgrade.rear_mirror"
+msgstr "Rückspiegel am Rollator"
+
+msgid "upgrade.rear_mirror.effect"
+msgstr "Du schießt auch nach hinten"
+
+msgid "upgrade.regulars_table"
+msgstr "Stammplatz"
+
+msgid "upgrade.regulars_table.effect"
+msgstr "+{steady_damage_percent} % Schaden, solange du stehen bleibst"
 
 msgid "upgrade.rubbing_alcohol"
 msgstr "Franzbranntwein"
@@ -1781,19 +1971,43 @@ msgid "upgrade.second_barrel"
 msgstr "Opas Zweit-Minigun"
 
 msgid "upgrade.second_barrel.effect"
-msgstr "+1 Kugel pro Schuss"
+msgstr "+{extra_bullets} Kugel pro Schuss"
 
 msgid "upgrade.stairlift_motor"
 msgstr "Treppenlift-Motor"
 
 msgid "upgrade.stairlift_motor.effect"
-msgstr "Sprint ist 25 % früher bereit"
+msgstr "Sprint ist {dash_cooldown_percent} % früher bereit"
 
 msgid "upgrade.support_stockings"
 msgstr "Renn-Stützstrümpfe"
 
 msgid "upgrade.support_stockings.effect"
-msgstr "+12 % Gehtempo"
+msgstr "+{speed_percent} % Gehtempo"
+
+msgid "upgrade.thick_glasses"
+msgstr "Glasbausteine auf der Nase"
+
+msgid "upgrade.thick_glasses.effect"
+msgstr "Alles, was du abfeuerst, ist viel größer, +{damage_percent} % Schaden"
+
+msgid "upgrade.thin_nerves"
+msgstr "Dünnes Nervenkostüm"
+
+msgid "upgrade.thin_nerves.effect"
+msgstr "Wer dir wehtut, kriegt eine Explosion zurück"
+
+msgid "upgrade.twin_pack"
+msgstr "Doppelpack"
+
+msgid "upgrade.twin_pack.effect"
+msgstr "Du trägst ein Helferlein mehr"
+
+msgid "ware.gadget"
+msgstr "Helferlein"
+
+msgid "ware.weapon"
+msgstr "Waffe"
 
 msgid "weapon.bowling"
 msgstr "Kegelkanone"
@@ -1801,11 +2015,35 @@ msgstr "Kegelkanone"
 msgid "weapon.bowling.effect"
 msgstr "Rollt durch ganze Horden"
 
+msgid "weapon.budgies"
+msgstr "Wellensittich-Käfig"
+
+msgid "weapon.budgies.effect"
+msgstr "Die finden jeden von allein"
+
+msgid "weapon.feedback"
+msgstr "Hörgeräte-Rückkopplung"
+
+msgid "weapon.feedback.effect"
+msgstr "Halten zum Aufdrehen: trifft und betäubt alle vor dir"
+
 msgid "weapon.fireworks"
 msgstr "Silvesterraketen"
 
 msgid "weapon.fireworks.effect"
 msgstr "Jeder Schuss explodiert"
+
+msgid "weapon.flame"
+msgstr "Sauerstoffflasche mit Feuerzeug"
+
+msgid "weapon.flame.effect"
+msgstr "Setzt aus der Nähe ganze Gruppen in Brand"
+
+msgid "weapon.mines"
+msgstr "Gebissreiniger-Tabletten"
+
+msgid "weapon.mines.effect"
+msgstr "Liegen am Boden, bis einer drauftritt"
 
 msgid "weapon.minigun"
 msgstr "Minigun"
@@ -1813,11 +2051,53 @@ msgstr "Minigun"
 msgid "weapon.minigun.effect"
 msgstr "Der Klassiker. Hält einfach drauf."
 
+msgid "weapon.needles"
+msgstr "Stricknadel-Armbrust"
+
+msgid "weapon.needles.effect"
+msgstr "Reißt Gegner mit und nagelt sie an die Wand"
+
+msgid "weapon.remote"
+msgstr "Universalfernbedienung"
+
+msgid "weapon.remote.effect"
+msgstr "Blitze, die von Gegner zu Gegner springen"
+
 msgid "weapon.shotgun"
 msgstr "Opas Jagdflinte"
 
 msgid "weapon.shotgun.effect"
 msgstr "Kurze Reichweite, schlechte Manieren"
+
+msgid "weapon.slipper"
+msgstr "Bumerang-Pantoffeln"
+
+msgid "weapon.slipper.effect"
+msgstr "Fliegen durch alle durch, und wieder zurück"
+
+msgid "weapon.soup"
+msgstr "Kantinensuppen-Kanone"
+
+msgid "weapon.soup.effect"
+msgstr "Hinterlässt kochende Pfützen"
+
+msgid "weapon.stairlift"
+msgstr "Treppenlift-Railgun"
+
+msgid "weapon.stairlift.effect"
+msgstr "Halten zum Laden: geht durch alles, auch durch Häuser"
+
+msgid "weapon.teeth"
+msgstr "Gebiss-Schleuder"
+
+msgid "weapon.teeth.effect"
+msgstr "Beißt sich von Gegner zu Gegner weiter"
+
+msgid "weapon.walking_stick"
+msgstr "Spazierstock"
+
+msgid "weapon.walking_stick.effect"
+msgstr "Trifft alle ringsum und schlägt Telefone zurück. Du steckst mehr ein"
 
 msgid "weapon.washer"
 msgstr "Hochdruckreiniger"

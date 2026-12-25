@@ -11,7 +11,9 @@ use godot::classes::{
 use godot::prelude::*;
 
 use super::nav::Nav;
+use super::preview::bounds;
 use super::theme;
+use crate::batch::model;
 use crate::figure::preview::Preview;
 use crate::space::ease;
 use crate::stage::flat_material;
@@ -28,10 +30,22 @@ const MOUSE_SPEED: f32 = 0.011;
 /// Where somebody looks when nobody turns them.
 const RESTING: f32 = 0.55;
 
+/// The most room a thing on the pedestal takes: across and in height, in meters.
+const EXHIBIT: Vector2 = Vector2::new(1.9, 1.7);
+/// Radians per second.
+const EXHIBIT_TURN: f32 = 0.7;
+const HOP: f32 = 0.35;
+const HOP_SECONDS: f32 = 0.35;
+
 pub(crate) struct Podium {
     view: Gd<SubViewport>,
     picture: Gd<TextureRect>,
+    stand: Gd<Node3D>,
     preview: Option<Preview>,
+    /// The name of a model on the pedestal instead of somebody, and the node around it.
+    exhibit: Option<(String, Gd<Node3D>)>,
+    /// Seconds since the exhibit was put there or chosen: then it hops.
+    hop: f32,
     yaw: f32,
     wanted: f32,
     held: bool,
@@ -136,7 +150,10 @@ impl Podium {
         let mut podium = Self {
             view,
             picture,
+            stand,
             preview,
+            exhibit: None,
+            hop: 0.0,
             yaw: RESTING,
             wanted: RESTING,
             held: false,
@@ -157,8 +174,41 @@ impl Podium {
         podium.view.set_update_mode(UpdateMode::ONCE);
     }
 
+    /// Puts a thing on the pedestal instead of the pensioner.
+    pub(crate) fn exhibit(&mut self, name: &str) {
+        if self.exhibit.as_ref().is_some_and(|(own, _)| own == name) {
+            return;
+        }
+        self.clear();
+        self.stand.set_visible(false);
+        let Some(mut thing) = model(name) else {
+            return;
+        };
+        let bounds = bounds(&thing.clone().upcast(), Transform3D::IDENTITY).unwrap_or_default();
+        let size = bounds.size;
+        let scale = (EXHIBIT.x / size.x.hypot(size.z)).min(EXHIBIT.y / size.y);
+        let foot = bounds.center() - Vector3::UP * (size.y * 0.5);
+        let place = thing.get_position() - foot;
+        thing.set_position(place);
+        let mut table = Node3D::new_alloc();
+        table.add_child(&thing);
+        table.set_scale(Vector3::splat(scale));
+        self.view.add_child(&table);
+        self.exhibit = Some((name.to_owned(), table));
+        self.hop = 0.0;
+        self.pose(0.0);
+    }
+
+    fn clear(&mut self) {
+        if let Some((_, mut old)) = self.exhibit.take() {
+            old.queue_free();
+        }
+        self.stand.set_visible(true);
+    }
+
     /// Shows somebody else, or another weapon.
     pub(crate) fn show(&mut self, character: &str, weapon: &str) {
+        self.clear();
         if let Some(preview) = &mut self.preview {
             preview.show(character, weapon);
         }
@@ -166,6 +216,7 @@ impl Podium {
 
     /// Whoever was chosen is happy about it. They do not know better.
     pub(crate) const fn celebrate(&mut self) {
+        self.hop = 0.0;
         if let Some(preview) = &mut self.preview {
             preview.celebrate();
         }
@@ -181,6 +232,16 @@ impl Podium {
     }
 
     fn pose(&mut self, seconds: f32) {
+        self.hop += seconds;
+        if let Some((_, table)) = &mut self.exhibit {
+            // Nobody else turns it.
+            self.wanted = EXHIBIT_TURN.mul_add(seconds, self.wanted);
+            let height = (self.hop / HOP_SECONDS).min(1.0) * std::f32::consts::PI;
+            table.set_position(Vector3::UP * (height.sin() * HOP));
+            let scale = table.get_scale();
+            table.set_rotation(Vector3::new(0.0, self.yaw, 0.0));
+            table.set_scale(scale);
+        }
         if let Some(preview) = &mut self.preview {
             preview.face(self.yaw);
             preview.update(seconds);

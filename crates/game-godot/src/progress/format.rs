@@ -70,6 +70,7 @@ pub(super) fn write(saved: &Saved) -> String {
         equipped,
         character,
         weapon,
+        gadget,
         epitaph,
         open_levels,
         experience,
@@ -87,6 +88,7 @@ pub(super) fn write(saved: &Saved) -> String {
         ("equipped".into(), list(equipped)),
         ("character".into(), character.clone()),
         ("weapon".into(), weapon.clone()),
+        ("gadget".into(), gadget.clone()),
         ("epitaph".into(), epitaph.clone()),
         ("open_levels".into(), open_levels.to_string()),
         ("experience".into(), experience.to_string()),
@@ -157,6 +159,7 @@ fn read_line(saved: &mut Saved, key: &str, value: &str) -> Option<bool> {
         }
         "character" => value.clone_into(&mut profile.character),
         "weapon" => value.clone_into(&mut profile.weapon),
+        "gadget" => value.clone_into(&mut profile.gadget),
         "epitaph" => value.clone_into(&mut profile.epitaph),
         "bought" => profile.bought = items(value),
         "equipped" => profile.equipped = items(value),

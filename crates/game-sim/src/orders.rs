@@ -62,18 +62,25 @@ fn is_trip_right(filter: &TripFilter, run: &Run, trip: &Past, tally: &Tally) -> 
         && within(whole(trip.seconds), filter.most_minutes.map(seconds))
 }
 
-/// Kills that count, by enemy and by weapon.
+/// Kills that count, by enemy and by weapon or gadget.
 fn kills(assignment: &Assignment, run: &Run, tally: &Tally) -> u32 {
     let balance = run.balance();
-    let right = |enemy: usize, weapon: usize| {
+    let right = |enemy: usize| {
         let enemy = balance.enemies.get(enemy).map(|item| &item.id);
-        let weapon = balance.weapons.get(weapon).map(|item| &item.id);
-        (assignment.enemy.is_none() || assignment.enemy.as_ref() == enemy)
-            && (assignment.weapon.is_none() || assignment.weapon.as_ref() == weapon)
+        assignment.enemy.is_none() || assignment.enemy.as_ref() == enemy
     };
-    let kills = tally.kills.iter();
-    kills
-        .filter(|((enemy, weapon), _)| right(*enemy, *weapon))
+    let (own_weapon, own_gadget) = (assignment.weapon.as_ref(), assignment.gadget.as_ref());
+    let by_weapon = tally.kills.iter().filter(|((_, weapon), _)| {
+        let id = balance.weapons.get(*weapon).map(|item| &item.id);
+        own_gadget.is_none() && (own_weapon.is_none() || own_weapon == id)
+    });
+    let by_gadget = tally.gadget_kills.iter().filter(|((_, gadget), _)| {
+        let id = balance.gadgets.get(*gadget).map(|item| &item.id);
+        own_weapon.is_none() && (own_gadget.is_none() || own_gadget == id)
+    });
+    by_weapon
+        .chain(by_gadget)
+        .filter(|((enemy, _), _)| right(*enemy))
         .map(|(_, count)| count)
         .sum()
 }

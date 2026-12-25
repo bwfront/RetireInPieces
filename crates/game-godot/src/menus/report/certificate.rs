@@ -6,7 +6,7 @@ use godot::prelude::*;
 
 use super::super::Desk;
 use crate::texts::fill;
-use crate::ui::goods::Prize;
+use crate::ui::goods::{self, Prize};
 use crate::ui::many;
 use crate::ui::nav::Nav;
 use crate::ui::theme::{self, Font};
@@ -123,7 +123,17 @@ impl Certificate {
             let side = step.min(330.0);
             let picture = theme::rect((step - side).mul_add(0.5, left), 304.0, side, 330.0);
             prize.picture(&mut paper, picture);
-            let area = theme::rect(left + 8.0, 644.0, step - 16.0, 110.0);
+            // Things from a shelf also say what they are good for.
+            let name = if let Prize::Thing(_, id) = prize {
+                let area = theme::rect(left + 8.0, 694.0, step - 16.0, 84.0);
+                Words::new(&mut paper, (Font::Text, 24, theme::INK), area)
+                    .centered()
+                    .with(&goods::effect(desk.root, desk.balance, id));
+                48.0
+            } else {
+                110.0
+            };
+            let area = theme::rect(left + 8.0, 642.0, step - 16.0, name);
             Words::new(&mut paper, (Font::Slab, 32, theme::INK), area)
                 .centered()
                 .with(&prize.text(desk.root));

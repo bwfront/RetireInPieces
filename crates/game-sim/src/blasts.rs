@@ -18,6 +18,11 @@ impl Blast {
             position: self.position,
             radius: self.radius,
         });
+        self.hurt(enemies);
+    }
+
+    /// Damages enemies without a fireball.
+    pub(crate) fn hurt(&self, enemies: &mut [Enemy]) {
         for enemy in enemies.iter_mut() {
             if enemy.position.distance(self.position) < self.radius {
                 enemy.hurt(self.damage, self.owner);

@@ -11,6 +11,8 @@ use crate::{Destination, Enemy, Outcome, Player};
 pub struct Tally {
     /// Kills by enemy and by the weapon in hand, as indexes into the balance data of the run.
     pub kills: BTreeMap<(usize, usize), u32>,
+    /// Kills by enemy and by gadget.
+    pub gadget_kills: BTreeMap<(usize, usize), u32>,
     pub damage: f32,
     pub damage_taken: f32,
     pub deaths: u32,
@@ -27,11 +29,16 @@ pub struct Tally {
 
 impl Tally {
     pub fn all_kills(&self) -> u32 {
-        self.kills.values().sum()
+        self.kills.values().chain(self.gadget_kills.values()).sum()
     }
 
-    pub(crate) fn kill(&mut self, enemy: usize, weapon: usize) {
-        *self.kills.entry((enemy, weapon)).or_default() += 1;
+    /// Without a gadget, it was the weapon.
+    pub(crate) fn kill(&mut self, enemy: usize, weapon: usize, gadget: Option<usize>) {
+        let kills = match gadget {
+            Some(gadget) => self.gadget_kills.entry((enemy, gadget)),
+            None => self.kills.entry((enemy, weapon)),
+        };
+        *kills.or_default() += 1;
         self.streak += 1;
         self.best_streak = self.best_streak.max(self.streak);
     }
@@ -45,6 +52,9 @@ impl Tally {
     pub fn add(&mut self, later: &Self) {
         for (key, count) in &later.kills {
             *self.kills.entry(*key).or_default() += count;
+        }
+        for (key, count) in &later.gadget_kills {
+            *self.gadget_kills.entry(*key).or_default() += count;
         }
         self.damage += later.damage;
         self.damage_taken += later.damage_taken;

@@ -9,7 +9,8 @@ use godot::prelude::*;
 use crate::batch::{Batch, mesh, model};
 use crate::space::{ground, upright, yaw};
 use crate::stage::flat_material;
-use crate::texts::fill;
+use crate::texts::{fill, fill_amounts};
+use crate::wares::{Display, class};
 
 /// Upgrades shown at the same time.
 const MOST_SIGNS: usize = 24;
@@ -22,6 +23,7 @@ const ROOF_HEIGHT: f32 = 3.15;
 struct Sign {
     node: Gd<Node3D>,
     name: Gd<Label3D>,
+    display: Display,
     shown: Option<Item>,
 }
 
@@ -39,9 +41,9 @@ pub(crate) struct Things {
     age: f32,
 }
 
-fn ring_mesh(color: Color) -> Gd<Mesh> {
+pub(crate) fn ring_mesh(color: Color, inner: f32) -> Gd<Mesh> {
     let mut ring = TorusMesh::new_gd();
-    ring.set_inner_radius(0.9);
+    ring.set_inner_radius(inner);
     ring.set_outer_radius(1.0);
     ring.set_rings(40);
     ring.set_ring_segments(4);
@@ -57,10 +59,10 @@ fn label(size: i32, height: f32, color: Color) -> Gd<Label3D> {
         true,
     );
     label.set_font_size(size);
-    label.set_outline_size(size / 3);
+    label.set_outline_size(size / 2);
     label.set_pixel_size(0.009);
     label.set_modulate(color);
-    label.set_width(284.0);
+    label.set_width(320.0);
     label.set_autowrap_mode(godot::classes::text_server::AutowrapMode::WORD_SMART);
     label.set_position(Vector3::new(0.0, height, 0.0));
     label
@@ -72,12 +74,13 @@ impl Sign {
         let mut goods = model("crate")?;
         goods.set_scale(Vector3::splat(CRATE_SIZE));
         node.add_child(&goods);
-        let mut name = label(34, 2.3, Color::from_rgb(1.0, 0.78, 0.1));
+        let mut name = label(42, 2.3, Color::from_rgb(1.0, 0.78, 0.1));
         name.set_vertical_alignment(godot::global::VerticalAlignment::BOTTOM);
         node.add_child(&name);
         node.set_visible(false);
         root.add_child(&node);
         Some(Self {
+            display: Display::new(&node),
             node,
             name,
             shown: None,
@@ -95,10 +98,12 @@ impl Sign {
             (age * 1.5).sin() * 0.3,
             if close { 1.3 } else { 1.0 },
         ));
+        self.display.turn(age);
         if self.shown == Some(choice.item) {
             return;
         }
         self.shown = Some(choice.item);
+        self.display.put(world.balance(), choice.item);
         if let Some((key, color)) = item_key(world.balance(), choice.item) {
             self.name.set_text(&key);
             self.name.set_modulate(color);
@@ -106,37 +111,32 @@ impl Sign {
     }
 }
 
-/// Puts the amount into the text that explains an item.
-pub(crate) fn item_effect(text: &GString, item: Item) -> GString {
-    if let Item::Bottles(bottles) = item {
-        fill(text, "n", &bottles.to_string())
-    } else {
-        text.clone()
+/// Puts the amounts into the text that explains an item.
+pub(crate) fn item_effect(balance: &Balance, text: &GString, item: Item) -> GString {
+    match item {
+        Item::Bottles(bottles) => fill(text, "n", &bottles.to_string()),
+        Item::Upgrade(index) => {
+            let upgrade = balance.upgrades.list.get(index);
+            upgrade.map_or_else(
+                || text.clone(),
+                |upgrade| fill_amounts(text, &balance.upgrade_numbers(upgrade)),
+            )
+        }
+        Item::Weapon(_) | Item::Gadget(_) | Item::Reroll => text.clone(),
     }
 }
 
 /// The translation key for the name of an item, and its color.
 pub(crate) fn item_key(balance: &Balance, item: Item) -> Option<(String, Color)> {
-    match item {
-        Item::Upgrade(index) => {
-            let upgrade = balance.upgrades.list.get(index)?;
-            let gold = Color::from_rgb(1.0, 0.78, 0.1);
-            Some((format!("upgrade.{}", upgrade.id), gold))
-        }
-        Item::Weapon(index) => {
-            let weapon = balance.weapons.get(index)?;
-            let red = Color::from_rgb(1.0, 0.45, 0.32);
-            Some((format!("weapon.{}", weapon.id), red))
-        }
-        Item::Bottles(_) => {
-            let green = Color::from_rgb(0.5, 0.9, 0.45);
-            Some(("offer.bottles".to_owned(), green))
-        }
-        Item::Reroll => {
-            let blue = Color::from_rgb(0.55, 0.8, 1.0);
-            Some(("offer.reroll".to_owned(), blue))
-        }
-    }
+    let color = class(balance, item)?.color();
+    let key = match item {
+        Item::Upgrade(index) => format!("upgrade.{}", balance.upgrades.list.get(index)?.id),
+        Item::Weapon(index) => format!("weapon.{}", balance.weapons.get(index)?.id),
+        Item::Gadget(index) => format!("gadget.{}", balance.gadgets.get(index)?.id),
+        Item::Bottles(_) => "offer.bottles".to_owned(),
+        Item::Reroll => "offer.reroll".to_owned(),
+    };
+    Some((key, color))
 }
 
 /// The upgrades a player can still take, one offer after the other.
@@ -166,13 +166,13 @@ impl Things {
                 .collect::<Option<Vec<_>>>()?,
             rings: Batch::new(
                 root,
-                &ring_mesh(Color::from_rgba(1.0, 0.85, 0.2, 0.85)),
+                &ring_mesh(Color::from_rgba(1.0, 0.85, 0.2, 0.85), 0.9),
                 32,
                 false,
             ),
             queues: Batch::new(
                 root,
-                &ring_mesh(Color::from_rgba(0.25, 0.75, 1.0, 0.9)),
+                &ring_mesh(Color::from_rgba(0.25, 0.75, 1.0, 0.9), 0.9),
                 8,
                 false,
             ),

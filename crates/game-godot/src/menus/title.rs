@@ -24,7 +24,7 @@ const ENTRIES: [(&str, Step, &[Topic]); 8] = [
     (
         "menu.personnel",
         Step::Open(Page::Personnel(0)),
-        &[Topic::Characters, Topic::Weapons],
+        &[Topic::Characters, Topic::Weapons, Topic::Gadgets],
     ),
     ("menu.care", Step::Open(Page::Care), &[Topic::Perks]),
     ("menu.shop", Step::Open(Page::Shop), &[Topic::Upgrades]),

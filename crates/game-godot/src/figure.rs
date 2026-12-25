@@ -18,11 +18,12 @@ mod rig;
 mod tests;
 
 use game_sim::{Event, Life, Player, Vec2};
-use godot::classes::light_3d::Param;
-use godot::classes::{Node3D, OmniLight3D};
+use godot::classes::Node3D;
 use godot::prelude::*;
 
 use crate::batch::model;
+use crate::held::Held;
+use crate::looks::look;
 use crate::space::{ease, ground, mix, random, turn, yaw};
 use actor::{Actor, Cues};
 use grips::{Grip, HEIGHT};
@@ -35,7 +36,6 @@ use rig::{Rig, SIZE};
 /// The height of the bullets.
 pub(crate) const BARREL_HEIGHT: f32 = HEIGHT * SIZE;
 const TURN_SPEED: f32 = 22.0;
-const FLASH_SECONDS: f32 = 0.05;
 const SORE_SECONDS: f32 = 0.16;
 /// The parachute opens this many seconds before the landing.
 const DESCENT_SECONDS: f32 = 1.5;
@@ -48,8 +48,8 @@ const CHEER_SECONDS: f32 = 3.4;
 /// The jump onto the roof of the bus.
 const LEAP_SECONDS: f32 = 0.7;
 const MOST_REMAINS: usize = 3;
-/// A weapon with this many shots per second kicks with full strength.
-const HEAVY_SHOTS: f32 = 1.6;
+/// A weapon that jumps back this many meters kicks with full strength.
+const HEAVY_RECOIL: f32 = 0.42;
 
 /// Where something was before the last step, to move smoothly between steps.
 #[derive(Clone, Copy)]
@@ -101,11 +101,14 @@ impl Body {
         })
     }
 
-    fn arm(&mut self, weapon: &str) {
-        if let Some(grip) = self.rig.arm(weapon) {
+    /// Returns whether it is a new weapon.
+    fn arm(&mut self, weapon: &str) -> bool {
+        let grip = self.rig.arm(weapon);
+        if let Some(grip) = grip {
             self.grip = grip;
             self.actor.hold(grip);
         }
+        grip.is_some()
     }
 
     /// `place` is where the feet are, and the ground is below it.
@@ -136,11 +139,9 @@ pub(crate) struct Figure {
     /// Those who had this job before.
     remains: Vec<Remains>,
     marker: Marker,
-    flash: Gd<Node3D>,
-    light: Gd<OmniLight3D>,
+    held: Held,
     chute: Gd<Node3D>,
     pub(crate) track: Track,
-    flash_left: f32,
     sore_left: f32,
     /// Seconds until the first landing of the trip.
     first_descent: f32,
@@ -163,14 +164,6 @@ impl Figure {
         let aim = yaw(Vec2::AHEAD);
         let character = people::style_of(character).id;
         let body = Body::new(parent, character, (ground(position, 0.0), aim))?;
-        let mut flash = model("flash")?;
-        flash.set_visible(false);
-        parent.add_child(&flash);
-        let mut light = OmniLight3D::new_alloc();
-        light.set_color(Color::from_rgb(1.0, 0.7, 0.3));
-        light.set_param(Param::RANGE, 8.0);
-        light.set_param(Param::ENERGY, 0.0);
-        parent.add_child(&light);
         let mut chute = model("parachute")?;
         chute.set_visible(false);
         parent.add_child(&chute);
@@ -179,15 +172,13 @@ impl Figure {
             parent: parent.clone(),
             body,
             remains: Vec::new(),
-            flash,
-            light,
+            held: Held::new(parent)?,
             chute,
             track: Track {
                 before: position,
                 now: position,
                 yaw: aim,
             },
-            flash_left: 0.0,
             sore_left: 0.0,
             first_descent: FIRST_DESCENT_SECONDS,
             was_aloft: false,
@@ -201,7 +192,10 @@ impl Figure {
 
     /// Takes over the state after a simulation step.
     pub(crate) fn advance(&mut self, player: &Player) {
-        self.body.arm(&player.loadout.weapon.id);
+        let weapon = &player.loadout.weapon.id;
+        if self.body.arm(weapon) {
+            self.held.hold(weapon);
+        }
         let jumped = player.position.distance(self.track.now) > 2.0;
         self.track.before = if jumped {
             player.position
@@ -221,18 +215,21 @@ impl Figure {
             Event::PlayerDied { player, .. } if *player == index => self.die(),
             Event::ItemTaken { player, .. } if *player == index => self.body.actor.cheer(0.9),
             Event::JobDone => self.body.actor.cheer(CHEER_SECONDS),
+            Event::GadgetUsed { player, .. } if *player == index => self.body.actor.toss(),
+            // Back on both feet, and quite pleased about it.
+            Event::Refused { player } if *player == index => {
+                self.body.actor.land(1.6);
+                self.body.actor.cheer(0.8);
+            }
             _ => {}
         }
     }
 
     pub(crate) fn fire(&mut self, player: &Player) {
-        let shots = player.loadout.weapon.shots_per_second;
-        let strength = (HEAVY_SHOTS / shots).sqrt().clamp(0.2, 1.0);
+        let recoil = look(&player.loadout.weapon.id).recoil;
+        let strength = (recoil / HEAVY_RECOIL).clamp(0.2, 1.3);
         self.body.actor.shoot(strength);
-        if self.body.grip.flash {
-            self.flash_left = FLASH_SECONDS;
-            self.flash.set_scale(Vector3::splat(random(0.8, 1.5)));
-        }
+        self.held.fire();
     }
 
     /// The body stays behind, and the next one gets ready.
@@ -286,7 +283,7 @@ impl Figure {
         self.body.rig.node.set_visible(arriving.is_some());
         let Some((place, left)) = arriving else {
             self.marker.show(None);
-            self.show_flash(seconds);
+            self.held.update(None, 0.0, seconds);
             self.fly_chute(None, seconds);
             return;
         };
@@ -324,7 +321,7 @@ impl Figure {
         });
         self.marker.show(ring);
         self.tint(player, seconds);
-        self.show_flash(seconds);
+        self.held.update(self.muzzle(), player.arms.charge, seconds);
         let neck = self.body.pose.hips.origin.y + 0.5;
         let above = feet + Vector3::UP * (neck * SIZE);
         self.fly_chute((altitude > 0.0).then_some(above), seconds);
@@ -366,22 +363,14 @@ impl Figure {
         self.body.rig.tint(color);
     }
 
-    fn show_flash(&mut self, seconds: f32) {
-        self.flash_left -= seconds;
-        let lit = self.flash_left > 0.0 && self.body.rig.node.is_visible();
-        self.flash.set_visible(lit);
-        self.light
-            .set_param(Param::ENERGY, if lit { 4.0 } else { 0.0 });
-        if lit {
+    /// The end of the barrel in the world, while somebody holds the weapon. It points along +Z.
+    pub(crate) fn muzzle(&self) -> Option<Transform3D> {
+        let node = &self.body.rig.node;
+        node.is_visible().then(|| {
             let muzzle = self.body.muzzle();
-            let feet = self.body.rig.node.get_position();
-            let size = self.flash.get_scale();
-            let place = Transform3D::new(muzzle.basis.scaled(size), feet + muzzle.origin * SIZE);
-            self.flash.set_transform(place);
-            let ahead = muzzle.basis * Vector3::BACK;
-            self.light
-                .set_position(place.origin + ahead * 0.8 + Vector3::UP * 0.5);
-        }
+            let place = node.get_position() + muzzle.origin * SIZE;
+            Transform3D::new(muzzle.basis, place)
+        })
     }
 
     /// Holds the bed sheet above somebody, or lets the wind take it.

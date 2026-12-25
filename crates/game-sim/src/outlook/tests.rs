@@ -108,3 +108,22 @@ fn a_run_shows_how_far_it_is_before_it_ends() -> Result<(), Box<dyn Error>> {
     assert!(run.ending().is_none() && run.world().is_some());
     Ok(())
 }
+
+#[test]
+fn a_gadget_is_news_until_somebody_has_looked_at_it() -> Result<(), Box<dyn Error>> {
+    let balance = Balance::builtin()?;
+    let mut profile = Profile::default();
+    let ministry = profile.pocketed(&balance).ok_or("empty pockets")?;
+    assert_eq!(ministry.id, balance.pensioner.gadget);
+    let mut gadgets = balance.gadgets.iter();
+    let dear = gadgets.find(|gadget| gadget.price > 0).ok_or("all free")?;
+    assert!(profile.choose_gadget(&balance, &dear.id).is_err());
+    profile.bottles = dear.price;
+    assert!(profile.news(&balance, Topic::Gadgets).contains(&dear.id));
+    profile.look_at(&balance, Topic::Gadgets);
+    profile.buy(&balance, Ware::Gadget, &dear.id)?;
+    assert_eq!(profile.news(&balance, Topic::Gadgets), [""; 0]);
+    profile.choose_gadget(&balance, &dear.id)?;
+    assert_eq!(profile.pocketed(&balance), Some(dear));
+    Ok(())
+}

@@ -1,5 +1,6 @@
 //! Typed, validated balance data loaded from the files in `data/`.
 
+mod arsenal;
 mod career;
 mod foes;
 mod gear;
@@ -11,6 +12,7 @@ mod run;
 mod tests;
 mod town;
 
+pub use arsenal::{Combo, Drive, Gadget, Mechanics, Rarities, Rarity};
 pub use career::{
     Assignment, Assignments, Career, Experience, Finish, Measure, Rank, RunFilter, Scope, Step,
     TripFilter,

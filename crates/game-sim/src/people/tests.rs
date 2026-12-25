@@ -110,6 +110,17 @@ fn setups_decide_who_starts_with_what() -> TestResult {
         ..Setup::default()
     };
     assert_ne!(start(other)?.weapon, horst.weapon);
+    // The gadget comes along as well, whatever it cost.
+    let other = Setup {
+        gadget: "emergency_button".into(),
+        ..Setup::default()
+    };
+    assert_ne!(start(other)?.gadget, horst.gadget);
+    let other = Setup {
+        gadget: "tank".into(),
+        ..Setup::default()
+    };
+    assert!(start(other).is_err());
     assert!(start(setup("minister", &[])).is_err());
     assert!(start(setup("caretaker", &["immortality"])).is_err());
     let many: Vec<&str> = balance.perks.list.iter().map(|p| p.id.as_str()).collect();

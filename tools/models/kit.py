@@ -110,6 +110,14 @@ PALETTE = {
     "bottle_brown": ("9B5A28", 0.55, 0, 0),
     "panel": ("D8CDB8", 0.95, 0, 0),
     "sand": ("EBD49A", 1.0, 0, 0),
+    # What weapons and gadgets leave in the air.
+    "zap": ("9BE8FF", 0.4, 0, 5.0),
+    "wave": ("FF6FB0", 0.6, 0, 1.6),
+    "soup": ("F28A22", 0.35, 0, 0.25),
+    "soup_dark": ("C9601A", 0.45, 0, 0.1),
+    "foam": ("BDF3F0", 0.8, 0, 0.35),
+    "budgie": ("35C46A", 0.8, 0, 0),
+    "budgie_blue": ("3FA9F5", 0.8, 0, 0),
 }
 
 

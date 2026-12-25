@@ -77,6 +77,7 @@ pub enum Ware {
     Upgrade,
     Character,
     Perk,
+    Gadget,
 }
 
 /// Something the player can buy now or later.
@@ -151,7 +152,7 @@ pub struct Profile {
     /// The care level from last time, counted from 0. `None` before the first trip.
     pub level: Option<usize>,
     pub bottles: u32,
-    /// IDs of bought weapons, upgrades, and characters.
+    /// IDs of bought weapons, gadgets, upgrades, and characters.
     pub bought: BTreeSet<String>,
     /// Levels of the bought perks.
     pub perks: BTreeMap<String, usize>,
@@ -161,6 +162,8 @@ pub struct Profile {
     pub character: String,
     /// ID of the chosen weapon. Empty for the character's own.
     pub weapon: String,
+    /// ID of the chosen gadget. Empty for the one from the ministry.
+    pub gadget: String,
     /// ID of the text on the grave. Empty for the first one.
     pub epitaph: String,
     /// How many care levels are open.
@@ -185,7 +188,8 @@ fn price(balance: &Balance, id: &str) -> Option<u32> {
     let upgrades = upgrades.map(|item| (&item.id, item.price));
     let characters = balance.characters.iter();
     let characters = characters.map(|item| (&item.id, item.price));
-    let mut all = weapons.chain(upgrades).chain(characters);
+    let gadgets = balance.gadgets.iter().map(|item| (&item.id, item.price));
+    let mut all = weapons.chain(gadgets).chain(upgrades).chain(characters);
     all.find(|(other, _)| *other == id).map(|(_, price)| price)
 }
 
@@ -240,7 +244,7 @@ impl Profile {
         ranks.filter_map(|rank| rank.epitaph.as_deref()).collect()
     }
 
-    /// IDs of all weapons, upgrades, and characters that were bought or earned.
+    /// IDs of all weapons, gadgets, upgrades, and characters that were bought or earned.
     pub fn unlocked(&self, balance: &Balance) -> Vec<String> {
         let ranks = self.ranks(balance).filter_map(|rank| rank.unlock.as_ref());
         let steps = self.steps(balance).filter_map(|step| step.unlock.as_ref());
@@ -257,6 +261,15 @@ impl Profile {
     fn has_weapon(&self, balance: &Balance, id: &str) -> bool {
         let free = balance.weapon(id).is_some_and(|weapon| weapon.price == 0);
         free || (balance.weapon(id).is_some() && self.unlocked(balance).iter().any(|own| own == id))
+    }
+
+    /// Whether the player may start with this gadget.
+    fn has_gadget(&self, balance: &Balance, id: &str) -> bool {
+        let mut gadgets = balance.gadgets.iter();
+        let gadget = gadgets.find(|gadget| gadget.id == id);
+        gadget.is_some_and(|gadget| {
+            gadget.price == 0 || self.unlocked(balance).iter().any(|own| own == id)
+        })
     }
 
     /// Everyone the player can choose, and everyone they cannot choose yet.
@@ -278,7 +291,9 @@ impl Profile {
         let upgrades = upgrades.map(|item| (Ware::Upgrade, &item.id, item.price));
         let characters = balance.characters.iter();
         let characters = characters.map(|item| (Ware::Character, &item.id, item.price));
-        let things = weapons.chain(upgrades).chain(characters);
+        let gadgets = balance.gadgets.iter();
+        let gadgets = gadgets.map(|item| (Ware::Gadget, &item.id, item.price));
+        let things = weapons.chain(gadgets).chain(upgrades).chain(characters);
         let things = things.filter(|(_, id, price)| *price > 0 && !unlocked.contains(id));
         let things = things.map(|(ware, id, price)| Article {
             ware,
@@ -388,6 +403,18 @@ impl Profile {
         Ok(())
     }
 
+    /// Chooses the gadget for the start of the next run. An empty ID is the one from the ministry.
+    ///
+    /// # Errors
+    /// Says why not.
+    pub fn choose_gadget(&mut self, balance: &Balance, id: &str) -> Result<(), Refusal> {
+        if !id.is_empty() && !self.has_gadget(balance, id) {
+            return Err(Refusal::NotOwned);
+        }
+        id.clone_into(&mut self.gadget);
+        Ok(())
+    }
+
     /// Chooses what stands on the grave.
     ///
     /// # Errors
@@ -423,6 +450,11 @@ impl Profile {
             } else {
                 String::new()
             },
+            gadget: if self.has_gadget(balance, &self.gadget) {
+                self.gadget.clone()
+            } else {
+                String::new()
+            },
             perks: perks
                 .into_iter()
                 .flat_map(|(id, level)| (0..level).map(|_| id.clone()))
@@ -437,8 +469,10 @@ impl Profile {
         let open = self.open_levels.max(balance.run.open_levels);
         let character = assignment.run.character.as_ref();
         let weapon = assignment.weapon.as_ref();
+        let gadget = assignment.gadget.as_ref();
         assignment.trip.from_level <= open
             && character.is_none_or(|id| own.clone().any(|(character, _)| character.id == *id))
+            && gadget.is_none_or(|id| self.has_gadget(balance, id))
             && weapon.is_none_or(|id| {
                 self.has_weapon(balance, id)
                     || own.any(|(character, _)| character.weapon.as_ref() == Some(id))

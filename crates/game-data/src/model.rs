@@ -1,6 +1,7 @@
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 
+use crate::arsenal::{Gadget, Mechanics};
 use crate::career::{Assignments, Career};
 use crate::foes::{Director, Droppings, Enemy};
 use crate::gear::{Upgrades, Weapon};
@@ -23,6 +24,9 @@ pub struct Balance {
     pub objectives: Vec<Objective>,
     pub town: TownPlan,
     pub run: RunPlan,
+    /// How the special things that weapons can do work.
+    pub mechanics: Mechanics,
+    pub gadgets: Vec<Gadget>,
     pub characters: Vec<Character>,
     pub perks: Perks,
     pub assignments: Assignments,
@@ -55,6 +59,8 @@ pub struct Pensioner {
     pub arrival_protection_seconds: f32,
     /// Id of the weapon for characters without one of their own.
     pub weapon: String,
+    /// Id of the gadget a new pensioner carries.
+    pub gadget: String,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -71,7 +77,14 @@ pub enum DataError {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct WeaponFile {
+    mechanics: Mechanics,
     weapon: Vec<Weapon>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct GadgetFile {
+    gadget: Vec<Gadget>,
 }
 
 #[derive(Deserialize)]
@@ -143,6 +156,8 @@ impl Balance {
     pub fn builtin() -> Result<Self, DataError> {
         let weapons: WeaponFile =
             parse("weapons.toml", include_str!("../../../data/weapons.toml"))?;
+        let gadgets: GadgetFile =
+            parse("gadgets.toml", include_str!("../../../data/gadgets.toml"))?;
         let enemies: EnemyFile = parse("enemies.toml", include_str!("../../../data/enemies.toml"))?;
         let objectives: ObjectiveFile = parse(
             "objectives.toml",
@@ -159,6 +174,8 @@ impl Balance {
                 include_str!("../../../data/pensioner.toml"),
             )?,
             weapons: weapons.weapon,
+            mechanics: weapons.mechanics,
+            gadgets: gadgets.gadget,
             enemies: enemies.enemy,
             upgrades: parse("upgrades.toml", include_str!("../../../data/upgrades.toml"))?,
             director: parse("director.toml", include_str!("../../../data/director.toml"))?,
@@ -208,6 +225,10 @@ impl Balance {
         )?;
         self.validate_pensioner()?;
         self.validate_weapons()?;
+        self.mechanics.validate()?;
+        let gadgets = self.gadgets.iter().map(|gadget| gadget.id.as_str());
+        unique("gadgets.toml", gadgets)?;
+        self.gadgets.iter().try_for_each(Gadget::validate)?;
         validate_characters(&self.characters, |id| self.weapon(id).is_some())?;
         self.perks.validate()?;
         unique(
@@ -256,6 +277,10 @@ impl Balance {
                 file,
                 format!("unknown weapon {}", pensioner.weapon),
             ));
+        }
+        if !self.gadgets.iter().any(|item| item.id == pensioner.gadget) {
+            let problem = format!("unknown gadget {}", pensioner.gadget);
+            return Err(invalid(file, problem));
         }
         Ok(())
     }

@@ -10,7 +10,7 @@ use godot::prelude::*;
 use super::gait::{Gait, HURRY, Journey};
 use super::gestures::{Doing, Gesture};
 use super::grips::{self, Grip, HEIGHT, Hold, REACH};
-use super::motion::{Dice, Spring, blend, leaning, moved, pitched, rolled, smooth, yawed};
+use super::motion::{Dice, Spring, blend, fade, leaning, moved, pitched, rolled, smooth, yawed};
 use super::people::{Cart, Style};
 use super::pose::{Build, Hand, Pose, SIDES, Sole};
 use crate::space::{ease, turn};
@@ -27,6 +27,9 @@ const WHEEL_RADIUS: f32 = 0.13;
 const SWING_SECONDS: (f32, f32) = (0.14, 0.32);
 /// A new thing to throw appears in the hand.
 const REFILL_SECONDS: f32 = 0.28;
+
+/// Throwing something with the other hand.
+const TOSS_SECONDS: f32 = 0.42;
 
 /// What the simulation says about a pensioner.
 #[derive(Debug, Clone, Copy, Default)]
@@ -94,6 +97,7 @@ pub(super) struct Actor {
     noise: Vector3,
     age: f32,
     since_shot: f32,
+    since_toss: f32,
     idle: f32,
     gesture: Option<(Gesture, f32)>,
     pause: f32,
@@ -135,6 +139,7 @@ impl Actor {
             noise: Vector3::ZERO,
             age: seed * 9.0,
             since_shot: 9.0,
+            since_toss: 9.0,
             idle: 0.0,
             gesture: None,
             pause: seed.mul_add(2.0, 1.5),
@@ -156,6 +161,19 @@ impl Actor {
         self.since_shot = 0.0;
         let twitch = self.dice.between(-0.5, 0.5) * strength;
         self.kick.push(v(twitch, 5.0 * strength, 6.0 * strength));
+    }
+
+    /// The left hand throws something, whatever the right one is doing.
+    pub(super) const fn toss(&mut self) {
+        self.since_toss = 0.0;
+        self.gesture = None;
+        self.idle = 0.0;
+    }
+
+    /// How far a throw with the left hand is, from 0 to 1, and how much of it is visible.
+    fn tossing(&self) -> (f32, f32) {
+        let share = smooth(self.since_toss / TOSS_SECONDS);
+        (share, fade(self.since_toss, TOSS_SECONDS, 0.09))
     }
 
     pub(super) fn suffer(&mut self) {
@@ -197,6 +215,7 @@ impl Actor {
     pub(super) fn update(&mut self, cues: &Cues, seconds: f32) -> Pose {
         self.age += seconds;
         self.since_shot += seconds;
+        self.since_toss += seconds;
         self.noise = v(
             self.dice.between(-1.0, 1.0),
             self.dice.between(-1.0, 1.0),
@@ -364,9 +383,14 @@ impl Actor {
             ),
         );
         let cocked = self.cocked();
+        // The left shoulder swings back and then ahead.
+        let (share, throws) = self.tossing();
+        let twist = blend(0.45, -0.5, share) * throws;
         let torso = leaning(lean)
             * aim
-            * yawed(cocked.mul_add(0.35, -0.3 * weights.alert * (1.0 - weights.busy)) + kick.x)
+            * yawed(
+                cocked.mul_add(0.35, -0.3 * weights.alert * (1.0 - weights.busy)) + kick.x + twist,
+            )
             * pitched(bow)
             * rolled((beat * 0.12).mul_add(weights.cheer, rocking.mul_add(-0.6, flinch.z)));
         let hips = Transform3D::new(hips, place);
@@ -555,6 +579,15 @@ impl Actor {
         };
         left = left.towards(work(1.0), weights.busy);
         right = right.towards(work(-1.0), weights.busy);
+        let (share, throws) = self.tossing();
+        let arc = (share * PI).sin() * 0.34;
+        let throw = v(0.4, -0.05, -0.34).lerp(v(0.12, 0.02, 0.56), share);
+        let throw = at(
+            chest(throw + Vector3::UP * arc),
+            forward.lerp(Vector3::UP, 0.4),
+            1.0,
+        );
+        left = left.towards(throw, throws);
         // Hanging on to the parachute.
         let strap = at(
             frame.neck + frame.aim * v(0.13, 0.5, 0.05),

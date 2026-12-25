@@ -3,7 +3,7 @@
 # or care level is still locked, waits until it can be.
 #   measure   what is counted: see `Measure` in crates/game-data/src/career.rs
 #   within    career (adds up over any number of runs, the default), run, or trip
-#   enemy, weapon   only these kills count
+#   enemy, weapon, gadget   only these kills count
 #   trip, run       only trips and runs like this count; `from_level` counts from 1
 #   step      reaching the goal pays `bottles` and may `unlock` a weapon, an upgrade, or a character,
 #             or bring a `slot` in the care plan. Several steps come one after the other.
@@ -74,6 +74,13 @@ id = "walk_in_the_park"
 tier = 1
 measure = "meters"
 step = [{ goal = 4000, bottles = 25 }]
+
+[[assignment]]
+id = "handbag_thieves"
+tier = 1
+measure = "kills"
+gadget = "handbag"
+step = [{ goal = 40, bottles = 25 }]
 
 [[assignment]]
 id = "retirement_is_over"
@@ -156,6 +163,13 @@ id = "heirlooms"
 tier = 2
 measure = "urns"
 step = [{ goal = 15, bottles = 50 }]
+
+[[assignment]]
+id = "first_aid"
+tier = 2
+measure = "kills"
+gadget = "emergency_button"
+step = [{ goal = 60, bottles = 60 }]
 
 [[assignment]]
 id = "work_till_eighty"

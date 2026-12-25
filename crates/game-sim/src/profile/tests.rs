@@ -50,6 +50,7 @@ fn assignment(measure: Measure, goal: u32) -> Assignment {
         within: Scope::Career,
         enemy: None,
         weapon: None,
+        gadget: None,
         trip: TripFilter::default(),
         run: RunFilter::default(),
         steps: vec![Step {
@@ -107,6 +108,27 @@ fn assignments_count_only_what_fits() -> TestResult {
     assert_eq!(count(&|a| a.run.most_deaths = Some(3)), 0);
     assert_eq!(count(&|a| a.run.fewest_players = 2), 0);
     assert_eq!(orders::count(&assignment(Measure::Kills, 1), &run, 5), 0);
+    Ok(())
+}
+
+#[test]
+fn kills_of_gadgets_count_for_themselves() -> TestResult {
+    let mut last = trip(0, DONE, 40, 0);
+    for tally in &mut last.tallies {
+        tally.gadget_kills = [((0, 0), 7), ((1, 1), 3)].into();
+    }
+    let run = run(Ending::WentHome, vec![last])?;
+    let count = |weapon: Option<&str>, gadget: Option<&str>| {
+        let wanted = Assignment {
+            weapon: weapon.map(str::to_owned),
+            gadget: gadget.map(str::to_owned),
+            ..assignment(Measure::Kills, 1)
+        };
+        orders::count(&wanted, &run, 0)
+    };
+    assert_eq!(count(None, None), 52);
+    assert_eq!(count(Some("minigun"), None), 40);
+    assert_eq!(count(None, Some("handbag")), 7);
     Ok(())
 }
 
@@ -254,7 +276,15 @@ fn buying_costs_bottles_and_needs_a_rank() -> TestResult {
         Err(Refusal::Owned)
     );
     player.choose_weapon(&balance, "bowling")?;
-    assert_eq!(player.setup(&balance).weapon, "bowling");
+    let refused = player.choose_gadget(&balance, "cuckoo_clock");
+    assert_eq!(refused, Err(Refusal::NotOwned));
+    player.buy(&balance, Ware::Gadget, "cuckoo_clock")?;
+    player.choose_gadget(&balance, "cuckoo_clock")?;
+    let setup = player.setup(&balance);
+    assert_eq!(
+        (&*setup.weapon, &*setup.gadget),
+        ("bowling", "cuckoo_clock")
+    );
     Ok(())
 }
 
@@ -300,6 +330,7 @@ fn only_own_people_and_texts_can_be_chosen() -> TestResult {
     // A save from somewhere else must not bring what the player does not have.
     player.character = "bowler".into();
     player.weapon = "washer".into();
+    player.gadget = "emergency_button".into();
     player.equipped = vec!["elbows".into(), "nonsense".into()];
     assert_eq!(player.setup(&balance), Setup::default());
     Ok(())

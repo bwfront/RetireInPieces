@@ -2,7 +2,7 @@ use game_data::{Attack, Enemy as Stats};
 
 use crate::blasts::Blast;
 use crate::world::{Event, MAX_PLAYERS, World};
-use crate::{Player, Routes, Throw, Town, Vec2, loot, players, tally};
+use crate::{Player, Routes, Throw, Town, Vec2, arms, loot, players, tally};
 
 /// Enemies recognize pensioners up to this distance; farther away they follow the routes.
 const SIGHT: f32 = 30.0; // not-balance: saves work, routes lead to the same place
@@ -27,6 +27,8 @@ pub struct Enemy {
     pub(crate) gnome_delay: f32,
     /// The player who gets the credit.
     pub(crate) hurt_by: Option<usize>,
+    /// The gadget that killed it, as an index into the balance data.
+    pub(crate) finished_by: Option<usize>,
     /// Damage by player since the last tick.
     pub(crate) wounds: [f32; MAX_PLAYERS],
 }
@@ -45,6 +47,7 @@ impl Enemy {
             burning: (0.0, 0.0),
             gnome_delay: 0.0,
             hurt_by: None,
+            finished_by: None,
             wounds: [0.0; MAX_PLAYERS],
         }
     }
@@ -289,8 +292,11 @@ pub(crate) fn bury(world: &mut World) {
             });
             if let Some(player) = enemy.hurt_by.and_then(|by| world.players.get_mut(by)) {
                 player.heal(player.loadout.kill_heal);
-                player.tally.kill(enemy.kind, player.weapon);
+                player
+                    .tally
+                    .kill(enemy.kind, player.weapon, enemy.finished_by);
             }
+            arms::count_kill(world, &enemy);
             loot::count_kill(world, enemy.position);
             let Some(stats) = world.balance.enemies.get(enemy.kind) else {
                 continue;

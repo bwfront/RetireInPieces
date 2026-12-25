@@ -156,7 +156,7 @@ UPGRADES = {
     "espresso": d("M 22 62 H 84 C 84 92 74 104 53 104 C 32 104 22 92 22 62 Z", PAPER) + d("M 84 70 C 106 66 106 92 80 90", line=8) + o(53, 62, 31, BROWN, 6, 8) + o(56, 112, 46, PAPER, 5, 7) + d("M 40 46 C 30 36 48 30 40 16 M 62 46 C 52 36 70 30 62 16", stroke=PAPER, line=6) + d("M 112 10 L 96 34 H 112 L 98 58", stroke=GOLD, line=8),
     "rear_mirror": d("M 64 78 V 118", line=13) + d("M 64 78 V 118", stroke=STEEL, line=5) + r(10, 24, 108, 56, DARK, 24) + r(19, 33, 90, 38, SKY, 17, 4) + o(78, 53, 11, RED, 4) + d("M 58 48 L 44 53 L 58 60 M 46 53 H 66", line=5),
     "thick_glasses": o(34, 64, 31, SKY, 9) + o(94, 64, 31, SKY, 9) + o(34, 64, 17, PAPER, 4) + o(94, 64, 17, PAPER, 4) + o(34, 64, 8, INK, 0) + o(94, 64, 8, INK, 0),
-    "thermos": flask(56, 58, 40) + d("M 84 116 C 74 104 98 98 104 106 C 120 100 124 116 112 120 H 88 Z", ORANGE, line=5) + o(26, 104, 7, ORANGE, 4) + o(44, 116, 5, ORANGE, 4),
+    "full_pot": flask(56, 58, 40) + d("M 84 116 C 74 104 98 98 104 106 C 120 100 124 116 112 120 H 88 Z", ORANGE, line=5) + o(26, 104, 7, ORANGE, 4) + o(44, 116, 5, ORANGE, 4),
     "bingo": r(14, 14, 100, 100, PAPER, 6) + r(14, 14, 100, 24, RED, 6) + d("M 14 64 H 114 M 14 89 H 114 M 47 38 V 114 M 81 38 V 114", line=5) + "".join(o(x, y, 9, GOLD, 4) for x, y in ((31, 51), (64, 76), (97, 101), (97, 51), (31, 101))) + d("M 24 44 L 106 108", stroke=RED, line=7),
     "thin_nerves": o(64, 60, 40, SKIN) + d("M 44 50 L 56 56 M 84 50 L 72 56", line=6) + d("M 46 82 L 54 74 L 62 82 L 70 74 L 80 82", line=6) + o(50, 63, 4, INK, 0) + o(78, 63, 4, INK, 0) + d("M 30 28 L 20 6 M 52 20 L 50 2 M 78 20 L 82 2 M 98 30 L 110 10", stroke=RED, line=7) + d("M 100 80 L 122 74 L 108 92 L 124 100", stroke=GOLD, line=7),
     "firelighter": d("M 12 82 L 64 62 L 116 82 L 64 104 Z", PAPER) + d("M 12 82 V 98 L 64 121 L 116 98 V 82 L 64 104 Z", OLD) + flame(64, 44, 1.05) + flame(98, 66, 0.55) + flame(30, 66, 0.5),
@@ -164,7 +164,7 @@ UPGRADES = {
     "twin_pack": r(10, 40, 50, 72, BLUE, 4) + r(68, 40, 50, 72, BLUE, 4) + r(10, 62, 50, 26, PAPER, 1, 4) + r(68, 62, 50, 26, PAPER, 1, 4) + r(4, 26, 120, 18, RED, 4) + d("M 35 68 V 82 M 28 75 H 42 M 93 68 V 82 M 86 75 H 100", stroke=RED, line=6),
     "heating_pad": r(16, 26, 84, 76, PINK, 16) + d("M 30 46 H 86 M 30 64 H 86 M 30 82 H 86", stroke=PAPER, line=5) + d("M 100 84 C 118 84 104 112 122 114", line=6) + d("M 70 8 L 46 60 H 68 L 50 120 L 96 48 H 72 L 90 8 Z", GOLD),
     "crematorium": d("M 22 116 V 56 L 64 34 L 106 56 V 116 Z", OLD) + d("M 14 60 L 64 32 L 114 60", line=9) + d("M 78 40 V 8 H 96 V 50", RED) + d("M 46 116 V 84 A 18 18 0 0 1 82 84 V 116 Z", DARK) + flame(64, 98, 0.45) + d("M 88 4 C 104 -4 112 8 124 2", stroke=PAPER, line=7),
-    "living_will": paper(-5, d("M 40 40 H 86 M 40 56 H 76", stroke="#8C7F70", line=6)) + heart(66, 88, 0.85) + d("M 66 68 L 58 86 L 74 90 L 64 110", stroke=PAPER, line=5),
+    "clerical_error": paper(-5, d("M 40 40 H 86 M 40 56 H 76", stroke="#8C7F70", line=6)) + heart(66, 88, 0.85) + d("M 66 68 L 58 86 L 74 90 L 64 110", stroke=PAPER, line=5),
     "inheritance": d("M 64 118 V 82 M 64 82 L 26 46 M 64 82 L 102 46 M 64 82 V 38", line=15) + d("M 64 118 V 82 M 64 82 L 26 46 M 64 82 L 102 46 M 64 82 V 38", stroke=GOLD, line=6) + o(24, 36, 17, RED) + o(104, 36, 17, RED) + o(64, 26, 18, RED) + o(64, 106, 14, GOLD),
 }
 

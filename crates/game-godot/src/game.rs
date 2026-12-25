@@ -12,6 +12,7 @@ use crate::controls::{self, Controls};
 use crate::device::Device;
 use crate::hearing::Hearing;
 use crate::hud::Hud;
+use crate::looks::look;
 use crate::markers::Markers;
 use crate::menus::{self, Command, Cue, Desk, Menus, Page, Reason, RunResult};
 use crate::offers::Offers;
@@ -511,8 +512,13 @@ fn feel(follow: &mut Follow, world: &World, strength: f32) {
     for event in world.events() {
         match event {
             Event::Shot { player: LOCAL } => {
-                follow.shake(0.035);
-                rumble(0.25, 0.0, 0.06);
+                if let Some(player) = world.players().get(LOCAL) {
+                    let look = look(&player.loadout.weapon.id);
+                    follow.shake(look.shake);
+                    follow.kick(player.aim * -look.kick);
+                    let (weak, strong, seconds) = look.rumble;
+                    rumble(weak, strong, seconds);
+                }
             }
             Event::Dashed { player: LOCAL } => rumble(0.0, 0.4, 0.12),
             Event::PlayerHurt { player: LOCAL } => {
@@ -529,6 +535,27 @@ fn feel(follow: &mut Follow, world: &World, strength: f32) {
                 rumble(1.0, 1.0, 0.9);
             }
             Event::ItemTaken { player: LOCAL, .. } => rumble(0.5, 0.0, 0.2),
+            Event::Refused { player: LOCAL } => {
+                follow.shake(0.6);
+                rumble(1.0, 1.0, 0.4);
+            }
+            Event::Frenzy { player: LOCAL } => {
+                follow.shake(0.2);
+                rumble(0.9, 0.3, 0.35);
+            }
+            Event::GadgetUsed { player: LOCAL, .. } => rumble(0.2, 0.4, 0.1),
+            Event::Caught { player: LOCAL } => rumble(0.4, 0.0, 0.07),
+            Event::GadgetBurst {
+                position, radius, ..
+            } if position.distance(here) < *radius => {
+                follow.shake(0.12);
+                rumble(0.3, 0.5, 0.15);
+            }
+            Event::Splash { position, .. } => {
+                let near = (1.0 - position.distance(here) / 22.0).max(0.0);
+                follow.shake(0.15 * near);
+                rumble(0.1 * near, 0.4 * near, 0.1);
+            }
             Event::Blast { position, .. } | Event::DroppingLanded { position, .. } => {
                 let near = (1.0 - position.distance(here) / 22.0).max(0.0);
                 follow.shake(0.4 * near);

@@ -21,6 +21,7 @@ use crate::ui::tabs::Tabs;
 use crate::ui::text::IconText;
 use crate::ui::theme::{self, Font};
 use crate::ui::words::Words;
+use crate::wares::Class;
 
 /// Goods of one kind.
 struct Shelf {
@@ -29,8 +30,8 @@ struct Shelf {
     title: &'static str,
     ware: Ware,
     topic: Topic,
-    /// IDs and prices. What costs nothing belongs to everyone.
-    list: fn(&Balance) -> Vec<(String, u32)>,
+    /// What costs nothing belongs to everyone.
+    list: fn(&Balance) -> Vec<Goods>,
 }
 
 const SHELVES: [Shelf; 1] = [Shelf {
@@ -40,7 +41,12 @@ const SHELVES: [Shelf; 1] = [Shelf {
     topic: Topic::Upgrades,
     list: |balance| {
         let list = balance.upgrades.list.iter();
-        list.map(|item| (item.id.clone(), item.price)).collect()
+        list.map(|item| Goods {
+            id: item.id.clone(),
+            price: item.price,
+            class: Class::Upgrade(item.rarity),
+        })
+        .collect()
     },
 }];
 
@@ -56,6 +62,8 @@ const WIDTH: f32 = 544.0;
 struct Goods {
     id: String,
     price: u32,
+    /// Has the same color as on a crate in the town.
+    class: Class,
 }
 
 pub(crate) struct Shop {
@@ -144,8 +152,7 @@ impl Shop {
     /// Gets the goods of the open shelf.
     fn open(&mut self, desk: &Desk<'_>) {
         let open = self.shelf();
-        let list = (open.list)(desk.balance).into_iter();
-        self.goods = list.map(|(id, price)| Goods { id, price }).collect();
+        self.goods = (open.list)(desk.balance);
         self.goods
             .sort_by_key(|goods| (look(desk, goods) == Look::Owned, goods.price));
         self.news = desk.progress.profile().news(desk.balance, open.topic);
@@ -171,6 +178,7 @@ impl Shop {
                     _ => root.tr("shop.paid"),
                 },
                 look,
+                strip: Some(goods.class.color()),
                 is_new: news.contains(&goods.id),
             };
             tile.paint(cell, CELL)
@@ -188,7 +196,9 @@ impl Shop {
         let id = &goods.id;
         let mut sheet = self.dossier.clear();
         let mut table = theme::surface(theme::OLD_PAPER, 6);
-        table.set_border_width_all(3);
+        let color = goods.class.color();
+        table.set_border_color(color.lerp(theme::INK, 0.25));
+        table.set_border_width_all(7);
         theme::place(&mut sheet, &theme::panel(&table), PICTURE);
         self.preview = None;
         if theme::picture(&format!("{kind}_{id}")).is_some() {
@@ -198,13 +208,29 @@ impl Shop {
             preview.show(Some(&goods::model(kind, id)));
             self.preview = Some(preview);
         }
+        if let Some(class) = goods.class.key() {
+            // As on the crates in the town: the color, on something dark.
+            let tag = theme::panel(&theme::surface(theme::INK, 8));
+            let area = theme::rect(LEFT + 14.0, 278.0, 190.0, 42.0);
+            theme::place(&mut sheet, &tag, area);
+            Words::line(
+                &mut tag.upcast(),
+                (Font::Text, 25, color),
+                theme::rect(8.0, 0.0, 174.0, 42.0),
+            )
+            .centered()
+            .with(&root.tr(&class));
+        }
         let area = theme::rect(LEFT, 324.0, WIDTH, 60.0);
         Words::line(&mut sheet, (Font::Slab, 38, theme::RED), area)
             .with(&root.tr(&format!("{kind}.{id}")));
         theme::rule(&mut sheet, LEFT, 390.0, WIDTH);
         let area = theme::rect(LEFT, 402.0, WIDTH, 150.0);
-        Words::new(&mut sheet, (Font::Text, 30, theme::INK), area)
-            .with(&root.tr(&format!("{kind}.{id}.effect")));
+        Words::new(&mut sheet, (Font::Text, 30, theme::INK), area).with(&goods::effect(
+            root,
+            desk.balance,
+            id,
+        ));
         theme::rule(&mut sheet, LEFT, 562.0, WIDTH);
         let mut note = |text: &GString, top: f32, color| {
             let area = theme::rect(LEFT, top, WIDTH, 76.0);

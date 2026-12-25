@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://br0v2bg34qswk"
-path="res://.godot/imported/upgrade_thermos.png-0c9bc5443be41a987e3fc66edbd4f9cd.ctex"
+uid="uid://fsuuknpghiht"
+path="res://.godot/imported/upgrade_full_pot.png-7deac20e2b29e998b644b3b47d28802e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/upgrade_thermos.png"
-dest_files=["res://.godot/imported/upgrade_thermos.png-0c9bc5443be41a987e3fc66edbd4f9cd.ctex"]
+source_file="res://assets/ui/upgrade_full_pot.png"
+dest_files=["res://.godot/imported/upgrade_full_pot.png-7deac20e2b29e998b644b3b47d28802e.ctex"]
 
 [params]
 

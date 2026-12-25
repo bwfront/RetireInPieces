@@ -6,6 +6,7 @@ use godot::classes::{CanvasLayer, Control, Label, ProgressBar, RichTextLabel};
 use godot::prelude::*;
 
 use crate::device::Device;
+use crate::gadget_slot::GadgetSlot;
 use crate::names::heir;
 use crate::texts::{fill, grouped};
 use crate::things::{item_effect, item_key, offer_near};
@@ -42,6 +43,7 @@ pub(crate) struct Hud {
     end_title: Gd<Label>,
     end_text: Gd<Label>,
     again: IconText,
+    gadget: GadgetSlot,
     device: Device,
     /// What stands on the graves of the player at this computer.
     epitaph: GString,
@@ -103,6 +105,7 @@ impl Hud {
             end_title: label("Hud/End/Title")?,
             end_text: label("Hud/End/Text")?,
             again: icons("Hud/End/Again", 28)?,
+            gadget: GadgetSlot::new(root)?,
             device,
             epitaph: GString::new(),
             banner_left: 0.0,
@@ -215,7 +218,11 @@ impl Hud {
                 Event::ItemTaken { player, item } if *player == local => {
                     if let Some((key, _)) = item_key(world.balance(), *item) {
                         let name = self.layer.tr(&key);
-                        let effect = item_effect(&self.layer.tr(&format!("{key}.effect")), *item);
+                        let effect = item_effect(
+                            world.balance(),
+                            &self.layer.tr(&format!("{key}.effect")),
+                            *item,
+                        );
                         self.announce(&GString::from(
                             format!(
                                 "{name}
@@ -231,6 +238,14 @@ impl Hud {
                 Event::SiteExploded { .. } => {
                     let id = &world.mission().objective.id;
                     self.announce_key(&format!("banner.{id}.exploded"));
+                }
+                Event::Frenzy { player } if *player == local => {
+                    let seconds = world.balance().upgrades.combo.frenzy_seconds;
+                    let text = self.layer.tr("banner.bingo");
+                    self.announce(&fill(&text, "n", &whole_seconds(seconds)));
+                }
+                Event::Refused { player } if *player == local => {
+                    self.announce_key("banner.refused");
                 }
                 Event::QueueOver { .. } => self.announce_key("banner.queue_over"),
                 Event::LastStand { player } if *player == local => {
@@ -268,6 +283,7 @@ impl Hud {
         self.draw_mission(world.mission());
         self.draw_player(world, local);
         self.draw_prompt(world, local);
+        self.gadget.draw(world, local, self.device, seconds);
         self.draw_end(world, seconds);
     }
 

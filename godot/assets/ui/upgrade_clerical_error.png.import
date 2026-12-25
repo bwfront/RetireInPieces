@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://4kkyv0vsn2g8"
-path="res://.godot/imported/upgrade_living_will.png-68ea91870f1b58a78fb3ec990e773755.ctex"
+uid="uid://dh6ingx60fhuu"
+path="res://.godot/imported/upgrade_clerical_error.png-94047584bd68bf4d359c3bed2f5b61d9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/upgrade_living_will.png"
-dest_files=["res://.godot/imported/upgrade_living_will.png-68ea91870f1b58a78fb3ec990e773755.ctex"]
+source_file="res://assets/ui/upgrade_clerical_error.png"
+dest_files=["res://.godot/imported/upgrade_clerical_error.png-94047584bd68bf4d359c3bed2f5b61d9.ctex"]
 
 [params]
 
