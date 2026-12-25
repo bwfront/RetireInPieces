@@ -22,10 +22,10 @@ void fragment() {
     float far = length(UV - 0.5) * 2.0;
     float front = 1.0 - pow(1.0 - share, 3.0);
     float ring = smoothstep(0.14, 0.0, abs(far - front * 0.86));
-    float trail = smoothstep(front * 0.3, front * 0.86, far) * step(far, front * 0.86) * 0.35;
+    float trail = smoothstep(front * 0.3, front * 0.86, far) * step(far, front * 0.86) * 0.2;
     float left = 1.0 - share;
-    ALBEDO = tint * 1.3;
-    ALPHA = clamp((ring + trail) * left * left * 1.4, 0.0, 1.0);
+    ALBEDO = tint * 1.8;
+    ALPHA = clamp((ring * 1.3 + trail) * left * 1.5, 0.0, 1.0);
 }
 ";
 

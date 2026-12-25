@@ -9,11 +9,11 @@ use crate::space::ground;
 /// More signposts than this would only confuse.
 const MOST: usize = 2;
 /// Distance to the edges of the screen: left and right, and top.
-const EDGE: Vector2 = Vector2::new(130.0, 120.0);
+const EDGE: Vector2 = Vector2::new(130.0, 168.0);
 /// What the player carries, in the upper left corner.
 const BELT: Vector2 = Vector2::new(590.0, 290.0);
-/// The numbers and the job in the upper right corner.
-const TEAM: Vector2 = Vector2::new(580.0, 270.0);
+/// The numbers, the job, and the kill streak in the upper right corner.
+const TEAM: Vector2 = Vector2::new(590.0, 450.0);
 const BOTTOM: f32 = 240.0;
 /// So close, a signpost only hides the view.
 const ARRIVED: f32 = 9.0;
