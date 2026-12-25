@@ -268,27 +268,22 @@ fn the_last_level_is_brutal() -> Result<(), String> {
     check_runs(4, always(9), 0.0..=0.1)
 }
 
-#[test]
-fn every_weapon_can_do_the_job() -> Result<(), String> {
-    let balance = Balance::builtin().map_err(|error| error.to_string())?;
-    let ids = balance.weapons.iter().map(|weapon| weapon.id.clone());
+/// Bots do most of the jobs with every balance in this list.
+fn can_do_the_job(armed: Vec<(String, Balance)>) -> Result<(), String> {
     std::thread::scope(|scope| {
-        let jobs: Vec<_> = ids
-            .map(|id| {
-                let mut balance = balance.clone();
-                balance.pensioner.weapon.clone_from(&id);
-                scope.spawn(move || -> Result<(String, u32), String> {
-                    let mut done = 0;
-                    for seed in 0..12 {
-                        let mut world = World::new(balance.clone(), seed, 1)
-                            .map_err(|error| error.to_string())?;
-                        play(&mut world, 60 * 60 * 20);
-                        done += u32::from(world.mission().is_done());
-                    }
-                    Ok((id, done))
-                })
+        let start = |(id, balance): (String, Balance)| {
+            scope.spawn(move || -> Result<(String, u32), String> {
+                let mut done = 0;
+                for seed in 0..12 {
+                    let mut world =
+                        World::new(balance.clone(), seed, 1).map_err(|error| error.to_string())?;
+                    play(&mut world, 60 * 60 * 20);
+                    done += u32::from(world.mission().is_done());
+                }
+                Ok((id, done))
             })
-            .collect();
+        };
+        let jobs: Vec<_> = armed.into_iter().map(start).collect();
         for job in jobs {
             let (id, done) = job.join().map_err(|_| "a bot run crashed")??;
             if done < 7 {
@@ -297,4 +292,49 @@ fn every_weapon_can_do_the_job() -> Result<(), String> {
         }
         Ok(())
     })
+}
+
+/// The tests share the weapons, so that they run at the same time.
+const WEAPON_TESTS: usize = 4;
+
+fn weapons_can_do_the_job(part: usize) -> Result<(), String> {
+    let balance = Balance::builtin().map_err(|error| error.to_string())?;
+    let armed = balance.weapons.iter().skip(part).step_by(WEAPON_TESTS);
+    let armed = armed.map(|weapon| {
+        let mut balance = balance.clone();
+        balance.pensioner.weapon.clone_from(&weapon.id);
+        (weapon.id.clone(), balance)
+    });
+    can_do_the_job(armed.collect())
+}
+
+#[test]
+fn every_weapon_can_do_the_job_1() -> Result<(), String> {
+    weapons_can_do_the_job(0)
+}
+
+#[test]
+fn every_weapon_can_do_the_job_2() -> Result<(), String> {
+    weapons_can_do_the_job(1)
+}
+
+#[test]
+fn every_weapon_can_do_the_job_3() -> Result<(), String> {
+    weapons_can_do_the_job(2)
+}
+
+#[test]
+fn every_weapon_can_do_the_job_4() -> Result<(), String> {
+    weapons_can_do_the_job(3)
+}
+
+#[test]
+fn every_gadget_can_do_the_job() -> Result<(), String> {
+    let balance = Balance::builtin().map_err(|error| error.to_string())?;
+    let equipped = balance.gadgets.iter().map(|gadget| {
+        let mut balance = balance.clone();
+        balance.pensioner.gadget.clone_from(&gadget.id);
+        (gadget.id.clone(), balance)
+    });
+    can_do_the_job(equipped.collect())
 }
