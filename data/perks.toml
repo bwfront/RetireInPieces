@@ -172,10 +172,12 @@ id = "living_will"
 rank = 6
 [[perk.level]]
 price = 520
-effect.habit.stubborn_seconds = 3.0
+effect.health = -15.0
+effect.habit.stubborn_seconds = 1.5
 [[perk.level]]
 price = 1300
-effect.habit.stubborn_seconds = 5.0
+effect.health = -15.0
+effect.habit.stubborn_seconds = 2.5
 
 [[perk]]
 id = "family_silver"

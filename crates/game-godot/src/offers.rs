@@ -16,6 +16,8 @@ const NEAR: f32 = 6.0;
 const PANELS: usize = 6;
 const SIZE: Vector2 = Vector2::new(400.0, 158.0);
 const GAP: f32 = 22.0;
+/// Two rows are smaller, so that the pensioner stays visible above them.
+const SMALL: f32 = 0.85;
 /// From the bottom of the screen to the bottom of the panels.
 const BOTTOM: f32 = 204.0;
 
@@ -145,9 +147,11 @@ impl Offers {
             rows.then(a.position.x.total_cmp(&b.position.x))
         });
         let extras = choices.iter().filter(|choice| is_extra(choice)).count();
+        let fit = if extras > 0 { SMALL } else { 1.0 };
+        let size = SIZE * fit;
         let middle = |count: usize| {
             let count = u8::try_from(count).map_or(0.0, f32::from);
-            count.mul_add(SIZE.x + GAP, -GAP) * -0.5
+            count.mul_add(size.x + GAP, -GAP) * -0.5
         };
         let (mut first, mut second) = (middle(choices.len() - extras), middle(extras));
         let close = offer_near(world, local);
@@ -167,7 +171,7 @@ impl Offers {
                 Color::from_rgba(1.0, 1.0, 1.0, 0.62)
             });
             let raised = if extras > 0 && !is_extra(choice) {
-                SIZE.y + GAP
+                size.y + GAP
             } else {
                 0.0
             };
@@ -176,16 +180,18 @@ impl Offers {
             } else {
                 &mut first
             };
+            let top = -BOTTOM - size.y - raised;
+            board.panel.set_scale(Vector2::splat(fit));
             // The right and lower sides first: a panel cannot be smaller than nothing.
             for (side, offset) in [
                 (Side::RIGHT, *left + SIZE.x),
                 (Side::LEFT, *left),
-                (Side::BOTTOM, -BOTTOM - raised),
-                (Side::TOP, -BOTTOM - SIZE.y - raised),
+                (Side::BOTTOM, top + SIZE.y),
+                (Side::TOP, top),
             ] {
                 board.panel.set_offset(side, offset);
             }
-            *left += SIZE.x + GAP;
+            *left += size.x + GAP;
         }
     }
 }

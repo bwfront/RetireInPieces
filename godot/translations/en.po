@@ -831,7 +831,7 @@ msgid "offer.reroll"
 msgstr "Second Opinion"
 
 msgid "offer.reroll.effect"
-msgstr "Swaps everything in this row. You may still choose."
+msgstr "Swaps the crates above for others. You may still choose."
 
 msgid "perk.assortment"
 msgstr "Mixed Biscuits"
@@ -909,7 +909,7 @@ msgid "perk.living_will"
 msgstr "Living Will"
 
 msgid "perk.living_will.effect"
-msgstr "After your death, you fight on for {stubborn_seconds} seconds. Nobody may pull the plug."
+msgstr "After your death, you fight on for {stubborn_seconds} seconds. Nobody may pull the plug. The notary takes {health} health."
 
 msgid "perk.nearsighted"
 msgstr "Nearsighted"

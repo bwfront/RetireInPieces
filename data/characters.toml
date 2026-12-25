@@ -42,6 +42,6 @@ effect.habit.steady_damage_percent = 45.0
 id = "bowler"
 price = 900
 weapon = "bowling"
-effect.fire_rate_percent = -11.0
+effect.fire_rate_percent = -17.6
 effect.dash_cooldown_percent = -25.0
 effect.habit.dash_damage = 90.0

@@ -831,7 +831,7 @@ msgid "offer.reroll"
 msgstr "Zweitmeinung"
 
 msgid "offer.reroll.effect"
-msgstr "Tauscht alles in dieser Reihe aus. Du darfst danach noch wählen."
+msgstr "Tauscht die Kisten darüber aus. Du darfst danach noch wählen."
 
 msgid "perk.assortment"
 msgstr "Keksmischung"
@@ -909,7 +909,7 @@ msgid "perk.living_will"
 msgstr "Patientenverfügung"
 
 msgid "perk.living_will.effect"
-msgstr "Nach deinem Tod kämpfst du noch {stubborn_seconds} Sekunden weiter. Keiner zieht den Stecker."
+msgstr "Nach deinem Tod kämpfst du noch {stubborn_seconds} Sekunden weiter. Keiner zieht den Stecker. Der Notar nimmt {health} Leben."
 
 msgid "perk.nearsighted"
 msgstr "Kurzsichtig"
