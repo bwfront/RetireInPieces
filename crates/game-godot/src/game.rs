@@ -324,12 +324,13 @@ impl Session {
         let player = world.players().get(LOCAL);
         let aim = player.map_or(Vec2::AHEAD, |player| player.aim);
         self.follow.update(local_position(world), aim, shown);
-        self.numbers.draw(self.follow.camera(), shown);
+        let feet = self.stage.feet(LOCAL, share);
+        self.numbers.draw(self.follow.camera(), feet, shown);
         self.hud.show_device(device);
         self.hud.draw(&Scene {
             world,
             local: LOCAL,
-            feet: self.stage.feet(LOCAL, share),
+            feet,
             camera: self.follow.camera(),
             gallery: &self.gallery,
             seconds: real,

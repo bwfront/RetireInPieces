@@ -282,6 +282,8 @@ impl Stage {
         }
         if let Some(player) = world.players().get(local) {
             self.map.update(player.position, seconds);
+            self.arsenal.set_calm(player.position);
+            self.effects.puffs.calm = Some(player.position);
         }
         self.things.draw(world, seconds);
         self.horde.draw(world, share, seconds, &mut self.effects);

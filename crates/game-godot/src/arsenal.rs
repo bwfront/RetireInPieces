@@ -46,6 +46,8 @@ const CROWD: f32 = 120.0;
 const SMALLEST: f32 = 0.4;
 /// Larger fireballs would hide the whole street.
 const LARGEST_BLAST: f32 = 4.0;
+/// Puddles are help, so they must not outshine the warnings of the enemies.
+const PUDDLE_TRANSPARENCY: f32 = 0.5;
 
 /// How large something looks compared to its usual size. It grows less than it really does, and
 /// even less when the air is full: enemies must stay visible behind hundreds of shots.
@@ -139,10 +141,12 @@ impl Arsenal {
                 projectiles.insert(weapon.projectile.clone(), batch);
             }
         }
+        let mut puddles = Batch::new(root, &mesh("puddle")?, 120, false);
+        puddles.set_transparency(PUDDLE_TRANSPARENCY);
         Some(Self {
             projectiles,
             batted: Batch::new(root, &mesh("phone")?, 40, false),
-            puddles: Batch::new(root, &mesh("puddle")?, 120, false),
+            puddles,
             needles: Layer::new(root, "needle", 80, false)?,
             pockets: Pockets::new(root, world)?,
             bits: Bits::new(root)?,
@@ -153,6 +157,11 @@ impl Arsenal {
     /// How much flies around, from 0 to 1.
     pub(crate) fn set_amount(&mut self, share: f32) {
         self.bits.set_amount(share);
+    }
+
+    /// Around the feet of the local player, everything is smaller.
+    pub(crate) fn set_calm(&mut self, feet: Vec2) {
+        self.bits.set_calm(feet);
     }
 
     /// `muzzle` is the end of the barrel that has just fired.

@@ -77,10 +77,13 @@ impl Marks {
         let mut square = PlaneMesh::new_gd();
         square.set_size(Vector2::new(1.0, 1.0));
         let square = square.upcast::<Mesh>();
-        let mut above = material("mark_above")?;
+        let (mut below, mut above) = (material("mark")?, material("mark_above")?);
+        // Puddles are see-through and lie below, but a warning counts more than soup.
+        below.set_render_priority(1);
+        above.set_render_priority(1);
         above.set_shader_parameter("strength", &ABOVE.to_variant());
         Some(Self {
-            copies: Puppets::new(parent, &square, &material("mark")?, false),
+            copies: Puppets::new(parent, &square, &below, false),
             warnings: Puppets::new(parent, &square, &above, false),
         })
     }

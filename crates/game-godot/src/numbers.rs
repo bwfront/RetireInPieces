@@ -11,6 +11,9 @@ use godot::prelude::*;
 use crate::space::ground;
 use crate::ui::theme;
 
+const CHEST: f32 = 1.0;
+/// No number comes this close to the local player, in pixels.
+const PERSONAL_SPACE: f32 = 85.0;
 /// The digits in the picture from `tools/ui/build.py`, and the letter for thousands.
 const SIGNS: &str = "0123456789k";
 /// How wide a digit is, and how far it is to the next one, as shares of the height.
@@ -222,12 +225,14 @@ impl Numbers {
         }
     }
 
-    pub(crate) fn draw(&mut self, camera: &Gd<Camera3D>, seconds: f32) {
+    /// `feet` is where the local player stands.
+    pub(crate) fn draw(&mut self, camera: &Gd<Camera3D>, feet: Vec2, seconds: f32) {
         self.heap.update(seconds);
         self.buffer.clear();
         let width = camera
             .get_viewport()
             .map_or(0.0, |view| view.get_visible_rect().size.x);
+        let person = camera.unproject_position(ground(feet, CHEST));
         // Critical hits come last, so that they lie on top.
         for is_critical in [false, true] {
             let numbers = self.heap.numbers.iter();
@@ -236,8 +241,7 @@ impl Numbers {
                 let risen = (1.0 - share.min(1.0)).mul_add(-(1.0 - share.min(1.0)), 1.0);
                 let place = camera.unproject_position(ground(number.place, START));
                 let place = place + Vector2::new(number.drift, RISE * -risen);
-                // Nobody could read the numbers of the HUD behind them.
-                if is_covered(place, width) {
+                if is_needed(place, width, person) {
                     continue;
                 }
                 write(&mut self.buffer, number, place);
@@ -254,11 +258,13 @@ impl Numbers {
     }
 }
 
-/// Whether the HUD needs this place: the belt on the left, the team on the right.
-fn is_covered(place: Vector2, width: f32) -> bool {
+/// Whether something else needs this place: the belt on the left, the team on the right, and the
+/// local player.
+fn is_needed(place: Vector2, width: f32, person: Vector2) -> bool {
     let left = place.x < 500.0 && place.y < 260.0;
     let right = place.x > width - 460.0 && place.y < 410.0;
-    left || right || place.y < 40.0
+    let near = place.distance_to(person) < PERSONAL_SPACE;
+    left || right || near || place.y < 40.0
 }
 
 /// Adds the signs of a number to the buffer for the graphics card.
@@ -278,7 +284,15 @@ fn write(buffer: &mut Vec<f32>, number: &Number, place: Vector2) {
 
 #[cfg(test)]
 mod tests {
-    use super::{Heap, MOST, STRIDE, Vec2, Vector2, Wanted, text, write};
+    use super::{Heap, MOST, STRIDE, Vec2, Vector2, Wanted, is_needed, text, write};
+
+    #[test]
+    fn numbers_stay_away_from_the_player_and_the_corners() {
+        let person = Vector2::new(960.0, 540.0);
+        let needed = |x: f32, y: f32| is_needed(Vector2::new(x, y), 1920.0, person);
+        assert!(needed(970.0, 520.0) && needed(100.0, 100.0) && needed(1800.0, 100.0));
+        assert!(!needed(1200.0, 540.0) && !needed(960.0, 300.0));
+    }
 
     #[test]
     fn quick_hits_become_one_number() {

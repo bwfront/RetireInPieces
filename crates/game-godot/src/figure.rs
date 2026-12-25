@@ -14,6 +14,7 @@ mod pose;
 pub(crate) mod preview;
 mod remains;
 mod rig;
+mod standout;
 #[cfg(test)]
 mod tests;
 
@@ -28,7 +29,7 @@ use crate::reports::charge;
 use crate::space::{ease, ground, mix, random, turn, yaw};
 use actor::{Actor, Cues};
 use grips::{Grip, HEIGHT};
-use marker::Marker;
+use marker::{Marker, player_color};
 use motion::yawed;
 use pose::Pose;
 use remains::Remains;
@@ -37,7 +38,9 @@ use rig::{Rig, SIZE};
 /// The height of the bullets.
 pub(crate) const BARREL_HEIGHT: f32 = HEIGHT * SIZE;
 const TURN_SPEED: f32 = 22.0;
-const SORE_SECONDS: f32 = 0.16;
+const SORE_SECONDS: f32 = 0.12;
+/// Between two red flashes, everybody can see who it is.
+const SORE_PAUSE: f32 = 0.3;
 /// The parachute opens this many seconds before the landing.
 const DESCENT_SECONDS: f32 = 1.5;
 /// Meters per second below a bed sheet.
@@ -134,6 +137,8 @@ impl Body {
 
 pub(crate) struct Figure {
     parent: Gd<Node3D>,
+    /// Of the outline.
+    color: Color,
     body: Body,
     /// Those who had this job before.
     remains: Vec<Remains>,
@@ -166,6 +171,7 @@ impl Figure {
         Some(Self {
             marker: Marker::new(parent, index),
             parent: parent.clone(),
+            color: player_color(index),
             body,
             remains: Vec::new(),
             held: Held::new(parent)?,
@@ -188,6 +194,7 @@ impl Figure {
     pub(crate) fn advance(&mut self, player: &Player) {
         let weapon = &player.loadout.weapon.id;
         if self.body.arm(weapon) {
+            self.body.rig.stand_out(self.color);
             self.held.hold(weapon);
         }
         let jumped = player.position.distance(self.track.now) > 2.0;
@@ -203,7 +210,9 @@ impl Figure {
     pub(crate) fn notice(&mut self, index: usize, event: &Event) {
         match event {
             Event::PlayerHurt { player } if *player == index => {
-                self.sore_left = SORE_SECONDS;
+                if self.sore_left < -SORE_PAUSE {
+                    self.sore_left = SORE_SECONDS;
+                }
                 self.body.actor.suffer();
             }
             Event::PlayerDied { player, .. } if *player == index => self.die(),
@@ -336,7 +345,7 @@ impl Figure {
     fn tint(&mut self, player: &Player, seconds: f32) {
         self.sore_left -= seconds;
         let color = if self.sore_left > 0.0 {
-            Some(Color::from_rgba(1.0, 0.12, 0.08, 0.62))
+            Some(Color::from_rgba(1.0, 0.12, 0.08, 0.45))
         } else if player.protection > 0.0 {
             let pulse = (player.protection * 9.0).sin().mul_add(0.5, 0.5);
             let end = (player.protection * 2.0).min(1.0);

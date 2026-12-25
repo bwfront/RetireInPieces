@@ -5,6 +5,7 @@ use godot::classes::{Mesh, MeshInstance3D, Node3D, PrismMesh, TorusMesh};
 use godot::prelude::*;
 
 use super::motion::{pitched, yawed};
+use super::standout::pull_ring;
 use crate::stage::flat_material;
 
 /// In the order of the players. Gold and light blue belong to places on the ground.
@@ -36,9 +37,11 @@ impl Marker {
     pub(super) fn new(parent: &mut Gd<Node3D>, index: usize) -> Self {
         let color = player_color(index);
         let mut node = Node3D::new_alloc();
-        let shadow = flat_material(Color::from_rgba(0.1, 0.04, 0.12, 0.45), true);
+        let mut shadow = flat_material(Color::from_rgba(0.1, 0.04, 0.12, 0.45), true);
         let mut paint = flat_material(color, true);
         paint.set_render_priority(1);
+        pull_ring(&mut shadow);
+        pull_ring(&mut paint);
         for (material, rim, height) in [(shadow, RIM, 0.0), (paint, 0.0, 0.01)] {
             let mut ring = TorusMesh::new_gd();
             ring.set_inner_radius(RADIUS - WIDTH - rim);

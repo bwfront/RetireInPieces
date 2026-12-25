@@ -137,6 +137,7 @@ fn shocked(aim: Basis, start: &Pose) -> Pose {
 impl Remains {
     pub(super) fn new(mut rig: Rig, start: &Pose, aim: f32, velocity: Vector3) -> Self {
         rig.tint(None);
+        rig.blend_in();
         rig.undress(true);
         let aim = yawed(aim);
         let parts = start.solve(&rig.build);

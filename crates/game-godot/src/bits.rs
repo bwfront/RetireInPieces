@@ -35,6 +35,13 @@ impl Bits {
         }
     }
 
+    /// Around this place, everything except for swings and waves is smaller.
+    pub(crate) fn set_calm(&mut self, feet: Vec2) {
+        for layer in &mut self.layers {
+            layer.calm = Some(feet);
+        }
+    }
+
     pub(crate) fn update(&mut self, seconds: f32) {
         for layer in &mut self.layers {
             layer.update(seconds);
@@ -88,6 +95,7 @@ impl Bits {
         let (life, _) = bit.life();
         let mut piece = Piece::new(position, life, (reach * 0.55, reach));
         piece.turn = Basis::from_axis_angle(Vector3::UP, yaw(facing));
+        piece.shows_reach = true;
         self.add(bit, piece);
     }
 
@@ -108,6 +116,7 @@ impl Bits {
         let facing = Basis::from_axis_angle(Vector3::UP, yaw(to - from));
         // Some bolts are mirrored, so that they do not all look alike.
         let side = if random(0.0, 1.0) < 0.5 { 1.8 } else { -1.8 };
+        piece.shows_reach = true;
         piece.turn = facing * Basis::from_scale(Vector3::new(side, 1.8, length));
         self.add(Bit::Zap, piece);
     }

@@ -6,6 +6,7 @@ use godot::prelude::*;
 use super::grips::{self, Grip};
 use super::motion::{pitched, yawed};
 use super::pose::{Build, Limb, Pose};
+use super::standout;
 use crate::batch::model;
 use crate::stage::flat_material;
 
@@ -181,6 +182,23 @@ impl Rig {
         }
     }
 
+    fn meshes(&self) -> Vec<Gd<MeshInstance3D>> {
+        let mut found = Vec::new();
+        meshes(&self.node.clone().upcast(), &mut found);
+        found
+    }
+
+    /// Nothing hides this body and what it holds anymore. Call it again after another weapon.
+    pub(super) fn stand_out(&mut self, color: Color) {
+        standout::pull_paint(&mut self.paint, true);
+        standout::stand_out(self.meshes(), color);
+    }
+
+    pub(super) fn blend_in(&mut self) {
+        standout::pull_paint(&mut self.paint, false);
+        standout::blend_in(self.meshes());
+    }
+
     /// Paints a transparent color over everything, or stops doing so.
     pub(super) fn tint(&mut self, color: Option<Color>) {
         if let Some(color) = color {
@@ -190,9 +208,7 @@ impl Rig {
             return;
         }
         self.is_painted = color.is_some();
-        let mut found = Vec::new();
-        meshes(&self.node.clone().upcast(), &mut found);
-        for mut mesh in found {
+        for mut mesh in self.meshes() {
             if color.is_some() {
                 mesh.set_material_overlay(&self.paint);
             } else {

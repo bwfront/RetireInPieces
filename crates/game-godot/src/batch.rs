@@ -7,6 +7,7 @@ use godot::prelude::*;
 
 pub(crate) struct Batch {
     copies: Gd<MultiMesh>,
+    node: Gd<MultiMeshInstance3D>,
     capacity: usize,
     numbers: Vec<f32>,
 }
@@ -39,9 +40,15 @@ impl Batch {
         parent.add_child(&node);
         Self {
             copies,
+            node,
             capacity: usize::try_from(capacity).unwrap_or(0),
             numbers: Vec::new(),
         }
+    }
+
+    /// 0 is solid, and 1 is invisible.
+    pub(crate) fn set_transparency(&mut self, share: f32) {
+        self.node.set_transparency(share);
     }
 
     /// Replaces all copies. Those beyond the capacity are left out.
