@@ -1,9 +1,8 @@
-//! Enemies, and what sends them.
+//! Enemies and the pigeon.
 
 use serde::Deserialize;
 
 use crate::model::{DataError, invalid, not_negative, positive};
-use crate::packs::{Squad, Tide};
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -13,8 +12,6 @@ pub struct Enemy {
     pub radius: f32,
     pub speed: f32,
     pub acceleration: f32,
-    /// How many points the director pays for one.
-    pub threat: f32,
     /// Moves above buildings and over the heads of the others.
     #[serde(default)]
     pub flies: bool,
@@ -29,6 +26,13 @@ pub struct Enemy {
     pub blast_radius: f32,
     pub blast_damage: f32,
     pub attack: Attack,
+    /// Pension points it leaves behind.
+    #[serde(default = "one")]
+    pub worth: u32,
+}
+
+const fn one() -> u32 {
+    1
 }
 
 const fn nimble() -> f32 {
@@ -258,31 +262,6 @@ impl Attack {
     }
 }
 
-/// Decides when and where enemies appear.
-#[derive(Debug, Clone, PartialEq, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Director {
-    pub max_alive: usize,
-    pub first_delay: f32,
-    pub interval: f32,
-    pub rate: f32,
-    pub growth_percent_per_minute: f32,
-    pub extra_percent_per_player: f32,
-    pub alarm_percent: f32,
-    pub spawn_near: f32,
-    pub spawn_far: f32,
-    pub spawn_arc_degrees: f32,
-    pub give_up_distance: f32,
-    /// Points for the guards of every place, and how late into a trip their kinds may come.
-    pub guards: f32,
-    pub guard_minute: f32,
-    pub guard_distance: f32,
-    pub guard_spread: f32,
-    pub tide: Tide,
-    #[serde(rename = "squad")]
-    pub squads: Vec<Squad>,
-}
-
 /// The pigeon's visits.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -306,7 +285,6 @@ impl Enemy {
                 ("radius", self.radius),
                 ("speed", self.speed),
                 ("acceleration", self.acceleration),
-                ("threat", self.threat),
                 ("turn_degrees", self.turn_degrees),
                 ("blast_radius", self.blast_radius),
                 ("blast_damage", self.blast_damage),
@@ -344,40 +322,6 @@ impl Enemy {
                 file,
                 &[("speed_percent", aura.speed_percent), ("heal", aura.heal)],
             )?;
-        }
-        Ok(())
-    }
-}
-
-impl Director {
-    pub(crate) fn validate(&self, enemies: &[Enemy]) -> Result<(), DataError> {
-        let file = "director.toml";
-        positive(
-            file,
-            &[
-                ("first_delay", self.first_delay),
-                ("interval", self.interval),
-                ("rate", self.rate),
-                ("alarm_percent", self.alarm_percent),
-                ("spawn_near", self.spawn_near),
-                ("spawn_arc_degrees", self.spawn_arc_degrees),
-                ("guard_distance", self.guard_distance),
-                ("guard_spread", self.guard_spread),
-            ],
-        )?;
-        if !(self.spawn_near < self.spawn_far && self.spawn_far < self.give_up_distance) {
-            return Err(invalid(
-                file,
-                "spawn_near < spawn_far < give_up_distance must hold",
-            ));
-        }
-        self.tide.validate()?;
-        self.squads
-            .iter()
-            .try_for_each(|squad| squad.validate(enemies))?;
-        let ready = |squad: &Squad| squad.weight > 0 && squad.from_minute <= 0.0;
-        if self.max_alive == 0 || !self.squads.iter().any(ready) {
-            return Err(invalid(file, "some squad must be allowed from the start"));
         }
         Ok(())
     }

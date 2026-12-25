@@ -3,8 +3,8 @@ use std::hash::{DefaultHasher, Hasher};
 
 use game_data::{Balance, DataError, Habit, SpotKind};
 
-use crate::director::{self, Director};
 use crate::droppings::{self, Pigeon};
+use crate::horde::{self, Timeline};
 use crate::layout::Layout;
 use crate::loot::Goods;
 use crate::math::Rng;
@@ -19,7 +19,7 @@ pub const MAX_PLAYERS: usize = 6; // not-balance: the game supports 1 to 6 playe
 /// Often enough that nobody notices, rarely enough to be cheap.
 const ROUTE_SECONDS: f32 = 0.25; // not-balance: search effort
 /// How much more often the enemies of a district come.
-const LOCALS: u32 = 3; // not-balance: "typical for here", the number of enemies stays the same
+const LOCALS: f32 = 3.0; // not-balance: "typical for here", the number of enemies stays the same
 
 /// Something the presentation wants to show or play. Lives for one tick.
 #[derive(Debug, Clone, PartialEq)]
@@ -120,8 +120,20 @@ pub enum Event {
         player: usize,
         bottles: u32,
     },
-    /// The quiet moment is over.
-    WaveCame,
+    /// Something happens, as an index into the episodes of the balance data.
+    EpisodeBegan {
+        episode: usize,
+    },
+    /// It leaves a chest behind.
+    GiantDied {
+        position: Vec2,
+    },
+    ChestOpened {
+        player: usize,
+        position: Vec2,
+    },
+    FinaleBegan,
+    FinaleWon,
     /// The team reached a level. The cards come next.
     LevelUp {
         level: u32,
@@ -308,7 +320,9 @@ pub struct World {
     pub(crate) routes: Routes,
     /// Seconds until the routes are searched again.
     pub(crate) routes_delay: f32,
-    pub(crate) director: Director,
+    pub(crate) horde: Timeline,
+    /// What giants left behind.
+    pub(crate) chests: Vec<Vec2>,
     pub(crate) mission: Mission,
     pub(crate) offers: Vec<Offer>,
     pub(crate) urns: Vec<Urn>,
@@ -373,7 +387,8 @@ impl World {
         let town = Town::new(plan, layout, &mut rng);
         let locals = district.locals.clone();
         let mut balance = balance;
-        twist::prefer(&mut balance.director, &locals, LOCALS);
+        twist::prefer(&mut balance.horde, &locals, LOCALS);
+        let horde = Timeline::new(&balance, &mut rng);
         let count = team.members.len();
         let players = team
             .members
@@ -401,7 +416,8 @@ impl World {
             pigeon: Pigeon::new(balance.droppings.first_visit),
             routes: Routes::new(&town),
             routes_delay: 0.0,
-            director: Director::new(&balance.director),
+            horde,
+            chests: Vec::new(),
             mission: Mission::new(&balance, objective, &town),
             offers: Vec::new(),
             urns: Vec::new(),
@@ -422,7 +438,6 @@ impl World {
             draft: None,
             balance,
         };
-        director::place_guards(&mut world);
         world.unload(trip);
         Ok(world)
     }
@@ -475,7 +490,7 @@ impl World {
         }
         self.tick += 1;
         self.elapsed += seconds;
-        director::step(self, seconds);
+        horde::step(self, seconds);
         players::step(self, inputs, seconds);
         people::step(self, seconds);
         self.update_routes(seconds);

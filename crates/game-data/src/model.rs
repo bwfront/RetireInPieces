@@ -3,10 +3,11 @@ use serde::de::DeserializeOwned;
 
 use crate::arsenal::{Gadget, Mechanics};
 use crate::career::{Assignments, Career};
-use crate::foes::{Director, Droppings, Enemy};
+use crate::elites::Elites;
+use crate::foes::{Droppings, Enemy};
 use crate::gear::{Upgrades, Weapon};
+use crate::horde::Horde;
 use crate::mission::{Mission, Objective};
-use crate::packs::Elites;
 use crate::people::{Character, Perks, validate_characters};
 use crate::run::RunPlan;
 use crate::town::TownPlan;
@@ -20,7 +21,7 @@ pub struct Balance {
     pub enemies: Vec<Enemy>,
     pub elites: Elites,
     pub upgrades: Upgrades,
-    pub director: Director,
+    pub horde: Horde,
     pub droppings: Droppings,
     pub mission: Mission,
     pub objectives: Vec<Objective>,
@@ -181,7 +182,7 @@ impl Balance {
             enemies: enemies.enemy,
             elites: parse("elites.toml", include_str!("../../../data/elites.toml"))?,
             upgrades: parse("upgrades.toml", include_str!("../../../data/upgrades.toml"))?,
-            director: parse("director.toml", include_str!("../../../data/director.toml"))?,
+            horde: parse("horde.toml", include_str!("../../../data/horde.toml"))?,
             mission: parse("mission.toml", include_str!("../../../data/mission.toml"))?,
             droppings: parse(
                 "droppings.toml",
@@ -240,7 +241,9 @@ impl Balance {
         )?;
         self.enemies.iter().try_for_each(Enemy::validate)?;
         self.elites.validate()?;
-        self.director.validate(&self.enemies)?;
+        let gadgets = self.gadgets.iter().filter(|gadget| gadget.drive.is_some());
+        let vehicles: Vec<&str> = gadgets.map(|gadget| gadget.id.as_str()).collect();
+        self.horde.validate(&self.enemies, &vehicles)?;
         self.droppings.validate()?;
         self.upgrades.validate()?;
         self.mission.validate()?;

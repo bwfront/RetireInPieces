@@ -66,7 +66,7 @@ impl Threats {
         let screen = Rect2::new(Vector2::ZERO, size);
         // How close the closest hidden enemy of each direction is, from 0 to 1.
         let mut danger = [0.0_f32; 16];
-        for enemy in world.enemies().iter().filter(|enemy| enemy.awake) {
+        for enemy in world.enemies().iter() {
             let Some(here) = here else {
                 break;
             };

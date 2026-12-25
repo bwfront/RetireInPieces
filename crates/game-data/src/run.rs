@@ -36,7 +36,8 @@ pub struct Twist {
     pub health_percent: f32,
     pub damage_percent: f32,
     pub speed_percent: f32,
-    pub guards_percent: f32,
+    /// How often something happens.
+    pub episodes_percent: f32,
     /// How often enemies are something special.
     pub elites_percent: f32,
     pub droppings_percent: f32,
@@ -70,7 +71,7 @@ impl Twist {
             self.health_percent,
             self.damage_percent,
             self.speed_percent,
-            self.guards_percent,
+            self.episodes_percent,
             self.elites_percent,
             self.droppings_percent,
         ];

@@ -122,7 +122,8 @@ impl Bullet {
         }
         let range = field.balance.mechanics.homing_range;
         // Someone ahead is closer than someone behind.
-        let target = field.targets.closest_by(range, &self.past, |place| {
+        let near = (self.position, range * 2.0);
+        let target = field.targets.closest_by(near, range, &self.past, |place| {
             let offset = place - self.position;
             direction.dot(offset).mul_add(-0.5, offset.length())
         });
@@ -184,7 +185,8 @@ impl Bullet {
                 }
             };
             let targets = &field.targets;
-            targets.closest_by(mechanics.bounce_range, past, cost)
+            let range = mechanics.bounce_range;
+            targets.closest_by((self.position, range), range, past, cost)
         };
         // New victims first, but between two of them it goes back and forth.
         let fresh = find(&self.past);

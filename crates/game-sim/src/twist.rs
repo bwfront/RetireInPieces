@@ -1,43 +1,64 @@
-use game_data::{Balance, Director, Twist};
+use game_data::{Balance, Horde, Twist};
 
 use crate::loadout::factor;
 
 /// How much more often the crowd of a twist shows up.
-const CROWD: u32 = 6; // not-balance: "nearly always", the number of enemies stays the same
+const CROWD: f32 = 6.0; // not-balance: "nearly always", the number of enemies stays the same
 
 /// Later enemies come this much earlier. Those that come right from the start always do.
 pub(crate) fn hurry(balance: &mut Balance, minutes: f32) {
-    let earlier = |from: &mut f32| *from = (*from - minutes).max(0.0);
-    let squads = balance.director.squads.iter_mut();
-    squads
-        .filter(|squad| squad.from_minute > 0.0)
-        .for_each(|squad| earlier(&mut squad.from_minute));
+    let earlier = |from: &mut f32| {
+        if *from > 0.0 {
+            *from = (*from - minutes).max(0.0);
+        }
+    };
+    for flow in &mut balance.horde.flows {
+        earlier(&mut flow.from_minute);
+    }
+    for episode in &mut balance.horde.episodes {
+        earlier(&mut episode.from_minute);
+    }
+    for stage in &mut balance.horde.stages {
+        stage.minute -= minutes;
+    }
     earlier(&mut balance.elites.from_minute);
 }
 
-/// Squads with one of these enemies come this many times as often.
-pub(crate) fn prefer(director: &mut Director, enemies: &[String], times: u32) {
-    for squad in &mut director.squads {
-        if enemies.iter().any(|enemy| squad.includes(enemy)) {
-            squad.weight *= times;
+/// These enemies, and everything that happens with them, come this many times as often.
+pub(crate) fn prefer(horde: &mut Horde, enemies: &[String], times: f32) {
+    for flow in &mut horde.flows {
+        if enemies.contains(&flow.enemy) {
+            flow.weight *= times;
+        }
+    }
+    for episode in &mut horde.episodes {
+        if enemies.iter().any(|enemy| episode.includes(enemy)) {
+            episode.weight *= times;
         }
     }
 }
 
 /// Changes the balance for a trip.
 pub(crate) fn apply(balance: &mut Balance, twist: &Twist) {
-    let director = &mut balance.director;
+    let horde = &mut balance.horde;
     let enemies = factor(twist.enemies_percent);
-    director.rate *= enemies;
+    for stage in &mut horde.stages {
+        stage.crowd *= enemies;
+        stage.per_second *= enemies;
+        stage.wave_percent *= enemies;
+    }
     // More enemies must not mean more upgrades.
     balance.mission.kills_per_drop *= enemies;
-    director.guards *= factor(twist.guards_percent);
+    horde.calendar.every_seconds /= factor(twist.episodes_percent);
+    horde.giant.health *= factor(twist.health_percent);
+    horde.finale.health *= factor(twist.health_percent);
     hurry(balance, twist.head_start_minutes);
-    prefer(&mut balance.director, twist.crowd.as_slice(), CROWD);
+    prefer(&mut balance.horde, twist.crowd.as_slice(), CROWD);
     if let Some(crowd) = &twist.crowd {
-        let squads = balance.director.squads.iter_mut();
-        for squad in squads.filter(|squad| squad.includes(crowd)) {
-            squad.from_minute = 0.0;
+        let flows = balance.horde.flows.iter_mut();
+        for flow in flows.filter(|flow| flow.enemy == *crowd) {
+            flow.from_minute = 0.0;
+            flow.most = flow.most.map(|most| most * 2);
         }
     }
     balance.elites.percent *= factor(twist.elites_percent);

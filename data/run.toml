@@ -19,7 +19,7 @@ open_levels = 3
 # half as much, and -200 is a third.
 #   enemies_percent    how many come         health_percent, damage_percent, speed_percent   of enemies
 #   elites_percent     how often one is something special
-#   guards_percent     how many guard        droppings_percent   how often the pigeon visits
+#   episodes_percent   how often something happens        droppings_percent   how often the pigeon visits
 #   head_start_minutes later enemies come this much earlier; below 0, later
 #   crowd              this enemy comes far more often
 #   bottles_percent    more deposit bottles for the job
@@ -28,23 +28,23 @@ open_levels = 3
 # The team picks a care level for every trip. Harder levels pay better.
 [[care_level]]
 id = "coach_trip"
-enemies_percent = -60.0
+enemies_percent = -50.0
 health_percent = -25.0
 damage_percent = -60.0
 speed_percent = -15.0
-head_start_minutes = -3.0
+head_start_minutes = -2.0
 elites_percent = -200.0
-guards_percent = -50.0
+episodes_percent = -20.0
 droppings_percent = -50.0
 
 [[care_level]]
 id = "early_retirement"
-enemies_percent = -25.0
+enemies_percent = -20.0
 health_percent = -10.0
 damage_percent = -25.0
 speed_percent = -6.0
-head_start_minutes = -1.5
-guards_percent = -20.0
+head_start_minutes = -1.0
+episodes_percent = -10.0
 droppings_percent = -20.0
 bottles_percent = 15
 
@@ -54,89 +54,89 @@ bottles_percent = 30
 
 [[care_level]]
 id = "sixty_seven"
-enemies_percent = 40.0
-health_percent = 12.0
-damage_percent = 30.0
-guards_percent = 10.0
+enemies_percent = 15.0
+health_percent = 15.0
+damage_percent = 20.0
+episodes_percent = 10.0
 elites_percent = 30.0
-head_start_minutes = 1.0
+head_start_minutes = 0.7
 bottles_percent = 60
 
 [[care_level]]
 id = "eighty"
-enemies_percent = 90.0
-health_percent = 28.0
-damage_percent = 66.0
+enemies_percent = 30.0
+health_percent = 32.0
+damage_percent = 40.0
 speed_percent = 2.0
-guards_percent = 20.0
+episodes_percent = 20.0
 droppings_percent = 15.0
 elites_percent = 65.0
-head_start_minutes = 2.0
+head_start_minutes = 1.4
 bottles_percent = 100
 offers = 1
 
 [[care_level]]
 id = "basic_insurance"
-enemies_percent = 145.0
-health_percent = 50.0
-damage_percent = 110.0
+enemies_percent = 45.0
+health_percent = 52.0
+damage_percent = 60.0
 speed_percent = 4.0
-guards_percent = 35.0
+episodes_percent = 30.0
 droppings_percent = 30.0
 elites_percent = 100.0
-head_start_minutes = 3.0
+head_start_minutes = 2.1
 bottles_percent = 150
 offers = 1
 
 [[care_level]]
 id = "nursing_shortage"
-enemies_percent = 210.0
-health_percent = 78.0
-damage_percent = 160.0
+enemies_percent = 62.0
+health_percent = 76.0
+damage_percent = 85.0
 speed_percent = 6.0
-guards_percent = 50.0
+episodes_percent = 40.0
 droppings_percent = 45.0
 elites_percent = 150.0
-head_start_minutes = 4.0
+head_start_minutes = 2.8
 bottles_percent = 210
 offers = 1
 
 [[care_level]]
 id = "intensive_care"
-enemies_percent = 290.0
-health_percent = 115.0
-damage_percent = 190.0
+enemies_percent = 80.0
+health_percent = 105.0
+damage_percent = 110.0
 speed_percent = 8.0
-guards_percent = 70.0
+episodes_percent = 50.0
 droppings_percent = 60.0
 elites_percent = 210.0
-head_start_minutes = 5.0
+head_start_minutes = 3.5
 bottles_percent = 290
 offers = 2
 
 [[care_level]]
 id = "near_death"
-enemies_percent = 380.0
-health_percent = 160.0
-damage_percent = 215.0
+enemies_percent = 100.0
+health_percent = 140.0
+damage_percent = 140.0
 speed_percent = 11.0
-guards_percent = 90.0
+episodes_percent = 65.0
 droppings_percent = 80.0
 elites_percent = 290.0
-head_start_minutes = 6.0
+head_start_minutes = 4.2
 bottles_percent = 380
 offers = 2
 
 [[care_level]]
 id = "retire_in_pieces"
-enemies_percent = 470.0
-health_percent = 200.0
-damage_percent = 245.0
+enemies_percent = 125.0
+health_percent = 180.0
+damage_percent = 170.0
 speed_percent = 14.0
-guards_percent = 120.0
+episodes_percent = 80.0
 droppings_percent = 100.0
 elites_percent = 400.0
-head_start_minutes = 7.0
+head_start_minutes = 5.0
 bottles_percent = 500
 offers = 3
 
@@ -164,7 +164,7 @@ bottles_percent = 45
 
 [[condition]]
 id = "neighborhood_watch"
-guards_percent = 90.0
+episodes_percent = 60.0
 bottles_percent = 40
 
 [[condition]]

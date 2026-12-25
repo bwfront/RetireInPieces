@@ -6,7 +6,7 @@ use crate::loadout::factor;
 use crate::math::Rng;
 use crate::parcels::Parcel;
 use crate::world::{Event, World};
-use crate::{Enemy, Vec2, loot};
+use crate::{Enemy, Vec2};
 
 /// Everything a pensioner needs for a week.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -15,10 +15,10 @@ pub struct Bag {
     pub bottles: u32,
 }
 
-/// Decides whether an enemy is something special. Returns an index into the elites.
-pub(crate) fn roll(balance: &Balance, minutes: f32, rng: &mut Rng) -> Option<usize> {
+/// Decides whether an enemy is something special, `times` as often as usual. Returns an index into the elites.
+pub(crate) fn roll(balance: &Balance, minutes: f32, times: f32, rng: &mut Rng) -> Option<usize> {
     let elites = &balance.elites;
-    if minutes < elites.from_minute || !rng.chance(elites.percent) {
+    if minutes < elites.from_minute || !rng.chance(elites.percent * times) {
         return None;
     }
     let mut lots = Vec::new();
@@ -51,8 +51,6 @@ pub(crate) fn bequeath(world: &mut World, enemy: &Enemy, stats: &Stats) {
         position: enemy.position,
         bottles: elites.bottles,
     });
-    let threat = stats.threat * elites.threat_percent / 100.0; // not-balance: percent
-    loot::count_kill(world, enemy.position, threat);
     if elite.blast_seconds > 0.0 {
         let left = Parcel::left_by(&elite, enemy.position, enemy.hurt_by);
         world.parcels.push(left);

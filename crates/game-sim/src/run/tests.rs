@@ -190,9 +190,10 @@ fn harder_levels_are_harder_and_pay_better() -> TestResult {
         assert_eq!(run.level(), Some(level));
         let world = world(&mut run)?;
         let bottles = world.mission.objective.bottles;
+        let crowd = world.stage().crowd;
         let enemy = world.balance.enemies.first_mut().ok_or("no enemy")?;
         let damage = enemy.attack.damage();
-        let now = (world.balance.director.rate, enemy.health, damage, bottles);
+        let now = (crowd, enemy.health, damage, bottles);
         assert!(now.0 > before.0 && now.1 > before.1 && now.2 > before.2 && now.3 > before.3);
         before = now;
     }

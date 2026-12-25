@@ -104,10 +104,12 @@ impl Hearing {
                 | Event::Crashed { .. }
                 | Event::ParcelLanded { .. }
                 | Event::ParcelBeeped { .. }
+                | Event::GiantDied { .. }
+                | Event::ChestOpened { .. }
                 | Event::BagTaken { .. } => {
                     foe_sounds::report(world, event).map(|(sound, place)| (sound, near(place)))
                 }
-                Event::WaveCame => {
+                Event::EpisodeBegan { .. } | Event::FinaleBegan => {
                     self.sounds.play_flat(Sound::WaveHorn);
                     None
                 }
@@ -132,7 +134,8 @@ impl Hearing {
                 Event::BusArrived | Event::BusLeft => {
                     Some((Sound::BusHorn, near(world.town().bus_stop())))
                 }
-                Event::LevelUp { .. }
+                Event::FinaleWon
+                | Event::LevelUp { .. }
                 | Event::CardsPicked
                 | Event::PointTaken { .. }
                 | Event::Evolved { .. }
@@ -210,7 +213,7 @@ impl Hearing {
             stats.is_some_and(|stats| wanted(&stats.attack))
         };
         let blowers = world.enemies().iter().filter(|enemy| {
-            running && enemy.awake && is(enemy.kind, |attack| matches!(attack, Attack::Blow { .. }))
+            running && is(enemy.kind, |attack| matches!(attack, Attack::Blow { .. }))
         });
         let blowing = blowers
             .map(|enemy| volume(enemy.position))
@@ -254,7 +257,7 @@ impl Hearing {
         let close = world
             .enemies()
             .iter()
-            .filter(|enemy| enemy.awake && enemy.position.distance(here) < FIGHT_DISTANCE)
+            .filter(|enemy| enemy.position.distance(here) < FIGHT_DISTANCE)
             .count();
         let crowd = u8::try_from(close).map_or(1.0, f32::from) / FIGHT_SIZE;
         let alarm = if mission.is_alarmed() { 0.6 } else { 0.0 };
@@ -276,9 +279,10 @@ impl Hearing {
             let stats = world.balance().enemies.get(kind);
             stats.is_some_and(|stats| matches!(stats.attack, Attack::Throw { .. }))
         };
-        let speaker = world.enemies().iter().find(|enemy| {
-            enemy.awake && throws(enemy.kind) && enemy.position.distance(here) < FIGHT_DISTANCE
-        });
+        let speaker = world
+            .enemies()
+            .iter()
+            .find(|enemy| throws(enemy.kind) && enemy.position.distance(here) < FIGHT_DISTANCE);
         if let Some(speaker) = speaker {
             self.sounds
                 .play(Sound::ScammerVoice, ground(speaker.position, 1.6));

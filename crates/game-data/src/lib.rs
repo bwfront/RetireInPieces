@@ -2,11 +2,12 @@
 
 mod arsenal;
 mod career;
+mod elites;
 mod foes;
 mod gear;
+mod horde;
 mod mission;
 mod model;
-mod packs;
 mod people;
 mod run;
 #[cfg(test)]
@@ -18,11 +19,15 @@ pub use career::{
     Assignment, Assignments, Career, Experience, Finish, Measure, Rank, RunFilter, Scope, Step,
     TripFilter,
 };
-pub use foes::{Armor, Attack, Aura, Director, Droppings, Enemy, Weave};
+pub use elites::{Elite, Elites};
+pub use foes::{Armor, Attack, Aura, Droppings, Enemy, Weave};
 pub use gear::{Upgrade, Upgrades, Weapon};
+pub use horde::{
+    Breather, Calendar, Episode, Finale, Flow, Form, Giant, Horde, Shower, Stage, Traffic, View,
+    Wave,
+};
 pub use mission::{Bus, Loot, Mission, Objective};
 pub use model::{Balance, DataError, Pensioner, Rules};
-pub use packs::{Elite, Elites, Member, Squad, Tide};
 pub use people::{Character, Habit, Perk, PerkLevel, Perks};
 pub use run::{Reward, RunPlan, Twist};
 pub use town::{District, Fill, Ground, SpotKind, Structure, TownPlan};

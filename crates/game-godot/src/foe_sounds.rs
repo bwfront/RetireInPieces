@@ -34,7 +34,7 @@ fn threat(world: &World, kind: usize) -> Option<Sound> {
 pub(crate) fn closest(world: &World, wanted: &str, here: Vec2) -> Option<f32> {
     let enemies = world.enemies().iter();
     enemies
-        .filter(|enemy| enemy.awake && id(world, enemy.kind) == wanted)
+        .filter(|enemy| id(world, enemy.kind) == wanted)
         .map(|enemy| enemy.position.distance(here))
         .min_by(f32::total_cmp)
 }
@@ -45,9 +45,12 @@ pub(crate) fn report(world: &World, event: &Event) -> Option<(Sound, Vec2)> {
         Event::EnemyDied { position, kind, .. } => (farewell(world, *kind), position),
         Event::WindUp { position, kind } => (threat(world, *kind)?, position),
         Event::ArmorHit { position } => (Sound::ArmorClang, position),
-        Event::Crashed { position, .. } => (Sound::CarCrash, position),
+        Event::Crashed { position, .. } | Event::GiantDied { position } => {
+            (Sound::CarCrash, position)
+        }
         Event::ParcelLanded { position } => (Sound::ParcelLand, position),
         Event::ParcelBeeped { position } => (Sound::ParcelBeep, position),
+        Event::ChestOpened { position, .. } => (Sound::Upgrade, position),
         Event::BagTaken { player, .. } => {
             let player = world.players().get(*player)?;
             return Some((Sound::BottlesClink, player.position));

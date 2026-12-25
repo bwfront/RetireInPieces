@@ -1,9 +1,7 @@
 use std::error::Error;
 
-use game_data::Balance;
-
 use crate::tests::{TestResult, UP, add_kind, player, quiet, run, tile_with};
-use crate::{Act, Delivery, Enemy, Event, Input, Vec2, World, director, twist};
+use crate::{Act, Delivery, Enemy, Event, Input, Vec2, World};
 
 const STILL: Input = Input {
     movement: Vec2::ZERO,
@@ -238,13 +236,11 @@ fn elites_are_tougher_and_leave_a_bag() -> TestResult {
     let elite = enemy(&world)?.clone();
     assert!(elite.health > plain.health * 2.0 && elite.size > 1.0);
     let place = elite.position;
-    let until = world.kills_until_drop;
     for enemy in &mut world.enemies {
         enemy.health = 0.0;
     }
     world.step(&[STILL]);
     assert_eq!(world.bags().len(), 1);
-    assert!(world.kills_until_drop < until - 1.5);
     for player in &mut world.players {
         player.position = place;
     }
@@ -280,89 +276,12 @@ fn elites_leave_heirs_or_a_warning() -> TestResult {
 }
 
 #[test]
-fn waves_and_quiet_moments_take_turns() -> TestResult {
-    let mut world = World::new(Balance::builtin()?, 3, 1)?;
-    world.balance.director.growth_percent_per_minute = 0.0;
-    world.balance.pensioner.health = f32::MAX;
-    let tide = world.balance.director.tide.clone();
-    let (mut calm, mut wave, mut waves) = (0.0, 0.0, 0);
-    for _ in 0..60 * 240 {
-        let before = world.next_id;
-        world.step(&[STILL]);
-        for player in &mut world.players {
-            player.health = f32::MAX;
-        }
-        world.enemies.truncate(50);
-        let came = f32::from(u8::try_from(world.next_id - before)?);
-        if world.director.clock >= tide.calm_seconds {
-            wave += came / tide.wave_seconds;
-        } else {
-            calm += came / tide.calm_seconds;
-        }
-        waves += usize::from(world.events().contains(&Event::WaveCame));
-    }
-    assert!((5..=8).contains(&waves), "{waves} waves");
-    assert!(wave > calm * 2.0, "{wave} and {calm}");
-    Ok(())
-}
-
-#[test]
-fn new_kinds_come_step_by_step() -> TestResult {
-    let kinds = |minutes: f32, balance: &Balance| -> usize {
-        let squads = balance.director.squads.iter();
-        let mut kinds: Vec<&str> = squads
-            .filter(|squad| squad.weight > 0 && squad.from_minute <= minutes)
-            .flat_map(|squad| squad.members.iter().map(|member| member.enemy.as_str()))
-            .collect();
-        kinds.sort_unstable();
-        kinds.dedup();
-        kinds.len()
-    };
-    let mut balance = Balance::builtin()?;
-    assert!(kinds(0.0, &balance) <= 2, "nobody is flooded at the start");
-    assert!(kinds(3.0, &balance) > kinds(1.0, &balance));
-    assert_eq!(kinds(f32::MAX, &balance), balance.enemies.len());
-    let before = kinds(2.0, &balance);
-    twist::hurry(&mut balance, 2.0);
-    assert!(kinds(2.0, &balance) > before);
-    let [easy, .., hard] = balance.run.care_levels.as_slice() else {
-        return Err("too few levels".into());
-    };
-    let (easy, hard) = (easy.clone(), hard.clone());
-    let mut other = Balance::builtin()?;
-    twist::apply(&mut other, &easy);
-    assert_eq!(kinds(1.0, &other), 1);
-    let mut other = Balance::builtin()?;
-    twist::apply(&mut other, &hard);
-    assert!(kinds(0.0, &other) > 10);
-    assert!(other.elites.percent > balance.elites.percent * 3.0);
-    Ok(())
-}
-
-#[test]
-fn guards_are_worth_their_points() -> TestResult {
-    let mut world = quiet(1)?;
-    world.balance.director.guards = 6.0;
-    director::place_guards(&mut world);
-    let places = world.mission.spots.len() - 1;
-    let threat = |enemy: &Enemy| {
-        let stats = world.balance.enemies.get(enemy.kind);
-        stats.map_or(0.0, |stats| stats.threat)
-    };
-    let points: f32 = world.enemies.iter().map(threat).sum();
-    let wanted = f32::from(u8::try_from(places)?) * 6.0;
-    assert!(points >= wanted * 0.6 && points < wanted * 2.0, "{points}");
-    assert!(world.enemies.iter().all(|enemy| !enemy.awake));
-    Ok(())
-}
-
-#[test]
 fn every_upgrade_of_a_trip_costs_more_than_the_last() -> TestResult {
     let mut world = quiet(1)?;
     let mut prices = Vec::new();
     let mut spent = 0;
     while prices.len() < 4 {
-        crate::loot::count_kill(&mut world, Vec2::ZERO, 1.0);
+        crate::loot::count_kill(&mut world, Vec2::ZERO);
         spent += 1;
         let count = world.offers().len();
         if count > prices.len() {
@@ -475,6 +394,7 @@ fn armor_stops_a_stick_and_large_elites_are_easier_to_hit() -> TestResult {
         let targets = crate::targets::Targets {
             balance: &world.balance,
             enemies: &mut world.enemies,
+            herd: std::cell::OnceCell::new(),
         };
         let beside = place
             + Vec2::new(

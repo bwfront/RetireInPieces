@@ -168,6 +168,24 @@ impl Prop {
     }
 }
 
+/// Calls the vehicle of a gadget to a place without anybody using one.
+pub(crate) fn dispatch(world: &mut World, gadget: usize, position: Vec2, direction: Vec2) {
+    let stats = world.balance.gadgets.get(gadget);
+    let Some(drive) = stats.and_then(|stats| stats.drive.clone()) else {
+        return;
+    };
+    let call = Prop {
+        gadget,
+        owner: 0,
+        position,
+        direction,
+        flight: 0.0,
+        left: 0.0,
+    };
+    let vehicle = call.call(&drive, world);
+    world.vehicles.push(vehicle);
+}
+
 impl Vehicle {
     fn roll(&mut self, field: &mut Field<'_>, seconds: f32) -> bool {
         let path = self.velocity * seconds;
@@ -287,7 +305,6 @@ pub(crate) fn hold_back(world: &mut World, seconds: f32) {
             // It keeps its distance to the others, but runs the other way.
             position += (wanted - enemy.velocity) * seconds;
             enemy.velocity = wanted;
-            enemy.awake = true;
             enemy.attack_delay = enemy.attack_delay.max(seconds * 2.0);
         }
         let walls = lying().filter(|(_, gadget)| gadget.wall_length > 0.0 && !stats.flies);

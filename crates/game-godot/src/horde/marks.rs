@@ -77,7 +77,7 @@ impl Marks {
     /// Shows everything that is announced, and `others` below.
     pub(super) fn draw(&mut self, world: &World, others: Vec<Pose>) {
         let kinds = &world.balance().enemies;
-        let auras = world.enemies().iter().filter(|enemy| enemy.awake);
+        let auras = world.enemies().iter();
         let auras = auras.filter_map(|enemy| {
             let aura = kinds.get(enemy.kind)?.aura?;
             let color = if aura.heal > 0.0 { CARE } else { MUSIC };

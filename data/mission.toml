@@ -4,8 +4,8 @@ reserves_per_extra_player = 2
 # How close someone has to stand to use something.
 use_radius = 2.8
 pickup_radius = 1.8
-# After so many kills, one upgrade per player drops. An enemy counts as much as its `threat`.
-kills_per_drop = 88.0
+# After so many kills, one upgrade per player drops.
+kills_per_drop = 400.0
 # Every upgrade of a trip costs so much more than the one before, so nobody lives off the horde.
 drop_growth_percent = 7.0
 
@@ -30,6 +30,6 @@ recruits = 2
 weapon_percent = 60
 # Chance that it is a gadget instead.
 gadget_percent = 35
-# Enemies sometimes drop somebody else's medicine. Times `threat`.
-pills_percent = 2.5
+# Enemies sometimes drop somebody else's medicine.
+pills_percent = 0.15
 pills_heal = 20.0

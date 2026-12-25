@@ -9,8 +9,6 @@ use crate::stage::Stage;
 
 /// Nobody counts the volunteers for the poster.
 const VOLUNTEERS: u32 = 1_000_000;
-/// Enemies come out of the picture and not from behind the camera.
-const FRONT_DEGREES: f32 = 70.0;
 /// They come at once and in crowds: nobody looks at a menu for long.
 const FIRST_DELAY: f32 = 0.2;
 const CROWD: f32 = 4.0;
@@ -40,7 +38,7 @@ fn hold_the_road(world: &World, home: Vec2) -> Input {
         return Input::default();
     };
     let here = player.position;
-    let enemies = world.enemies().iter().filter(|enemy| enemy.awake);
+    let enemies = world.enemies().iter();
     let closest = enemies
         .map(|enemy| enemy.position - here)
         .min_by(|a, b| a.length().total_cmp(&b.length()));
@@ -66,9 +64,10 @@ fn hold_the_road(world: &World, home: Vec2) -> Input {
 impl Backdrop {
     pub(crate) fn new(mut balance: Balance, seed: u64, star: Setup) -> Result<Self, StartError> {
         balance.mission.reserves = VOLUNTEERS;
-        balance.director.spawn_arc_degrees = FRONT_DEGREES;
-        balance.director.first_delay = FIRST_DELAY;
-        balance.director.rate *= CROWD;
+        balance.horde.first_delay = FIRST_DELAY;
+        for stage in &mut balance.horde.stages {
+            stage.per_second *= CROWD;
+        }
         // Nobody is there to pick anything up.
         balance.mission.kills_per_drop = f32::MAX;
         Ok(Self {

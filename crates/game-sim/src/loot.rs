@@ -1,7 +1,7 @@
 use game_data::{Balance, Rarity, Upgrade};
 
 use crate::Vec2;
-use crate::director::player_factor;
+use crate::horde::player_factor;
 use crate::loadout::factor;
 use crate::math::Rng;
 use crate::world::{Event, World};
@@ -251,14 +251,14 @@ pub(crate) fn drop_offer(world: &mut World, center: Vec2, goods: Goods) {
     world.events.push(Event::OfferDropped { position: center });
 }
 
-/// Upgrades drop after some kills, and dangerous enemies count more. Bigger teams kill more and need
+/// Upgrades drop after some kills. Bigger teams kill more and need
 /// more.
-pub(crate) fn count_kill(world: &mut World, position: Vec2, threat: f32) {
-    let chance = world.balance.mission.loot.pills_percent * threat;
+pub(crate) fn count_kill(world: &mut World, position: Vec2) {
+    let chance = world.balance.mission.loot.pills_percent;
     if world.rng.chance(chance) {
         world.pills.push(position);
     }
-    world.kills_until_drop -= threat;
+    world.kills_until_drop -= 1.0;
     if world.kills_until_drop <= 0.0 {
         world.drop_price *= factor(world.balance.mission.drop_growth_percent);
         world.kills_until_drop += world.drop_price;

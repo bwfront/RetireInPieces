@@ -19,7 +19,7 @@ pub enum Delivery {
 
 #[derive(Debug, Clone)]
 pub struct Parcel {
-    /// The kind of enemy that sent it, or `None` for what is left of an elite.
+    /// The kind of enemy that sent it, or `None` when nobody did.
     pub sender: Option<usize>,
     /// Where it was sent from.
     pub from: Vec2,
@@ -53,19 +53,29 @@ impl Parcel {
         }
     }
 
-    /// What a dead elite leaves behind.
-    pub(crate) const fn left_by(elite: &Elite, position: Vec2, by: Option<usize>) -> Self {
-        let fuse = elite.blast_seconds;
+    /// Something that explodes here in a moment.
+    pub(crate) const fn fused(
+        position: Vec2,
+        (damage, radius): (f32, f32),
+        fuse: f32,
+        by: Option<usize>,
+    ) -> Self {
         Self {
             sender: None,
             from: position,
             position,
-            radius: elite.blast_radius,
+            radius,
             stage: Delivery::Fuse(fuse),
             times: (0.0, 0.0, fuse),
-            damage: elite.blast_damage,
+            damage,
             hit_by: by,
         }
+    }
+
+    /// What a dead elite leaves behind.
+    pub(crate) const fn left_by(elite: &Elite, position: Vec2, by: Option<usize>) -> Self {
+        let blast = (elite.blast_damage, elite.blast_radius);
+        Self::fused(position, blast, elite.blast_seconds, by)
     }
 
     /// How soon it explodes, from 0 to 1. Nothing for one that waits.

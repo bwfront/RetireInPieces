@@ -118,13 +118,15 @@ fn missions_are_fair_for_six() -> Result<(), Box<dyn Error>> {
 #[test]
 fn a_full_horde_stays_within_the_tick_budget() -> Result<(), Box<dyn Error>> {
     let mut balance = Balance::builtin()?;
-    balance.director.rate = 1000.0;
-    balance.director.interval = 0.1;
+    for stage in &mut balance.horde.stages {
+        stage.crowd = f32::MAX;
+        stage.per_second = 1000.0;
+    }
     balance.pensioner.health = f32::MAX;
     for enemy in &mut balance.enemies {
         enemy.health = f32::MAX;
     }
-    let most = balance.director.max_alive;
+    let most = balance.horde.most_alive;
     let mut world = World::new(balance, 1, MAX_PLAYERS)?;
     let fire = Input {
         fire: true,

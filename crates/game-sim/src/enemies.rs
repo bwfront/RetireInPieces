@@ -2,6 +2,8 @@ use game_data::{Attack, Enemy as Stats};
 
 use crate::attacks::Act;
 use crate::blasts::Blast;
+use crate::herd::Herd;
+use crate::horde::{self, March, Rank};
 use crate::parcels::Parcel;
 use crate::world::{Event, MAX_PLAYERS, World};
 use crate::{Player, Routes, Throw, Town, Vec2, arms, elites, loot, players, tally};
@@ -12,6 +14,10 @@ const SIGHT: f32 = 30.0; // not-balance: saves work, routes lead to the same pla
 const LOOK_TICKS: u32 = 6; // not-balance: search effort
 /// So close, nobody bothers with a zigzag, and everyone faces their victim.
 const CLOSE: f32 = 10.0; // not-balance: looks and feel
+/// Formations forget everything else when somebody is this close.
+const REACH: f32 = 2.5; // not-balance: as far as an arm
+/// Whoever gets less far than this share of its way is stuck.
+const STUCK: f32 = 0.3; // not-balance: looks
 
 #[derive(Debug, Clone)]
 pub struct Enemy {
@@ -22,14 +28,13 @@ pub struct Enemy {
     pub position: Vec2,
     pub velocity: Vec2,
     pub health: f32,
-    /// Guards sleep until someone comes close.
-    pub awake: bool,
     /// Where it looks. Always has length 1.
     pub facing: Vec2,
     /// What it is busy with.
     pub act: Act,
     /// Index into the elites of the balance data.
     pub elite: Option<usize>,
+    pub rank: Rank,
     /// Compared to an ordinary one of its kind.
     pub size: f32,
     pub full_health: f32,
@@ -43,6 +48,8 @@ pub struct Enemy {
     pub(crate) toughness: f32,
     /// Whether nothing was between it and its victim when it last looked.
     sees: bool,
+    /// Walks in a formation.
+    pub(crate) march: Option<March>,
     pub(crate) attack_delay: f32,
     /// Seconds and speed factor of the glue on it.
     pub(crate) slowed: (f32, f32),
@@ -66,10 +73,10 @@ impl Enemy {
             position,
             velocity: Vec2::ZERO,
             health: stats.health,
-            awake: true,
             facing: Vec2::AHEAD,
             act: Act::Free,
             elite: None,
+            rank: Rank::Common,
             size: 1.0,
             full_health: stats.health,
             hurry: 1.0,
@@ -78,6 +85,7 @@ impl Enemy {
             strength: 1.0,
             toughness: 1.0,
             sees: false,
+            march: None,
             attack_delay: 0.0,
             slowed: (0.0, 1.0),
             burning: (0.0, 0.0),
@@ -89,7 +97,6 @@ impl Enemy {
     }
 
     pub(crate) fn hurt(&mut self, damage: f32, by: Option<usize>) {
-        self.awake = true;
         self.hurt_by = by.or(self.hurt_by);
         self.lose(damage * self.toughness);
     }
@@ -100,6 +107,25 @@ impl Enemy {
             *wound += damage.min(self.health).max(0.0);
         }
         self.health -= damage;
+    }
+
+    /// Starts again somewhere else.
+    pub(crate) const fn reappear(&mut self, position: Vec2) {
+        self.position = position;
+        self.velocity = Vec2::ZERO;
+        self.act = Act::Free;
+        self.sees = false;
+    }
+
+    /// The way of its formation, as long as nobody is right in front of it.
+    fn keep_step(&mut self, distance: f32, seconds: f32) -> Option<Vec2> {
+        let march = self.march.as_mut()?;
+        march.left -= seconds;
+        let way = march.direction * march.pace;
+        if march.left <= 0.0 {
+            self.march = None;
+        }
+        (distance > REACH).then_some(way)
     }
 
     pub fn is_burning(&self) -> bool {
@@ -277,56 +303,55 @@ struct Body {
     flies: bool,
 }
 
-/// Everybody from west to east, so neighbors are easy to find.
+/// Everybody at the beginning of a tick.
 struct Crowd {
-    bodies: Vec<Body>,
-    widest: f32,
+    herd: Herd,
+    /// In the order of the lists of the herd.
+    small: Vec<Body>,
+    large: Vec<Body>,
 }
 
 impl Crowd {
     fn new(enemies: &[Enemy], kinds: &[Stats]) -> Self {
-        let mut bodies: Vec<Body> = enemies
-            .iter()
-            .filter_map(|enemy| {
-                let stats = kinds.get(enemy.kind)?;
-                Some(Body {
-                    id: enemy.id,
-                    position: enemy.position,
-                    radius: stats.radius * enemy.size,
-                    flies: stats.flies,
-                })
+        let herd = Herd::new(enemies, kinds);
+        let body = |index: &usize| {
+            let enemy = enemies.get(*index)?;
+            let stats = kinds.get(enemy.kind)?;
+            Some(Body {
+                id: enemy.id,
+                position: enemy.position,
+                radius: stats.radius * enemy.size,
+                flies: stats.flies,
             })
-            .collect();
-        bodies.sort_by(|a, b| {
-            let west = a.position.x.total_cmp(&b.position.x);
-            west.then(a.id.cmp(&b.id))
-        });
-        let widest = bodies.iter().map(|body| body.radius).fold(0.0, f32::max);
-        Self { bodies, widest }
+        };
+        let (small, large) = herd.lists();
+        Self {
+            small: small.iter().filter_map(body).collect(),
+            large: large.iter().filter_map(body).collect(),
+            herd,
+        }
     }
 
     /// How far to move so that nobody stands inside someone else.
     fn keep_apart(&self, enemy: &Enemy, radius: f32, flies: bool) -> Vec2 {
         let mut shift = Vec2::ZERO;
-        let reach = radius + self.widest;
-        let (west, east) = (enemy.position.x - reach, enemy.position.x + reach);
-        let first = self.bodies.partition_point(|body| body.position.x < west);
-        let neighbors = self.bodies.iter().skip(first);
-        for other in neighbors.take_while(|body| body.position.x <= east) {
-            let gap = enemy.position - other.position;
+        let here = enemy.position;
+        let parts = self.herd.parts(here, here, radius);
+        let close = parts.flat_map(|part| self.small.get(part).unwrap_or_default());
+        for other in self.large.iter().chain(close) {
+            let gap = here - other.position;
             let near = radius + other.radius;
-            if other.id == enemy.id || other.flies != flies || gap.y.abs() > near {
+            let square = gap.dot(gap);
+            if square >= near * near || other.id == enemy.id || other.flies != flies {
                 continue;
             }
-            let overlap = near - gap.length();
-            if overlap > 0.0 {
-                // Two on the same spot part sideways, in a fixed order.
-                let sideways = if enemy.id > other.id { 1.0 } else { -1.0 };
-                let away = gap.direction().unwrap_or_else(|| Vec2::new(sideways, 0.0));
-                shift += away * (overlap * 0.5);
-            }
+            // Two on the same spot part sideways, in a fixed order.
+            let sideways = if enemy.id > other.id { 1.0 } else { -1.0 };
+            let away = gap.direction().unwrap_or_else(|| Vec2::new(sideways, 0.0));
+            shift += away * ((near - square.sqrt()) * 0.5);
         }
-        shift
+        // In a dense crowd, nobody jumps.
+        shift.limited(radius * 0.5)
     }
 }
 
@@ -343,9 +368,11 @@ pub(crate) fn step(world: &mut World, seconds: f32) {
         events,
         elapsed,
         tick,
+        horde,
         ..
     } = world;
-    let director = &balance.director;
+    let everyone = horde.pace(balance);
+    let mut lost = Vec::new();
     let crowd = Crowd::new(enemies, &balance.enemies);
     let tick = u32::try_from(*tick % u64::from(LOOK_TICKS)).unwrap_or(0);
     let mut scene = Scene {
@@ -361,23 +388,18 @@ pub(crate) fn step(world: &mut World, seconds: f32) {
         let Some(stats) = balance.enemies.get(enemy.kind) else {
             return false;
         };
-        let pace = enemy.suffer(seconds) * enemy.pace * enemy.hurry;
+        let pace = enemy.suffer(seconds) * enemy.pace * enemy.hurry * everyone;
         let target = closest(players, enemy.position);
         let goal = target.as_ref().map(|(_, player)| player.position);
         let distance = goal.map_or(f32::MAX, |goal| goal.distance(enemy.position));
-        enemy.awake |= distance < director.guard_distance;
-        if !enemy.awake {
-            return true;
-        }
-        // Those left far behind give up.
-        if goal.is_some() && distance > director.give_up_distance {
-            return false;
-        }
         if let Some(goal) = goal
             && enemy.id % LOOK_TICKS == tick
         {
             enemy.sees =
                 distance < SIGHT && (stats.flies || sees(town, enemy.position, goal, stats));
+            if distance > balance.horde.straggler_distance && enemy.march.is_none() {
+                lost.push(enemy.id);
+            }
         }
         // What flies does not care about walls.
         let clear = enemy.sees || stats.flies;
@@ -385,6 +407,8 @@ pub(crate) fn step(world: &mut World, seconds: f32) {
         let wanted = if busy {
             let velocity = enemy.carry_on(stats, target, &mut scene, seconds);
             velocity.unwrap_or(Vec2::ZERO)
+        } else if let Some(way) = enemy.keep_step(distance, seconds) {
+            way * stats.speed * pace
         } else {
             target.map_or(Vec2::ZERO, |target| {
                 enemy.act(stats, target, clear, &mut scene) * pace
@@ -401,7 +425,8 @@ pub(crate) fn step(world: &mut World, seconds: f32) {
         } else {
             crowd.keep_apart(enemy, radius, stats.flies)
         };
-        let moved = enemy.position + enemy.velocity * seconds + apart;
+        let before = enemy.position;
+        let moved = before + enemy.velocity * seconds + apart;
         enemy.position = if stats.flies {
             town.keep_inside(moved, radius)
         } else {
@@ -410,8 +435,17 @@ pub(crate) fn step(world: &mut World, seconds: f32) {
         if rushes && moved.distance(enemy.position) > seconds {
             enemy.crash(stats, scene.events);
         }
+        if let Some(march) = enemy.march {
+            // Buildings end the best formation.
+            let gone = (enemy.position - before).dot(march.direction);
+            let wanted = enemy.velocity.dot(march.direction) * seconds;
+            if wanted > 0.0 && gone < wanted * STUCK && !stats.flies {
+                enemy.march = None;
+            }
+        }
         true
     });
+    horde::regroup(world, &lost);
 }
 
 fn sees(town: &Town, from: Vec2, to: Vec2, stats: &Stats) -> bool {
@@ -444,13 +478,14 @@ pub(crate) fn bury(world: &mut World) {
                 continue;
             };
             if let Some(player) = enemy.hurt_by.and_then(|by| world.players.get_mut(by)) {
-                player.heal(player.loadout.kill_heal * stats.threat);
+                player.heal(player.loadout.kill_heal);
                 let tally = &mut player.tally;
                 tally.kill(enemy.kind, player.weapon, enemy.finished_by);
                 tally.elites += u32::from(enemy.elite.is_some());
             }
             arms::count_kill(world, &enemy);
-            loot::count_kill(world, enemy.position, stats.threat);
+            loot::count_kill(world, enemy.position);
+            horde::mourn(world, &enemy);
             elites::bequeath(world, &enemy, &stats);
             if world.rng.percent(stats.blast_percent) {
                 let blast = Blast {

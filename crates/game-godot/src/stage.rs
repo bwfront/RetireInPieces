@@ -210,7 +210,11 @@ impl Stage {
             Event::BagTaken { .. }
             | Event::EnemyDied { .. }
             | Event::ParcelBeeped { .. }
-            | Event::WaveCame
+            | Event::EpisodeBegan { .. }
+            | Event::GiantDied { .. }
+            | Event::ChestOpened { .. }
+            | Event::FinaleBegan
+            | Event::FinaleWon
             | Event::WindUp { .. }
             | Event::PlayerHurt { .. }
             | Event::Thrown { .. }

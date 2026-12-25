@@ -153,7 +153,7 @@ fn wants_gadget(world: &World, player: &Player) -> bool {
         return player.health < player.loadout.health * 0.55;
     }
     let place = player.position + player.aim * *throw_range;
-    let enemies = world.enemies().iter().filter(|enemy| enemy.awake);
+    let enemies = world.enemies().iter();
     let close = enemies.filter(|enemy| enemy.position.distance(place) < radius.max(5.0));
     close.count() >= 4
 }

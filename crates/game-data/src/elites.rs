@@ -1,37 +1,8 @@
-//! Groups in which enemies come, the tide of a trip, and the stronger ones among them.
+//! Enemies that are something special.
 
 use serde::Deserialize;
 
-use crate::foes::Enemy;
 use crate::model::{DataError, invalid, not_negative, positive, unique};
-
-/// Enemies that arrive together.
-#[derive(Debug, Clone, PartialEq, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Squad {
-    pub weight: u32,
-    /// How late into a trip it may come. Care levels and earlier trips bring it forward.
-    pub from_minute: f32,
-    pub members: Vec<Member>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Member {
-    pub enemy: String,
-    pub count: u8,
-}
-
-/// Quiet moments and waves take turns.
-#[derive(Debug, Clone, PartialEq, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Tide {
-    pub calm_seconds: f32,
-    /// Of the average rate.
-    pub calm_percent: f32,
-    pub wave_seconds: f32,
-    pub wave_percent: f32,
-}
 
 /// Which enemies are something special, and what they leave behind.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -40,8 +11,8 @@ pub struct Elites {
     /// Chance of every enemy.
     pub percent: f32,
     pub from_minute: f32,
-    /// How many points one costs, compared to an ordinary one.
-    pub threat_percent: f32,
+    /// Pension points, compared to an ordinary one.
+    pub worth_percent: f32,
     /// Deposit bottles in the bag it drops.
     pub bottles: u32,
     #[serde(rename = "elite")]
@@ -69,42 +40,10 @@ pub struct Elite {
     pub blast_damage: f32,
 }
 
-impl Squad {
-    pub fn includes(&self, enemy: &str) -> bool {
-        self.members.iter().any(|member| member.enemy == enemy)
-    }
-
-    pub(crate) fn validate(&self, enemies: &[Enemy]) -> Result<(), DataError> {
-        let file = "director.toml";
-        if self.members.is_empty() || self.members.iter().any(|member| member.count == 0) {
-            return Err(invalid(file, "a squad needs members"));
-        }
-        let unknown = |member: &&Member| !enemies.iter().any(|enemy| enemy.id == member.enemy);
-        if let Some(member) = self.members.iter().find(unknown) {
-            return Err(invalid(file, format!("unknown enemy {}", member.enemy)));
-        }
-        Ok(())
-    }
-}
-
-impl Tide {
-    pub(crate) fn validate(&self) -> Result<(), DataError> {
-        positive(
-            "director.toml",
-            &[
-                ("calm_seconds", self.calm_seconds),
-                ("calm_percent", self.calm_percent),
-                ("wave_seconds", self.wave_seconds),
-                ("wave_percent", self.wave_percent),
-            ],
-        )
-    }
-}
-
 impl Elites {
     pub(crate) fn validate(&self) -> Result<(), DataError> {
         let file = "elites.toml";
-        positive(file, &[("threat_percent", self.threat_percent)])?;
+        positive(file, &[("worth_percent", self.worth_percent)])?;
         not_negative(
             file,
             &[("percent", self.percent), ("from_minute", self.from_minute)],

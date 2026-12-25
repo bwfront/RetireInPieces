@@ -20,7 +20,7 @@ pub(crate) fn step(world: &mut World, seconds: f32) {
     } = world;
     let sources: Vec<Source> = enemies
         .iter()
-        .filter(|enemy| enemy.awake && enemy.health > 0.0)
+        .filter(|enemy| enemy.health > 0.0)
         .filter_map(|enemy| {
             let aura = balance.enemies.get(enemy.kind)?.aura?;
             Some(Source {

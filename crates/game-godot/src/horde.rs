@@ -171,9 +171,7 @@ impl Horde {
             }
             Act::Free => 0.0,
         };
-        if enemy.awake {
-            track.yaw = turn(track.yaw, yaw(enemy.facing), ease(18.0, seconds));
-        }
+        track.yaw = turn(track.yaw, yaw(enemy.facing), ease(18.0, seconds));
         track.tint = elite_shine(balance, enemy.elite).or_else(|| enemy.healing.then_some(HEALED));
     }
 
