@@ -9,11 +9,12 @@ use godot::prelude::*;
 
 use crate::texts::fill;
 use crate::things::{item_key, offer_near, open_offers};
+use crate::wares::class;
 
 /// Crates in this distance are explained.
 const NEAR: f32 = 6.0;
 const PANELS: usize = 3;
-const SIZE: Vector2 = Vector2::new(400.0, 158.0);
+const SIZE: Vector2 = Vector2::new(400.0, 184.0);
 const GAP: f32 = 22.0;
 /// From the bottom of the screen to the bottom of the panels.
 const BOTTOM: f32 = 204.0;
@@ -21,6 +22,8 @@ const BOTTOM: f32 = 204.0;
 struct Board {
     panel: Gd<Panel>,
     frame: Gd<StyleBoxFlat>,
+    /// How rare it is, or what kind of thing.
+    class: Gd<Label>,
     name: Gd<Label>,
     effect: Gd<Label>,
     shown: Option<(Item, usize)>,
@@ -58,14 +61,17 @@ impl Board {
         ] {
             panel.set_anchor(side, anchor);
         }
-        let name = label(27, 8.0, 50.0);
-        let effect = label(22, 58.0, SIZE.y - 66.0);
+        let class = label(17, 8.0, 24.0);
+        let name = label(27, 32.0, 50.0);
+        let effect = label(22, 82.0, SIZE.y - 90.0);
+        panel.add_child(&class);
         panel.add_child(&name);
         panel.add_child(&effect);
         layer.add_child(&panel);
         Self {
             panel,
             frame,
+            class,
             name,
             effect,
             shown: None,
@@ -80,6 +86,7 @@ impl Board {
         let state = match item {
             Item::Upgrade(index) => player.upgrades.iter().filter(|own| **own == index).count(),
             Item::Weapon(_) => player.weapon,
+            Item::Gadget(_) => player.arms.gadget,
         };
         if self.shown == Some((item, state)) {
             return;
@@ -91,6 +98,12 @@ impl Board {
         let name = self.name.tr(&key);
         self.name.set_text(&name);
         self.name.set_modulate(color);
+        self.frame.set_border_color(color);
+        if let Some(class) = class(world.balance(), item) {
+            let text = self.class.tr(&class.key());
+            self.class.set_text(&text);
+            self.class.set_modulate(color);
+        }
         let effect = self.effect.tr(&format!("{key}.effect"));
         let note = match item {
             Item::Upgrade(_) if state > 0 => {
@@ -98,8 +111,13 @@ impl Board {
                 Some(fill(&text, "n", &state.to_string()))
             }
             Item::Upgrade(_) => None,
-            Item::Weapon(_) => {
-                let held = item_key(world.balance(), Item::Weapon(player.weapon));
+            Item::Weapon(_) | Item::Gadget(_) => {
+                let held = if matches!(item, Item::Weapon(_)) {
+                    Item::Weapon(player.weapon)
+                } else {
+                    Item::Gadget(player.arms.gadget)
+                };
+                let held = item_key(world.balance(), held);
                 let held = held.map(|(key, _)| self.effect.tr(&key).to_string());
                 let text = self.effect.tr("offer.replaces");
                 held.map(|held| fill(&text, "weapon", &held))
@@ -150,7 +168,7 @@ impl Offers {
             };
             board.explain(world, local, choice.item);
             let chosen = close == Some(choice);
-            board.frame.set_border_width_all(if chosen { 6 } else { 0 });
+            board.frame.set_border_width_all(if chosen { 7 } else { 2 });
             board.panel.set_modulate(if chosen || close.is_none() {
                 Color::WHITE
             } else {

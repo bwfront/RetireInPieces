@@ -9,6 +9,7 @@ use godot::prelude::*;
 use crate::batch::{Batch, mesh, model};
 use crate::space::{ground, upright, yaw};
 use crate::stage::flat_material;
+use crate::wares::{Display, class};
 
 /// Upgrades shown at the same time.
 const MOST_SIGNS: usize = 24;
@@ -20,6 +21,7 @@ const DRIVE_SECONDS: f32 = 5.0;
 struct Sign {
     node: Gd<Node3D>,
     name: Gd<Label3D>,
+    display: Display,
     shown: Option<Item>,
 }
 
@@ -37,7 +39,7 @@ pub(crate) struct Things {
     age: f32,
 }
 
-fn ring_mesh(color: Color) -> Gd<Mesh> {
+pub(crate) fn ring_mesh(color: Color) -> Gd<Mesh> {
     let mut ring = TorusMesh::new_gd();
     ring.set_inner_radius(0.9);
     ring.set_outer_radius(1.0);
@@ -76,6 +78,7 @@ impl Sign {
         node.set_visible(false);
         root.add_child(&node);
         Some(Self {
+            display: Display::new(&node),
             node,
             name,
             shown: None,
@@ -93,10 +96,12 @@ impl Sign {
             (age * 1.5).sin() * 0.3,
             if close { 1.3 } else { 1.0 },
         ));
+        self.display.turn(age);
         if self.shown == Some(choice.item) {
             return;
         }
         self.shown = Some(choice.item);
+        self.display.put(world.balance(), choice.item);
         if let Some((key, color)) = item_key(world.balance(), choice.item) {
             self.name.set_text(&key);
             self.name.set_modulate(color);
@@ -106,18 +111,13 @@ impl Sign {
 
 /// The translation key for the name of an item, and its color.
 pub(crate) fn item_key(balance: &Balance, item: Item) -> Option<(String, Color)> {
-    match item {
-        Item::Upgrade(index) => {
-            let upgrade = balance.upgrades.list.get(index)?;
-            let gold = Color::from_rgb(1.0, 0.78, 0.1);
-            Some((format!("upgrade.{}", upgrade.id), gold))
-        }
-        Item::Weapon(index) => {
-            let weapon = balance.weapons.get(index)?;
-            let red = Color::from_rgb(1.0, 0.45, 0.32);
-            Some((format!("weapon.{}", weapon.id), red))
-        }
-    }
+    let color = class(balance, item)?.color();
+    let key = match item {
+        Item::Upgrade(index) => format!("upgrade.{}", balance.upgrades.list.get(index)?.id),
+        Item::Weapon(index) => format!("weapon.{}", balance.weapons.get(index)?.id),
+        Item::Gadget(index) => format!("gadget.{}", balance.gadgets.get(index)?.id),
+    };
+    Some((key, color))
 }
 
 /// The upgrades a player can still take, one offer after the other.

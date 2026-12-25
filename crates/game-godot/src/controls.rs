@@ -50,6 +50,7 @@ pub(crate) struct Controls {
     device: Device,
     /// Remembered until a simulation step has seen it.
     dash: bool,
+    gadget: bool,
 }
 
 impl Controls {
@@ -57,6 +58,7 @@ impl Controls {
         Self {
             device: Device::connected(),
             dash: false,
+            gadget: false,
         }
     }
 
@@ -117,11 +119,12 @@ impl Controls {
         add(
             "dash",
             TRIGGER_DEADZONE,
-            vec![
-                button(JoyButton::A),
-                button(JoyButton::LEFT_SHOULDER),
-                key(Key::SPACE),
-            ],
+            vec![button(JoyButton::A), key(Key::SPACE)],
+        );
+        add(
+            "gadget",
+            TRIGGER_DEADZONE,
+            vec![button(JoyButton::LEFT_SHOULDER), key(Key::Q)],
         );
         add(
             "interact",
@@ -142,6 +145,7 @@ impl Controls {
         let walk = input.get_vector("move_left", "move_right", "move_down", "move_up");
         let stick = input.get_vector("aim_left", "aim_right", "aim_down", "aim_up");
         self.dash |= input.is_action_just_pressed("dash");
+        self.gadget |= input.is_action_just_pressed("gadget");
         let aim = if stick == Vector2::ZERO && self.device == Device::Keyboard {
             mouse_target(camera).map_or(Vec2::ZERO, |target| target - from)
         } else {
@@ -153,12 +157,14 @@ impl Controls {
             fire: input.is_action_pressed("fire"),
             dash: self.dash,
             interact: input.is_action_pressed("interact"),
+            gadget: self.gadget,
         }
     }
 
     /// Call after a simulation step has used the input.
     pub(crate) const fn used(&mut self) {
         self.dash = false;
+        self.gadget = false;
     }
 }
 

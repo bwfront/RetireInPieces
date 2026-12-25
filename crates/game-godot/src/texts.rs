@@ -23,7 +23,7 @@ pub(crate) fn grouped(amount: u64, separator: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use game_data::Balance;
+    use game_data::{Balance, Rarity};
 
     use super::grouped;
 
@@ -48,6 +48,12 @@ mod tests {
         }
         for weapon in &balance.weapons {
             add(&weapon.id, &["weapon.{}", "weapon.{}.effect"]);
+        }
+        for gadget in &balance.gadgets {
+            add(&gadget.id, &["gadget.{}", "gadget.{}.effect"]);
+        }
+        for rarity in [Rarity::Common, Rarity::Rare, Rarity::Legendary] {
+            add(rarity.id(), &["rarity.{}"]);
         }
         for objective in &balance.objectives {
             add(

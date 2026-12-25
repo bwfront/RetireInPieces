@@ -4,6 +4,9 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "banner.bingo"
+msgstr "BINGO! {n} seconds of double fire rate."
+
 msgid "banner.bottles"
 msgstr "Pension supplement: 25 cents."
 
@@ -55,6 +58,9 @@ msgstr "Your application has been rejected. Next, please!"
 msgid "banner.recruit"
 msgstr "Two more pensioners have volunteered. Sort of."
 
+msgid "banner.refused"
+msgstr "Living will: not today."
+
 msgid "banner.urn"
 msgstr "Inheritance collected. Tax-free."
 
@@ -85,6 +91,9 @@ msgstr "A"
 msgid "button.controller.fire"
 msgstr "RT"
 
+msgid "button.controller.gadget"
+msgstr "LB"
+
 msgid "button.controller.move"
 msgstr "Left stick"
 
@@ -105,6 +114,9 @@ msgstr "Space"
 
 msgid "button.keyboard.fire"
 msgstr "Left click"
+
+msgid "button.keyboard.gadget"
+msgstr "Q"
 
 msgid "button.keyboard.move"
 msgstr "WASD"
@@ -184,6 +196,42 @@ msgstr "Mission accomplished"
 msgid "end.won_text"
 msgstr "Job done, and some of you are even still alive. The ministry is slightly disappointed."
 
+msgid "gadget.cuckoo_clock"
+msgstr "Cuckoo Clock"
+
+msgid "gadget.cuckoo_clock.effect"
+msgstr "Strikes the hour: everyone nearby freezes"
+
+msgid "gadget.egg_liqueur"
+msgstr "Grandma's Eggnog"
+
+msgid "gadget.egg_liqueur.effect"
+msgstr "A round for everyone: heals you and those next to you"
+
+msgid "gadget.emergency_button"
+msgstr "Emergency Button"
+
+msgid "gadget.emergency_button.effect"
+msgstr "The ambulance comes at once. Right through everyone."
+
+msgid "gadget.folding_chairs"
+msgstr "Towels on Folding Chairs"
+
+msgid "gadget.folding_chairs.effect"
+msgstr "Seats taken: nobody gets past, but your shots do"
+
+msgid "gadget.handbag"
+msgstr "Handbag Grenade"
+
+msgid "gadget.handbag.effect"
+msgstr "There is a brick in it. Explodes."
+
+msgid "gadget.pill_dispenser"
+msgstr "Beeping Pill Dispenser"
+
+msgid "gadget.pill_dispenser.effect"
+msgstr "Everyone runs to look, then it explodes"
+
 msgid "game.title"
 msgstr "Retire in Pieces"
 
@@ -196,8 +244,14 @@ msgstr "{name} no longer needs a pension."
 msgid "hud.banner_died_rich"
 msgstr "{name} needs no pension anymore. The upgrades are in the urn: follow the green arrow!"
 
+msgid "hud.bingo"
+msgstr "Bingo: {n}/{all}"
+
+msgid "hud.bingo_now"
+msgstr "BINGO!"
+
 msgid "hud.controls"
-msgstr "{move}: walk   {aim}: aim   {fire}: fire\n{dash}: rollator dash   Hold {use}: use"
+msgstr "{move}: walk   {aim}: aim   {fire}: fire\n{dash}: rollator dash   {gadget}: gadget   Hold {use}: use"
 
 msgid "hud.euros"
 msgstr "€{amount}"
@@ -406,6 +460,15 @@ msgstr "Hold {use}: take a number"
 msgid "prompt.recruit"
 msgstr "Hold {use}: drag someone out of the allotment"
 
+msgid "rarity.common"
+msgstr "Common"
+
+msgid "rarity.legendary"
+msgstr "Legendary"
+
+msgid "rarity.rare"
+msgstr "Rare"
+
 msgid "reward.deposit"
 msgstr "a lot of deposit bottles"
 
@@ -451,11 +514,23 @@ msgstr "Expired beta blockers"
 msgid "upgrade.beta_blockers.effect"
 msgstr "+22% fire rate"
 
+msgid "upgrade.bingo"
+msgstr "Bingo!"
+
+msgid "upgrade.bingo.effect"
+msgstr "Every 35 kills: twice the fire rate for 6 seconds"
+
 msgid "upgrade.blood_pressure"
 msgstr "Blood Pressure 220"
 
 msgid "upgrade.blood_pressure.effect"
 msgstr "+60 % damage below half health"
+
+msgid "upgrade.crematorium"
+msgstr "Crematorium Voucher"
+
+msgid "upgrade.crematorium.effect"
+msgstr "30% of kills explode"
 
 msgid "upgrade.crutches"
 msgstr "Aluminum Crutches"
@@ -475,17 +550,47 @@ msgstr "Spare dentures"
 msgid "upgrade.dentures.effect"
 msgstr "Bullets bite through one more enemy"
 
+msgid "upgrade.espresso"
+msgstr "The Grandson's Espresso"
+
+msgid "upgrade.espresso.effect"
+msgstr "After a dash: +80% fire rate for a moment"
+
+msgid "upgrade.firelighter"
+msgstr "Barbecue Lighter"
+
+msgid "upgrade.firelighter.effect"
+msgstr "Hits burn, and fire jumps to others when someone dies"
+
+msgid "upgrade.flypaper"
+msgstr "Flypaper"
+
+msgid "upgrade.flypaper.effect"
+msgstr "Hits slow down. +40% damage against slowed enemies"
+
 msgid "upgrade.garden_gnome"
 msgstr "Gnome Bodyguard"
 
 msgid "upgrade.garden_gnome.effect"
 msgstr "A gnome circles around you and bites"
 
+msgid "upgrade.guide_dog"
+msgstr "Guide Dog"
+
+msgid "upgrade.guide_dog.effect"
+msgstr "Your shots find their own way to the enemy"
+
 msgid "upgrade.gunpowder"
 msgstr "Black Powder in the Cellar"
 
 msgid "upgrade.gunpowder.effect"
 msgstr "+30 % on every explosion"
+
+msgid "upgrade.handbag_pockets"
+msgstr "Handbag with Side Pockets"
+
+msgid "upgrade.handbag_pockets.effect"
+msgstr "Gadgets are ready 40% sooner"
 
 msgid "upgrade.hearing_aid"
 msgstr "Hearing aid at full volume"
@@ -499,11 +604,23 @@ msgstr "Coach Trip Heating Blanket"
 msgid "upgrade.heating_blanket.effect"
 msgstr "You take less damage"
 
+msgid "upgrade.heating_pad"
+msgstr "Faulty Heating Pad"
+
+msgid "upgrade.heating_pad.effect"
+msgstr "15% of hits send lightning to 3 more enemies"
+
 msgid "upgrade.herbal_tea"
 msgstr "Herbal Tea"
 
 msgid "upgrade.herbal_tea.effect"
 msgstr "Slowly heals you all the time"
+
+msgid "upgrade.inheritance"
+msgstr "Dividing the Estate"
+
+msgid "upgrade.inheritance.effect"
+msgstr "Every shot splits into 2 more when it hits"
 
 msgid "upgrade.life_insurance"
 msgstr "Life Insurance"
@@ -516,6 +633,18 @@ msgstr "Liver sausage from 1987"
 
 msgid "upgrade.liver_sausage.effect"
 msgstr "9% of bullets explode"
+
+msgid "upgrade.living_will"
+msgstr "Living Will"
+
+msgid "upgrade.living_will.effect"
+msgstr "You survive death once, with a bang"
+
+msgid "upgrade.mothballs"
+msgstr "Mothballs"
+
+msgid "upgrade.mothballs.effect"
+msgstr "Shots bounce to one more enemy or off a wall"
 
 msgid "upgrade.pacemaker"
 msgstr "Overclocked pacemaker"
@@ -534,6 +663,18 @@ msgstr "Reading Glasses"
 
 msgid "upgrade.reading_glasses.effect"
 msgstr "14 % of hits do 2.5 times the damage"
+
+msgid "upgrade.rear_mirror"
+msgstr "Rollator Rear Mirror"
+
+msgid "upgrade.rear_mirror.effect"
+msgstr "You also fire backwards"
+
+msgid "upgrade.regulars_table"
+msgstr "Regular Table"
+
+msgid "upgrade.regulars_table.effect"
+msgstr "+60% damage while you stand still"
 
 msgid "upgrade.rubbing_alcohol"
 msgstr "Rubbing Alcohol"
@@ -559,11 +700,53 @@ msgstr "Racing support stockings"
 msgid "upgrade.support_stockings.effect"
 msgstr "+12% walking speed"
 
+msgid "upgrade.thermos"
+msgstr "Leaking Thermos"
+
+msgid "upgrade.thermos.effect"
+msgstr "Your dash leaves boiling puddles"
+
+msgid "upgrade.thick_glasses"
+msgstr "Glass Brick Glasses"
+
+msgid "upgrade.thick_glasses.effect"
+msgstr "Everything you fire is much bigger, +15% damage"
+
+msgid "upgrade.thin_nerves"
+msgstr "Thin Nerves"
+
+msgid "upgrade.thin_nerves.effect"
+msgstr "Whoever hurts you gets an explosion in return"
+
+msgid "upgrade.twin_pack"
+msgstr "Twin Pack"
+
+msgid "upgrade.twin_pack.effect"
+msgstr "You carry one more gadget"
+
+msgid "ware.gadget"
+msgstr "Gadget"
+
+msgid "ware.weapon"
+msgstr "Weapon"
+
 msgid "weapon.bowling"
 msgstr "Bowling Cannon"
 
 msgid "weapon.bowling.effect"
 msgstr "Rolls through whole hordes"
+
+msgid "weapon.budgies"
+msgstr "Budgie Cage"
+
+msgid "weapon.budgies.effect"
+msgstr "They find everyone by themselves"
+
+msgid "weapon.feedback"
+msgstr "Hearing Aid Feedback"
+
+msgid "weapon.feedback.effect"
+msgstr "Hold to turn it up: hits and stuns everyone in front"
 
 msgid "weapon.fireworks"
 msgstr "New Year's Rockets"
@@ -571,17 +754,71 @@ msgstr "New Year's Rockets"
 msgid "weapon.fireworks.effect"
 msgstr "Every shot explodes"
 
+msgid "weapon.flame"
+msgstr "Oxygen Bottle and Lighter"
+
+msgid "weapon.flame.effect"
+msgstr "Sets whole groups on fire up close"
+
+msgid "weapon.mines"
+msgstr "Denture Cleaner Tablets"
+
+msgid "weapon.mines.effect"
+msgstr "Lie on the ground until someone steps on them"
+
 msgid "weapon.minigun"
 msgstr "Minigun"
 
 msgid "weapon.minigun.effect"
 msgstr "The classic. Never lets go."
 
+msgid "weapon.needles"
+msgstr "Knitting Needle Crossbow"
+
+msgid "weapon.needles.effect"
+msgstr "Carries enemies along and pins them to the wall"
+
+msgid "weapon.remote"
+msgstr "Universal Remote"
+
+msgid "weapon.remote.effect"
+msgstr "Lightning that jumps from one enemy to the next"
+
 msgid "weapon.shotgun"
 msgstr "Grandpa's Shotgun"
 
 msgid "weapon.shotgun.effect"
 msgstr "Short range, terrible manners"
+
+msgid "weapon.slipper"
+msgstr "Boomerang Slippers"
+
+msgid "weapon.slipper.effect"
+msgstr "Fly through everyone, and back again"
+
+msgid "weapon.soup"
+msgstr "Canteen Soup Cannon"
+
+msgid "weapon.soup.effect"
+msgstr "Leaves boiling puddles"
+
+msgid "weapon.stairlift"
+msgstr "Stairlift Railgun"
+
+msgid "weapon.stairlift.effect"
+msgstr "Hold to charge: goes through everyone, even houses"
+
+msgid "weapon.teeth"
+msgstr "Denture Gatling"
+
+msgid "weapon.teeth.effect"
+msgstr "Bites its way from one enemy to the next"
+
+msgid "weapon.walking_stick"
+msgstr "Walking Stick"
+
+msgid "weapon.walking_stick.effect"
+msgstr "Hits everyone around, and bats phones back. You take less damage"
 
 msgid "weapon.washer"
 msgstr "Pressure Washer"

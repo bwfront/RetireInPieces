@@ -2,6 +2,7 @@
 //!
 //! The sounds come from `tools/sounds/`. How loud they are in the game is decided in `catalog`.
 
+mod arsenal;
 mod catalog;
 mod mixing;
 mod voices;

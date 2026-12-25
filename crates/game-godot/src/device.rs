@@ -11,7 +11,9 @@ const DECISIVE_STICK: f32 = 0.5;
 const DECISIVE_MOUSE_PIXELS: f32 = 3.0;
 
 /// Texts write these in braces, and `button.<device>.<name>` holds what stands there.
-const BUTTONS: [&str; 7] = ["move", "aim", "fire", "dash", "use", "choose", "confirm"];
+const BUTTONS: [&str; 8] = [
+    "move", "aim", "fire", "dash", "gadget", "use", "choose", "confirm",
+];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Device {

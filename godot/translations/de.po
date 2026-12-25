@@ -4,6 +4,9 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "banner.bingo"
+msgstr "BINGO! {n} Sekunden doppelte Feuerrate."
+
 msgid "banner.bottles"
 msgstr "Rente aufgestockt: 25 Cent."
 
@@ -55,6 +58,9 @@ msgstr "Ihr Antrag ist abgelehnt. Der Nächste, bitte!"
 msgid "banner.recruit"
 msgstr "Zwei weitere Rentner melden sich freiwillig. So ungefähr."
 
+msgid "banner.refused"
+msgstr "Patientenverfügung: heute nicht."
+
 msgid "banner.urn"
 msgstr "Erbe angetreten. Steuerfrei."
 
@@ -85,6 +91,9 @@ msgstr "A"
 msgid "button.controller.fire"
 msgstr "RT"
 
+msgid "button.controller.gadget"
+msgstr "LB"
+
 msgid "button.controller.move"
 msgstr "Linker Stick"
 
@@ -105,6 +114,9 @@ msgstr "Leertaste"
 
 msgid "button.keyboard.fire"
 msgstr "Linksklick"
+
+msgid "button.keyboard.gadget"
+msgstr "Q"
 
 msgid "button.keyboard.move"
 msgstr "WASD"
@@ -184,6 +196,42 @@ msgstr "Einsatz erledigt"
 msgid "end.won_text"
 msgstr "Auftrag erledigt, und einige von euch leben sogar noch. Das Ministerium ist leicht enttäuscht."
 
+msgid "gadget.cuckoo_clock"
+msgstr "Kuckucksuhr"
+
+msgid "gadget.cuckoo_clock.effect"
+msgstr "Schlägt zur vollen Stunde: Alle ringsum erstarren"
+
+msgid "gadget.egg_liqueur"
+msgstr "Omas Eierlikör"
+
+msgid "gadget.egg_liqueur.effect"
+msgstr "Eine Runde für alle: heilt dich und wer neben dir steht"
+
+msgid "gadget.emergency_button"
+msgstr "Hausnotruf"
+
+msgid "gadget.emergency_button.effect"
+msgstr "Der Rettungswagen kommt sofort. Mitten durch alle durch."
+
+msgid "gadget.folding_chairs"
+msgstr "Reservierte Klappstühle"
+
+msgid "gadget.folding_chairs.effect"
+msgstr "Alles besetzt: Keiner kommt durch, nur deine Schüsse"
+
+msgid "gadget.handbag"
+msgstr "Handtaschengranate"
+
+msgid "gadget.handbag.effect"
+msgstr "Da ist ein Ziegelstein drin. Explodiert."
+
+msgid "gadget.pill_dispenser"
+msgstr "Piepsende Pillendose"
+
+msgid "gadget.pill_dispenser.effect"
+msgstr "Alle rennen hin, dann explodiert sie"
+
 msgid "game.title"
 msgstr "Frühableben"
 
@@ -196,8 +244,14 @@ msgstr "{name} braucht keine Rente mehr."
 msgid "hud.banner_died_rich"
 msgstr "{name} braucht keine Rente mehr. Die Upgrades liegen in der Urne: folg dem grünen Pfeil!"
 
+msgid "hud.bingo"
+msgstr "Bingo: {n}/{all}"
+
+msgid "hud.bingo_now"
+msgstr "BINGO!"
+
 msgid "hud.controls"
-msgstr "{move}: gehen   {aim}: zielen   {fire}: feuern\n{dash}: Rollator-Sprint   {use} halten: benutzen"
+msgstr "{move}: gehen   {aim}: zielen   {fire}: feuern\n{dash}: Rollator-Sprint   {gadget}: Helferlein   {use} halten: benutzen"
 
 msgid "hud.euros"
 msgstr "{amount} €"
@@ -406,6 +460,15 @@ msgstr "{use} halten: Nummer ziehen"
 msgid "prompt.recruit"
 msgstr "{use} halten: jemanden aus der Laube zerren"
 
+msgid "rarity.common"
+msgstr "Gewöhnlich"
+
+msgid "rarity.legendary"
+msgstr "Legendär"
+
+msgid "rarity.rare"
+msgstr "Selten"
+
 msgid "reward.deposit"
 msgstr "ein Haufen Pfand"
 
@@ -451,11 +514,23 @@ msgstr "Abgelaufene Betablocker"
 msgid "upgrade.beta_blockers.effect"
 msgstr "+22 % Feuerrate"
 
+msgid "upgrade.bingo"
+msgstr "Bingo!"
+
+msgid "upgrade.bingo.effect"
+msgstr "Alle 35 Abschüsse: 6 Sekunden doppelte Feuerrate"
+
 msgid "upgrade.blood_pressure"
 msgstr "Blutdruck 220"
 
 msgid "upgrade.blood_pressure.effect"
 msgstr "+60 % Schaden unter halbem Leben"
+
+msgid "upgrade.crematorium"
+msgstr "Gutschein fürs Krematorium"
+
+msgid "upgrade.crematorium.effect"
+msgstr "30 % der Abschüsse explodieren"
 
 msgid "upgrade.crutches"
 msgstr "Alu-Krücken"
@@ -475,17 +550,47 @@ msgstr "Ersatzgebiss"
 msgid "upgrade.dentures.effect"
 msgstr "Kugeln beißen sich durch einen Gegner mehr"
 
+msgid "upgrade.espresso"
+msgstr "Espresso vom Enkel"
+
+msgid "upgrade.espresso.effect"
+msgstr "Nach dem Sprint: kurz +80 % Feuerrate"
+
+msgid "upgrade.firelighter"
+msgstr "Grillanzünder"
+
+msgid "upgrade.firelighter.effect"
+msgstr "Treffer brennen, und beim Tod springt das Feuer über"
+
+msgid "upgrade.flypaper"
+msgstr "Fliegenfänger"
+
+msgid "upgrade.flypaper.effect"
+msgstr "Treffer bremsen. +40 % Schaden gegen Gebremste"
+
 msgid "upgrade.garden_gnome"
 msgstr "Leibgartenzwerg"
 
 msgid "upgrade.garden_gnome.effect"
 msgstr "Ein Zwerg kreist um dich und beißt"
 
+msgid "upgrade.guide_dog"
+msgstr "Blindenhund"
+
+msgid "upgrade.guide_dog.effect"
+msgstr "Deine Schüsse finden selbst zum Gegner"
+
 msgid "upgrade.gunpowder"
 msgstr "Schwarzpulver im Keller"
 
 msgid "upgrade.gunpowder.effect"
 msgstr "+30 % auf jede Explosion"
+
+msgid "upgrade.handbag_pockets"
+msgstr "Handtasche mit Seitenfächern"
+
+msgid "upgrade.handbag_pockets.effect"
+msgstr "Helferlein sind 40 % früher bereit"
 
 msgid "upgrade.hearing_aid"
 msgstr "Hörgerät auf Anschlag"
@@ -499,11 +604,23 @@ msgstr "Heizdecke von der Kaffeefahrt"
 msgid "upgrade.heating_blanket.effect"
 msgstr "Du steckst mehr ein"
 
+msgid "upgrade.heating_pad"
+msgstr "Defektes Heizkissen"
+
+msgid "upgrade.heating_pad.effect"
+msgstr "15 % der Treffer schlagen Blitze auf 3 weitere Gegner"
+
 msgid "upgrade.herbal_tea"
 msgstr "Kräutertee"
 
 msgid "upgrade.herbal_tea.effect"
 msgstr "Heilt dich langsam, aber immer"
+
+msgid "upgrade.inheritance"
+msgstr "Erbteilung"
+
+msgid "upgrade.inheritance.effect"
+msgstr "Jeder Schuss teilt sich beim Treffer in 2 weitere"
 
 msgid "upgrade.life_insurance"
 msgstr "Sterbegeldversicherung"
@@ -516,6 +633,18 @@ msgstr "Leberwurst von 1987"
 
 msgid "upgrade.liver_sausage.effect"
 msgstr "9 % der Kugeln explodieren"
+
+msgid "upgrade.living_will"
+msgstr "Patientenverfügung"
+
+msgid "upgrade.living_will.effect"
+msgstr "Du überlebst den Tod ein Mal, und zwar mit Knall"
+
+msgid "upgrade.mothballs"
+msgstr "Mottenkugeln"
+
+msgid "upgrade.mothballs.effect"
+msgstr "Schüsse prallen noch ein Mal ab, auch von Wänden"
 
 msgid "upgrade.pacemaker"
 msgstr "Übertakteter Schrittmacher"
@@ -534,6 +663,18 @@ msgstr "Lesebrille"
 
 msgid "upgrade.reading_glasses.effect"
 msgstr "14 % der Treffer machen 2,5-fachen Schaden"
+
+msgid "upgrade.rear_mirror"
+msgstr "Rückspiegel am Rollator"
+
+msgid "upgrade.rear_mirror.effect"
+msgstr "Du schießt auch nach hinten"
+
+msgid "upgrade.regulars_table"
+msgstr "Stammplatz"
+
+msgid "upgrade.regulars_table.effect"
+msgstr "+60 % Schaden, solange du stehen bleibst"
 
 msgid "upgrade.rubbing_alcohol"
 msgstr "Franzbranntwein"
@@ -559,11 +700,53 @@ msgstr "Renn-Stützstrümpfe"
 msgid "upgrade.support_stockings.effect"
 msgstr "+12 % Gehtempo"
 
+msgid "upgrade.thermos"
+msgstr "Undichte Thermoskanne"
+
+msgid "upgrade.thermos.effect"
+msgstr "Dein Sprint hinterlässt kochende Pfützen"
+
+msgid "upgrade.thick_glasses"
+msgstr "Glasbausteine auf der Nase"
+
+msgid "upgrade.thick_glasses.effect"
+msgstr "Alles, was du abfeuerst, ist viel größer, +15 % Schaden"
+
+msgid "upgrade.thin_nerves"
+msgstr "Dünnes Nervenkostüm"
+
+msgid "upgrade.thin_nerves.effect"
+msgstr "Wer dir wehtut, kriegt eine Explosion zurück"
+
+msgid "upgrade.twin_pack"
+msgstr "Doppelpack"
+
+msgid "upgrade.twin_pack.effect"
+msgstr "Du trägst ein Helferlein mehr"
+
+msgid "ware.gadget"
+msgstr "Helferlein"
+
+msgid "ware.weapon"
+msgstr "Waffe"
+
 msgid "weapon.bowling"
 msgstr "Kegelkanone"
 
 msgid "weapon.bowling.effect"
 msgstr "Rollt durch ganze Horden"
+
+msgid "weapon.budgies"
+msgstr "Wellensittich-Käfig"
+
+msgid "weapon.budgies.effect"
+msgstr "Die finden jeden von allein"
+
+msgid "weapon.feedback"
+msgstr "Hörgeräte-Rückkopplung"
+
+msgid "weapon.feedback.effect"
+msgstr "Halten zum Aufdrehen: trifft und betäubt alle vor dir"
 
 msgid "weapon.fireworks"
 msgstr "Silvesterraketen"
@@ -571,17 +754,71 @@ msgstr "Silvesterraketen"
 msgid "weapon.fireworks.effect"
 msgstr "Jeder Schuss explodiert"
 
+msgid "weapon.flame"
+msgstr "Sauerstoffflasche mit Feuerzeug"
+
+msgid "weapon.flame.effect"
+msgstr "Setzt aus der Nähe ganze Gruppen in Brand"
+
+msgid "weapon.mines"
+msgstr "Gebissreiniger-Tabletten"
+
+msgid "weapon.mines.effect"
+msgstr "Liegen am Boden, bis einer drauftritt"
+
 msgid "weapon.minigun"
 msgstr "Minigun"
 
 msgid "weapon.minigun.effect"
 msgstr "Der Klassiker. Hält einfach drauf."
 
+msgid "weapon.needles"
+msgstr "Stricknadel-Armbrust"
+
+msgid "weapon.needles.effect"
+msgstr "Reißt Gegner mit und nagelt sie an die Wand"
+
+msgid "weapon.remote"
+msgstr "Universalfernbedienung"
+
+msgid "weapon.remote.effect"
+msgstr "Blitze, die von Gegner zu Gegner springen"
+
 msgid "weapon.shotgun"
 msgstr "Opas Jagdflinte"
 
 msgid "weapon.shotgun.effect"
 msgstr "Kurze Reichweite, schlechte Manieren"
+
+msgid "weapon.slipper"
+msgstr "Bumerang-Pantoffeln"
+
+msgid "weapon.slipper.effect"
+msgstr "Fliegen durch alle durch, und wieder zurück"
+
+msgid "weapon.soup"
+msgstr "Kantinensuppen-Kanone"
+
+msgid "weapon.soup.effect"
+msgstr "Hinterlässt kochende Pfützen"
+
+msgid "weapon.stairlift"
+msgstr "Treppenlift-Railgun"
+
+msgid "weapon.stairlift.effect"
+msgstr "Halten zum Laden: geht durch alles, auch durch Häuser"
+
+msgid "weapon.teeth"
+msgstr "Gebiss-Schleuder"
+
+msgid "weapon.teeth.effect"
+msgstr "Beißt sich von Gegner zu Gegner weiter"
+
+msgid "weapon.walking_stick"
+msgstr "Spazierstock"
+
+msgid "weapon.walking_stick.effect"
+msgstr "Trifft alle ringsum und schlägt Telefone zurück. Du steckst mehr ein"
 
 msgid "weapon.washer"
 msgstr "Hochdruckreiniger"

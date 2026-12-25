@@ -111,7 +111,10 @@ fn goods(balance: &Balance, save: &Save) -> Vec<(String, u32, &'static str)> {
     let weapons = weapons.map(|weapon| (&weapon.id, weapon.price, "weapon"));
     let upgrades = balance.upgrades.list.iter();
     let upgrades = upgrades.map(|upgrade| (&upgrade.id, upgrade.price, "upgrade"));
+    let gadgets = balance.gadgets.iter();
+    let gadgets = gadgets.map(|gadget| (&gadget.id, gadget.price, "gadget"));
     let mut found: Vec<_> = weapons
+        .chain(gadgets)
         .chain(upgrades)
         .filter(|(id, price, _)| *price > 0 && !save.unlocked.contains(id))
         .map(|(id, price, kind)| (id.clone(), price, kind))

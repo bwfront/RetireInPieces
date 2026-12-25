@@ -269,3 +269,20 @@ pub(crate) fn count_kill(world: &mut World, dead: &Enemy) {
         blast.hit(&mut world.enemies, &mut world.events);
     }
 }
+
+impl Player {
+    /// Whether the weapon also fires backwards.
+    pub const fn shoots_back(&self) -> bool {
+        self.loadout.tricks.rear > 0
+    }
+
+    /// Kills until the weapon goes wild, or 0 when it never does.
+    pub const fn frenzy_goal(&self) -> u32 {
+        self.loadout.tricks.frenzy_kills
+    }
+
+    /// Gadgets that fit into the pockets.
+    pub const fn pockets(&self) -> u8 {
+        self.loadout.tricks.pockets
+    }
+}

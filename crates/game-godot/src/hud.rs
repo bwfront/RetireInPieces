@@ -6,6 +6,7 @@ use godot::classes::{CanvasLayer, Control, Label, ProgressBar};
 use godot::prelude::*;
 
 use crate::device::Device;
+use crate::gadget_slot::GadgetSlot;
 use crate::texts::{fill, grouped};
 use crate::things::{item_key, offer_near};
 
@@ -60,6 +61,7 @@ pub(crate) struct Hud {
     end_title: Gd<Label>,
     end_text: Gd<Label>,
     again: Gd<Label>,
+    gadget: GadgetSlot,
     device: Device,
     banner_left: f32,
     age: f32,
@@ -116,6 +118,7 @@ impl Hud {
             end_title: label("Hud/End/Title")?,
             end_text: label("Hud/End/Text")?,
             again: label("Hud/End/Again")?,
+            gadget: GadgetSlot::new(root)?,
             device,
             banner_left: 0.0,
             age: 0.0,
@@ -237,6 +240,14 @@ impl Hud {
                     let id = &world.mission().objective.id;
                     self.announce_key(&format!("banner.{id}.exploded"));
                 }
+                Event::Frenzy { player } if *player == local => {
+                    let seconds = world.balance().upgrades.combo.frenzy_seconds;
+                    let text = self.banner.tr("banner.bingo");
+                    self.announce(&fill(&text, "n", &whole_seconds(seconds)));
+                }
+                Event::Refused { player } if *player == local => {
+                    self.announce_key("banner.refused");
+                }
                 Event::QueueOver { .. } => self.announce_key("banner.queue_over"),
                 Event::JobDone => self.announce_key("banner.job_done"),
                 Event::BusArrived => self.announce_key("banner.bus_arrived"),
@@ -269,6 +280,7 @@ impl Hud {
         self.draw_mission(world.mission());
         self.draw_player(world, local);
         self.draw_prompt(world, local);
+        self.gadget.draw(world, local, self.device, seconds);
         self.draw_end(world, seconds);
     }
 
