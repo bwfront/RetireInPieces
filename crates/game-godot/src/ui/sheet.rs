@@ -1,6 +1,6 @@
 //! An empty screen that slides in and out.
 
-use godot::classes::control::LayoutPreset;
+use godot::classes::control::{LayoutPreset, LayoutPresetMode};
 use godot::classes::tween::{EaseType, TransitionType};
 use godot::classes::{CanvasLayer, ColorRect, Control};
 use godot::prelude::*;
@@ -35,24 +35,26 @@ impl Sheet {
         dark.set_color(Color { a: shade, ..DUSK });
         cover.add_child(&dark);
         dark.set_anchors_and_offsets_preset(LayoutPreset::FULL_RECT);
+        // The page stays in the middle when the window changes, and the slide moves it.
+        let mut slide = Control::new_alloc();
+        cover.add_child(&slide);
+        slide.set_anchors_and_offsets_preset(LayoutPreset::FULL_RECT);
+        slide.set_position(from);
         let mut page = Control::new_alloc();
-        cover.add_child(&page);
+        slide.add_child(&page);
         page.set_size(PAGE);
-        let place = (cover.get_size() - PAGE) * 0.5;
+        page.set_anchors_and_offsets_preset_ex(LayoutPreset::CENTER)
+            .resize_mode(LayoutPresetMode::KEEP_SIZE)
+            .done();
         cover.set_modulate(Color::TRANSPARENT_WHITE);
-        page.set_position(place + from);
         let mut tween = cover.create_tween();
         tween.set_parallel();
         tween.set_trans(TransitionType::CUBIC);
         tween.set_ease(EaseType::OUT);
-        tween.tween_property(&cover, "modulate", &Color::WHITE.to_variant(), IN_SECONDS);
-        tween.tween_property(&page, "position", &place.to_variant(), IN_SECONDS);
-        // The page stays in the middle when the window changes.
-        tween.chain().tween_callback(
-            &page
-                .callable("set_anchors_preset")
-                .bind(&[LayoutPreset::CENTER.to_variant(), false.to_variant()]),
-        );
+        let shown = Color::WHITE.to_variant();
+        tween.tween_property(&cover, "modulate", &shown, IN_SECONDS);
+        let rest = Vector2::ZERO.to_variant();
+        tween.tween_property(&slide, "position", &rest, IN_SECONDS);
         Self {
             canvas,
             cover,

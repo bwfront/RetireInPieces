@@ -67,7 +67,7 @@ impl Report {
         let form = root.tr("report.form");
         line(Font::Typewriter, 20, theme::FADED_INK, &form, area);
         let area = theme::rect(56.0, 64.0, 808.0, 76.0);
-        line(Font::Slab, 50, theme::RED, &title, area);
+        line(Font::Slab, 46, theme::RED, &title, area);
         let area = theme::rect(56.0, 152.0, 808.0, 110.0);
         line(Font::Text, 30, theme::INK, &text, area);
 

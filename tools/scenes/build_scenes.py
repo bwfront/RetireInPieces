@@ -320,7 +320,7 @@ def game():
     label(s, "Bus", 24, paper, (0.5, 0, 1, 0), (0, 76, -40, 112), 2)
     label(s, "Condition", 22, "FF8A6B", (0.5, 0, 1, 0), (0, 112, -40, 180), 2, valign=0)
     label(s, "Name", 30, paper, (0, 1, 0, 1), (40, -122, 700, -76))
-    label(s, "Banner", 46, paper, (0, 0.12, 1, 0.32), (260, 0, -260, 0), 1, icons=True, slab=True)
+    label(s, "Banner", 40, paper, (0, 0.12, 1, 0.32), (260, 0, -260, 0), 1, icons=True, slab=True)
     label(s, "Prompt", 30, paper, (0.2, 1, 0.8, 1), (0, -194, 0, -134), 1, icons=True)
     label(s, "Controls", 24, paper, (0.5, 1, 1, 1), (0, -136, -40, -30), 2, icons=True)
     bar(s, "Health", "E0344E", (0, 1, 0, 1), (40, -66, 400, -38))

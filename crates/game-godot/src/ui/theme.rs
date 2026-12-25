@@ -160,7 +160,21 @@ fn wet<T: Inherits<CanvasItem>>(node: &Gd<T>) {
     node.clone().upcast::<CanvasItem>().set_material(&material);
 }
 
-/// Somebody at the ministry has decided something. The stamp is centered in the area.
+/// How large one line may be so that it fits into the room.
+fn fitting(kind: Font, text: &GString, size: i32, room: f32) -> i32 {
+    let Some(font) = font(kind) else { return size };
+    let width = font.get_string_size_ex(text).font_size(size).done().x;
+    if width <= room {
+        return size;
+    }
+    // Rounded down, so that it surely fits.
+    #[expect(clippy::cast_possible_truncation, reason = "font sizes are small")]
+    let smaller = (f64::from(size) * f64::from(room / width)) as i32;
+    smaller.max(1)
+}
+
+/// Somebody at the ministry has decided something. The stamp is centered in the area, always on one
+/// line: rubber does not wrap.
 pub(crate) fn stamp(
     parent: &mut Gd<Control>,
     text: &GString,
@@ -174,7 +188,9 @@ pub(crate) fn stamp(
     frame.set_border_width_all((size / 8).max(3));
     let mut stamp = panel(&frame).upcast::<Control>();
     wet(&stamp);
-    let mut words = label(Font::Slab, size, color);
+    let fitting = fitting(Font::Slab, text, size, area.size.x - 32.0);
+    let mut words = label(Font::Slab, fitting, color);
+    words.set_autowrap_mode(AutowrapMode::OFF);
     center(&mut words);
     words.set_text(text);
     wet(&words);

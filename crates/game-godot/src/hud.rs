@@ -112,7 +112,7 @@ impl Hud {
             condition: label("Hud/Condition")?,
             upgrades: label("Hud/Upgrades")?,
             name: label("Hud/Name")?,
-            banner: icons("Hud/Banner", 46)?,
+            banner: icons("Hud/Banner", 40)?,
             controls: icons("Hud/Controls", 24)?,
             prompt: icons("Hud/Prompt", 30)?,
             progress: root.try_get_node_as::<ProgressBar>("Hud/Progress")?,

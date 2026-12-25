@@ -581,7 +581,7 @@ msgid "report.trips"
 msgstr "Einsätze überstanden"
 
 msgid "report.went_home"
-msgstr "Pünktlich zum Abendbrot daheim"
+msgstr "Zum Abendbrot daheim"
 
 msgid "report.went_home.stamp"
 msgstr "Lebt"
