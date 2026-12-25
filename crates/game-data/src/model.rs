@@ -1,9 +1,11 @@
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 
+use crate::career::{Assignments, Career};
 use crate::foes::{Director, Droppings, Enemy};
 use crate::gear::{Upgrades, Weapon};
 use crate::mission::{Mission, Objective};
+use crate::people::{Character, Perks, validate_characters};
 use crate::run::RunPlan;
 use crate::town::TownPlan;
 
@@ -21,6 +23,10 @@ pub struct Balance {
     pub objectives: Vec<Objective>,
     pub town: TownPlan,
     pub run: RunPlan,
+    pub characters: Vec<Character>,
+    pub perks: Perks,
+    pub assignments: Assignments,
+    pub career: Career,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -47,7 +53,7 @@ pub struct Pensioner {
     pub dash_seconds: f32,
     pub dash_cooldown: f32,
     pub arrival_protection_seconds: f32,
-    /// Id of the weapon a new pensioner carries.
+    /// Id of the weapon for characters without one of their own.
     pub weapon: String,
 }
 
@@ -72,6 +78,12 @@ struct WeaponFile {
 #[serde(deny_unknown_fields)]
 struct ObjectiveFile {
     objective: Vec<Objective>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CharacterFile {
+    character: Vec<Character>,
 }
 
 #[derive(Deserialize)]
@@ -136,6 +148,10 @@ impl Balance {
             "objectives.toml",
             include_str!("../../../data/objectives.toml"),
         )?;
+        let characters: CharacterFile = parse(
+            "characters.toml",
+            include_str!("../../../data/characters.toml"),
+        )?;
         let balance = Self {
             rules: parse("rules.toml", include_str!("../../../data/rules.toml"))?,
             pensioner: parse(
@@ -154,8 +170,16 @@ impl Balance {
             objectives: objectives.objective,
             town: parse("town.toml", include_str!("../../../data/town.toml"))?,
             run: parse("run.toml", include_str!("../../../data/run.toml"))?,
+            characters: characters.character,
+            perks: parse("perks.toml", include_str!("../../../data/perks.toml"))?,
+            assignments: parse(
+                "assignments.toml",
+                include_str!("../../../data/assignments.toml"),
+            )?,
+            career: parse("ranks.toml", include_str!("../../../data/ranks.toml"))?,
         };
         balance.validate()?;
+        balance.validate_career()?;
         Ok(balance)
     }
 
@@ -184,6 +208,8 @@ impl Balance {
         )?;
         self.validate_pensioner()?;
         self.validate_weapons()?;
+        validate_characters(&self.characters, |id| self.weapon(id).is_some())?;
+        self.perks.validate()?;
         unique(
             "enemies.toml",
             self.enemies.iter().map(|enemy| enemy.id.as_str()),

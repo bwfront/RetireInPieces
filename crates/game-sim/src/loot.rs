@@ -7,6 +7,8 @@ use crate::world::{Event, World};
 
 /// Distance between the choices, so nobody takes two at once.
 const GAP: f32 = 3.6; // not-balance: must exceed the pickup radius
+/// Upgrades and weapons in an offer, as long as nothing in the care plan changes it.
+const CHOICES: usize = 3; // not-balance: as many as fit on the screen
 /// How many gaps to look around for a place where all choices fit in a row.
 const SEARCH: i16 = 4; // not-balance: search effort
 
@@ -42,6 +44,10 @@ pub struct Choice {
 pub enum Item {
     Upgrade(usize),
     Weapon(usize),
+    /// Deposit bottles instead of anything useful.
+    Bottles(u32),
+    /// Swaps everything in this offer. Whoever takes it may still choose.
+    Reroll,
 }
 
 /// What lies in an offer.
@@ -62,7 +68,7 @@ pub struct Urn {
 }
 
 /// Upgrades by weight, every one at most once.
-fn pick_upgrades(balance: &Balance, rng: &mut Rng, count: usize) -> Vec<Item> {
+pub(crate) fn pick_upgrades(balance: &Balance, rng: &mut Rng, count: usize) -> Vec<Item> {
     let mut lots: Vec<usize> = Vec::new();
     for (index, upgrade) in balance.upgrades.list.iter().enumerate() {
         lots.extend((0..upgrade.weight).map(|_| index));
@@ -90,14 +96,14 @@ fn pick_weapons(world: &mut World, count: usize) -> Vec<Item> {
 }
 
 /// The closest place for a tidy row, away from walls and other choices.
-fn find_row(world: &World, center: Vec2, shifts: &[f32]) -> Vec2 {
+fn find_row(world: &World, center: Vec2, places: &[Vec2]) -> Vec2 {
     let steps = -SEARCH..=SEARCH;
     let around = steps
         .clone()
         .flat_map(|x| steps.clone().map(move |y| (x, y)));
     let fits = |row: &Vec2| {
-        shifts.iter().all(|shift| {
-            let place = *row + Vec2::new(*shift, 0.0);
+        places.iter().all(|shift| {
+            let place = *row + *shift;
             let mut others = world.offers.iter().flat_map(|offer| &offer.choices);
             !world.town.is_blocked(place, 1.0)
                 && world.town.is_clear(center, place, 0.5)
@@ -111,24 +117,77 @@ fn find_row(world: &World, center: Vec2, shifts: &[f32]) -> Vec2 {
         .unwrap_or(center)
 }
 
+/// Places next to each other, around the middle.
+fn row(count: usize, y: f32) -> impl Iterator<Item = Vec2> {
+    let slot = |value: usize| u8::try_from(value).map_or(0.0, f32::from);
+    let middle = slot(count.saturating_sub(1)) * 0.5;
+    (0..count).map(move |index| Vec2::new((slot(index) - middle) * GAP, y))
+}
+
+/// What the care plan of the team adds to every offer.
+fn extras(world: &World) -> Vec<Item> {
+    let habits = world.players.iter().map(|player| &player.loadout.habit);
+    let bottles = habits.map(|habit| habit.crate_bottles).max().unwrap_or(0);
+    let bottles = (bottles > 0).then_some(Item::Bottles(bottles.into()));
+    let reroll = (world.rerolls > 0).then_some(Item::Reroll);
+    bottles.into_iter().chain(reroll).collect()
+}
+
+/// Swaps upgrades for other upgrades and weapons for other weapons, as far as there are any.
+fn reroll(world: &mut World, index: usize) {
+    let Some(offer) = world.offers.get(index) else {
+        return;
+    };
+    let old: Vec<Item> = offer.choices.iter().map(|choice| choice.item).collect();
+    let mut upgrades = pick_upgrades(&world.balance, &mut world.rng, usize::MAX);
+    let mut weapons = pick_weapons(world, usize::MAX);
+    upgrades.retain(|item| !old.contains(item));
+    weapons.retain(|item| !old.contains(item));
+    let (mut upgrades, mut weapons) = (upgrades.into_iter(), weapons.into_iter());
+    world.rerolls = world.rerolls.saturating_sub(1);
+    if let Some(offer) = world.offers.get_mut(index) {
+        for choice in &mut offer.choices {
+            let fresh = match choice.item {
+                Item::Upgrade(_) => upgrades.next(),
+                Item::Weapon(_) => weapons.next(),
+                Item::Bottles(_) | Item::Reroll => None,
+            };
+            choice.item = fresh.unwrap_or(choice.item);
+        }
+        offer.fresh = world.balance.mission.loot.read_seconds;
+    }
+    if world.rerolls == 0 {
+        for offer in &mut world.offers {
+            offer.choices.retain(|choice| choice.item != Item::Reroll);
+        }
+    }
+}
+
 pub(crate) fn drop_offer(world: &mut World, center: Vec2, goods: Goods) {
-    let shifts = [-GAP, 0.0, GAP];
+    let habits = world.players.iter().map(|player| &player.loadout.habit);
+    let more = habits.map(|habit| habit.extra_choices).max().unwrap_or(0);
+    let most = world.balance.perks.most_choices;
+    let count = (CHOICES + usize::from(more)).min(most.max(CHOICES));
     let armed = world.rng.percent(world.balance.mission.loot.weapon_percent);
     let mut items = match goods {
-        Goods::Weapons => pick_weapons(world, shifts.len()),
+        Goods::Weapons => pick_weapons(world, count),
         Goods::Mixed if armed => pick_weapons(world, 1),
         Goods::Mixed | Goods::Upgrades => Vec::new(),
     };
     if goods != Goods::Weapons {
-        let left = shifts.len() - items.len();
+        let left = count - items.len();
         items.extend(pick_upgrades(&world.balance, &mut world.rng, left));
     }
-    let center = find_row(world, world.town.keep_free(center, 1.0), &shifts);
-    let choices = shifts
-        .into_iter()
+    let extras = extras(world);
+    // The extras lie in a second row in front.
+    let places: Vec<Vec2> = row(count, 0.0).chain(row(extras.len(), -GAP)).collect();
+    let center = find_row(world, world.town.keep_free(center, 1.0), &places);
+    let extras = row(extras.len(), -GAP).zip(extras);
+    let choices = row(count, 0.0)
         .zip(items)
+        .chain(extras)
         .map(|(shift, item)| Choice {
-            position: world.town.keep_free(center + Vec2::new(shift, 0.0), 1.0),
+            position: world.town.keep_free(center + shift, 1.0),
             item,
         })
         .collect();
@@ -165,8 +224,10 @@ pub(crate) fn step(world: &mut World, seconds: f32) {
         urns,
         pills,
         events,
+        score,
         ..
     } = world;
+    let mut rerolled = None;
     let reach = balance.mission.pickup_radius;
     for offer in offers.iter_mut() {
         offer.fresh = (offer.fresh - seconds).max(0.0);
@@ -175,15 +236,21 @@ pub(crate) fn step(world: &mut World, seconds: f32) {
         if !player.is_alive() {
             continue;
         }
-        for offer in offers.iter_mut().filter(|offer| offer.fresh <= 0.0) {
+        let ready = offers.iter_mut().enumerate();
+        for (number, offer) in ready.filter(|(_, offer)| offer.fresh <= 0.0) {
             let choice = offer.within(index, player.position, reach).copied();
             if let Some(choice) = choice.filter(|_| player.pressed) {
                 if let Some(taken) = offer.taken.get_mut(index) {
-                    *taken = true;
+                    *taken = choice.item != Item::Reroll;
                 }
                 match choice.item {
-                    Item::Upgrade(upgrade) => player.equip(balance, &[upgrade]),
+                    Item::Upgrade(upgrade) => {
+                        player.equip(balance, &[upgrade]);
+                        player.tally.upgrades += 1;
+                    }
                     Item::Weapon(weapon) => player.arm(balance, weapon),
+                    Item::Bottles(bottles) => score.bottles += bottles,
+                    Item::Reroll => rerolled = Some(number),
                 }
                 events.push(Event::ItemTaken {
                     player: index,
@@ -195,6 +262,7 @@ pub(crate) fn step(world: &mut World, seconds: f32) {
             let taken = urn.owner == index && urn.position.distance(player.position) < reach;
             if taken {
                 player.equip(balance, &urn.upgrades);
+                player.tally.urns += 1;
                 events.push(Event::UrnTaken { player: index });
             }
             !taken
@@ -204,10 +272,14 @@ pub(crate) fn step(world: &mut World, seconds: f32) {
             let taken = hurt && pill.distance(player.position) < reach;
             if taken {
                 player.heal(balance.mission.loot.pills_heal);
+                player.tally.pills += 1;
                 events.push(Event::PillsTaken { player: index });
             }
             !taken
         });
     }
-    offers.retain(|offer| offer.taken.contains(&false));
+    if let Some(number) = rerolled {
+        reroll(world, number);
+    }
+    world.offers.retain(|offer| offer.taken.contains(&false));
 }

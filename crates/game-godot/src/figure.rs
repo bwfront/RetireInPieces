@@ -159,9 +159,13 @@ pub(crate) struct Figure {
 }
 
 impl Figure {
-    pub(crate) fn new(parent: &mut Gd<Node3D>, index: usize, position: Vec2) -> Option<Self> {
+    pub(crate) fn new(
+        parent: &mut Gd<Node3D>,
+        (index, character): (usize, &str),
+        position: Vec2,
+    ) -> Option<Self> {
         let aim = yaw(Vec2::AHEAD);
-        let character = people::character_of(index);
+        let character = people::style_of(character).id;
         let body = Body::new(parent, character, (ground(position, 0.0), aim))?;
         let mut flash = model("flash")?;
         flash.set_visible(false);

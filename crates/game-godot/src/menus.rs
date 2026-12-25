@@ -36,7 +36,7 @@ pub(crate) use self::question::Question;
 pub(crate) use self::trip::level_name;
 use crate::device::Device;
 use crate::options::Options;
-use crate::settings::Save;
+use crate::progress::Progress;
 use crate::ui::nav::Nav;
 use crate::ui::text::IconText;
 use crate::ui::theme;
@@ -102,7 +102,7 @@ pub(crate) struct Desk<'a> {
     pub(crate) balance: &'a Balance,
     /// The current run, if there is one.
     pub(crate) run: Option<&'a Run>,
-    pub(crate) save: &'a mut Save,
+    pub(crate) progress: &'a mut Progress,
     /// Changes take effect in the same frame and are saved.
     pub(crate) options: &'a mut Options,
     /// The device whose buttons are shown.

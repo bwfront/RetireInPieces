@@ -193,16 +193,6 @@ pub(super) const PEOPLE: [Style; 6] = [
     },
 ];
 
-/// TODO for the integrator: replace this with `balance.characters[player.character].id` as soon as
-/// `Player.character` exists. Until then every player gets a different pensioner.
-pub(super) fn character_of(player: usize) -> &'static str {
-    PEOPLE
-        .iter()
-        .cycle()
-        .nth(player)
-        .map_or("caretaker", |style| style.id)
-}
-
 /// Unknown characters move like the first one.
 pub(super) fn style_of(character: &str) -> &'static Style {
     static FIRST: Style = {

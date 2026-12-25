@@ -16,7 +16,7 @@ use crate::markers::Markers;
 use crate::menus::{self, Command, Cue, Desk, Menus, Page, Reason, RunResult};
 use crate::offers::Offers;
 use crate::options::{Options, Setting};
-use crate::settings::Save;
+use crate::progress::Progress;
 use crate::space::seconds;
 use crate::stage::Stage;
 use crate::threats::Threats;
@@ -39,7 +39,7 @@ struct Views {
 struct Session {
     root: Gd<Node3D>,
     balance: Balance,
-    save: Save,
+    progress: Progress,
     options: Options,
     /// `None` in the main menu and everything that belongs to it.
     run: Option<Run>,
@@ -146,8 +146,8 @@ impl Session {
             root: root.clone(),
             run: None,
             backdrop: Some(backdrop),
+            progress: Progress::load(&balance),
             balance,
-            save: Save::load(),
             options,
         };
         session.show(Page::Title);
@@ -174,7 +174,7 @@ impl Session {
             root: &self.root,
             balance: &self.balance,
             run: self.run.as_ref(),
-            save: &mut self.save,
+            progress: &mut self.progress,
             options: &mut self.options,
             device,
             used_up: self.backdrop.as_ref().map_or(0, |town| town.used_up),
@@ -289,8 +289,7 @@ impl Session {
             self.end_run();
             return;
         }
-        self.save.open_levels = self.save.open_levels.max(run.open_levels());
-        self.save.store();
+        self.progress.change(|profile| profile.open(run));
         self.hud.hide();
         self.hearing.travel();
         self.show(Page::Trip);
@@ -299,9 +298,9 @@ impl Session {
     /// Puts the deposit bottles into the coffee fund.
     fn pay_out(&mut self) -> Option<RunResult> {
         let run = self.run.take()?;
-        self.save.open_levels = self.save.open_levels.max(run.open_levels());
-        self.save.bottles += run.team().score.bottles;
-        self.save.store();
+        let balance = &self.balance;
+        self.progress
+            .change(|profile| profile.finish_run(balance, &run, LOCAL));
         Some(RunResult {
             ending: run.ending()?,
             score: run.team().score,
@@ -383,12 +382,13 @@ impl Session {
 
     fn start_run(&mut self) -> Result<(), StartError> {
         let balance = self.balance.clone();
+        let profile = self.progress.profile();
         let run = Run::new(
             balance,
             seed(),
-            1,
-            self.save.open_levels,
-            &self.save.unlocked,
+            &[profile.setup(&self.balance)],
+            profile.open_levels,
+            &profile.unlocked(&self.balance),
         )?;
         self.run = Some(run);
         self.show(Page::Trip);
@@ -421,8 +421,7 @@ impl Session {
         };
         run.vote(LOCAL, vote)?;
         if let Vote::Go { level, .. } = vote {
-            self.save.level = Some(level);
-            self.save.store();
+            self.progress.change(|profile| profile.level = Some(level));
         }
         if run.ending().is_some() {
             self.end_run();

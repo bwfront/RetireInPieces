@@ -105,7 +105,10 @@ impl Stage {
             .players()
             .iter()
             .enumerate()
-            .map(|(index, player)| Figure::new(&mut root, index, player.position))
+            .map(|(index, player)| {
+                let person = world.balance().characters.get(player.character)?;
+                Figure::new(&mut root, (index, person.id.as_str()), player.position)
+            })
             .collect::<Option<Vec<_>>>()?;
         let enemies = &world.balance().enemies;
         let ids: Vec<&str> = enemies.iter().map(|enemy| enemy.id.as_str()).collect();
@@ -234,7 +237,8 @@ impl Stage {
             | Event::QueueOver { .. }
             | Event::JobDone
             | Event::BusArrived
-            | Event::BusLeft => {}
+            | Event::BusLeft
+            | Event::LastStand { .. } => {}
         }
     }
 

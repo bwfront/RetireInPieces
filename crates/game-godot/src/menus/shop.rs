@@ -1,5 +1,6 @@
 //! The coffee fund: deposit bottles buy weapons and upgrades that can appear from now on.
 
+use game_sim::{Profile, Ware};
 use godot::classes::{Label, ResourceLoader};
 use godot::prelude::*;
 
@@ -13,6 +14,7 @@ use crate::ui::theme::{self, Font};
 
 /// Something for sale.
 struct Goods {
+    ware: Ware,
     id: String,
     price: u32,
     item: Item,
@@ -41,15 +43,16 @@ fn picture(kind: &str, id: &str) -> String {
 /// Everything of a kind, from cheap to expensive.
 fn shelf<'a>(
     desk: &Desk<'_>,
-    kind: &str,
+    (kind, ware): (&str, Ware),
     list: impl Iterator<Item = (&'a String, u32)>,
 ) -> Vec<Goods> {
     let root = desk.root;
+    let profile = desk.progress.profile();
     let mut shelf: Vec<Goods> = list
         .map(|(id, price)| {
-            let state = if price == 0 || desk.save.unlocked.contains(id) {
+            let state = if price == 0 || profile.bought.contains(id) {
                 State::Owned
-            } else if price > desk.save.bottles {
+            } else if price > profile.bottles {
                 State::Locked
             } else {
                 State::Available
@@ -67,7 +70,7 @@ fn shelf<'a>(
                 State::Owned => root.tr("shop.thanks"),
                 State::Available => fill(&root.tr("menu.price"), "n", &price.to_string()),
                 State::Locked => {
-                    let missing = price.saturating_sub(desk.save.bottles).to_string();
+                    let missing = price.saturating_sub(profile.bottles).to_string();
                     let text = fill(&root.tr("shop.missing"), "n", &price.to_string());
                     fill(&text, "missing", &missing)
                 }
@@ -82,6 +85,7 @@ fn shelf<'a>(
                 model: Some(picture(kind, id)),
             };
             Goods {
+                ware,
                 id: id.clone(),
                 price,
                 item,
@@ -96,8 +100,16 @@ fn goods(desk: &Desk<'_>) -> Vec<Vec<Goods>> {
     let weapons = desk.balance.weapons.iter();
     let upgrades = desk.balance.upgrades.list.iter();
     vec![
-        shelf(desk, "weapon", weapons.map(|own| (&own.id, own.price))),
-        shelf(desk, "upgrade", upgrades.map(|own| (&own.id, own.price))),
+        shelf(
+            desk,
+            ("weapon", Ware::Weapon),
+            weapons.map(|own| (&own.id, own.price)),
+        ),
+        shelf(
+            desk,
+            ("upgrade", Ware::Upgrade),
+            upgrades.map(|own| (&own.id, own.price)),
+        ),
     ]
 }
 
@@ -147,15 +159,15 @@ impl Shop {
     /// How much is left.
     fn count(&mut self, desk: &Desk<'_>) {
         let text = desk.root.tr("shop.title");
-        let bottles = desk.save.bottles.to_string();
+        let bottles = desk.progress.profile().bottles.to_string();
         self.title.set_text(&fill(&text, "n", &bottles));
     }
 
     fn buy(&mut self, desk: &mut Desk<'_>, tab: usize, index: usize) -> Option<()> {
         let goods = self.goods.get(tab)?.get(index)?;
-        desk.save.bottles = desk.save.bottles.checked_sub(goods.price)?;
-        desk.save.unlocked.push(goods.id.clone());
-        desk.save.store();
+        let balance = desk.balance;
+        let paid = |profile: &mut Profile| profile.buy(balance, goods.ware, &goods.id);
+        desk.progress.change(paid).ok()?;
         self.goods = self::goods(desk);
         self.catalog.refill(tabs(desk.root, &self.goods));
         self.count(desk);

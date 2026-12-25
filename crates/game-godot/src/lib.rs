@@ -20,7 +20,7 @@ mod markers;
 mod menus;
 mod offers;
 mod options;
-mod settings;
+mod progress;
 mod sound;
 mod space;
 mod stage;

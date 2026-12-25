@@ -128,7 +128,7 @@ impl Trip {
         }
         let dial = desk.run.map_or((0, 0, 0), |run| {
             let levels = run.balance().run.care_levels.len();
-            (levels, run.open_levels(), desk.save.level())
+            (levels, run.open_levels(), desk.progress.level())
         });
         let mut cards = Cards::new(&mut sheet.page, &content, cursor, dial);
         if let Some(run) = desk.run {
@@ -163,7 +163,7 @@ impl Screen for Trip {
         let act = self.cards.update(nav);
         let level = self.cards.level();
         // Coming back from the pause menu must not forget the level.
-        desk.save.level = Some(level);
+        desk.progress.change(|profile| profile.level = Some(level));
         match act {
             Some(Act::Chose(index)) if self.age > READY_SECONDS => {
                 let place = self.places.get(index).copied();

@@ -64,7 +64,7 @@ impl Title {
             Vector2::new(540.0, 26.0),
         );
         theme::place(page, &number, line);
-        let bottles = desk.save.bottles.to_string();
+        let bottles = desk.progress.profile().bottles.to_string();
         let entries = ENTRIES.map(|(key, _)| Entry {
             text: fill(&root.tr(key), "n", &bottles),
             value: None,

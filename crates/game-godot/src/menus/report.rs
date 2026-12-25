@@ -84,7 +84,10 @@ impl Report {
                 crate::texts::fill(&root.tr("hud.euros"), "amount", &euros),
             ),
             (root.tr("report.bottles"), number(u64::from(score.bottles))),
-            (root.tr("report.fund"), number(u64::from(desk.save.bottles))),
+            (
+                root.tr("report.fund"),
+                number(u64::from(desk.progress.profile().bottles)),
+            ),
         ];
         for (index, (name, amount)) in rows.iter().enumerate() {
             let top = many(index).mul_add(66.0, 290.0);

@@ -15,9 +15,13 @@ mod loadout;
 mod loot;
 mod math;
 mod mission;
+mod orders;
+mod people;
 mod players;
+mod profile;
 mod routes;
 mod run;
+mod tally;
 #[cfg(test)]
 mod tests;
 mod throws;
@@ -33,9 +37,14 @@ pub use loadout::Loadout;
 pub use loot::{Choice, Item, Offer, Urn};
 pub use math::Vec2;
 pub use mission::{Bus, Mission, Outcome, Spot, Stage};
+pub use people::Setup;
 pub use players::{Input, Life, Player};
+pub use profile::{
+    Advance, Article, Award, Earnings, Profile, Record, Records, Refusal, Source, Standing, Ware,
+};
 pub use routes::Routes;
 pub use run::{Destination, Ending, Run, Vote};
+pub use tally::{Past, Tally};
 pub use throws::Throw;
 pub use town::{Tile, Town};
 pub use world::{Event, MAX_PLAYERS, Member, Score, StartError, Team, Trip, World};

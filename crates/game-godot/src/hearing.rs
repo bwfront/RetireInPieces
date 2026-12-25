@@ -1,7 +1,7 @@
 //! Decides what the simulation sounds like.
 
 use game_data::{Attack, SpotKind};
-use game_sim::{Bus, Event, Outcome, Stage, Vec2, World};
+use game_sim::{Bus, Event, Item, Outcome, Stage, Vec2, World};
 use godot::prelude::*;
 
 use crate::figure::BARREL_HEIGHT;
@@ -90,8 +90,14 @@ impl Hearing {
                     shot(weapon_id(world, *index)).map(|sound| (sound, player(*index)))
                 }
                 Event::Dashed { player: index } => Some((Sound::Dash, player(*index))),
-                Event::PlayerHurt { player: index } => Some((Sound::Hurt, player(*index))),
+                Event::PlayerHurt { player: index } | Event::LastStand { player: index } => {
+                    Some((Sound::Hurt, player(*index)))
+                }
                 Event::PlayerArrived { player: index } => Some((Sound::Arrive, player(*index))),
+                Event::ItemTaken {
+                    player: index,
+                    item: Item::Bottles(_),
+                } => Some((Sound::BottlesClink, player(*index))),
                 Event::ItemTaken { player: index, .. } => Some((Sound::Upgrade, player(*index))),
                 Event::UrnTaken { player: index } | Event::PillsTaken { player: index } => {
                     Some((Sound::Pickup, player(*index)))

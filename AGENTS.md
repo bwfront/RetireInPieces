@@ -91,6 +91,9 @@ In place, as tests:
 - **Bots:** agreed win rate, duration, deaths, and upgrades of one mission for 1 to 6 players, the
   same for whole runs, and every weapon can do the job.
 - **Towns:** hundreds of generated towns have every place, and all can be reached (`game-sim`).
+- **Progression:** every character can win, a full care plan shifts the win rate only moderately, and
+  almost every early run buys something (`game-bots`). Texts name every number of a perk, and damaged
+  or old saves are recovered (`game-godot`).
 - **Look:** `kit.py` rejects colors that are not in the palette.
 
 Still to come, in the same change as the first code they apply to:

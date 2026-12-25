@@ -228,4 +228,6 @@ impl Team {
 }
 
 #[cfg(test)]
+mod career;
+#[cfg(test)]
 mod tests;

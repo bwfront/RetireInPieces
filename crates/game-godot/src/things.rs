@@ -9,6 +9,7 @@ use godot::prelude::*;
 use crate::batch::{Batch, mesh, model};
 use crate::space::{ground, upright, yaw};
 use crate::stage::flat_material;
+use crate::texts::fill;
 
 /// Upgrades shown at the same time.
 const MOST_SIGNS: usize = 24;
@@ -105,6 +106,15 @@ impl Sign {
     }
 }
 
+/// Puts the amount into the text that explains an item.
+pub(crate) fn item_effect(text: &GString, item: Item) -> GString {
+    if let Item::Bottles(bottles) = item {
+        fill(text, "n", &bottles.to_string())
+    } else {
+        text.clone()
+    }
+}
+
 /// The translation key for the name of an item, and its color.
 pub(crate) fn item_key(balance: &Balance, item: Item) -> Option<(String, Color)> {
     match item {
@@ -117,6 +127,14 @@ pub(crate) fn item_key(balance: &Balance, item: Item) -> Option<(String, Color)>
             let weapon = balance.weapons.get(index)?;
             let red = Color::from_rgb(1.0, 0.45, 0.32);
             Some((format!("weapon.{}", weapon.id), red))
+        }
+        Item::Bottles(_) => {
+            let green = Color::from_rgb(0.5, 0.9, 0.45);
+            Some(("offer.bottles".to_owned(), green))
+        }
+        Item::Reroll => {
+            let blue = Color::from_rgb(0.55, 0.8, 1.0);
+            Some(("offer.reroll".to_owned(), blue))
         }
     }
 }
