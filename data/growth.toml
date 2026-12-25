@@ -3,7 +3,7 @@ most_weapons = 5
 most_upgrades = 6
 
 [points]
-pickup_radius = 3.2
+pickup_radius = 3.6
 fly_speed = 22.0
 merge_radius = 1.4
 most = 350

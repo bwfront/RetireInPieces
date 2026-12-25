@@ -767,16 +767,19 @@ msgid "elite.swollen_battery"
 msgstr "Geblähter Akku"
 
 msgid "end.lost"
-msgstr "Rentenkasse gerettet"
+msgstr "Verloren"
 
 msgid "end.lost_text"
-msgstr "Niemand ist zurückgekommen. Das Ministerium spricht von einem vollen Erfolg."
+msgstr "Alle Rentner sind aufgebraucht, und bis zum Boss fehlten noch {time}. Das Ministerium spricht von einem vollen Erfolg."
+
+msgid "end.lost_to_boss_text"
+msgstr "Alle Rentner sind aufgebraucht, und der Boss steht noch. So knapp war die Rentenkasse noch nie gerettet."
 
 msgid "end.won"
-msgstr "Immer noch da?!"
+msgstr "Gewonnen!"
 
 msgid "end.won_text"
-msgstr "Die Nacht ist vorbei, und dem Ministerium fällt nichts mehr ein. Es zahlt weiter."
+msgstr "Ihr seid immer noch da?! Dem Ministerium fällt nichts mehr ein. Es zahlt weiter."
 
 msgid "enemy.boombox"
 msgstr "Dorfdisco"
@@ -1166,7 +1169,7 @@ msgid "file.title"
 msgstr "Personalakte"
 
 msgid "finale.text"
-msgstr "Der Chef will euch persönlich sprechen. Legt ihn um, dann ist Schluss."
+msgstr "Der Chef will euch persönlich sprechen. Legt ihn um, und ihr habt gewonnen!"
 
 msgid "finale.title"
 msgstr "Feierabend"
@@ -1212,6 +1215,18 @@ msgstr "logo_de"
 
 msgid "game.title"
 msgstr "Frühableben"
+
+msgid "goal.boss"
+msgstr "Besiegt den Boss!"
+
+msgid "goal.text"
+msgstr "Dann kommt der Boss. Legt ihn um, und ihr habt gewonnen!"
+
+msgid "goal.title"
+msgstr "Überlebt {n} Minuten"
+
+msgid "goal.until"
+msgstr "bis zum Boss"
 
 msgid "graves.carve"
 msgstr "{confirm} in Stein meißeln"
@@ -2015,7 +2030,7 @@ msgid "report.experience"
 msgstr "+{n} Erfahrung"
 
 msgid "report.finished"
-msgstr "Schicht überlebt"
+msgstr "Gewonnen!"
 
 msgid "report.finished.stamp"
 msgstr "Lebt noch"
@@ -2039,7 +2054,7 @@ msgid "report.level.text"
 msgstr "Härter, besser bezahlt und kürzer. In jeder Hinsicht."
 
 msgid "report.lost"
-msgstr "Niemand kam zurück"
+msgstr "Verloren"
 
 msgid "report.lost.stamp"
 msgstr "Kasse gerettet"
@@ -2182,10 +2197,10 @@ msgid "task.charging"
 msgstr "Sprengt die Roller-Ladesäulen"
 
 msgid "task.done"
-msgstr "Überstunden erledigt. Jetzt nur noch überleben."
+msgstr "Nebenjob erledigt. Jetzt nur noch überleben."
 
 msgid "task.extra"
-msgstr "Überstunde: {task}"
+msgstr "Nebenjob (freiwillig): {task}"
 
 msgid "task.fuse"
 msgstr "Rumms in {n} s. Wegschlurfen!"

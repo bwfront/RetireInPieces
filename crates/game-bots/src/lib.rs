@@ -14,10 +14,16 @@ const SIGHT: f32 = 14.0;
 /// How many seconds a bot thinks ahead, and how much each moment counts.
 const MOMENTS: [(f32, f32); 3] = [(0.3, 1.0), (0.7, 0.6), (1.3, 0.3)];
 
+/// The circle that lazy bots walk, in meters, and how fast they go around, in radians per second.
+const STROLL_RADIUS: f32 = 16.0;
+const STROLL_TURN: f32 = 0.3;
+
 /// A simple but honest player. It walks through the gaps, collects what lies around, and picks the
 /// card that sounds best.
 #[derive(Debug, Clone)]
 struct Bot {
+    /// Collects only what lies on its way, like most people.
+    is_lazy: bool,
     routes: Routes,
     goal: Vec2,
     /// What the bot decided last.
@@ -25,8 +31,9 @@ struct Bot {
 }
 
 impl Bot {
-    fn new(world: &World) -> Self {
+    fn new(world: &World, is_lazy: bool) -> Self {
         Self {
+            is_lazy,
             routes: Routes::new(world.town()),
             goal: Vec2::ZERO,
             input: Input::default(),
@@ -34,7 +41,11 @@ impl Bot {
     }
 
     fn plan(&mut self, world: &World, player: &Player) {
-        let goal = goal(world, player);
+        let goal = if self.is_lazy {
+            stroll(world)
+        } else {
+            goal(world, player)
+        };
         if goal.distance(self.goal) > 0.5 {
             self.goal = goal;
             self.routes.update([goal]);
@@ -121,6 +132,11 @@ fn wants_gadget(world: &World, player: &Player) -> bool {
     close.count() >= 4
 }
 
+/// Around the start, again and again.
+fn stroll(world: &World) -> Vec2 {
+    world.town().start() + Vec2::AHEAD.rotated(world.elapsed() * STROLL_TURN) * STROLL_RADIUS
+}
+
 /// The next thing worth walking to.
 fn goal(world: &World, player: &Player) -> Vec2 {
     let here = player.position;
@@ -148,21 +164,20 @@ pub fn play(world: &mut World, ticks: u32) {
 }
 
 /// The same, and shows the world after every step.
-pub fn watch(world: &mut World, ticks: u32, mut look: impl FnMut(&World)) {
-    let mut team = Team::new(world);
-    for _ in 0..ticks {
-        if world.mission().outcome.is_some() {
-            return;
-        }
-        let inputs = team.inputs(world);
-        world.step(&inputs);
-        look(world);
-    }
+pub fn watch(world: &mut World, ticks: u32, look: impl FnMut(&World)) {
+    let team = Team::new(world, false);
+    team.play(world, ticks, look);
+}
+
+/// The same with bots that never go out of their way to collect something.
+pub fn watch_lazy(world: &mut World, ticks: u32, look: impl FnMut(&World)) {
+    let team = Team::new(world, true);
+    team.play(world, ticks, look);
 }
 
 /// Bots play a run until it ends, but no longer than this many ticks.
 pub fn play_run(run: &mut Run, ticks: u32) {
-    let mut team = Team::new(run.world());
+    let mut team = Team::new(run.world(), false);
     for _ in 0..ticks {
         if run.world().mission().outcome.is_some() {
             run.leave();
@@ -180,10 +195,21 @@ struct Team {
 }
 
 impl Team {
-    fn new(world: &World) -> Self {
+    fn new(world: &World, is_lazy: bool) -> Self {
         Self {
-            bots: vec![Bot::new(world); world.players().len()],
+            bots: vec![Bot::new(world, is_lazy); world.players().len()],
             tick: 0,
+        }
+    }
+
+    fn play(mut self, world: &mut World, ticks: u32, mut look: impl FnMut(&World)) {
+        for _ in 0..ticks {
+            if world.mission().outcome.is_some() {
+                return;
+            }
+            let inputs = self.inputs(world);
+            world.step(&inputs);
+            look(world);
         }
     }
 

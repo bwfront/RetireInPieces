@@ -117,7 +117,8 @@ fn points_fly_to_whoever_comes_close_and_count_for_the_team() -> TestResult {
     let rules = world.balance.growth.points.clone();
     world.level.needed = 100;
     for distance in [2.0, 30.0] {
-        points::drop(&rules, &mut world.points, here + UP * distance, 3);
+        let place = here + UP * distance;
+        points::drop(&rules, &mut world.points, &world.players, place, 3);
     }
     let events = run(&mut world, Input::default(), 60);
     let taken = Event::PointTaken {
@@ -141,13 +142,34 @@ fn masses_of_points_are_merged_without_losing_any() -> TestResult {
     for step in 0..2000_u16 {
         let angle = f32::from(step);
         let place = Vec2::new(angle.sin(), angle.cos()) * angle.mul_add(0.02, 10.0);
-        points::drop(&rules, &mut world.points, place, 2);
+        points::drop(&rules, &mut world.points, &world.players, place, 2);
     }
     assert!(world.points.len() <= rules.most);
     assert_eq!(
         world.points.iter().map(|point| point.worth).sum::<u32>(),
         4000
     );
+    Ok(())
+}
+
+/// Nobody ever goes back for the points on the other side of the town.
+#[test]
+fn points_still_drop_here_when_too_many_lie_elsewhere() -> TestResult {
+    let mut world = quiet(1)?;
+    let here = player(&world)?.position;
+    let rules = world.balance.growth.points.clone();
+    for step in 0..rules.most {
+        let step = f32::from(u16::try_from(step)?);
+        let place = here + UP * step.mul_add(2.0, 100.0);
+        points::drop(&rules, &mut world.points, &world.players, place, 1);
+    }
+    assert_eq!(world.points.len(), rules.most);
+    let place = here + UP * 10.0;
+    points::drop(&rules, &mut world.points, &world.players, place, 1);
+    let close = world.points.iter().filter(|point| point.position == place);
+    assert_eq!(close.map(|point| point.worth).collect::<Vec<_>>(), [2]);
+    let all: usize = world.points.iter().map(|point| point.worth as usize).sum();
+    assert_eq!((world.points.len(), all), (rules.most, rules.most + 1));
     Ok(())
 }
 

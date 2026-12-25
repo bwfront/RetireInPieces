@@ -767,16 +767,19 @@ msgid "elite.swollen_battery"
 msgstr "Swollen Battery"
 
 msgid "end.lost"
-msgstr "Pension fund saved"
+msgstr "You lost"
 
 msgid "end.lost_text"
-msgstr "Nobody came back. The ministry calls it a complete success."
+msgstr "You ran out of pensioners, {time} before the boss. The ministry calls it a complete success."
+
+msgid "end.lost_to_boss_text"
+msgstr "You ran out of pensioners, and the boss is still standing. The pension fund has never been saved this narrowly."
 
 msgid "end.won"
-msgstr "Still alive?!"
+msgstr "You won!"
 
 msgid "end.won_text"
-msgstr "The night is over, and the ministry has run out of excuses. It will keep paying."
+msgstr "Still alive?! The ministry has run out of excuses. It will keep paying."
 
 msgid "enemy.boombox"
 msgstr "Block Party DJ"
@@ -1166,7 +1169,7 @@ msgid "file.title"
 msgstr "Personnel file"
 
 msgid "finale.text"
-msgstr "The boss of the call center wants a word. Kill him and go home."
+msgstr "The boss of the call center wants a word. Kill him, and you win!"
 
 msgid "finale.title"
 msgstr "Closing Time"
@@ -1212,6 +1215,18 @@ msgstr "logo_en"
 
 msgid "game.title"
 msgstr "Retire in Pieces"
+
+msgid "goal.boss"
+msgstr "Beat the boss!"
+
+msgid "goal.text"
+msgstr "Then the boss comes. Kill him, and you win!"
+
+msgid "goal.title"
+msgstr "Survive {n} minutes"
+
+msgid "goal.until"
+msgstr "until the boss"
 
 msgid "graves.carve"
 msgstr "{confirm} carve it in stone"
@@ -2015,7 +2030,7 @@ msgid "report.experience"
 msgstr "+{n} experience"
 
 msgid "report.finished"
-msgstr "Shift survived"
+msgstr "You won!"
 
 msgid "report.finished.stamp"
 msgstr "Still alive"
@@ -2039,7 +2054,7 @@ msgid "report.level.text"
 msgstr "Harder, better paid, and shorter. In every sense."
 
 msgid "report.lost"
-msgstr "Nobody came back"
+msgstr "You lost"
 
 msgid "report.lost.stamp"
 msgstr "Fund saved"
@@ -2182,10 +2197,10 @@ msgid "task.charging"
 msgstr "Blow up the scooter chargers"
 
 msgid "task.done"
-msgstr "Overtime done. Now just survive."
+msgstr "Side job done. Now just survive."
 
 msgid "task.extra"
-msgstr "Overtime: {task}"
+msgstr "Side job (optional): {task}"
 
 msgid "task.fuse"
 msgstr "Boom in {n} s. Shuffle away!"

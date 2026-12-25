@@ -1,6 +1,6 @@
 //! The upper edge: how far the next level is, the time, the team, and what else could be done.
 
-use game_sim::{Event, Mission, Stage, World};
+use game_sim::{Event, Mission, Rank, Stage, World};
 use godot::builtin::Side;
 use godot::classes::{ColorRect, Control, Panel};
 use godot::prelude::*;
@@ -66,6 +66,7 @@ pub(super) struct Top {
     medal: Gd<Control>,
     number: u32,
     clock: Words,
+    goal: Words,
     lives: Counter,
     kills: Counter,
     bottles: Counter,
@@ -102,7 +103,7 @@ fn whole_seconds(left: f32) -> String {
 }
 
 /// Minutes and seconds.
-fn clock(seconds: f32) -> String {
+pub(super) fn clock(seconds: f32) -> String {
     let minutes = (seconds / 60.0).floor();
     let seconds = minutes.mul_add(-60.0, seconds).floor();
     format!("{minutes:.0}:{seconds:02.0}")
@@ -115,7 +116,9 @@ impl Top {
         let mut middle = anchor(page, 0.5, 0.0);
         let (medal, level) = medal(&mut middle);
         let look = (Font::Text, 30, theme::PAPER);
-        let clock = Words::line(&mut middle, look, rect(-80.0, MEDAL, 160.0, 36.0));
+        let clock = Words::line(&mut middle, look, rect(-300.0, MEDAL, 600.0, 36.0));
+        let look = (Font::Text, 22, theme::GOLD);
+        let goal = Words::line(&mut middle, look, rect(-300.0, MEDAL + 34.0, 600.0, 30.0));
         let mut left = anchor(page, 0.0, 0.0);
         let mut right = anchor(page, 1.0, 0.0);
         let (first, second) = (Vector2::new(-234.0, 40.0), Vector2::new(-234.0, 92.0));
@@ -128,6 +131,7 @@ impl Top {
             medal: medal.upcast(),
             number: 0,
             clock: clock.centered().outlined(9),
+            goal: goal.centered().outlined(8),
             lives: Counter::new(&mut left, "sign_life", Vector2::new(24.0, 40.0), false),
             kills: Counter::new(&mut right, "sign_kill", first, true),
             bottles: Counter::new(&mut right, "sign_bottle", second, true),
@@ -185,8 +189,7 @@ impl Top {
                 .set(&GString::from(level.number.to_string().as_str()));
             theme::slam(&mut self.medal);
         }
-        self.clock
-            .set(&GString::from(clock(world.elapsed()).as_str()));
+        self.draw_goal(world);
         let score = world.score();
         self.lives.show(world.reserves().into(), true);
         self.kills.show(score.kills.into(), false);
@@ -194,6 +197,21 @@ impl Top {
         let task = self.task(world.mission());
         self.task.set(&task);
         self.task.label().set_visible(scene.is_running());
+    }
+
+    /// How long until the boss comes. Then only the boss counts.
+    fn draw_goal(&mut self, world: &World) {
+        let chief = world.chief().map(|chief| chief.rank);
+        let text = if chief == Some(Rank::Boss) {
+            self.medal.tr("goal.boss")
+        } else {
+            GString::from(clock(world.time_left().ceil()).as_str())
+        };
+        self.clock.set(&text);
+        let text = self.medal.tr("goal.until");
+        self.goal.set(&text);
+        // The health bar of a giant needs the place.
+        self.goal.label().set_visible(chief.is_none());
     }
 
     /// Nobody has to do it, but it pays.

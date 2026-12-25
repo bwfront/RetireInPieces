@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 use game_data::Balance;
 use game_sim::{Event, Input, MAX_PLAYERS, Outcome, World, twisted};
 
-use crate::{play, watch};
+use crate::{play, watch, watch_lazy};
 
 /// The simulation may use a quarter of a 60 Hz frame, also in this lightly optimized build.
 const TICK_BUDGET: Duration = Duration::from_millis(2);
@@ -100,6 +100,26 @@ fn runs_are_fair_for_one() -> Result<(), String> {
         assert!((38..=55).contains(&run.level), "{run:?}");
         assert!(run.evolved > 0 && run.kills > 20_000, "{run:?}");
         assert!((20.0..24.0).contains(&run.minutes), "{run:?}");
+    }
+    Ok(())
+}
+
+/// Most people do not run after every point. Levels must keep coming for them, too.
+#[test]
+fn whoever_leaves_points_behind_keeps_getting_levels() -> Result<(), String> {
+    for seed in 0..3 {
+        let mut world = World::new(care(0)?, seed, 1).map_err(text)?;
+        // After 5 and 9 minutes.
+        let mut levels = [0, 0];
+        watch_lazy(&mut world, 60 * 60 * 9, |world| {
+            for (level, minute) in levels.iter_mut().zip([5.0, 9.0]) {
+                if world.elapsed() <= minute * 60.0 {
+                    *level = world.team_level().number;
+                }
+            }
+        });
+        let [early, late] = levels;
+        assert!(late >= early + 6, "seed {seed}: {levels:?}");
     }
     Ok(())
 }

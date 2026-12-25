@@ -79,7 +79,7 @@ pub struct Points {
     pub fly_speed: f32,
     /// Points closer to each other than this become one.
     pub merge_radius: f32,
-    /// With this many on the ground, new ones join the closest.
+    /// With this many on the ground, the most distant one moves to where the next one drops.
     pub most: usize,
     /// Seconds until an enemy leaves the next magnet behind, which collects everything.
     pub magnet_seconds: f32,

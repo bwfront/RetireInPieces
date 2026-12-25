@@ -7,6 +7,7 @@ use godot::classes::{ColorRect, Control, ProgressBar};
 use godot::global::HorizontalAlignment;
 use godot::prelude::*;
 
+use super::top::clock;
 use super::{Scene, anchor, name};
 use crate::device::Device;
 use crate::texts::fill;
@@ -109,7 +110,8 @@ fn verdict(page: &mut Gd<Control>) -> Verdict {
 }
 
 impl Verdict {
-    fn draw(&mut self, outcome: Option<Outcome>, seconds: f32) {
+    fn draw(&mut self, world: &World, seconds: f32) {
+        let outcome = world.mission().outcome;
         let before = self.age;
         self.age = if outcome.is_some() {
             self.age + seconds
@@ -124,14 +126,16 @@ impl Verdict {
         let Some(outcome) = outcome.filter(|_| shown && before <= VERDICT_SECONDS) else {
             return;
         };
-        let id = match outcome {
-            Outcome::Escaped { .. } => "won",
-            Outcome::Lost => "lost",
+        let left = world.time_left();
+        let (title, text) = match outcome {
+            Outcome::Escaped { .. } => ("end.won", "end.won_text"),
+            Outcome::Lost if left > 0.0 => ("end.lost", "end.lost_text"),
+            Outcome::Lost => ("end.lost", "end.lost_to_boss_text"),
         };
-        let title = self.view.tr(&format!("end.{id}"));
+        let title = self.view.tr(title);
         self.title.set(&title);
-        let text = self.view.tr(&format!("end.{id}_text"));
-        self.text.set(&text);
+        let text = self.view.tr(text);
+        self.text.set(&fill(&text, "time", &clock(left.ceil())));
         theme::slam(&mut self.view);
     }
 }
@@ -253,8 +257,7 @@ impl Notices {
         self.controls.set(&text, device);
         self.controls.label().set_modulate(fade(self.controls_left));
         self.draw_prompt(scene, device);
-        self.verdict
-            .draw(scene.world.mission().outcome, scene.seconds);
+        self.verdict.draw(scene.world, scene.seconds);
     }
 
     /// What the button does here, and how far it is.

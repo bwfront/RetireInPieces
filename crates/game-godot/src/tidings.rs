@@ -7,6 +7,7 @@ use godot::global::{HorizontalAlignment, VerticalAlignment};
 use godot::prelude::*;
 
 use crate::space::ease;
+use crate::texts::fill;
 
 const SIGN: Vector2 = Vector2::new(760.0, 128.0);
 const SIGN_TOP: f32 = 178.0;
@@ -29,6 +30,8 @@ const CREAM: Color = Color::from_rgb(1.0, 0.94, 0.8);
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum News {
     Nothing,
+    /// How to win.
+    Goal,
     Episode(usize),
     Finale,
 }
@@ -76,7 +79,12 @@ fn news(world: &World) -> News {
     if chief == Some(Rank::Boss) {
         return News::Finale;
     }
-    world.episode().map_or(News::Nothing, News::Episode)
+    let calm = if world.elapsed() < SHOWN_SECONDS {
+        News::Goal
+    } else {
+        News::Nothing
+    };
+    world.episode().map_or(calm, News::Episode)
 }
 
 /// How large and how visible the sign is at this age.
@@ -143,6 +151,7 @@ impl Tidings {
         let episodes = &world.balance().horde.episodes;
         let (title, text) = match news {
             News::Nothing => return,
+            News::Goal => ("goal.title".to_owned(), "goal.text".to_owned()),
             News::Finale => ("finale.title".to_owned(), "finale.text".to_owned()),
             News::Episode(index) => {
                 let Some(episode) = episodes.get(index) else {
@@ -154,7 +163,8 @@ impl Tidings {
             }
         };
         let title = self.title.tr(&title);
-        self.title.set_text(&title);
+        let minutes = format!("{:.0}", world.balance().horde.minutes);
+        self.title.set_text(&fill(&title, "n", &minutes));
         let text = self.text.tr(&text);
         self.text.set_text(&text);
         self.age = 0.0;

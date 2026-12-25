@@ -521,7 +521,8 @@ pub(crate) fn bury(world: &mut World) {
             arms::count_kill(world, &enemy);
             let worth = world.worth(&enemy);
             let rules = &world.balance.growth.points;
-            points::drop(rules, &mut world.points, enemy.position, worth);
+            let players = &world.players;
+            points::drop(rules, &mut world.points, players, enemy.position, worth);
             horde::mourn(world, &enemy);
             elites::bequeath(world, &enemy, &stats);
             if world.rng.percent(stats.blast_percent) {

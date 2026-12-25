@@ -7,7 +7,7 @@ use crate::loadout::factor;
 use crate::math::Rng;
 use crate::tally::whole;
 use crate::world::{Event, World};
-use crate::{Point, TeamLevel, Vec2};
+use crate::{Player, Point, TeamLevel, Vec2};
 
 /// The account of a team on this level.
 pub(crate) fn level(balance: &Balance, number: u32, points: u32, players: usize) -> TeamLevel {
@@ -24,7 +24,15 @@ pub(crate) fn level(balance: &Balance, number: u32, points: u32, players: usize)
 }
 
 /// Leaves points behind. Many small ones become a big one, which is easier to see and to compute.
-pub(crate) fn drop(rules: &Points, points: &mut Vec<Point>, position: Vec2, worth: u32) {
+/// When too many lie around, the most distant one moves here: there is always something to collect
+/// where the team fights, and nothing is lost.
+pub(crate) fn drop(
+    rules: &Points,
+    points: &mut Vec<Point>,
+    players: &[Player],
+    position: Vec2,
+    worth: u32,
+) {
     if worth == 0 {
         return;
     }
@@ -32,9 +40,23 @@ pub(crate) fn drop(rules: &Points, points: &mut Vec<Point>, position: Vec2, wort
     let free = points.iter_mut().filter(|point| point.to.is_none());
     let distance = |point: &Point| point.position.distance(position);
     let closest = free.min_by(|a, b| distance(a).total_cmp(&distance(b)));
-    if let Some(closest) = closest.filter(|point| is_full || distance(point) < rules.merge_radius) {
+    if let Some(closest) = closest.filter(|point| distance(point) < rules.merge_radius) {
         closest.worth = closest.worth.saturating_add(worth);
         return;
+    }
+    if is_full {
+        // How far the closest player has to walk.
+        let way = |point: &Point| {
+            let alive = players.iter().filter(|player| player.is_alive());
+            let ways = alive.map(|player| player.position.distance(point.position));
+            ways.min_by(f32::total_cmp).unwrap_or_default()
+        };
+        let free = points.iter_mut().filter(|point| point.to.is_none());
+        if let Some(lost) = free.max_by(|a, b| way(a).total_cmp(&way(b))) {
+            lost.position = position;
+            lost.worth = lost.worth.saturating_add(worth);
+            return;
+        }
     }
     points.push(Point {
         position,

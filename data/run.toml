@@ -78,8 +78,8 @@ bottles_percent = 150
 [[care_level]]
 id = "nursing_shortage"
 enemies_percent = 34.0
-health_percent = 90.0
-damage_percent = 30.0
+health_percent = 125.0
+damage_percent = 50.0
 speed_percent = 1.0
 episodes_percent = 40.0
 droppings_percent = 45.0
@@ -90,8 +90,8 @@ bottles_percent = 210
 [[care_level]]
 id = "intensive_care"
 enemies_percent = 40.0
-health_percent = 115.0
-damage_percent = 36.0
+health_percent = 160.0
+damage_percent = 62.0
 speed_percent = 1.0
 episodes_percent = 50.0
 droppings_percent = 60.0
@@ -102,8 +102,8 @@ bottles_percent = 290
 [[care_level]]
 id = "near_death"
 enemies_percent = 47.0
-health_percent = 150.0
-damage_percent = 43.0
+health_percent = 220.0
+damage_percent = 85.0
 speed_percent = 2.0
 episodes_percent = 65.0
 droppings_percent = 80.0
@@ -114,8 +114,8 @@ bottles_percent = 380
 [[care_level]]
 id = "retire_in_pieces"
 enemies_percent = 60.0
-health_percent = 700.0
-damage_percent = 70.0
+health_percent = 1600.0
+damage_percent = 300.0
 speed_percent = 2.0
 episodes_percent = 80.0
 droppings_percent = 100.0
