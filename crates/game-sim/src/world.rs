@@ -249,8 +249,6 @@ pub enum StartError {
     PlayerCount(usize),
     #[error("unknown character, weapon, gadget, perk, district, or objective")]
     Unknown,
-    #[error("{0} perks do not fit into the care plan")]
-    PerkCount(usize),
     #[error(transparent)]
     Data(#[from] DataError),
 }

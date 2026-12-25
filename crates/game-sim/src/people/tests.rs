@@ -3,7 +3,8 @@ use std::error::Error;
 use game_data::{Balance, Habit, SpotKind, Upgrade};
 
 use crate::{
-    Bus, Enemy, Event, Input, Item, Life, Member, Player, Run, Setup, StartError, Vec2, World, loot,
+    Bus, Enemy, Event, Input, Item, Life, Member, Place, Player, Run, Setup, StartError, Vec2,
+    World, loot,
 };
 
 type TestResult = Result<(), Box<dyn Error>>;
@@ -93,8 +94,8 @@ fn damage(habit_: Habit, distance: f32, movement: Vec2) -> Result<f32, Box<dyn E
 fn setups_decide_who_starts_with_what() -> TestResult {
     let balance = Balance::builtin()?;
     let start = |setup: Setup| -> Result<Member, StartError> {
-        let run = Run::new(balance.clone(), 1, &[setup], 0, &[])?;
-        let member = run.team().members.first().cloned();
+        let run = Run::new(balance.clone(), 1, &[setup], Place::default(), &[])?;
+        let member = run.world().players().first().map(Player::member);
         member.ok_or(StartError::Unknown)
     };
     let horst = start(Setup::default())?;
@@ -123,32 +124,24 @@ fn setups_decide_who_starts_with_what() -> TestResult {
     assert!(start(other).is_err());
     assert!(start(setup("minister", &[])).is_err());
     assert!(start(setup("caretaker", &["immortality"])).is_err());
-    let many: Vec<&str> = balance.perks.list.iter().map(|p| p.id.as_str()).collect();
-    let many = many.get(..=balance.perks.most_slots).ok_or("few perks")?;
-    let result = start(setup("caretaker", many));
-    assert!(matches!(result, Err(StartError::PerkCount(_))));
     Ok(())
 }
 
 #[test]
-fn higher_levels_replace_lower_ones() -> TestResult {
+fn every_level_adds_up_until_the_last_one() -> TestResult {
     let mut balance = Balance::builtin()?;
-    let perk = balance.perks.list.iter().find(|perk| perk.levels.len() > 2);
-    let id = perk.ok_or("no perk with levels")?.id.clone();
-    for perk in &mut balance.perks.list {
-        for (level, health) in perk.levels.iter_mut().zip([10.0, 25.0, 60.0]) {
-            level.effect = Upgrade {
-                health,
-                ..Upgrade::default()
-            };
-        }
-    }
-    for (level, health) in [(0, 0.0), (1, 10.0), (2, 25.0), (3, 60.0), (9, 60.0)] {
+    let perk = balance.perks.list.first_mut().ok_or("no perk")?;
+    perk.levels = 3;
+    perk.effect = Upgrade {
+        health: 10.0,
+        ..Upgrade::default()
+    };
+    let id = perk.id.clone();
+    for (level, health) in [(0, 0.0), (1, 10.0), (2, 20.0), (3, 30.0), (9, 30.0)] {
         let perks = vec![id.as_str(); level];
-        let mut run = Run::new(balance.clone(), 1, &[setup("", &perks)], 0, &[])?;
-        run.vote(0, crate::Vote::Go { place: 0, level: 0 })?;
-        let world = run.world().ok_or("no trip")?;
-        let more = player(world)?.loadout.health - balance.pensioner.health;
+        let place = Place::default();
+        let run = Run::new(balance.clone(), 1, &[setup("", &perks)], place, &[])?;
+        let more = player(run.world())?.loadout.health - balance.pensioner.health;
         assert!((more - health).abs() < 0.01, "level {level}: {more}");
     }
     Ok(())
@@ -157,10 +150,10 @@ fn higher_levels_replace_lower_ones() -> TestResult {
 #[test]
 fn characters_and_perks_survive_death() -> TestResult {
     let balance = Balance::builtin()?;
-    let mut run = Run::new(balance, 1, &[setup("gardener", &["elbows"])], 0, &[])?;
-    let before = run.team().members.first().cloned().ok_or("no member")?;
-    run.vote(0, crate::Vote::Go { place: 0, level: 0 })?;
-    let mut world = run.world().cloned().ok_or("no trip")?;
+    let people = [setup("gardener", &["elbows"])];
+    let run = Run::new(balance, 1, &people, Place::default(), &[])?;
+    let mut world = run.world().clone();
+    let before = player(&world)?.member();
     kill(&mut world);
     wait(&mut world, Input::default(), 60 * 6);
     let heir = player(&world)?;
@@ -176,15 +169,18 @@ fn characters_and_perks_survive_death() -> TestResult {
 #[test]
 fn runs_start_with_what_the_care_plan_promises() -> TestResult {
     let balance = Balance::builtin()?;
-    let run = |perks: &[&str]| Run::new(balance.clone(), 1, &[setup("", perks)], 0, &[]);
+    let run = |perks: &[&str]| {
+        let people = [setup("", perks)];
+        Run::new(balance.clone(), 1, &people, Place::default(), &[])
+    };
     let plain = run(&[])?;
-    let bag = run(&["goody_bag", "goody_bag"])?;
-    let upgrades = |run: &Run| run.team().members.first().map(|m| m.upgrades.len());
-    assert_eq!((upgrades(&plain), upgrades(&bag)), (Some(0), Some(2)));
-    assert!(run(&["large_family"])?.team().reserves > plain.team().reserves);
-    let mut attic = run(&["attic_find"])?;
-    attic.vote(0, crate::Vote::Go { place: 0, level: 0 })?;
-    assert_eq!(attic.world().ok_or("no trip")?.offers().len(), 1);
+    let bag = run(&["goody_bag"])?;
+    let upgrades = |run: &Run| run.world().players().first().map(|p| p.upgrades.len());
+    assert_eq!((upgrades(&plain), upgrades(&bag)), (Some(0), Some(1)));
+    let family = run(&["large_family", "large_family"])?;
+    let more = family.world().reserves() - plain.world().reserves();
+    assert_eq!(more, 2);
+    assert_eq!(run(&["attic_find"])?.world().offers().len(), 1);
     Ok(())
 }
 

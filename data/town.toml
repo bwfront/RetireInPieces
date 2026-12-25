@@ -104,7 +104,8 @@ spot = "target"
 
 # `block` is the smallest and largest number of tiles between two streets. `closed_percent` of the
 # street pieces are missing, as long as everything stays connected. `fill` puts weighted structures
-# along the streets; an entry without a structure is a small wood.
+# along the streets; an entry without a structure is a small wood. `price` in deposit bottles opens a
+# district for good; without one, everybody may go there.
 [[district]]
 id = "suburb"
 columns = 13
@@ -125,6 +126,7 @@ fill = [
 
 [[district]]
 id = "allotments"
+price = 250
 columns = 12
 rows = 12
 block = [1, 2]
@@ -142,6 +144,7 @@ fill = [
 
 [[district]]
 id = "estate"
+price = 600
 columns = 14
 rows = 12
 block = [2, 2]
@@ -159,6 +162,7 @@ fill = [
 
 [[district]]
 id = "cemetery"
+price = 1200
 columns = 13
 rows = 12
 block = [2, 3]

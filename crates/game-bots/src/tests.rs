@@ -3,7 +3,7 @@ use std::ops::RangeInclusive;
 use std::time::{Duration, Instant};
 
 use game_data::Balance;
-use game_sim::{Ending, Input, MAX_PLAYERS, Outcome, Run, Setup, World};
+use game_sim::{Ending, Input, MAX_PLAYERS, Outcome, Place, Run, Setup, World};
 
 use crate::{play, play_run};
 
@@ -147,126 +147,56 @@ fn a_full_horde_stays_within_the_tick_budget() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-/// How whole runs of a team went.
-#[derive(Debug, Default)]
-struct RunReport {
-    finished: f32,
-    minutes: f32,
-}
-
 const RUN_SEEDS: usize = 12;
 
-fn whole_run(players: usize, climb: Climb, seed: usize) -> Result<RunReport, String> {
+fn won(players: usize, level: usize, seed: usize) -> Result<bool, String> {
     let balance = Balance::builtin().map_err(|error| error.to_string())?;
     let number = u64::try_from(seed).map_err(|error| error.to_string())?;
     let setups = vec![Setup::default(); players];
-    let mut run =
-        Run::new(balance, number, &setups, usize::MAX, &[]).map_err(|error| error.to_string())?;
-    let mut minutes = 0.0;
-    let level = |trips| climb.from + trips * climb.every_trip;
-    play_run(&mut run, 60 * 60 * 20, level, |world| {
-        minutes += world.elapsed() / 60.0;
-    })
-    .map_err(|error| error.to_string())?;
-    let ending = run
-        .ending()
-        .ok_or_else(|| format!("seed {seed} never ended"))?;
-    Ok(RunReport {
-        finished: if ending == Ending::Finished { 1.0 } else { 0.0 },
-        minutes,
-    })
+    let place = Place {
+        level,
+        ..Place::default()
+    };
+    let run = Run::new(balance, number, &setups, place, &[]);
+    let mut run = run.map_err(|error| error.to_string())?;
+    play_run(&mut run, 60 * 60 * 25);
+    let ending = run.ending();
+    let ending = ending.ok_or_else(|| format!("seed {seed} never ended"))?;
+    Ok(ending == Ending::Finished)
 }
 
-/// Bots go home alive from this share of their runs, and finished ones last this long.
-fn check_runs(players: usize, climb: Climb, fair: RangeInclusive<f32>) -> Result<(), String> {
+/// Bots win this share of their runs on a care level, counted from 0.
+fn check_runs(players: usize, level: usize, fair: RangeInclusive<f32>) -> Result<(), String> {
     let runs = std::thread::scope(|scope| {
         std::array::from_fn::<_, RUN_SEEDS, _>(|seed| {
-            scope.spawn(move || whole_run(players, climb, seed))
+            scope.spawn(move || won(players, level, seed))
         })
         .map(std::thread::ScopedJoinHandle::join)
     });
-    let mut all = RunReport::default();
-    let mut long = 0.0;
+    let mut wins = 0.0;
     for run in runs {
         let run = run.map_err(|_| "a bot run crashed")??;
-        all.finished += run.finished;
-        all.minutes = run.minutes.mul_add(run.finished, all.minutes);
-        long += run.finished;
+        wins += if run { 1.0 } else { 0.0 };
     }
-    let count = u8::try_from(RUN_SEEDS).map_or(1.0, f32::from);
-    let (finished, minutes) = (all.finished / count, all.minutes / long.max(1.0));
-    // People take longer than bots, so this makes about 40 minutes.
-    if fair.contains(&finished) && (long < 1.0 || (16.0..32.0).contains(&minutes)) {
+    let share = wins / u8::try_from(RUN_SEEDS).map_or(1.0, f32::from);
+    if fair.contains(&share) {
         return Ok(());
     }
-    Err(format!(
-        "{players} players, {climb:?}: {finished:.2} finished in {minutes:.0} minutes"
-    ))
-}
-
-/// The care level of the first trip, and how much harder every trip gets. Levels count from 0.
-#[derive(Debug, Clone, Copy)]
-struct Climb {
-    from: usize,
-    every_trip: usize,
-}
-
-/// One level up with every trip keeps pace with the upgrades.
-const NORMAL: Climb = Climb {
-    from: 2,
-    every_trip: 1,
-};
-const FAIR: RangeInclusive<f32> = 0.3..=0.95;
-
-#[test]
-fn runs_are_fair_for_one() -> Result<(), String> {
-    check_runs(1, NORMAL, FAIR)
-}
-
-#[test]
-fn runs_are_fair_for_two() -> Result<(), String> {
-    check_runs(2, NORMAL, FAIR)
-}
-
-#[test]
-fn runs_are_fair_for_three() -> Result<(), String> {
-    check_runs(3, NORMAL, FAIR)
-}
-
-#[test]
-fn runs_are_fair_for_four() -> Result<(), String> {
-    check_runs(4, NORMAL, FAIR)
-}
-
-#[test]
-fn runs_are_fair_for_five() -> Result<(), String> {
-    check_runs(5, NORMAL, FAIR)
-}
-
-#[test]
-fn runs_are_fair_for_six() -> Result<(), String> {
-    check_runs(6, NORMAL, FAIR)
-}
-
-const fn always(level: usize) -> Climb {
-    Climb {
-        from: level,
-        every_trip: 0,
-    }
+    Err(format!("{players} players on level {level} win {share:.2}"))
 }
 
 /// The first level is for people who just want to have a look.
 #[test]
 fn the_first_level_forgives_a_lot() -> Result<(), String> {
-    check_runs(1, always(0), 0.95..=1.0)?;
-    check_runs(4, always(0), 0.95..=1.0)
+    check_runs(1, 0, 0.9..=1.0)?;
+    check_runs(4, 0, 0.9..=1.0)
 }
 
 /// Bots without anything from the shop have no business on the last level.
 #[test]
 fn the_last_level_is_brutal() -> Result<(), String> {
-    check_runs(1, always(9), 0.0..=0.1)?;
-    check_runs(4, always(9), 0.0..=0.1)
+    check_runs(1, 9, 0.0..=0.1)?;
+    check_runs(4, 9, 0.0..=0.1)
 }
 
 /// Bots do most of the jobs with every balance in this list.

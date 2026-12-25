@@ -38,6 +38,12 @@ pub struct Structure {
 #[serde(deny_unknown_fields)]
 pub struct District {
     pub id: String,
+    /// Deposit bottles that unlock it. 0 without `earned` is always open.
+    #[serde(default)]
+    pub price: u32,
+    /// Only an assignment or a rank unlocks it.
+    #[serde(default)]
+    pub earned: bool,
     pub columns: u16,
     pub rows: u16,
     /// The fewest and most tiles between two streets.
@@ -83,6 +89,12 @@ pub enum SpotKind {
     BusStop,
 }
 
+impl District {
+    pub const fn is_free(&self) -> bool {
+        self.price == 0 && !self.earned
+    }
+}
+
 /// Fewer tiles leave no room for streets and places.
 const SMALLEST: u16 = 9;
 
@@ -124,6 +136,9 @@ impl TownPlan {
         }
         if self.districts.is_empty() {
             return Err(invalid(file, "there must be a district"));
+        }
+        if !self.districts.first().is_some_and(District::is_free) {
+            return Err(invalid(file, "the first district must be free"));
         }
         unique(file, self.districts.iter().map(|item| item.id.as_str()))?;
         self.districts

@@ -1,7 +1,7 @@
 //! Headless bots that play runs to check balance and budgets.
 
 use game_data::{Gadget, SpotKind};
-use game_sim::{Bus, Input, Player, Routes, Run, Stage, StartError, Vec2, Vote, World};
+use game_sim::{Bus, Input, Player, Routes, Run, Stage, Vec2, World};
 
 /// How long bots keep to their way before they look at the map again, in ticks.
 const REPLAN_TICKS: u32 = 30;
@@ -191,44 +191,20 @@ fn goal(world: &World, index: usize, player: &Player) -> Vec2 {
     .unwrap_or(stop)
 }
 
-/// Bots play a whole run and always take the first destination. `level` picks the care level for the
-/// number of trips behind them. A trip that takes longer than this
-/// many ticks stops the run.
-///
-/// # Errors
-/// When a trip cannot start.
-pub fn play_run(
-    run: &mut Run,
-    ticks: u32,
-    level: impl Fn(usize) -> usize,
-    mut after_trip: impl FnMut(&World),
-) -> Result<(), StartError> {
-    while run.ending().is_none() {
-        for player in 0..run.votes().len() {
-            let level = level(usize::from(run.trips()));
-            run.vote(player, Vote::Go { place: 0, level })?;
+/// Bots play a run, but no longer than this many ticks.
+pub fn play_run(run: &mut Run, ticks: u32) {
+    let mut team = Team::new(run.world());
+    for _ in 0..ticks {
+        if run.world().mission().outcome.is_some() {
+            run.leave();
+            return;
         }
-        let Some(world) = run.world() else {
-            return Ok(());
-        };
-        let mut team = Team::new(world);
-        for _ in 0..ticks {
-            let Some(world) = run.world().filter(|w| w.mission().outcome.is_none()) else {
-                break;
-            };
-            let inputs = team.inputs(world);
-            run.step(&inputs);
-        }
-        let Some(world) = run.world().filter(|w| w.mission().outcome.is_some()) else {
-            return Ok(());
-        };
-        after_trip(world);
-        run.leave();
+        let inputs = team.inputs(run.world());
+        run.step(&inputs);
     }
-    Ok(())
 }
 
-/// Lets bots play until the trip ends, but no longer than this many ticks.
+/// Lets bots play until the run ends, but no longer than this many ticks.
 pub fn play(world: &mut World, ticks: u32) {
     let mut team = Team::new(world);
     for _ in 0..ticks {

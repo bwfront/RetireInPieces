@@ -49,6 +49,7 @@ pub use loadout::Loadout;
 pub use loot::{Choice, Item, Offer, Urn};
 pub use math::Vec2;
 pub use mission::{Bus, Mission, Outcome, Spot, Stage};
+pub use orders::Payslip;
 pub use outlook::{Topic, loadout, way_to};
 pub use people::Setup;
 pub use players::{Input, Life, Player};
@@ -57,8 +58,8 @@ pub use profile::{
 };
 pub use puddles::Puddle;
 pub use routes::Routes;
-pub use run::{Destination, Ending, Run, Vote};
-pub use tally::{Past, Tally};
+pub use run::{Ending, Place, Run};
+pub use tally::{Carried, Deeds, Kills, Past, Tally};
 pub use throws::Throw;
 pub use town::{Tile, Town};
 pub use world::{Event, MAX_PLAYERS, Member, Score, StartError, Team, Trip, World};

@@ -35,9 +35,8 @@ pub struct Assignment {
     pub weapon: Option<String>,
     /// Only kills by this gadget count, for `kills`.
     pub gadget: Option<String>,
-    /// Only trips like this count.
-    #[serde(default)]
-    pub trip: TripFilter,
+    /// Only this job counts, for `jobs`.
+    pub objective: Option<String>,
     /// Only runs like this count.
     #[serde(default)]
     pub run: RunFilter,
@@ -53,7 +52,6 @@ pub enum Scope {
     #[default]
     Career,
     Run,
-    Trip,
 }
 
 /// What is counted.
@@ -61,9 +59,7 @@ pub enum Scope {
 #[serde(rename_all = "snake_case")]
 pub enum Measure {
     Runs,
-    /// Trips that ended on the bus.
-    Trips,
-    /// Trips with a finished job.
+    /// Finished jobs in the towns.
     Jobs,
     Kills,
     /// Kills without dying in between.
@@ -71,50 +67,45 @@ pub enum Measure {
     Deaths,
     Damage,
     DamageTaken,
+    /// Upgrades of all kinds.
     Upgrades,
     Pills,
-    Urns,
     Dashes,
     Meters,
     Minutes,
-    /// Deposit bottles from jobs and crates, before anything is lost.
+    /// Deposit bottles found in a town.
     Bottles,
+    /// The team level.
+    Level,
+    /// Weapons that became their super version.
+    Evolutions,
 }
 
 /// How a run can end.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Finish {
+    /// The boss is dead.
     Finished,
-    WentHome,
     Lost,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Default, Deserialize)]
-#[serde(default, deny_unknown_fields)]
-pub struct TripFilter {
-    /// The number of a care level, counted from 1. Harder ones count too.
-    pub from_level: usize,
-    pub objective: Option<String>,
-    pub district: Option<String>,
-    pub condition: Option<String>,
-    pub job_done: bool,
-    pub most_deaths: Option<u32>,
-    pub most_damage_taken: Option<u32>,
-    pub most_minutes: Option<u32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct RunFilter {
     pub ending: Option<Finish>,
+    /// The number of a care level, counted from 1. Harder ones count too.
+    pub from_level: usize,
+    pub district: Option<String>,
+    pub condition: Option<String>,
     pub character: Option<String>,
+    /// A weapon that the player had to turn into its super version.
+    pub evolved: Option<String>,
     pub fewest_players: usize,
-    /// Bottles to take home.
-    pub fewest_bottles: u32,
     pub most_deaths: Option<u32>,
+    pub most_damage_taken: Option<u32>,
     pub most_minutes: Option<u32>,
-    pub most_perks: Option<usize>,
+    pub most_weapons: Option<usize>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -122,41 +113,53 @@ pub struct RunFilter {
 pub struct Step {
     pub goal: u32,
     /// Deposit bottles for reaching it.
-    pub bottles: u32,
-    /// ID of a weapon, a gadget, an upgrade, or a character.
-    pub unlock: Option<String>,
-    /// One more slot in the care plan.
     #[serde(default)]
-    pub slot: bool,
+    pub bottles: u32,
+    /// ID of a weapon, a gadget, an upgrade, a character, or a district.
+    pub unlock: Option<String>,
 }
 
 /// How pensioners rise, even when they lose.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Career {
-    /// What a run pays at least.
-    pub least_bottles: u32,
+    pub pay: Pay,
     pub experience: Experience,
     #[serde(rename = "rank")]
     pub ranks: Vec<Rank>,
+}
+
+/// Deposit bottles for a run. Care levels and conditions add their percentage to everything.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Pay {
+    /// What a run pays at least.
+    pub least: u32,
+    /// Whoever turns around before has not worked, and gets nothing.
+    pub least_seconds: u32,
+    pub minute: u32,
+    /// For every team level.
+    pub level: u32,
+    /// For every finished job.
+    pub job: u32,
+    /// For the boss.
+    pub win: u32,
 }
 
 /// Experience for what happened in a run.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Experience {
-    /// For every trip that ended on the bus.
-    pub trip: u32,
+    /// For showing up.
+    pub run: u32,
+    pub minute: u32,
     pub job: u32,
-    /// How much more a job is worth with every care level.
+    pub win: u32,
+    /// How much more minutes, jobs, and wins are worth with every care level.
     pub level_percent: u32,
     pub kills_per_point: u32,
     /// The ministry appreciates it.
     pub death: u32,
-    /// For a run with all trips.
-    pub finished: u32,
-    /// For showing up.
-    pub run: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -167,10 +170,7 @@ pub struct Rank {
     pub experience: u32,
     #[serde(default)]
     pub bottles: u32,
-    /// One more slot in the care plan.
-    #[serde(default)]
-    pub slot: bool,
-    /// ID of a weapon, an upgrade, or a character.
+    /// ID of a weapon, a gadget, an upgrade, a character, or a district.
     pub unlock: Option<String>,
     /// ID of a text to choose for the own grave.
     pub epitaph: Option<String>,
@@ -196,16 +196,14 @@ impl Assignment {
     /// The numbers of the filters, by the name that texts use as a placeholder. The goal is `n`.
     pub fn numbers(&self) -> Vec<(&'static str, usize)> {
         let amount = |limit: u32| usize::try_from(limit).unwrap_or(usize::MAX);
-        let deaths = self.trip.most_deaths.or(self.run.most_deaths);
-        let minutes = self.trip.most_minutes.or(self.run.most_minutes);
+        let run = &self.run;
         [
-            ("level", self.trip.from_level),
-            ("deaths", deaths.map_or(0, amount)),
-            ("damage", self.trip.most_damage_taken.map_or(0, amount)),
-            ("minutes", minutes.map_or(0, amount)),
-            ("players", self.run.fewest_players),
-            ("bottles", amount(self.run.fewest_bottles)),
-            ("perks", self.run.most_perks.unwrap_or(0)),
+            ("level", run.from_level),
+            ("deaths", run.most_deaths.map_or(0, amount)),
+            ("damage", run.most_damage_taken.map_or(0, amount)),
+            ("minutes", run.most_minutes.map_or(0, amount)),
+            ("players", run.fewest_players),
+            ("weapons", run.most_weapons.unwrap_or(0)),
         ]
         .into_iter()
         .filter(|(_, number)| *number > 0)
@@ -217,6 +215,9 @@ impl Assignment {
         if !kills && (self.enemy.is_some() || self.weapon.is_some() || self.gadget.is_some()) {
             return Some("only kills have an enemy, a weapon, or a gadget".into());
         }
+        if self.measure != Measure::Jobs && self.objective.is_some() {
+            return Some("only jobs have an objective".into());
+        }
         if self.weapon.is_some() && self.gadget.is_some() {
             return Some("nobody dies of a weapon and a gadget".into());
         }
@@ -227,7 +228,7 @@ impl Assignment {
         if goals().any(|goal| goal == 0) {
             return Some("a goal must not be 0".into());
         }
-        if self.trip.from_level > balance.run.care_levels.len() {
+        if self.run.from_level > balance.run.care_levels.len() {
             return Some("this care level does not exist".into());
         }
         let unlocks = self.steps.iter().filter_map(|step| step.unlock.as_ref());
@@ -250,16 +251,20 @@ impl Assignment {
                 balance.gadgets.iter().map(|item| &item.id).collect(),
             ),
             (
-                &self.trip.objective,
+                &self.objective,
                 balance.objectives.iter().map(|item| &item.id).collect(),
             ),
             (
-                &self.trip.district,
+                &self.run.district,
                 balance.town.districts.iter().map(|item| &item.id).collect(),
             ),
             (
-                &self.trip.condition,
+                &self.run.condition,
                 balance.run.conditions.iter().map(|item| &item.id).collect(),
+            ),
+            (
+                &self.run.evolved,
+                balance.weapons.iter().map(|item| &item.id).collect(),
             ),
             (
                 &self.run.character,
@@ -292,6 +297,9 @@ impl Career {
         if self.experience.kills_per_point == 0 {
             return Err(invalid(file, "kills_per_point must not be 0"));
         }
+        if self.pay.least_seconds == 0 {
+            return Err(invalid(file, "least_seconds must not be 0"));
+        }
         for id in self.ranks.iter().filter_map(|rank| rank.unlock.as_ref()) {
             if !balance.can_unlock(id) {
                 return Err(invalid(file, format!("nothing to unlock is called {id}")));
@@ -313,16 +321,18 @@ impl Career {
 }
 
 impl Balance {
-    /// Whether this ID belongs to a locked weapon, gadget, upgrade, or character.
+    /// Whether this ID belongs to a locked weapon, gadget, upgrade, character, or district.
     fn can_unlock(&self, id: &str) -> bool {
         let mut weapons = self.weapons.iter();
         let mut gadgets = self.gadgets.iter();
         let mut upgrades = self.upgrades.list.iter();
         let mut characters = self.characters.iter();
+        let mut districts = self.town.districts.iter();
         weapons.any(|weapon| weapon.id == id && weapon.price > 0)
             || gadgets.any(|gadget| gadget.id == id && gadget.price > 0)
             || upgrades.any(|upgrade| upgrade.id == id && upgrade.price > 0)
             || characters.any(|character| character.id == id && !character.is_free())
+            || districts.any(|district| district.id == id && !district.is_free())
     }
 
     /// Checks what stays after a run. A world does not need any of it, so this happens only once,
@@ -335,32 +345,26 @@ impl Balance {
         let gadgets = self.gadgets.iter().map(|item| item.id.as_str());
         let upgrades = self.upgrades.list.iter().map(|item| item.id.as_str());
         let characters = self.characters.iter().map(|item| item.id.as_str());
+        let districts = self.town.districts.iter().map(|item| item.id.as_str());
         // They share one list of what is unlocked.
-        let goods = weapons.chain(gadgets).chain(upgrades).chain(characters);
+        let goods = weapons.chain(gadgets).chain(upgrades);
+        let goods = goods.chain(characters).chain(districts);
         unique("characters.toml", goods)?;
         self.assignments.validate(self)?;
         self.career.validate(self)?;
         let steps = self.assignments.list.iter().flat_map(|item| &item.steps);
         let ranks = self.career.ranks.iter();
-        let slots = steps.clone().filter(|step| step.slot).count()
-            + ranks.clone().filter(|rank| rank.slot).count();
-        if self.perks.slots + slots != self.perks.most_slots {
-            return Err(invalid(
-                "perks.toml",
-                "ranks and assignments must bring exactly most_slots",
-            ));
-        }
         let goods: Vec<&String> = steps
             .filter_map(|step| step.unlock.as_ref())
             .chain(ranks.filter_map(|rank| rank.unlock.as_ref()))
             .collect();
-        let earned = self.characters.iter().filter(|item| item.earned);
-        for character in earned {
-            if !goods.contains(&&character.id) {
-                return Err(invalid(
-                    "characters.toml",
-                    format!("nothing unlocks {}", character.id),
-                ));
+        let people = self.characters.iter().filter(|item| item.earned);
+        let people = people.map(|item| ("characters.toml", &item.id));
+        let towns = self.town.districts.iter().filter(|item| item.earned);
+        let towns = towns.map(|item| ("town.toml", &item.id));
+        for (file, id) in people.chain(towns) {
+            if !goods.contains(&id) {
+                return Err(invalid(file, format!("nothing unlocks {id}")));
             }
         }
         Ok(())

@@ -1,44 +1,58 @@
 use std::error::Error;
 
-use game_data::{Assignment, Balance, Measure, RunFilter, Scope, Step, TripFilter};
+use game_data::{Assignment, Balance, Finish, Measure, RunFilter, Scope, Step};
 
 use super::{Earnings, Profile, Record, Refusal, Source, Standing, Ware};
-use crate::{Destination, Ending, Outcome, Past, Run, Setup, Tally, orders};
+use crate::{Carried, Deeds, Ending, Kills, Past, Place, Score, Setup, Tally, orders};
 
 type TestResult = Result<(), Box<dyn Error>>;
 
-const DONE: Outcome = Outcome::Escaped { task_done: true };
+fn killed(enemy: &str, weapon: &str, gadget: &str, count: u32) -> Kills {
+    Kills {
+        enemy: enemy.into(),
+        weapon: weapon.into(),
+        gadget: gadget.into(),
+        count,
+    }
+}
 
-/// A trip with kills of the first enemy with the first weapon.
-fn trip(level: usize, outcome: Outcome, kills: u32, deaths: u32) -> Past {
+/// A run of ten minutes with one job, on the care level with this index.
+fn past(ending: Ending, level: usize, kills: u32) -> Past {
     let tally = Tally {
-        kills: [((0, 0), kills), ((1, 1), 2)].into(),
-        deaths,
+        kills: [((0, 0), kills)].into(),
+        deaths: 2,
         damage_taken: 50.0,
         best_streak: kills,
         ..Tally::default()
     };
+    let deeds = Deeds {
+        character: "caretaker".into(),
+        weapons: vec![Carried {
+            weapon: "minigun".into(),
+            level: 8,
+            evolved: true,
+        }],
+        kills: vec![
+            killed("scooter", "minigun", "", kills),
+            killed("leaf_blower", "", "handbag", 7),
+        ],
+        bottles_percent: 0.0,
+        tally,
+    };
     Past {
-        destination: Destination {
-            district: 0,
-            objective: 0,
-            condition: None,
-            reward: 0,
-        },
+        ending,
+        district: "suburb".into(),
+        condition: None,
         level,
-        outcome,
-        seconds: 200.0,
-        bottles: 60,
-        tallies: vec![tally],
+        seconds: 600.0,
+        team_level: 21,
+        jobs: vec!["callcenter".into()],
+        score: Score {
+            bottles: 40,
+            ..Score::default()
+        },
+        deeds: vec![deeds],
     }
-}
-
-fn run(ending: Ending, trips: Vec<Past>) -> Result<Run, Box<dyn Error>> {
-    let mut run = Run::new(Balance::builtin()?, 1, &[Setup::default()], 0, &[])?;
-    run.team.score.bottles = trips.iter().map(|trip| trip.bottles).sum();
-    run.log = trips;
-    run.ending = Some(ending);
-    Ok(run)
 }
 
 fn assignment(measure: Measure, goal: u32) -> Assignment {
@@ -51,13 +65,12 @@ fn assignment(measure: Measure, goal: u32) -> Assignment {
         enemy: None,
         weapon: None,
         gadget: None,
-        trip: TripFilter::default(),
+        objective: None,
         run: RunFilter::default(),
         steps: vec![Step {
             goal,
             bottles: 10,
             unlock: None,
-            slot: false,
         }],
     }
 }
@@ -70,66 +83,46 @@ fn profile(balance: &Balance) -> Profile {
 }
 
 #[test]
-fn assignments_count_only_what_fits() -> TestResult {
-    let trips = vec![
-        trip(2, DONE, 40, 0),
-        trip(4, DONE, 70, 3),
-        trip(4, Outcome::Lost, 20, 1),
-    ];
-    let run = run(Ending::Lost, trips)?;
+fn assignments_count_only_what_fits() {
+    let past = past(Ending::Lost, 4, 100);
     let count = |change: &dyn Fn(&mut Assignment)| {
         let mut wanted = assignment(Measure::Kills, 1);
         change(&mut wanted);
-        orders::count(&wanted, &run, 0)
+        orders::count(&wanted, &past, 0)
     };
-    assert_eq!(count(&|_| {}), 136);
-    assert_eq!(count(&|a| a.within = Scope::Trip), 72);
-    assert_eq!(count(&|a| a.enemy = Some("scooter".into())), 130);
-    assert_eq!(count(&|a| a.weapon = Some("shotgun".into())), 6);
-    assert_eq!(count(&|a| a.measure = Measure::Jobs), 2);
-    assert_eq!(count(&|a| a.measure = Measure::Trips), 2);
+    assert_eq!(count(&|_| {}), 107);
+    assert_eq!(count(&|a| a.enemy = Some("scooter".into())), 100);
+    assert_eq!(count(&|a| a.weapon = Some("minigun".into())), 100);
+    assert_eq!(count(&|a| a.weapon = Some("shotgun".into())), 0);
+    assert_eq!(count(&|a| a.gadget = Some("handbag".into())), 7);
+    assert_eq!(count(&|a| a.measure = Measure::Jobs), 1);
+    let bank = |a: &mut Assignment| {
+        a.measure = Measure::Jobs;
+        a.objective = Some("bottles".into());
+    };
+    assert_eq!(count(&bank), 0);
     assert_eq!(count(&|a| a.measure = Measure::Runs), 1);
-    assert_eq!(count(&|a| a.measure = Measure::Streak), 70);
-    assert_eq!(count(&|a| a.measure = Measure::Minutes), 9);
-    assert_eq!(count(&|a| a.trip.from_level = 5), 94);
-    assert_eq!(count(&|a| a.trip.job_done = true), 114);
-    assert_eq!(count(&|a| a.trip.most_deaths = Some(0)), 42);
-    assert_eq!(count(&|a| a.trip.most_damage_taken = Some(49)), 0);
-    assert_eq!(count(&|a| a.trip.most_minutes = Some(3)), 0);
-    assert_eq!(
-        count(&|a| a.run.ending = Some(game_data::Finish::Lost)),
-        136
-    );
-    assert_eq!(
-        count(&|a| a.run.ending = Some(game_data::Finish::Finished)),
-        0
-    );
-    assert_eq!(count(&|a| a.run.character = Some("grandma".into())), 0);
-    assert_eq!(count(&|a| a.run.most_deaths = Some(3)), 0);
-    assert_eq!(count(&|a| a.run.fewest_players = 2), 0);
-    assert_eq!(orders::count(&assignment(Measure::Kills, 1), &run, 5), 0);
-    Ok(())
-}
-
-#[test]
-fn kills_of_gadgets_count_for_themselves() -> TestResult {
-    let mut last = trip(0, DONE, 40, 0);
-    for tally in &mut last.tallies {
-        tally.gadget_kills = [((0, 0), 7), ((1, 1), 3)].into();
-    }
-    let run = run(Ending::WentHome, vec![last])?;
-    let count = |weapon: Option<&str>, gadget: Option<&str>| {
-        let wanted = Assignment {
-            weapon: weapon.map(str::to_owned),
-            gadget: gadget.map(str::to_owned),
-            ..assignment(Measure::Kills, 1)
-        };
-        orders::count(&wanted, &run, 0)
-    };
-    assert_eq!(count(None, None), 52);
-    assert_eq!(count(Some("minigun"), None), 40);
-    assert_eq!(count(None, Some("handbag")), 7);
-    Ok(())
+    assert_eq!(count(&|a| a.measure = Measure::Streak), 100);
+    assert_eq!(count(&|a| a.measure = Measure::Minutes), 10);
+    assert_eq!(count(&|a| a.measure = Measure::Level), 21);
+    assert_eq!(count(&|a| a.measure = Measure::Evolutions), 1);
+    let filter = |change: &dyn Fn(&mut RunFilter)| count(&|a| change(&mut a.run)) > 0;
+    assert!(filter(&|run| run.from_level = 5) && !filter(&|run| run.from_level = 6));
+    assert!(filter(&|run| run.ending = Some(Finish::Lost)));
+    assert!(!filter(&|run| run.ending = Some(Finish::Finished)));
+    assert!(!filter(&|run| run.character = Some("grandma".into())));
+    assert!(!filter(&|run| run.district = Some("estate".into())));
+    assert!(!filter(&|run| run.condition = Some("full_moon".into())));
+    assert!(filter(&|run| run.evolved = Some("minigun".into())));
+    assert!(!filter(&|run| run.evolved = Some("shotgun".into())));
+    assert!(filter(&|run| run.most_deaths = Some(2)));
+    assert!(!filter(&|run| run.most_deaths = Some(1)));
+    assert!(!filter(&|run| run.most_damage_taken = Some(49)));
+    assert!(!filter(&|run| run.most_minutes = Some(9)));
+    assert!(filter(&|run| run.most_weapons = Some(1)));
+    assert!(!filter(&|run| run.most_weapons = Some(0)));
+    assert!(!filter(&|run| run.fewest_players = 2));
+    assert_eq!(orders::count(&assignment(Measure::Kills, 1), &past, 5), 0);
 }
 
 #[test]
@@ -142,17 +135,14 @@ fn a_run_pays_and_moves_assignments_on() -> TestResult {
     let mut long = assignment(Measure::Jobs, 1);
     long.id = "long".into();
     long.long_term = true;
-    let higher = long
-        .steps
-        .iter()
-        .cloned()
-        .map(|step| Step { goal: 5, ..step });
+    let higher = long.steps.iter().cloned();
+    let higher = higher.map(|step| Step { goal: 5, ..step });
     long.steps = long.steps.iter().cloned().chain(higher).collect();
     balance.assignments.active = 1;
     balance.assignments.list = vec![first, second, long];
     let mut player = profile(&balance);
     assert_eq!(player.active, ["first"]);
-    let sixty = run(Ending::WentHome, vec![trip(0, DONE, 58, 0)])?;
+    let sixty = past(Ending::Lost, 0, 53);
     let earned = player.finish_run(&balance, &sixty, 0);
     assert_eq!(player.standing("first").count, 60);
     let done = |earned: &Earnings, wanted: &str| {
@@ -169,17 +159,57 @@ fn a_run_pays_and_moves_assignments_on() -> TestResult {
 }
 
 #[test]
-fn lost_runs_pay_too() -> TestResult {
+fn everything_on_the_payslip_counts() -> TestResult {
+    let mut balance = Balance::builtin()?;
+    let pay = &mut balance.career.pay;
+    (pay.minute, pay.level, pay.job, pay.win) = (2, 1, 15, 50);
+    let mut player = profile(&balance);
+    let lost = player
+        .finish_run(&balance, &past(Ending::Lost, 0, 0), 0)
+        .pay;
+    let parts = (lost.time, lost.level, lost.jobs, lost.win, lost.found);
+    assert_eq!(parts, (20, 20, 15, 0, 40));
+    assert_eq!((lost.bonus, lost.care, lost.total()), (0, 0, 95));
+    let mut hard = past(Ending::Finished, 4, 0);
+    for deeds in &mut hard.deeds {
+        deeds.bottles_percent = 10.0;
+    }
+    let won = player.finish_run(&balance, &hard, 0).pay;
+    assert_eq!((won.win, won.bonus), (50, 145), "twice as much on level 5");
+    assert_eq!((won.care, won.total()), (29, 319));
+    let before = player.bottles;
+    let mut short = past(Ending::Lost, 0, 0);
+    short.score.bottles = 0;
+    (short.seconds, short.team_level) = (61.0, 1);
+    short.jobs.clear();
+    let earned = player.finish_run(&balance, &short, 0);
+    assert_eq!(earned.pay.total(), balance.career.pay.least);
+    assert!(earned.experience > 0 && earned.pay.allowance > 0);
+    assert_eq!(player.bottles, before + earned.all_bottles());
+    assert_eq!((player.records.lost, player.records.finished), (2, 1));
+    Ok(())
+}
+
+#[test]
+fn a_win_on_the_highest_open_level_opens_the_next() -> TestResult {
     let balance = Balance::builtin()?;
     let mut player = profile(&balance);
-    let mut worst = trip(0, Outcome::Lost, 0, 8);
-    worst.bottles = 0;
-    let earned = player.finish_run(&balance, &run(Ending::Lost, vec![worst])?, 0);
-    assert_eq!(earned.bottles, balance.career.least_bottles);
-    assert_eq!(earned.allowance, earned.bottles);
-    assert!(earned.experience > 0 && player.experience == earned.experience);
-    assert_eq!(player.bottles, earned.all_bottles());
-    assert_eq!(player.records.lost, 1);
+    let open = player.levels(&balance);
+    let lost = player.finish_run(&balance, &past(Ending::Lost, open - 1, 0), 0);
+    assert_eq!((lost.opened_level, lost.stamp), (None, None));
+    let easy = player.finish_run(&balance, &past(Ending::Finished, 0, 0), 0);
+    assert_eq!((easy.opened_level, easy.stamp), (None, Some(1)));
+    let won = past(Ending::Finished, open - 1, 0);
+    let first = player.finish_run(&balance, &won, 0);
+    assert_eq!(
+        (first.opened_level, first.stamp),
+        (Some(open + 1), Some(open))
+    );
+    let again = player.finish_run(&balance, &won, 0);
+    assert_eq!((again.opened_level, again.stamp), (None, None));
+    assert_eq!(player.stamps.get("caretaker"), Some(&open));
+    player.open_levels = 99;
+    assert_eq!(player.levels(&balance), balance.run.care_levels.len());
     Ok(())
 }
 
@@ -188,22 +218,23 @@ fn ranks_bring_everything_on_the_way() -> TestResult {
     let mut balance = Balance::builtin()?;
     balance.assignments.list.clear();
     let mut player = profile(&balance);
-    let slots = player.slots(&balance);
     let first = player.rank(&balance).0;
     player.bought.insert("crutches".into());
+    let price = balance.upgrades.list.iter().find(|u| u.id == "crutches");
+    let price = price.ok_or("no crutches")?.price;
+    for rank in &mut balance.career.ranks {
+        if rank.id == "bingo" {
+            rank.unlock = Some("crutches".into());
+        }
+    }
     balance.career.experience.run = 1_000_000;
-    let mut over = run(Ending::Lost, vec![trip(0, Outcome::Lost, 0, 0)])?;
-    let earned = player.finish_run(&balance, &over, 0);
+    let earned = player.finish_run(&balance, &past(Ending::Lost, 0, 0), 0);
     let (last, _, next) = player.rank(&balance);
     assert_eq!((first, last, next), (1, balance.career.ranks.len(), None));
     assert_eq!(earned.awards.len(), last - first);
-    assert!(player.slots(&balance) > slots);
     assert!(player.unlocked(&balance).contains(&"officer".to_owned()));
-    let unlocks: Vec<_> = earned
-        .awards
-        .iter()
-        .filter_map(|a| a.unlock.as_ref())
-        .collect();
+    let unlocks = earned.awards.iter().filter_map(|a| a.unlock.as_ref());
+    let unlocks: Vec<_> = unlocks.collect();
     assert_eq!(unlocks, ["officer"], "the crutches are paid back instead");
     let bottles = |id: &str| {
         let mut awards = earned.awards.iter();
@@ -211,9 +242,7 @@ fn ranks_bring_everything_on_the_way() -> TestResult {
         let award = awards.find(|a| matches!(&a.source, Source::Rank { id: own, .. } if own == id));
         Some(award?.bottles - ranks.find(|rank| rank.id == id)?.bottles)
     };
-    assert_eq!(bottles("bingo"), Some(110));
-    over.ending = None;
-    assert_eq!(player.finish_run(&balance, &over, 0), Earnings::default());
+    assert_eq!(bottles("bingo"), Some(price));
     Ok(())
 }
 
@@ -221,17 +250,17 @@ fn ranks_bring_everything_on_the_way() -> TestResult {
 fn records_are_only_news_when_something_was_there_before() -> TestResult {
     let balance = Balance::builtin()?;
     let mut player = profile(&balance);
-    let slow = run(
-        Ending::Finished,
-        vec![trip(2, DONE, 50, 0), trip(2, DONE, 60, 0)],
-    )?;
-    let fast = run(Ending::Finished, vec![trip(3, DONE, 50, 0)])?;
-    assert_eq!(player.finish_run(&balance, &slow, 0).records, []);
-    let broken = player.finish_run(&balance, &fast, 0).records;
-    assert_eq!(broken, [Record::HighestLevel(4), Record::FastestRun(200)]);
-    assert_eq!(player.finish_run(&balance, &slow, 0).records, []);
-    assert_eq!(player.records.fastest_run, Some(200));
-    assert_eq!((player.records.runs, player.records.kills), (3, 280));
+    let good = past(Ending::Finished, 2, 53);
+    let better = Past {
+        level: 3,
+        seconds: 700.0,
+        ..good.clone()
+    };
+    assert_eq!(player.finish_run(&balance, &good, 0).records, []);
+    let broken = player.finish_run(&balance, &better, 0).records;
+    assert_eq!(broken, [Record::HighestLevel(4), Record::LongestRun(700)]);
+    assert_eq!(player.finish_run(&balance, &good, 0).records, []);
+    assert_eq!((player.records.runs, player.records.kills), (3, 159));
     Ok(())
 }
 
@@ -246,7 +275,7 @@ fn buying_costs_bottles_and_needs_a_rank() -> TestResult {
         player.buy(&balance, Ware::Perk, &cheap.id),
         Err(Refusal::TooExpensive)
     );
-    player.bottles = 100_000;
+    player.bottles = 1_000_000;
     assert_eq!(
         player.buy(&balance, Ware::Perk, &late.id),
         Err(Refusal::RankTooLow)
@@ -260,16 +289,21 @@ fn buying_costs_bottles_and_needs_a_rank() -> TestResult {
         Err(Refusal::Unknown),
         "earned, not bought"
     );
-    for _ in &cheap.levels {
+    let mut price = 0;
+    let mut last = 0;
+    for level in 0..cheap.levels {
+        let next = cheap.price_after(level).ok_or("no price")?;
+        assert!(next > last, "level {level} is not dearer");
+        (last, price) = (next, price + next);
         player.buy(&balance, Ware::Perk, &cheap.id)?;
     }
     assert_eq!(
         player.buy(&balance, Ware::Perk, &cheap.id),
         Err(Refusal::Owned)
     );
-    let price: u32 = cheap.levels.iter().map(|level| level.price).sum();
-    assert_eq!(player.bottles, 100_000 - price);
-    assert_eq!(player.setup(&balance).perks.len(), cheap.levels.len());
+    assert_eq!(player.bottles, 1_000_000 - price);
+    let own = player.setup(&balance).perks.len();
+    assert_eq!(own, usize::from(cheap.levels), "everything always applies");
     player.buy(&balance, Ware::Weapon, "bowling")?;
     assert_eq!(
         player.buy(&balance, Ware::Weapon, "bowling"),
@@ -289,27 +323,25 @@ fn buying_costs_bottles_and_needs_a_rank() -> TestResult {
 }
 
 #[test]
-fn the_care_plan_has_a_limit() -> TestResult {
+fn the_next_run_goes_to_the_same_place_if_it_is_open() -> TestResult {
     let balance = Balance::builtin()?;
     let mut player = profile(&balance);
-    player.bottles = 100_000;
-    let open = player.articles(&balance).into_iter();
-    let open = open.filter(|item| item.ware == Ware::Perk && item.is_open);
-    let ids: Vec<String> = open.map(|item| item.id).collect();
-    for id in &ids {
-        player.buy(&balance, Ware::Perk, id)?;
-    }
-    let slots = player.slots(&balance);
-    assert!(ids.len() > slots && player.equipped.len() == slots);
-    let (first, last) = (ids.first().ok_or("none")?, ids.last().ok_or("none")?);
-    assert_eq!(player.equip(&balance, last), Err(Refusal::NoSlot));
-    player.unequip(first);
-    player.equip(&balance, last)?;
-    assert!(player.equipped.contains(last) && !player.equipped.contains(first));
-    assert_eq!(
-        player.equip(&balance, "immortality"),
-        Err(Refusal::NotOwned)
-    );
+    assert_eq!(player.place(&balance), Place::default());
+    let mut closed = balance.town.districts.iter().filter(|item| !item.is_free());
+    let closed = closed.next().ok_or("all districts are free")?;
+    player.district.clone_from(&closed.id);
+    let condition = balance.run.conditions.last().ok_or("no condition")?;
+    player.condition.clone_from(&condition.id);
+    player.level = Some(99);
+    let place = player.place(&balance);
+    assert_eq!(place.district, 0, "nobody has paid for it");
+    assert_eq!(place.condition, Some(balance.run.conditions.len() - 1));
+    assert_eq!(place.level, player.levels(&balance) - 1);
+    player.bottles = closed.price;
+    player.buy(&balance, Ware::District, &closed.id)?;
+    let there = player.place(&balance).district;
+    let district = balance.town.districts.get(there).ok_or("nowhere")?;
+    assert_eq!(district.id, closed.id);
     Ok(())
 }
 
@@ -331,8 +363,12 @@ fn only_own_people_and_texts_can_be_chosen() -> TestResult {
     player.character = "bowler".into();
     player.weapon = "washer".into();
     player.gadget = "emergency_button".into();
-    player.equipped = vec!["elbows".into(), "nonsense".into()];
-    assert_eq!(player.setup(&balance), Setup::default());
+    player.perks = [("elbows".to_owned(), 9), ("nonsense".to_owned(), 1)].into();
+    let known = Setup {
+        perks: vec!["elbows".into()],
+        ..Setup::default()
+    };
+    assert_eq!(player.setup(&balance), known);
     Ok(())
 }
 
@@ -396,9 +432,11 @@ fn turning_around_at_the_door_earns_nothing() -> TestResult {
     let balance = Balance::builtin()?;
     let mut player = profile(&balance);
     let before = player.clone();
-    for ending in [Ending::WentHome, Ending::Deserted] {
-        player.finish_run(&balance, &run(ending, Vec::new())?, 0);
-    }
-    assert_eq!(player, before);
+    let short = Past {
+        seconds: 40.0,
+        ..past(Ending::Deserted, 0, 0)
+    };
+    let earned = player.finish_run(&balance, &short, 0);
+    assert_eq!((earned, player), (Earnings::default(), before));
     Ok(())
 }
