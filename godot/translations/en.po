@@ -449,47 +449,50 @@ msgstr "Had enough? The bus stop works at any time."
 msgid "bus.waiting"
 msgstr "All aboard! The bus leaves in {n} s"
 
-msgid "button.controller.aim"
-msgstr "Right stick"
+msgid "care.buy"
+msgstr "{confirm} prescribe for {n} {bottle}"
 
-msgid "button.controller.choose"
-msgstr "Left stick"
+msgid "care.equip"
+msgstr "{confirm} take along"
 
-msgid "button.controller.confirm"
-msgstr "A"
+msgid "care.equipped"
+msgstr "In the plan"
 
-msgid "button.controller.dash"
-msgstr "A"
+msgid "care.free_slot"
+msgstr "Free slot. Nature will not help you either."
 
-msgid "button.controller.fire"
-msgstr "RT"
+msgid "care.full"
+msgstr "The care plan is full. Take something out first."
 
-msgid "button.controller.move"
-msgstr "Left stick"
+msgid "care.improve"
+msgstr "{extra} raise the dose: {n} {bottle}"
 
-msgid "button.controller.use"
-msgstr "X"
+msgid "care.locked_slot"
+msgstr "Opens at {way}"
 
-msgid "button.keyboard.aim"
-msgstr "Mouse"
+msgid "care.next_level"
+msgstr "Level {n}:"
 
-msgid "button.keyboard.choose"
-msgstr "Arrow keys or mouse"
+msgid "care.owned"
+msgstr "In the drawer"
 
-msgid "button.keyboard.confirm"
-msgstr "Enter"
+msgid "care.rank"
+msgstr "Rank {n}"
 
-msgid "button.keyboard.dash"
-msgstr "Space"
+msgid "care.remove"
+msgstr "{confirm} take out"
 
-msgid "button.keyboard.fire"
-msgstr "Left click"
+msgid "care.text"
+msgstr "Prescribed once, valid until death and beyond. Only what is in a slot comes along."
 
-msgid "button.keyboard.move"
-msgstr "WASD"
+msgid "care.title"
+msgstr "Care plan"
 
-msgid "button.keyboard.use"
-msgstr "E"
+msgid "career.assignment"
+msgstr "Assignment “{name}”: {task}"
+
+msgid "career.rank"
+msgstr "Rank {n}: {name}"
 
 msgid "character.bowler"
 msgstr "Rosi, Bowling Champion"
@@ -670,8 +673,104 @@ msgstr "The warranty had just expired."
 msgid "epitaph.wifi"
 msgstr "Finally offline."
 
+msgid "file.bottles"
+msgstr "Deposit bottles collected"
+
+msgid "file.deaths"
+msgstr "Heirs used up"
+
+msgid "file.fastest_run"
+msgstr "Fastest whole run"
+
+msgid "file.finished"
+msgstr "Whole runs survived"
+
+msgid "file.form"
+msgstr "Personnel file · Confidential · Coffee stain: 1"
+
+msgid "file.highest_level"
+msgstr "Highest care level"
+
+msgid "file.jobs"
+msgstr "Jobs done"
+
+msgid "file.kills"
+msgstr "Nuisances removed"
+
+msgid "file.last_rank"
+msgstr "There is nothing above this. Except the pigeon."
+
+msgid "file.longest_streak"
+msgstr "Kills in one life"
+
+msgid "file.lost"
+msgstr "Runs without survivors"
+
+msgid "file.meters"
+msgstr "Walked against medical advice"
+
+msgid "file.most_bottles"
+msgstr "Bottles in one run"
+
+msgid "file.most_kills"
+msgstr "Kills in one run"
+
+msgid "file.next_rank"
+msgstr "{n} experience until: {name}"
+
+msgid "file.none"
+msgstr "not yet"
+
+msgid "file.points"
+msgstr "{n} experience"
+
+msgid "file.rank"
+msgstr "Rank {n}"
+
+msgid "file.records"
+msgstr "Records"
+
+msgid "file.runs"
+msgstr "Runs begun"
+
+msgid "file.saved"
+msgstr "Pension saved for the state"
+
+msgid "file.sums"
+msgstr "Everything so far"
+
+msgid "file.text"
+msgstr "Every run brings experience, even a lost one. The ministry calls that lifelong learning."
+
+msgid "file.time"
+msgstr "Time on duty"
+
+msgid "file.title"
+msgstr "Personnel file"
+
+msgid "file.went_home"
+msgstr "Home in time for dinner"
+
 msgid "game.title"
 msgstr "Retire in Pieces"
+
+msgid "graves.carve"
+msgstr "{confirm} carve it in stone"
+
+msgid "graves.carved"
+msgstr "Carved"
+
+msgid "graves.dates"
+msgstr "1944 – just now"
+
+msgid "graves.text"
+msgstr "It is read out whenever you die, and it stands in the final report. In other words: often.\n\nNew ranks bring new last words."
+
+msgid "graves.title"
+msgstr "Last words"
+
+msgid "graves.unknown"
+msgstr "(still being typed)"
 
 msgid "hud.banner_arrived"
 msgstr "{name} inherits: {weapon}"
@@ -763,26 +862,47 @@ msgstr "A little longer won't kill you. Statistically, it will."
 msgid "menu.bottles"
 msgstr "Deposit bottles: {n}"
 
+msgid "menu.care"
+msgstr "Care plan"
+
 msgid "menu.choose_destination"
 msgstr "Where to? Trip {n} of {all}"
 
 msgid "menu.controls"
 msgstr "{heights} choose   {confirm} confirm   {back} back"
 
+msgid "menu.controls_care"
+msgstr "{choose} choose   {confirm} take along   {extra} raise the dose   {back} back"
+
+msgid "menu.controls_file"
+msgstr "{heights} ranks   {back} back"
+
 msgid "menu.controls_first"
 msgstr "{heights} choose   {confirm} confirm"
 
+msgid "menu.controls_orders"
+msgstr "{heights} choose   {confirm} swap   {back} back"
+
+msgid "menu.controls_personnel"
+msgstr "{tabs} page   {choose} choose   {turn} turn   {confirm} confirm   {back} back"
+
 msgid "menu.controls_report"
-msgstr "{confirm} file under “done”"
+msgstr "{confirm} next"
 
 msgid "menu.controls_settings"
 msgstr "{heights} choose   {sides} change   {back} back"
 
-msgid "menu.controls_shop"
+msgid "menu.controls_shelves"
 msgstr "{tabs} shelf   {choose} choose   {confirm} buy   {back} back"
+
+msgid "menu.controls_shop"
+msgstr "{choose} choose   {confirm} buy   {back} back"
 
 msgid "menu.controls_trip"
 msgstr "{sides} destination   {heights} care level   {confirm} depart   {back} back"
+
+msgid "menu.file"
+msgstr "Personnel file"
 
 msgid "menu.form"
 msgstr "Form RP-67 · Tick only one"
@@ -802,11 +922,17 @@ msgstr "Extra upgrade crates for the job: {n}."
 msgid "menu.level_opens"
 msgstr "Finish a job here to open level {n}."
 
+msgid "menu.next_in_line"
+msgstr "Next in line"
+
+msgid "menu.orders"
+msgstr "Assignments"
+
+msgid "menu.personnel"
+msgstr "Pensioners"
+
 msgid "menu.play"
 msgstr "Go to war"
-
-msgid "menu.price"
-msgstr "{n} deposit bottles"
 
 msgid "menu.quit"
 msgstr "Clock off"
@@ -822,6 +948,9 @@ msgstr "Coffee fund ({n})"
 
 msgid "menu.used_up"
 msgstr "Pensioners used up while you were waiting here: {n}"
+
+msgid "number.decimal_point"
+msgstr "."
 
 msgid "number.thousands_separator"
 msgstr ","
@@ -984,6 +1113,27 @@ msgstr "Second Opinion"
 msgid "offer.reroll.effect"
 msgstr "Swaps the crates above for others. You may still choose."
 
+msgid "orders.career"
+msgstr "For life"
+
+msgid "orders.done"
+msgstr "Done"
+
+msgid "orders.none"
+msgstr "Nothing left to do. The ministry is speechless."
+
+msgid "orders.swap"
+msgstr "{confirm} hand it back and get another one"
+
+msgid "orders.swapped"
+msgstr "Already swapped. The clerk is back after your next run."
+
+msgid "orders.text"
+msgstr "Signed, stamped, and due yesterday. They count in every run, whoever you send."
+
+msgid "orders.title"
+msgstr "Assignments"
+
 msgid "perk.assortment"
 msgstr "Mixed Biscuits"
 
@@ -1104,6 +1254,39 @@ msgstr "Grandma's Thermos"
 msgid "perk.thermos.effect"
 msgstr "Everything that heals you works {healing_percent} % better. Do not ask what is in it."
 
+msgid "personnel.brings"
+msgstr "Brings along: {weapon}"
+
+msgid "personnel.graves"
+msgstr "Gravestone"
+
+msgid "personnel.hire"
+msgstr "{confirm} draft for {n} {bottle}"
+
+msgid "personnel.hire.text"
+msgstr "Would be ready at once. Their bag has been packed since 1987."
+
+msgid "personnel.on_duty"
+msgstr "On duty"
+
+msgid "personnel.people"
+msgstr "Pensioners"
+
+msgid "personnel.rack"
+msgstr "Weapon locker"
+
+msgid "personnel.ready"
+msgstr "Ready"
+
+msgid "personnel.send"
+msgstr "{confirm} send to the front"
+
+msgid "personnel.text"
+msgstr "Pick someone for the front. Their heirs take over, so choose the family with care."
+
+msgid "personnel.title"
+msgstr "Pensioners"
+
 msgid "place.bottles"
 msgstr "Bottle Bank"
 
@@ -1139,6 +1322,30 @@ msgstr "Operation Sunset. Your country needs your pension."
 
 msgid "poster.thanks_for_leaving"
 msgstr "Thank you for leaving!"
+
+msgid "price.earned"
+msgstr "{lock} to be earned"
+
+msgid "price.missing"
+msgstr "You are {n} deposit bottles short."
+
+msgid "price.needs"
+msgstr "Opens with {way}"
+
+msgid "price.or"
+msgstr "Or for free: {way}"
+
+msgid "price.tag"
+msgstr "{n} {bottle}"
+
+msgid "prize.epitaph"
+msgstr "“{text}”"
+
+msgid "prize.level"
+msgstr "Care level {n} is open"
+
+msgid "prize.slot"
+msgstr "One more slot in the care plan"
 
 msgid "prompt.boarding"
 msgstr "Everyone is getting on …"
@@ -1188,6 +1395,24 @@ msgstr "Quit in the middle of a war?"
 msgid "question.stay"
 msgstr "Stay at the front"
 
+msgid "rack.buy"
+msgstr "{confirm} buy for {n} {bottle}"
+
+msgid "rack.packed"
+msgstr "Packed"
+
+msgid "rack.price.text"
+msgstr "Bought once, yours for good. From then on, it also turns up on trips."
+
+msgid "rack.ready"
+msgstr "Yours"
+
+msgid "rack.take"
+msgstr "{confirm} pack it"
+
+msgid "rack.text"
+msgstr "The first one of the family starts every run with it. The heirs take what is left."
+
 msgid "report.bottles"
 msgstr "Deposit bottles brought home"
 
@@ -1214,9 +1439,6 @@ msgstr "Every trip done. The pension fund asks you to reconsider."
 
 msgid "report.form"
 msgstr "Form RP-99 · Final report, in triplicate"
-
-msgid "report.fund"
-msgstr "Now in the coffee fund"
 
 msgid "report.kills"
 msgstr "Nuisances removed"
@@ -1319,6 +1541,56 @@ msgstr "Most bottles brought home: {n}"
 msgid "record.most_kills"
 msgstr "Most kills in one run: {n}"
 
+msgid "report.affordable"
+msgstr "Affordable now: {name}"
+
+msgid "report.again"
+msgstr "Back to war"
+
+msgid "report.allowance"
+msgstr "Including a funeral allowance of {n}"
+
+msgid "report.assignment"
+msgstr "Assignment completed"
+
+msgid "report.assignment.text"
+msgstr "The ministry thanks you. It did not expect to have to."
+
+msgid "report.experience"
+msgstr "+{n} experience"
+
+msgid "report.home"
+msgstr "Main menu"
+
+msgid "report.level"
+msgstr "New care level"
+
+msgid "report.level.text"
+msgstr "Harder, better paid, and shorter. In every sense."
+
+msgid "report.mourning"
+msgstr "We mourn {names}. Briefly."
+
+msgid "report.mourning_more"
+msgid_plural "report.mourning_more"
+msgstr[0] "We mourn {names}, and {n} other. Briefly."
+msgstr[1] "We mourn {names}, and {n} others. Briefly."
+
+msgid "report.nobody_died"
+msgstr "Nobody to mourn. Accounting is worried."
+
+msgid "report.promoted"
+msgstr "Promoted to rank {n}"
+
+msgid "report.promoted.text"
+msgstr "With a certificate and a handshake. Without a raise."
+
+msgid "report.save_up"
+msgstr "{n} bottles until: {name}"
+
+msgid "report.time"
+msgstr "Time at the front"
+
 msgid "reward.deposit"
 msgstr "a lot of deposit bottles"
 
@@ -1332,10 +1604,10 @@ msgid "reward.weapons"
 msgstr "a new weapon"
 
 msgid "shop.buy"
-msgstr "{confirm} throw it in"
+msgstr "{confirm} throw in {n} {bottle}"
 
-msgid "shop.missing"
-msgstr "{n} deposit bottles. You are {missing} short."
+msgid "shop.effect"
+msgstr "Paid once. From then on, it can turn up in every run."
 
 msgid "shop.ours"
 msgstr "Issued"
@@ -1350,19 +1622,16 @@ msgid "shop.standard"
 msgstr "Standard issue for every recruit"
 
 msgid "shop.text"
-msgstr "What you buy here can show up in every run from now on."
+msgstr "What you buy here can turn up in every run from now on."
 
 msgid "shop.thanks"
 msgstr "In circulation"
 
 msgid "shop.title"
-msgstr "Coffee fund: {n} deposit bottles"
+msgstr "Coffee fund"
 
 msgid "shop.upgrades"
 msgstr "Remedies"
-
-msgid "shop.weapons"
-msgstr "Weapons"
 
 msgid "task.bottles"
 msgstr "Empty the bottle banks"
@@ -1384,6 +1653,27 @@ msgstr "Take a number at the pension office"
 
 msgid "task.stay"
 msgstr "Wait your turn: {n} s. Stay in the blue ring!"
+
+msgid "trait.damage"
+msgstr "Damage"
+
+msgid "trait.dash"
+msgstr "Dash"
+
+msgid "trait.health"
+msgstr "Health"
+
+msgid "trait.punch"
+msgstr "Damage per shot"
+
+msgid "trait.range"
+msgstr "Range in meters"
+
+msgid "trait.rate"
+msgstr "Shots per second"
+
+msgid "trait.speed"
+msgstr "Speed"
 
 msgid "upgrade.angora_underwear"
 msgstr "Angora underwear"

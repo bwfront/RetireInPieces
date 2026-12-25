@@ -67,10 +67,13 @@ impl Hearing {
         }
         if let Some(cue) = cue {
             self.sounds.play_flat(match cue {
-                Cue::Move => Sound::UiMove,
+                Cue::Move | Cue::Count => Sound::UiMove,
                 Cue::Accept => Sound::UiAccept,
                 Cue::Back => Sound::UiBack,
                 Cue::Refuse => Sound::UiRefuse,
+                Cue::Buy => Sound::BottlesClink,
+                Cue::Reward => Sound::Upgrade,
+                Cue::Fanfare => Sound::ObjectiveDone,
             });
         }
         self.sounds.update(seconds, 0.0);

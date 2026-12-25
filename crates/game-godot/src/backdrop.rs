@@ -1,7 +1,7 @@
 //! The town behind the main menu: a pensioner holds the road, and the next one follows.
 
 use game_data::Balance;
-use game_sim::{Event, Input, StartError, Vec2, World};
+use game_sim::{Event, Input, Setup, StartError, Vec2, World};
 use godot::prelude::*;
 
 use crate::space::ground;
@@ -26,6 +26,10 @@ pub(crate) struct Backdrop {
     pub(crate) world: World,
     /// Pensioners who have died so far.
     pub(crate) used_up: u32,
+    /// Who is there, and with which weapon.
+    star: Setup,
+    balance: Balance,
+    seed: u64,
     ahead: f32,
     age: f32,
 }
@@ -57,7 +61,7 @@ fn hold_the_road(world: &World, home: Vec2) -> Input {
 }
 
 impl Backdrop {
-    pub(crate) fn new(mut balance: Balance, seed: u64) -> Result<Self, StartError> {
+    pub(crate) fn new(mut balance: Balance, seed: u64, star: Setup) -> Result<Self, StartError> {
         balance.mission.reserves = VOLUNTEERS;
         balance.director.spawn_arc_degrees = FRONT_DEGREES;
         balance.director.first_delay = FIRST_DELAY;
@@ -65,11 +69,28 @@ impl Backdrop {
         // Nobody is there to pick anything up.
         balance.mission.kills_per_drop = f32::MAX;
         Ok(Self {
-            world: World::new(balance, seed, 1)?,
+            world: World::starring(balance.clone(), seed, std::slice::from_ref(&star))?,
             used_up: 0,
+            star,
+            balance,
+            seed,
             ahead: 0.0,
             age: 0.0,
         })
+    }
+
+    /// Lets somebody else hold the same road. Returns whether anything has changed.
+    ///
+    /// # Errors
+    /// When the balance does not know them.
+    pub(crate) fn recast(&mut self, star: Setup) -> Result<bool, StartError> {
+        if star == self.star {
+            return Ok(false);
+        }
+        let team = std::slice::from_ref(&star);
+        self.world = World::starring(self.balance.clone(), self.seed, team)?;
+        self.star = star;
+        Ok(true)
     }
 
     /// Lets time pass in the town and shows it.
@@ -108,12 +129,13 @@ impl Backdrop {
 #[cfg(test)]
 mod tests {
     use game_data::Balance;
+    use game_sim::Setup;
 
     use super::{Backdrop, hold_the_road};
 
     #[test]
     fn the_road_is_held_forever() -> Result<(), Box<dyn std::error::Error>> {
-        let mut backdrop = Backdrop::new(Balance::builtin()?, 5)?;
+        let mut backdrop = Backdrop::new(Balance::builtin()?, 5, Setup::default())?;
         let home = backdrop.world.town().start();
         let mut fired = false;
         for _ in 0..60 * 120 {
@@ -123,6 +145,22 @@ mod tests {
             assert!(backdrop.world.mission().outcome.is_none());
         }
         assert!(fired && backdrop.world.score().kills > 0);
+        Ok(())
+    }
+
+    #[test]
+    fn somebody_else_holds_the_same_road() -> Result<(), Box<dyn std::error::Error>> {
+        let mut backdrop = Backdrop::new(Balance::builtin()?, 5, Setup::default())?;
+        let start = backdrop.world.town().start();
+        let grandma = Setup {
+            character: "grandma".to_owned(),
+            ..Setup::default()
+        };
+        assert!(backdrop.recast(grandma.clone())?);
+        assert!(!backdrop.recast(grandma)?);
+        assert_eq!(backdrop.world.town().start(), start);
+        let star = backdrop.world.players().first().ok_or("nobody")?.character;
+        assert!(star > 0);
         Ok(())
     }
 }

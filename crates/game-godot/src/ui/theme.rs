@@ -1,10 +1,12 @@
 //! Colors, fonts, panels, labels, and stamps.
 
 use godot::builtin::Side;
+use godot::classes::canvas_item::TextureFilter;
 use godot::classes::text_server::AutowrapMode;
+use godot::classes::texture_rect::{ExpandMode, StretchMode};
 use godot::classes::{
     CanvasItem, Control, FontFile, Label, Panel, RichTextLabel, Shader, ShaderMaterial,
-    StyleBoxFlat, Texture2D, ThemeDb,
+    StyleBoxFlat, Texture2D, TextureRect, ThemeDb,
 };
 use godot::global::{HorizontalAlignment, VerticalAlignment};
 use godot::prelude::*;
@@ -68,6 +70,25 @@ pub(crate) fn install() {
 /// A picture from `tools/ui/build.py`.
 pub(crate) fn picture(name: &str) -> Option<Gd<Texture2D>> {
     try_load(&format!("res://assets/ui/{name}.png")).ok()
+}
+
+/// Places a picture as large as it fits into the area. Nothing is visible when it does not exist.
+pub(crate) fn image(parent: &mut Gd<Control>, name: &str, area: Rect2) -> Gd<TextureRect> {
+    let mut image = TextureRect::new_alloc();
+    image.set_expand_mode(ExpandMode::IGNORE_SIZE);
+    image.set_stretch_mode(StretchMode::KEEP_ASPECT_CENTERED);
+    image.set_texture_filter(TextureFilter::LINEAR_WITH_MIPMAPS);
+    if let Some(picture) = picture(name) {
+        image.set_texture(&picture);
+    }
+    place(parent, &image, area);
+    image
+}
+
+/// Marks something with news. It is centered at a place.
+pub(crate) fn badge(parent: &mut Gd<Control>, at: Vector2, size: f32) -> Gd<TextureRect> {
+    let area = Rect2::new(at - Vector2::splat(size * 0.5), Vector2::splat(size));
+    image(parent, "sign_news", area)
 }
 
 /// Gives an existing label another font.
@@ -216,4 +237,16 @@ pub(crate) fn slam(stamp: &mut Gd<Control>) {
     let (scale, shown) = (Vector2::ONE.to_variant(), Color::WHITE.to_variant());
     tween.tween_property(&*stamp, "scale", &scale, 0.22);
     tween.tween_property(&*stamp, "modulate", &shown, 0.1);
+}
+
+/// Says no without words.
+pub(crate) fn shake(node: &mut Gd<Control>) {
+    if !node.is_inside_tree() {
+        return;
+    }
+    let mut tween = node.create_tween();
+    for shift in [14.0, -12.0, 8.0, -5.0, 0.0] {
+        let place = Vector2::new(shift, 0.0).to_variant();
+        tween.tween_property(&*node, "position", &place, 0.05);
+    }
 }
