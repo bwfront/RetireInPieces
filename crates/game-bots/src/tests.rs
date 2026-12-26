@@ -1,137 +1,225 @@
+use std::collections::BTreeSet;
 use std::error::Error;
-use std::ops::RangeInclusive;
 use std::time::{Duration, Instant};
 
 use game_data::Balance;
-use game_sim::{Ending, Input, MAX_PLAYERS, Outcome, Run, World};
+use game_sim::{Event, Input, MAX_PLAYERS, Outcome, World, twisted};
 
-use crate::{play, play_run};
+use crate::{play, watch, watch_lazy};
 
 /// The simulation may use a quarter of a 60 Hz frame, also in this lightly optimized build.
 const TICK_BUDGET: Duration = Duration::from_millis(2);
-const SEEDS: usize = 24;
+/// Longer than any run may take.
+const FOREVER: u32 = 60 * 60 * 30;
+/// The care level for everybody, and the last one. Levels count from 0.
+const NORMAL: usize = 2;
+const LAST: usize = 9;
 
-/// How a number of bot missions with the same team size went.
-#[derive(Debug, Default)]
+fn text(error: impl std::fmt::Display) -> String {
+    error.to_string()
+}
+
+/// How a run went.
+#[derive(Debug, Default, Clone)]
 struct Report {
-    escaped: f32,
-    task_done: f32,
+    won: bool,
     minutes: f32,
-    deaths: f32,
-    kills: f32,
-    upgrades: f32,
+    level: u32,
+    /// Seconds until the first level.
+    first_level: f32,
+    /// The levels after 3 and 10 minutes.
+    levels: [u32; 2],
+    kills: u32,
+    evolved: usize,
 }
 
-fn mission(players: usize, seed: usize) -> Result<Report, String> {
-    let count = |value: usize| u16::try_from(value).map_or(f32::MAX, f32::from);
-    let balance = Balance::builtin().map_err(|error| error.to_string())?;
-    let number = u64::try_from(seed).map_err(|error| error.to_string())?;
-    let mut world = World::new(balance, number, players).map_err(|error| error.to_string())?;
-    play(&mut world, 60 * 60 * 20);
-    let outcome = world.mission().outcome.ok_or_else(|| {
-        let places: Vec<_> = world.players().iter().map(|p| p.position).collect();
-        format!("seed {seed} never ended: {places:?}")
-    })?;
-    let score = world.score();
-    let found = world.players().iter().map(|player| player.upgrades.len());
-    Ok(Report {
-        escaped: count(usize::from(outcome != Outcome::Lost)),
-        task_done: count(usize::from(outcome == Outcome::Escaped { task_done: true })),
-        minutes: world.elapsed() / 60.0,
-        deaths: count(usize::try_from(score.deaths).unwrap_or(usize::MAX)),
-        kills: count(usize::try_from(score.kills).unwrap_or(usize::MAX)),
-        upgrades: count(found.max().unwrap_or(0)),
-    })
+/// The balance of a care level.
+fn care(level: usize) -> Result<Balance, String> {
+    let balance = Balance::builtin().map_err(text)?;
+    let care = balance.run.care_levels.get(level);
+    let care = care.ok_or("no such care level")?.clone();
+    Ok(twisted(balance, &care))
 }
 
-/// Plays all seeds at the same time and averages them.
-fn missions(players: usize) -> Result<Report, String> {
-    let runs = std::thread::scope(|scope| {
-        std::array::from_fn::<_, SEEDS, _>(|seed| scope.spawn(move || mission(players, seed)))
-            .map(std::thread::ScopedJoinHandle::join)
+fn run(balance: Balance, seed: u64, players: usize) -> Result<Report, String> {
+    let mut world = World::new(balance, seed, players).map_err(text)?;
+    let mut report = Report::default();
+    watch(&mut world, FOREVER, |world| {
+        let (level, minutes) = (world.team_level().number, world.elapsed() / 60.0);
+        if world.events().contains(&Event::LevelUp { level: 2 }) {
+            report.first_level = world.elapsed();
+        }
+        for (slot, minute) in report.levels.iter_mut().zip([3.0, 10.0]) {
+            if minutes <= minute {
+                *slot = level;
+            }
+        }
     });
-    let mut all = Report::default();
-    for run in runs {
-        let run = run.map_err(|_| "a bot run crashed")??;
-        all.escaped += run.escaped;
-        all.task_done += run.task_done;
-        all.minutes += run.minutes;
-        all.deaths += run.deaths;
-        all.kills += run.kills;
-        all.upgrades += run.upgrades;
-    }
-    let share = u8::try_from(SEEDS).map_or(1.0, f32::from).recip();
+    let outcome = world.mission().outcome;
+    let outcome = outcome.ok_or_else(|| format!("seed {seed} never ended"))?;
+    let armed = world.players().iter().flat_map(|player| &player.armed);
     Ok(Report {
-        escaped: all.escaped * share,
-        task_done: all.task_done * share,
-        minutes: all.minutes * share,
-        deaths: all.deaths * share,
-        kills: all.kills * share,
-        upgrades: all.upgrades * share,
+        won: outcome != Outcome::Lost,
+        minutes: world.elapsed() / 60.0,
+        level: world.team_level().number,
+        kills: world.score().kills,
+        evolved: armed.filter(|armed| armed.evolved).count(),
+        ..report
     })
 }
 
-/// Bots aim better than people, so they should usually make it, but not without losses.
-fn check(players: usize) -> Result<(), Box<dyn Error>> {
-    let report = missions(players)?;
-    let people = u8::try_from(players).map(f32::from)?;
-    let each = report.deaths / people;
-    let fair = (0.7..=1.0).contains(&report.escaped)
-        && report.task_done >= 0.7
-        && (3.0..8.0).contains(&report.minutes)
-        && (0.3..4.0).contains(&each)
-        && (3.0..12.0).contains(&report.upgrades);
-    assert!(fair, "{players} players: {report:.2?}");
+/// Plays all seeds at the same time.
+fn runs(balance: &Balance, seeds: u64, players: usize) -> Result<Vec<Report>, String> {
+    std::thread::scope(|scope| {
+        let start = |seed| scope.spawn(move || run(balance.clone(), seed, players));
+        let runs: Vec<_> = (0..seeds).map(start).collect();
+        let mut reports = Vec::new();
+        for run in runs {
+            reports.push(run.join().map_err(|_| "a bot run crashed")??);
+        }
+        Ok(reports)
+    })
+}
+
+fn wins(runs: &[Report]) -> usize {
+    runs.iter().filter(|run| run.won).count()
+}
+
+/// Weak at first, a card about every 25 seconds, and more super weapons than anyone needs.
+#[test]
+fn runs_are_fair_for_one() -> Result<(), String> {
+    let runs = runs(&care(NORMAL)?, 8, 1)?;
+    assert!((3..=7).contains(&wins(&runs)), "{runs:#?}");
+    for run in &runs {
+        assert!((5.0..25.0).contains(&run.first_level), "{run:?}");
+    }
+    for run in runs.iter().filter(|run| run.won) {
+        let [early, middle] = run.levels;
+        assert!((7..=13).contains(&early), "{run:?}");
+        assert!((20..=32).contains(&middle), "{run:?}");
+        assert!((38..=55).contains(&run.level), "{run:?}");
+        assert!(run.evolved > 0 && run.kills > 20_000, "{run:?}");
+        assert!((20.0..24.0).contains(&run.minutes), "{run:?}");
+    }
+    Ok(())
+}
+
+/// Most people do not run after every point. Levels must keep coming for them, too.
+#[test]
+fn whoever_leaves_points_behind_keeps_getting_levels() -> Result<(), String> {
+    for seed in 0..3 {
+        let mut world = World::new(care(0)?, seed, 1).map_err(text)?;
+        // After 5 and 9 minutes.
+        let mut levels = [0, 0];
+        watch_lazy(&mut world, 60 * 60 * 9, |world| {
+            for (level, minute) in levels.iter_mut().zip([5.0, 9.0]) {
+                if world.elapsed() <= minute * 60.0 {
+                    *level = world.team_level().number;
+                }
+            }
+        });
+        let [early, late] = levels;
+        assert!(late >= early + 6, "seed {seed}: {levels:?}");
+    }
+    Ok(())
+}
+
+/// The first half decides whether a team gets going. A whole run of six takes too long for a test.
+fn half_a_run(players: usize) -> Result<(), String> {
+    let mut balance = care(NORMAL)?;
+    balance.horde.minutes = 10.0;
+    let runs = runs(&balance, 4, players)?;
+    assert!(wins(&runs) >= 2, "{runs:#?}");
+    for run in runs.iter().filter(|run| run.won) {
+        assert!((20..=32).contains(&run.level), "{run:?}");
+    }
     Ok(())
 }
 
 #[test]
-fn missions_are_fair_for_one() -> Result<(), Box<dyn Error>> {
-    check(1)
+fn teams_of_two_get_going() -> Result<(), String> {
+    half_a_run(2)
 }
 
 #[test]
-fn missions_are_fair_for_two() -> Result<(), Box<dyn Error>> {
-    check(2)
+fn teams_of_four_get_going() -> Result<(), String> {
+    half_a_run(4)
 }
 
 #[test]
-fn missions_are_fair_for_three() -> Result<(), Box<dyn Error>> {
-    check(3)
+fn teams_of_six_get_going() -> Result<(), String> {
+    half_a_run(6)
 }
 
+/// The first level is for people who just want to have a look.
 #[test]
-fn missions_are_fair_for_four() -> Result<(), Box<dyn Error>> {
-    check(4)
+fn the_first_level_forgives_a_lot() -> Result<(), String> {
+    let runs = runs(&care(0)?, 4, 1)?;
+    assert_eq!(wins(&runs), 4, "{runs:#?}");
+    Ok(())
 }
 
+/// Bots without anything from the shop have no business on the last level.
 #[test]
-fn missions_are_fair_for_five() -> Result<(), Box<dyn Error>> {
-    check(5)
+fn the_last_level_is_brutal() -> Result<(), String> {
+    let runs = runs(&care(LAST)?, 8, 1)?;
+    assert!(
+        runs.iter().all(|run| !run.won && run.minutes < 10.0),
+        "{runs:#?}"
+    );
+    Ok(())
 }
 
+/// Nobody carries more than this one weapon, but it grows.
 #[test]
-fn missions_are_fair_for_six() -> Result<(), Box<dyn Error>> {
-    check(6)
+fn every_weapon_does_its_job_alone() -> Result<(), String> {
+    let mut balance = care(1)?;
+    balance.growth.most_weapons = 1;
+    balance.horde.minutes = 8.0;
+    let balance = &balance;
+    let minutes = std::thread::scope(|scope| {
+        let start = |weapon: &'_ game_data::Weapon| {
+            let id = weapon.id.clone();
+            scope.spawn(move || -> Result<(String, f32), String> {
+                let mut balance = balance.clone();
+                balance.pensioner.weapon.clone_from(&id);
+                let mut minutes = 0.0;
+                for seed in 0..3 {
+                    minutes += run(balance.clone(), seed, 1)?.minutes / 3.0;
+                }
+                Ok((id, minutes))
+            })
+        };
+        let jobs: Vec<_> = balance.weapons.iter().map(start).collect();
+        let mut all = Vec::new();
+        for job in jobs {
+            all.push(job.join().map_err(|_| "a bot run crashed")??);
+        }
+        Ok::<_, String>(all)
+    })?;
+    let weak: Vec<_> = minutes
+        .iter()
+        .filter(|(_, minutes)| *minutes < 5.0)
+        .collect();
+    assert!(weak.is_empty(), "{weak:?}");
+    Ok(())
 }
 
 #[test]
 fn a_full_horde_stays_within_the_tick_budget() -> Result<(), Box<dyn Error>> {
     let mut balance = Balance::builtin()?;
-    balance.director.rate = 1000.0;
-    balance.director.interval = 0.1;
+    for stage in &mut balance.horde.stages {
+        stage.crowd = f32::MAX;
+        stage.per_second = 1000.0;
+    }
     balance.pensioner.health = f32::MAX;
     for enemy in &mut balance.enemies {
         enemy.health = f32::MAX;
     }
-    let most = balance.director.max_alive;
+    let most = balance.horde.most_alive;
     let mut world = World::new(balance, 1, MAX_PLAYERS)?;
-    let fire = Input {
-        fire: true,
-        ..Input::default()
-    };
     for _ in 0..600 {
-        world.step(&[fire; MAX_PLAYERS]);
+        world.step(&[Input::default(); MAX_PLAYERS]);
     }
     assert!(world.enemies().len() >= most);
     // The fastest of several rounds, so other work on the computer does not fail the test.
@@ -139,7 +227,7 @@ fn a_full_horde_stays_within_the_tick_budget() -> Result<(), Box<dyn Error>> {
     for _ in 0..10 {
         let start = Instant::now();
         for _ in 0..30 {
-            world.step(&[fire; MAX_PLAYERS]);
+            world.step(&[Input::default(); MAX_PLAYERS]);
         }
         best = best.min(start.elapsed() / 30);
     }
@@ -147,154 +235,22 @@ fn a_full_horde_stays_within_the_tick_budget() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-/// How whole runs of a team went.
-#[derive(Debug, Default)]
-struct RunReport {
-    finished: f32,
-    minutes: f32,
-}
-
-const RUN_SEEDS: usize = 12;
-
-fn whole_run(players: usize, climb: Climb, seed: usize) -> Result<RunReport, String> {
-    let balance = Balance::builtin().map_err(|error| error.to_string())?;
-    let number = u64::try_from(seed).map_err(|error| error.to_string())?;
-    let mut run =
-        Run::new(balance, number, players, usize::MAX, &[]).map_err(|error| error.to_string())?;
-    let mut minutes = 0.0;
-    let level = |trips| climb.from + trips * climb.every_trip;
-    play_run(&mut run, 60 * 60 * 20, level, |world| {
-        minutes += world.elapsed() / 60.0;
-    })
-    .map_err(|error| error.to_string())?;
-    let ending = run
-        .ending()
-        .ok_or_else(|| format!("seed {seed} never ended"))?;
-    Ok(RunReport {
-        finished: if ending == Ending::Finished { 1.0 } else { 0.0 },
-        minutes,
-    })
-}
-
-/// Bots go home alive from this share of their runs, and finished ones last this long.
-fn check_runs(players: usize, climb: Climb, fair: RangeInclusive<f32>) -> Result<(), String> {
-    let runs = std::thread::scope(|scope| {
-        std::array::from_fn::<_, RUN_SEEDS, _>(|seed| {
-            scope.spawn(move || whole_run(players, climb, seed))
-        })
-        .map(std::thread::ScopedJoinHandle::join)
-    });
-    let mut all = RunReport::default();
-    let mut long = 0.0;
-    for run in runs {
-        let run = run.map_err(|_| "a bot run crashed")??;
-        all.finished += run.finished;
-        all.minutes = run.minutes.mul_add(run.finished, all.minutes);
-        long += run.finished;
+/// Bots choose their cards, so different seeds end with different weapons.
+#[test]
+fn no_two_runs_are_the_same() -> Result<(), String> {
+    let mut found = BTreeSet::new();
+    for seed in 0..6 {
+        let mut world = World::new(care(0)?, seed, 1).map_err(text)?;
+        play(&mut world, 60 * 60 * 3);
+        let player = world.players().first().ok_or("no player")?;
+        found.insert(
+            player
+                .armed
+                .iter()
+                .map(|own| own.weapon)
+                .collect::<Vec<_>>(),
+        );
     }
-    let count = u8::try_from(RUN_SEEDS).map_or(1.0, f32::from);
-    let (finished, minutes) = (all.finished / count, all.minutes / long.max(1.0));
-    // People take longer than bots, so this makes about 40 minutes.
-    if fair.contains(&finished) && (long < 1.0 || (16.0..32.0).contains(&minutes)) {
-        return Ok(());
-    }
-    Err(format!(
-        "{players} players, {climb:?}: {finished:.2} finished in {minutes:.0} minutes"
-    ))
-}
-
-/// The care level of the first trip, and how much harder every trip gets. Levels count from 0.
-#[derive(Debug, Clone, Copy)]
-struct Climb {
-    from: usize,
-    every_trip: usize,
-}
-
-/// One level up with every trip keeps pace with the upgrades.
-const NORMAL: Climb = Climb {
-    from: 2,
-    every_trip: 1,
-};
-const FAIR: RangeInclusive<f32> = 0.3..=0.95;
-
-#[test]
-fn runs_are_fair_for_one() -> Result<(), String> {
-    check_runs(1, NORMAL, FAIR)
-}
-
-#[test]
-fn runs_are_fair_for_two() -> Result<(), String> {
-    check_runs(2, NORMAL, FAIR)
-}
-
-#[test]
-fn runs_are_fair_for_three() -> Result<(), String> {
-    check_runs(3, NORMAL, FAIR)
-}
-
-#[test]
-fn runs_are_fair_for_four() -> Result<(), String> {
-    check_runs(4, NORMAL, FAIR)
-}
-
-#[test]
-fn runs_are_fair_for_five() -> Result<(), String> {
-    check_runs(5, NORMAL, FAIR)
-}
-
-#[test]
-fn runs_are_fair_for_six() -> Result<(), String> {
-    check_runs(6, NORMAL, FAIR)
-}
-
-const fn always(level: usize) -> Climb {
-    Climb {
-        from: level,
-        every_trip: 0,
-    }
-}
-
-/// The first level is for people who just want to have a look.
-#[test]
-fn the_first_level_forgives_a_lot() -> Result<(), String> {
-    check_runs(1, always(0), 0.95..=1.0)?;
-    check_runs(4, always(0), 0.95..=1.0)
-}
-
-/// Bots without anything from the shop have no business on the last level.
-#[test]
-fn the_last_level_is_brutal() -> Result<(), String> {
-    check_runs(1, always(9), 0.0..=0.1)?;
-    check_runs(4, always(9), 0.0..=0.1)
-}
-
-#[test]
-fn every_weapon_can_do_the_job() -> Result<(), String> {
-    let balance = Balance::builtin().map_err(|error| error.to_string())?;
-    let ids = balance.weapons.iter().map(|weapon| weapon.id.clone());
-    std::thread::scope(|scope| {
-        let jobs: Vec<_> = ids
-            .map(|id| {
-                let mut balance = balance.clone();
-                balance.pensioner.weapon.clone_from(&id);
-                scope.spawn(move || -> Result<(String, u32), String> {
-                    let mut done = 0;
-                    for seed in 0..12 {
-                        let mut world = World::new(balance.clone(), seed, 1)
-                            .map_err(|error| error.to_string())?;
-                        play(&mut world, 60 * 60 * 20);
-                        done += u32::from(world.mission().is_done());
-                    }
-                    Ok((id, done))
-                })
-            })
-            .collect();
-        for job in jobs {
-            let (id, done) = job.join().map_err(|_| "a bot run crashed")??;
-            if done < 7 {
-                return Err(format!("{id}: only {done} of 12 jobs done"));
-            }
-        }
-        Ok(())
-    })
+    assert!(found.len() >= 5, "{found:?}");
+    Ok(())
 }

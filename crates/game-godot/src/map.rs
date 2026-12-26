@@ -19,6 +19,9 @@ const BORDER: i16 = 3;
 /// How far south of the player something can hide them, and how see-through it becomes.
 const HIDING_DISTANCE: f32 = 7.5;
 const SEE_THROUGH: f32 = 0.72;
+/// Trees this close to the player hide too much of the fight, wherever they are.
+const CROWN_DISTANCE: f32 = 9.0;
+const CROWN_SEE_THROUGH: f32 = 0.55;
 
 /// Something high enough to hide the player.
 struct Tall {
@@ -28,6 +31,20 @@ struct Tall {
     node: Gd<Node3D>,
     parts: Vec<Gd<GeometryInstance3D>>,
     faded: f32,
+    is_tree: bool,
+}
+
+/// How see-through something should be for a player at this place.
+fn see_through(player: Vec2, place: Vec2, half: Vec2, is_tree: bool) -> f32 {
+    let gap = player.y - (place.y + half.y);
+    let hides = (-1.5..HIDING_DISTANCE).contains(&gap) && (player.x - place.x).abs() < half.x + 1.5;
+    if hides {
+        SEE_THROUGH
+    } else if is_tree && player.distance(place) < CROWN_DISTANCE {
+        CROWN_SEE_THROUGH
+    } else {
+        0.0
+    }
 }
 
 /// Loads each model once and places copies of it.
@@ -162,6 +179,7 @@ impl Map {
                 parts: parts(&node.clone().upcast()),
                 node,
                 faded: 0.0,
+                is_tree: false,
             });
         }
         let side = Vec2::new(tile.facing.y, -tile.facing.x);
@@ -214,7 +232,10 @@ impl Map {
 
     fn plant(&mut self, place: Vec2) -> Option<()> {
         let pick = usize::from(random(0.0, 1.0) > 0.6);
-        let scale = random(0.8, 1.25);
+        self.grow(pick, place, random(0.8, 1.25))
+    }
+
+    fn grow(&mut self, pick: usize, place: Vec2, scale: f32) -> Option<()> {
         let turn = random(0.0, 6.0);
         let node = self.builder.put_at(TREES.get(pick)?, place, turn, scale)?;
         self.tall.push(Tall {
@@ -223,6 +244,7 @@ impl Map {
             parts: parts(&node.clone().upcast()),
             node,
             faded: 0.0,
+            is_tree: true,
         });
         Some(())
     }
@@ -255,12 +277,7 @@ impl Map {
                 for _ in 0..5 {
                     let shift = Vec2::new(random(-9.0, 9.0), random(-9.0, 9.0));
                     let pick = usize::from(random(0.0, 1.0) > 0.7);
-                    self.builder.put_at(
-                        TREES.get(pick)?,
-                        center + shift,
-                        random(0.0, 6.0),
-                        random(1.0, 1.7),
-                    )?;
+                    self.grow(pick, center + shift, random(1.0, 1.7))?;
                 }
             }
         }
@@ -313,19 +330,17 @@ impl Map {
         ruin.node.free();
     }
 
-    /// Fades whatever stands between the player and the camera, which looks from the south.
+    /// Fades whatever stands between the player and the camera, which looks from the south, and the
+    /// trees around them.
     pub(crate) fn update(&mut self, player: Vec2, seconds: f32) {
         let share = ease(9.0, seconds);
         for tall in &mut self.tall {
-            let gap = player.y - (tall.position.y + tall.half.y);
-            let hides = (-1.5..HIDING_DISTANCE).contains(&gap)
-                && (player.x - tall.position.x).abs() < tall.half.x + 1.5;
-            let wanted = if hides { SEE_THROUGH } else { 0.0 };
+            let wanted = see_through(player, tall.position, tall.half, tall.is_tree);
             if (wanted - tall.faded).abs() < 0.002 {
                 continue;
             }
             tall.faded = (wanted - tall.faded).mul_add(share, tall.faded);
-            if tall.faded < 0.01 && !hides {
+            if tall.faded < 0.01 && wanted <= 0.0 {
                 tall.faded = 0.0;
             }
             for part in &mut tall.parts {
@@ -337,7 +352,25 @@ impl Map {
 
 #[cfg(test)]
 mod tests {
-    use super::road;
+    use super::{CROWN_DISTANCE, Vec2, road, see_through};
+
+    #[test]
+    fn nothing_hides_the_player() {
+        let half = Vec2::new(1.6, 1.6);
+        let seen =
+            |x: f32, y: f32, is_tree| see_through(Vec2::ZERO, Vec2::new(x, y), half, is_tree);
+        assert!(seen(0.0, -4.0, true) > 0.5, "a tree in front of the player");
+        assert!(
+            seen(0.0, -4.0, false) > 0.5,
+            "a roof in front of the player"
+        );
+        assert!(seen(5.0, 3.0, true) > 0.0, "a tree next to the player");
+        assert!(seen(5.0, 3.0, false) <= 0.0, "a house behind the player");
+        assert!(
+            seen(CROWN_DISTANCE + 1.0, 0.0, true) <= 0.0,
+            "a tree far away"
+        );
+    }
 
     /// Which sides each model connects before turning: north, east, south, and west.
     fn sides(name: &str) -> [bool; 4] {

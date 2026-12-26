@@ -2,6 +2,7 @@
 
 use serde::Deserialize;
 
+use crate::foes::Enemy;
 use crate::model::{DataError, invalid, positive, unique};
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -38,6 +39,12 @@ pub struct Structure {
 #[serde(deny_unknown_fields)]
 pub struct District {
     pub id: String,
+    /// Deposit bottles that unlock it. 0 without `earned` is always open.
+    #[serde(default)]
+    pub price: u32,
+    /// Only an assignment or a rank unlocks it.
+    #[serde(default)]
+    pub earned: bool,
     pub columns: u16,
     pub rows: u16,
     /// The fewest and most tiles between two streets.
@@ -47,6 +54,9 @@ pub struct District {
     pub gear: u8,
     pub medicine: u8,
     pub recruits: u8,
+    /// Enemies that come more often here.
+    #[serde(default)]
+    pub locals: Vec<String>,
     pub fill: Vec<Fill>,
 }
 
@@ -83,6 +93,12 @@ pub enum SpotKind {
     BusStop,
 }
 
+impl District {
+    pub const fn is_free(&self) -> bool {
+        self.price == 0 && !self.earned
+    }
+}
+
 /// Fewer tiles leave no room for streets and places.
 const SMALLEST: u16 = 9;
 
@@ -93,7 +109,7 @@ impl TownPlan {
         self.structures.iter().position(plain)
     }
 
-    pub(crate) fn validate(&self) -> Result<(), DataError> {
+    pub(crate) fn validate(&self, enemies: &[Enemy]) -> Result<(), DataError> {
         let file = "town.toml";
         positive(
             file,
@@ -125,13 +141,16 @@ impl TownPlan {
         if self.districts.is_empty() {
             return Err(invalid(file, "there must be a district"));
         }
+        if !self.districts.first().is_some_and(District::is_free) {
+            return Err(invalid(file, "the first district must be free"));
+        }
         unique(file, self.districts.iter().map(|item| item.id.as_str()))?;
         self.districts
             .iter()
-            .try_for_each(|district| self.validate_district(district))
+            .try_for_each(|district| self.validate_district(district, enemies))
     }
 
-    fn validate_district(&self, district: &District) -> Result<(), DataError> {
+    fn validate_district(&self, district: &District, enemies: &[Enemy]) -> Result<(), DataError> {
         let wrong = |problem: String| {
             let text = format!("{}: {problem}", district.id);
             Err(invalid("town.toml", text))
@@ -151,6 +170,10 @@ impl TownPlan {
             if self.plain(id).is_none() {
                 return wrong(format!("unknown structure {id}"));
             }
+        }
+        let unknown = |local: &&String| !enemies.iter().any(|enemy| enemy.id == **local);
+        if let Some(local) = district.locals.iter().find(unknown) {
+            return wrong(format!("unknown enemy {local}"));
         }
         if district.fill.iter().all(|fill| fill.weight == 0) {
             return wrong("nothing stands along the streets".to_owned());

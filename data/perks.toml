@@ -1,0 +1,225 @@
+# The care plan. What is bought here applies to every run, forever. `effect` takes the same fields as
+# an upgrade, and `effect.habit` the rules in crates/game-data/src/people.rs. Every level adds the
+# effect once more and costs `growth_percent` more than the one before. Without `levels`, it is
+# something special that is bought only once. `rank` opens it for sale.
+# Nobody can take anything out again, so nothing here may have a drawback.
+
+# Upgrades and weapons in one offer.
+most_choices = 4
+close_distance = 7.0
+# Meters per second.
+steady_speed = 1.0
+aura_radius = 9.0
+# A dash with `dash_damage` hits everyone it passes this closely, and pushes them away.
+dash_reach = 0.6
+dash_push = 14.0
+
+[[perk]]
+id = "vitamin_shots"
+levels = 10
+price = 35
+growth_percent = 65
+effect.damage_percent = 3.0
+
+[[perk]]
+id = "second_breakfast"
+levels = 10
+price = 30
+growth_percent = 55
+effect.health = 6.0
+
+[[perk]]
+id = "wool_vest"
+levels = 8
+price = 50
+growth_percent = 70
+effect.armor_percent = 4.0
+
+[[perk]]
+id = "rollator"
+levels = 6
+price = 55
+growth_percent = 85
+effect.speed_percent = 2.0
+
+[[perk]]
+id = "strong_coffee"
+levels = 8
+price = 60
+growth_percent = 75
+effect.fire_rate_percent = 3.0
+
+[[perk]]
+id = "magnet_bracelet"
+levels = 8
+price = 30
+growth_percent = 65
+effect.habit.magnet_percent = 12.0
+
+[[perk]]
+id = "contribution_years"
+levels = 10
+price = 40
+growth_percent = 70
+effect.habit.points_percent = 3.0
+
+[[perk]]
+id = "deposit_slip"
+levels = 10
+price = 50
+growth_percent = 65
+effect.habit.bottles_percent = 5.0
+
+[[perk]]
+id = "chicken_soup"
+levels = 6
+price = 70
+growth_percent = 85
+effect.regeneration = 0.2
+
+[[perk]]
+id = "wide_gestures"
+levels = 8
+price = 70
+growth_percent = 70
+effect.size_percent = 4.0
+effect.blast_percent = 4.0
+
+[[perk]]
+id = "senior_ticket"
+levels = 6
+price = 60
+growth_percent = 80
+effect.dash_cooldown_percent = -8.7
+
+[[perk]]
+id = "deep_pockets"
+levels = 6
+price = 65
+growth_percent = 80
+effect.gadget_cooldown_percent = -11.1
+
+[[perk]]
+id = "good_eye"
+rank = 2
+levels = 6
+price = 95
+growth_percent = 85
+effect.critical_chance = 2
+
+[[perk]]
+id = "tailwind"
+rank = 2
+levels = 5
+price = 70
+growth_percent = 80
+effect.habit.bullet_speed_percent = 6.0
+
+[[perk]]
+id = "lottery_ticket"
+rank = 3
+levels = 8
+price = 110
+growth_percent = 75
+effect.habit.luck_percent = 6.0
+
+[[perk]]
+id = "second_opinion"
+levels = 5
+price = 95
+growth_percent = 150
+effect.habit.rerolls = 1
+
+[[perk]]
+id = "large_family"
+levels = 4
+price = 180
+growth_percent = 250
+effect.habit.reserves = 1
+
+# From here on, everything is special.
+
+[[perk]]
+id = "goody_bag"
+rank = 2
+price = 500
+effect.habit.start_upgrades = 1
+
+[[perk]]
+id = "pigeon_feeder"
+rank = 3
+price = 600
+effect.habit.pigeon_friend = true
+
+[[perk]]
+id = "elbows"
+rank = 4
+price = 900
+effect.habit.dash_damage = 60.0
+
+[[perk]]
+id = "death_benefit"
+rank = 5
+price = 1050
+effect.habit.death_bottles = 10
+
+[[perk]]
+id = "bar_stool"
+rank = 6
+price = 1350
+effect.habit.steady_damage_percent = 15.0
+
+[[perk]]
+id = "grand_entrance"
+rank = 7
+price = 1500
+effect.habit.arrival_blast_percent = 120.0
+effect.habit.respawn_percent = 50.0
+
+[[perk]]
+id = "nearsighted"
+rank = 8
+price = 1800
+effect.habit.close_damage_percent = 20.0
+
+[[perk]]
+id = "thermos"
+rank = 9
+price = 2100
+effect.habit.healing_percent = 50.0
+
+[[perk]]
+id = "attic_find"
+rank = 10
+price = 2700
+effect.habit.start_weapon_offers = 1
+
+[[perk]]
+id = "gnome_sitter"
+rank = 11
+price = 3000
+effect.gnomes = 1
+
+[[perk]]
+id = "hypertension"
+rank = 12
+price = 3600
+effect.wounded_damage_percent = 40.0
+
+[[perk]]
+id = "assortment"
+rank = 13
+price = 4500
+effect.habit.extra_choices = 1
+
+[[perk]]
+id = "living_will"
+rank = 14
+price = 5250
+effect.habit.stubborn_seconds = 2.0
+
+[[perk]]
+id = "right_of_withdrawal"
+rank = 15
+price = 7500
+effect.habit.free_returns = 1

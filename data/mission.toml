@@ -1,11 +1,9 @@
 # Pensioners the team may use up, on top of those who get off the bus.
-reserves = 8
-reserves_per_extra_player = 2
+reserves = 3
+reserves_per_extra_player = 1
 # How close someone has to stand to use something.
 use_radius = 2.8
 pickup_radius = 1.8
-# Every so many kills, one upgrade per player drops.
-kills_per_drop = 75.0
 
 [bus]
 call_seconds = 1.5
@@ -20,12 +18,6 @@ lane = 2.4
 
 [loot]
 open_seconds = 1.2
-# A moment to read before something can be taken.
-read_seconds = 0.8
 heal = 60.0
-recruits = 2
-# Chance that gear places hold a weapon among the upgrades.
-weapon_percent = 60
-# Enemies sometimes drop somebody else's medicine.
-pills_percent = 4
+recruits = 1
 pills_heal = 20.0

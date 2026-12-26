@@ -1,27 +1,76 @@
 # One shot sends `pellets` projectiles. They pass through `pierce` enemies and explode when
 # `blast_radius` is set. `price` in deposit bottles unlocks the weapon for good; 0 is free.
+#
+# Building blocks that every weapon can combine:
+#   arc_degrees                      no projectiles: everyone in front, up to `range`, is hit at once
+#   charge_seconds                   charges up before every shot
+#   bounces                          jumps on to other enemies and off walls
+#   homing_degrees                   turns towards enemies, per second
+#   chain                            lightning jumps to this many more enemies
+#   stun_seconds, burn_damage        whoever is hit stands still, or burns
+#   pin_seconds                      carries enemies along and pins them
+#   puddle_radius, _seconds, _damage stays on the ground, damage per second
+#   mine_seconds                     lies down and waits for enemies
+#   returns, through_walls           comes back, ignores houses
+#   split                            smaller projectiles come out of the first enemy it hits
+#
+# Weapons fire on their own. `aim` is where: closest, crowd, strongest, random, around (all projectiles
+# in a circle), or behind. `level` lists what the second level and every one after it add. On the
+# highest one, and with the upgrade it `needs`, a weapon can become its super version.
+
+[mechanics]
+bounce_range = 9.0
+bounce_percent = 85.0
+homing_range = 16.0
+chain_range = 7.0
+chain_percent = 60.0
+# Enemies that lightning from upgrades jumps to.
+chain_jumps = 3
+split_degrees = 28.0
+split_percent = 50.0
+split_range = 9.0
+# Bigger enemies cannot be carried along. A wall at the end hurts this much more.
+pin_radius = 0.8
+pin_wall_percent = 120.0
+mine_trigger = 1.9
+puddle_interval = 0.25
+catch_radius = 1.2
+# Swings hit phones back to the sender.
+bat_percent = 600.0
+bat_speed = 26.0
+barrel_degrees = 5.0
+arc_reach_per_pierce = 0.5
 
 [[weapon]]
 id = "minigun"
 projectile = "tracer"
-damage = 12.0
-shots_per_second = 20.0
+damage = 13.0
+shots_per_second = 7.0
 spin_up_seconds = 0.3
 spread_degrees = 2.6
 bullet_speed = 50.0
 bullet_radius = 0.14
-range = 36.0
-knockback = 1.6
+range = 30.0
+knockback = 1.2
 # From the pensioner's center to the end of the barrels.
 muzzle_distance = 1.5
+aim = "closest"
+level = [
+    { pellets = 1 },
+    { fire_rate_percent = 50.0, pierce = 1 },
+    { pellets = 1, damage_percent = 20.0 },
+    { fire_rate_percent = 50.0, range_percent = 15.0 },
+    { pellets = 2, pierce = 1 },
+]
+evolution = { needs = "beta_blockers", aim = "around", boost = { pellets = 9, bounces = 1, damage_percent = 60.0 } }
 
 [[weapon]]
 id = "shotgun"
 projectile = "tracer"
-damage = 21.0
-pellets = 9
+damage = 11.0
+pellets = 6
 pierce = 1
-shots_per_second = 1.9
+shots_per_second = 1.1
 spin_up_seconds = 0.05
 spread_degrees = 19.0
 bullet_speed = 48.0
@@ -29,14 +78,23 @@ bullet_radius = 0.16
 range = 17.0
 knockback = 4.5
 muzzle_distance = 1.5
+aim = "crowd"
+level = [
+    { pellets = 3 },
+    { damage_percent = 50.0 },
+    { pellets = 5, pierce = 2 },
+    { fire_rate_percent = 80.0 },
+    { pellets = 6, range_percent = 25.0, damage_percent = 50.0 },
+]
+evolution = { needs = "blood_pressure", aim = "around", boost = { pellets = 28, pierce = 3, damage_percent = 80.0, range_percent = 30.0 } }
 
 [[weapon]]
 id = "fireworks"
 projectile = "rocket"
-damage = 25.0
-blast_radius = 3.2
-blast_damage = 85.0
-shots_per_second = 2.0
+damage = 12.0
+blast_radius = 2.8
+blast_damage = 26.0
+shots_per_second = 0.9
 spin_up_seconds = 0.08
 spread_degrees = 5.0
 bullet_speed = 27.0
@@ -44,14 +102,23 @@ bullet_radius = 0.3
 range = 30.0
 knockback = 3.0
 muzzle_distance = 1.5
+aim = "random"
+level = [
+    { pellets = 1 },
+    { size_percent = 45.0, damage_percent = 20.0 },
+    { pellets = 1, fire_rate_percent = 30.0 },
+    { split = 2 },
+    { pellets = 3 },
+]
+evolution = { needs = "liver_sausage", aim = "random", boost = { pellets = 10, split = 3, homing_degrees = 90.0, damage_percent = 50.0 } }
 
 [[weapon]]
 id = "bowling"
 price = 320
 projectile = "bowling_ball"
-damage = 95.0
+damage = 42.0
 pierce = 14
-shots_per_second = 1.8
+shots_per_second = 0.75
 spin_up_seconds = 0.12
 spread_degrees = 2.0
 bullet_speed = 27.0
@@ -59,18 +126,315 @@ bullet_radius = 0.55
 range = 38.0
 knockback = 13.0
 muzzle_distance = 1.5
+aim = "crowd"
+level = [
+    { damage_percent = 50.0, size_percent = 20.0 },
+    { pellets = 1 },
+    { bounces = 2 },
+    { size_percent = 50.0, damage_percent = 50.0 },
+    { pellets = 1, fire_rate_percent = 40.0 },
+]
+evolution = { needs = "support_stockings", aim = "crowd", boost = { pellets = 6, bounces = 6, size_percent = 60.0, damage_percent = 60.0 } }
 
 [[weapon]]
 id = "washer"
 price = 420
 projectile = "water"
-damage = 6.5
+damage = 3.4
 pierce = 4
-shots_per_second = 30.0
+shots_per_second = 16.0
 spin_up_seconds = 0.12
 spread_degrees = 7.0
 bullet_speed = 34.0
 bullet_radius = 0.3
-range = 15.0
+range = 16.0
 knockback = 1.7
 muzzle_distance = 1.5
+aim = "closest"
+level = [
+    { damage_percent = 60.0 },
+    { pellets = 1 },
+    { range_percent = 40.0, pierce = 3 },
+    { pellets = 1, damage_percent = 40.0 },
+    { pellets = 2, size_percent = 40.0 },
+]
+evolution = { needs = "herbal_tea", aim = "around", boost = { pellets = 6, pierce = 10, damage_percent = 80.0, range_percent = 30.0 } }
+
+[[weapon]]
+id = "walking_stick"
+projectile = "splinter"
+arc_degrees = 190.0
+damage = 36.0
+shots_per_second = 1.3
+spin_up_seconds = 0.04
+spread_degrees = 0.0
+bullet_speed = 26.0
+bullet_radius = 0.2
+range = 5.0
+armor_percent = 15.0
+knockback = 14.0
+muzzle_distance = 1.5
+aim = "closest"
+level = [
+    { arc_degrees = 60.0, damage_percent = 40.0 },
+    { fire_rate_percent = 60.0 },
+    { range_percent = 40.0, damage_percent = 60.0 },
+    { arc_degrees = 110.0 },
+    { fire_rate_percent = 60.0, damage_percent = 60.0 },
+]
+evolution = { needs = "stairlift_motor", aim = "around", boost = { range_percent = 65.0, chain = 3, fire_rate_percent = 100.0, damage_percent = 80.0 } }
+
+[[weapon]]
+id = "teeth"
+projectile = "teeth"
+damage = 23.0
+bounces = 2
+shots_per_second = 1.6
+spin_up_seconds = 0.06
+spread_degrees = 6.0
+bullet_speed = 27.0
+bullet_radius = 0.3
+range = 22.0
+knockback = 3.0
+muzzle_distance = 1.5
+aim = "closest"
+level = [
+    { bounces = 2 },
+    { pellets = 1 },
+    { damage_percent = 60.0, bounces = 1 },
+    { pellets = 1, fire_rate_percent = 40.0 },
+    { pellets = 2, bounces = 2 },
+]
+evolution = { needs = "dentures", aim = "around", boost = { pellets = 35, homing_degrees = 260.0, damage_percent = 30.0, range_percent = 40.0 } }
+
+[[weapon]]
+id = "soup"
+projectile = "soup"
+damage = 8.0
+blast_radius = 2.2
+blast_damage = 12.0
+puddle_radius = 2.4
+puddle_seconds = 5.0
+puddle_damage = 15.0
+shots_per_second = 0.7
+spin_up_seconds = 0.08
+spread_degrees = 4.0
+bullet_speed = 21.0
+bullet_radius = 0.3
+range = 17.0
+knockback = 3.0
+muzzle_distance = 1.5
+aim = "crowd"
+level = [
+    { size_percent = 20.0, damage_percent = 40.0 },
+    { pellets = 1 },
+    { damage_percent = 80.0, duration_percent = 40.0 },
+    { pellets = 1, fire_rate_percent = 40.0 },
+    { pellets = 1, size_percent = 20.0, damage_percent = 60.0 },
+]
+evolution = { needs = "denture_cream", aim = "random", boost = { pellets = 9, size_percent = 15.0, duration_percent = 40.0, damage_percent = 90.0 } }
+
+[[weapon]]
+id = "slipper"
+price = 120
+projectile = "slipper"
+damage = 30.0
+pierce = 8
+returns = true
+shots_per_second = 0.9
+spin_up_seconds = 0.05
+spread_degrees = 0.0
+bullet_speed = 31.0
+bullet_radius = 0.65
+range = 15.0
+knockback = 5.0
+muzzle_distance = 1.2
+aim = "random"
+level = [
+    { pellets = 1 },
+    { damage_percent = 60.0 },
+    { pellets = 1, range_percent = 25.0 },
+    { size_percent = 50.0, damage_percent = 40.0 },
+    { pellets = 2 },
+]
+evolution = { needs = "thick_glasses", aim = "around", boost = { pellets = 11, damage_percent = 70.0, fire_rate_percent = 40.0, size_percent = 25.0 } }
+
+[[weapon]]
+id = "mines"
+price = 160
+projectile = "tablet"
+damage = 6.0
+blast_radius = 3.0
+blast_damage = 30.0
+mine_seconds = 14.0
+shots_per_second = 0.7
+spin_up_seconds = 0.06
+spread_degrees = 50.0
+bullet_speed = 17.0
+bullet_radius = 0.25
+range = 9.0
+pellets = 2
+knockback = 2.0
+muzzle_distance = 1.5
+aim = "behind"
+level = [
+    { pellets = 1 },
+    { size_percent = 35.0, damage_percent = 30.0 },
+    { pellets = 1 },
+    { fire_rate_percent = 60.0 },
+    { pellets = 2, damage_percent = 40.0 },
+]
+evolution = { needs = "prune_juice", aim = "around", boost = { pellets = 7, split = 2, size_percent = 25.0, damage_percent = 40.0 } }
+
+[[weapon]]
+id = "needles"
+price = 200
+projectile = "needle"
+damage = 34.0
+pierce = 3
+pin_seconds = 2.5
+shots_per_second = 1.1
+spin_up_seconds = 0.05
+spread_degrees = 1.0
+bullet_speed = 42.0
+bullet_radius = 0.22
+range = 26.0
+knockback = 2.0
+muzzle_distance = 1.5
+aim = "strongest"
+level = [
+    { pierce = 3, damage_percent = 30.0 },
+    { pellets = 1 },
+    { damage_percent = 60.0, duration_percent = 50.0 },
+    { fire_rate_percent = 60.0 },
+    { pellets = 2, pierce = 4 },
+]
+evolution = { needs = "reading_glasses", aim = "around", boost = { pellets = 20, pierce = 10, damage_percent = 60.0, size_percent = 40.0 } }
+
+[[weapon]]
+id = "budgies"
+price = 240
+projectile = "budgie"
+damage = 19.0
+pellets = 3
+homing_degrees = 340.0
+shots_per_second = 1.1
+spin_up_seconds = 0.1
+spread_degrees = 80.0
+bullet_speed = 17.0
+bullet_radius = 0.25
+range = 34.0
+knockback = 1.5
+muzzle_distance = 1.5
+aim = "random"
+level = [
+    { pellets = 1 },
+    { damage_percent = 50.0, pierce = 1 },
+    { pellets = 2 },
+    { fire_rate_percent = 50.0, pierce = 1 },
+    { pellets = 3, damage_percent = 40.0 },
+]
+evolution = { needs = "angora_underwear", aim = "around", boost = { pellets = 16, pierce = 6, homing_degrees = 200.0, damage_percent = 50.0, range_percent = 80.0 } }
+
+[[weapon]]
+id = "remote"
+price = 280
+projectile = "signal"
+damage = 26.0
+chain = 3
+stun_seconds = 0.35
+shots_per_second = 1.2
+spin_up_seconds = 0.05
+spread_degrees = 3.0
+bullet_speed = 70.0
+bullet_radius = 0.35
+range = 22.0
+knockback = 0.5
+muzzle_distance = 1.4
+aim = "closest"
+level = [
+    { chain = 2 },
+    { damage_percent = 60.0 },
+    { pellets = 1, duration_percent = 60.0 },
+    { chain = 3, fire_rate_percent = 40.0 },
+    { pellets = 2, damage_percent = 40.0 },
+]
+evolution = { needs = "pacemaker", aim = "random", boost = { pellets = 5, chain = 14, damage_percent = 60.0, duration_percent = 60.0 } }
+
+[[weapon]]
+id = "flame"
+price = 360
+projectile = "flame"
+damage = 2.2
+pierce = 4
+burn_damage = 20.0
+shots_per_second = 14.0
+spin_up_seconds = 0.12
+spread_degrees = 18.0
+bullet_speed = 21.0
+bullet_radius = 0.42
+range = 12.5
+armor_percent = 5.0
+knockback = 0.3
+muzzle_distance = 1.5
+aim = "closest"
+level = [
+    { damage_percent = 60.0 },
+    { range_percent = 30.0, size_percent = 25.0 },
+    { pellets = 1, pierce = 3 },
+    { damage_percent = 90.0, duration_percent = 60.0 },
+    { pellets = 2, range_percent = 20.0 },
+]
+evolution = { needs = "heating_blanket", aim = "around", boost = { pellets = 5, pierce = 10, range_percent = 45.0, damage_percent = 100.0 } }
+
+[[weapon]]
+id = "feedback"
+price = 460
+projectile = "note"
+arc_degrees = 60.0
+charge_seconds = 0.5
+damage = 44.0
+stun_seconds = 0.9
+shots_per_second = 0.9
+spin_up_seconds = 0.05
+spread_degrees = 0.0
+bullet_speed = 30.0
+bullet_radius = 0.25
+range = 13.0
+knockback = 9.0
+muzzle_distance = 1.4
+aim = "crowd"
+level = [
+    { arc_degrees = 40.0, damage_percent = 25.0 },
+    { range_percent = 30.0 },
+    { damage_percent = 70.0, duration_percent = 60.0 },
+    { fire_rate_percent = 60.0 },
+    { arc_degrees = 90.0, range_percent = 25.0 },
+]
+evolution = { needs = "hearing_aid", aim = "around", boost = { arc_degrees = 360.0, range_percent = 50.0, fire_rate_percent = 80.0, damage_percent = 90.0 } }
+
+[[weapon]]
+id = "stairlift"
+price = 600
+projectile = "stair_seat"
+damage = 95.0
+pierce = 24
+through_walls = true
+charge_seconds = 0.6
+shots_per_second = 0.7
+spin_up_seconds = 0.05
+spread_degrees = 0.0
+bullet_speed = 90.0
+bullet_radius = 0.75
+range = 44.0
+knockback = 12.0
+muzzle_distance = 1.5
+aim = "strongest"
+level = [
+    { damage_percent = 60.0 },
+    { fire_rate_percent = 50.0 },
+    { pellets = 1, size_percent = 30.0 },
+    { damage_percent = 80.0 },
+    { pellets = 1, fire_rate_percent = 50.0 },
+]
+evolution = { needs = "espresso", aim = "around", boost = { pellets = 9, damage_percent = 70.0, size_percent = 40.0 } }

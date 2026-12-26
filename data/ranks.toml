@@ -1,0 +1,141 @@
+# Deposit bottles for a run. Care levels and conditions from run.toml add their percentage to all of it.
+[pay]
+# Funeral allowance: a run pays at least this much.
+least = 30
+# Whoever turns around before has not worked.
+least_seconds = 60
+minute = 3
+# For every team level.
+level = 1
+job = 15
+# For the boss.
+win = 60
+
+[experience]
+run = 20
+minute = 4
+job = 30
+win = 80
+# Minutes, jobs, and the boss are worth this much more with every care level above the first.
+level_percent = 20
+kills_per_point = 100
+death = 3
+
+# `experience` is the sum of a whole life. A rank may bring `bottles`, an `unlock` (a weapon, a gadget,
+# an upgrade, a character, or a district), and an `epitaph` for the own grave.
+[[rank]]
+id = "trainee"
+experience = 0
+epitaph = "standard"
+
+[[rank]]
+id = "care_1"
+experience = 80
+bottles = 20
+epitaph = "queue"
+
+[[rank]]
+id = "bingo"
+experience = 260
+bottles = 30
+unlock = "crutches"
+
+[[rank]]
+id = "care_2"
+experience = 550
+bottles = 40
+epitaph = "told_you"
+
+[[rank]]
+id = "warden"
+experience = 950
+unlock = "officer"
+
+[[rank]]
+id = "care_3"
+experience = 1450
+bottles = 50
+epitaph = "bus"
+
+[[rank]]
+id = "pigeon_keeper"
+experience = 2050
+bottles = 60
+epitaph = "pigeon"
+
+[[rank]]
+id = "care_4"
+experience = 2800
+bottles = 70
+
+[[rank]]
+id = "chair"
+experience = 3700
+bottles = 80
+epitaph = "hotline"
+
+[[rank]]
+id = "care_5"
+experience = 4800
+bottles = 100
+epitaph = "deductible"
+
+[[rank]]
+id = "hardship"
+experience = 6100
+bottles = 120
+epitaph = "scooter"
+
+[[rank]]
+id = "privately_insured"
+experience = 7600
+bottles = 140
+epitaph = "private"
+
+[[rank]]
+id = "medical_miracle"
+experience = 9400
+bottles = 160
+epitaph = "parking"
+
+[[rank]]
+id = "risk_factor"
+experience = 11500
+bottles = 180
+epitaph = "gnome"
+
+[[rank]]
+id = "budget_hole"
+experience = 14000
+bottles = 200
+epitaph = "warranty"
+
+[[rank]]
+id = "centenarian"
+experience = 17000
+bottles = 220
+epitaph = "wifi"
+
+[[rank]]
+id = "state_enemy"
+experience = 20500
+bottles = 250
+epitaph = "bottles"
+
+[[rank]]
+id = "monument"
+experience = 25000
+bottles = 300
+epitaph = "vacancy"
+
+[[rank]]
+id = "immortal"
+experience = 31000
+bottles = 400
+epitaph = "see_you"
+
+[[rank]]
+id = "minister"
+experience = 40000
+bottles = 800
+epitaph = "minister"

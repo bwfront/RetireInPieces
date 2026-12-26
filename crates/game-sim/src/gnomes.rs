@@ -26,7 +26,8 @@ pub(crate) fn step(world: &mut World) {
         for place in places {
             for enemy in &mut world.enemies {
                 let radius = world.balance.enemies.get(enemy.kind);
-                let reach = radius.map_or(0.0, |stats| stats.radius) + upgrades.gnome_radius;
+                let radius = radius.map_or(0.0, |stats| stats.radius * enemy.size);
+                let reach = radius + upgrades.gnome_radius;
                 if enemy.gnome_delay <= 0.0 && enemy.position.distance(place) < reach {
                     enemy.gnome_delay = upgrades.gnome_cooldown;
                     enemy.hurt(upgrades.gnome_damage, Some(index));

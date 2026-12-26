@@ -3,11 +3,10 @@ health = 100.0
 radius = 0.45
 speed = 6.0
 acceleration = 45.0
-# Speed while the weapon fires.
-firing_speed_factor = 0.62
 dash_speed = 17.0
 dash_seconds = 0.2
 dash_cooldown = 1.4
 # Protection after arriving.
 arrival_protection_seconds = 3.0
 weapon = "minigun"
+gadget = "handbag"

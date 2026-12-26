@@ -116,6 +116,24 @@ def ui_accept():
     return out
 
 
+def ui_back():
+    """The form goes back into the drawer."""
+    random = dice("ui_back")
+    out = np.zeros(count(0.24))
+    put(out, hiss(random, 0.14, 900.0, 5200.0) * np.sin(np.pi * clock(0.14) / 0.14) ** 2, 0.0, 0.5)
+    put(out, woodblock(520.0, 0.09), 0.1, 0.9)
+    return low(out, 5000.0)
+
+
+def ui_refuse():
+    """The counter is closed."""
+    out = np.zeros(count(0.34))
+    for at in (0.0, 0.13):
+        put(out, reeds("F2", 0.1), at, 0.8)
+        put(out, reeds("Gb2", 0.1), at, 0.6)
+    return low(out, 1800.0)
+
+
 def travel():
     """The coach trip continues: the band plays the pensioners onto the bus."""
     random = dice("travel")

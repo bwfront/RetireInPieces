@@ -1,46 +1,40 @@
 //! Shows the simulation: pensioners, enemies, bullets, and what falls from the sky.
 
-use std::collections::BTreeMap;
-
-use game_sim::{Event, Vec2, World};
+use game_sim::{Event, Outcome, Vec2, World};
 use godot::classes::base_material_3d::{ShadingMode, Transparency};
 use godot::classes::{CylinderMesh, Mesh, SphereMesh, StandardMaterial3D};
 use godot::prelude::*;
 
+use crate::arsenal::Arsenal;
 use crate::batch::{Batch, mesh};
 use crate::effects::{Effects, Piece};
-use crate::figure::{BARREL_HEIGHT, Figure, Track};
+use crate::figure::Figure;
+use crate::horde::Horde;
 use crate::map::Map;
-use crate::space::{ease, ground, mix, random, turn, upright, yaw};
+use crate::points::Points;
+use crate::space::{ground, random, upright, yaw};
 use crate::things::Things;
+use crate::waves::Waves;
 
 /// Height from which droppings appear to fall.
 const SKY: f32 = 45.0;
 const PHONE_SIZE: f32 = 2.4;
 const GNOME_SIZE: f32 = 2.6;
-const PROJECTILE_SIZE: f32 = 1.15;
-/// Bowling balls roll.
-const ROLLING_HEIGHT: f32 = 0.42;
 const FLAMES_PER_SECOND: f32 = 7.0;
 /// The pigeon's shadow crosses the town in this many seconds.
 const FLIGHT_SECONDS: f32 = 5.0;
 const FLIGHT_REACH: f32 = 90.0;
 
-/// How a kind of enemy looks: its model has the name of its ID.
-struct Horde {
-    batch: Batch,
-    size: f32,
-    /// Those with legs hop, everything else rolls.
-    walks: bool,
-}
-
 pub(crate) struct Stage {
+    /// Holds everything that belongs to the figures.
+    crowd: Gd<Node3D>,
     figures: Vec<Figure>,
     map: Map,
     things: Things,
-    hordes: Vec<Horde>,
-    /// One per kind of projectile.
-    projectiles: BTreeMap<String, Batch>,
+    points: Points,
+    waves: Waves,
+    horde: Horde,
+    arsenal: Arsenal,
     gnomes: Batch,
     /// What is left of a site after the explosion.
     ruin: Option<String>,
@@ -51,8 +45,6 @@ pub(crate) struct Stage {
     flight: Batch,
     /// Where the pigeon's shadow is, from 0 to 1.
     flown: f32,
-    /// Kind of enemy and where it is.
-    tracks: BTreeMap<u32, (usize, Track)>,
     effects: Effects,
     age: f32,
 }
@@ -87,13 +79,20 @@ fn dropping_mesh() -> Gd<Mesh> {
     ball.upcast()
 }
 
-const fn size_of(id: &str) -> f32 {
-    // Scooters look tiny next to people.
-    if id.len() == "scooter".len() && matches!(id.as_bytes(), b"scooter") {
-        1.35
-    } else {
-        1.2
+/// The pensioners, below a node of their own.
+fn cast(root: &Gd<Node3D>, world: &World) -> Option<(Gd<Node3D>, Vec<Figure>)> {
+    let mut crowd = Node3D::new_alloc();
+    root.clone().add_child(&crowd);
+    let players = world.players().iter().enumerate();
+    let figures = players.map(|(index, player)| {
+        let person = world.balance().characters.get(player.character)?;
+        Figure::new(&mut crowd, (index, person.id.as_str()), player.position)
+    });
+    let figures = figures.collect::<Option<Vec<_>>>();
+    if figures.is_none() {
+        crowd.queue_free();
     }
+    figures.map(|figures| (crowd, figures))
 }
 
 impl Stage {
@@ -101,39 +100,16 @@ impl Stage {
     pub(crate) fn new(root: &Gd<Node3D>, world: &World) -> Option<Self> {
         let map = Map::new(root, world)?;
         let mut root = root.clone();
-        let figures = world
-            .players()
-            .iter()
-            .enumerate()
-            .map(|(index, player)| Figure::new(&mut root, index, player.position))
-            .collect::<Option<Vec<_>>>()?;
-        let enemies = &world.balance().enemies;
-        let ids: Vec<&str> = enemies.iter().map(|enemy| enemy.id.as_str()).collect();
-        // Sleeping guards come on top of those who are awake.
-        let most = i32::try_from(world.balance().director.max_alive).ok()? * 2;
-        let hordes = ids
-            .iter()
-            .map(|id| {
-                Some(Horde {
-                    batch: Batch::new(&mut root, &mesh(id)?, most, true),
-                    size: size_of(id),
-                    walks: id.starts_with("scammer"),
-                })
-            })
-            .collect::<Option<Vec<_>>>()?;
-        let mut projectiles = BTreeMap::new();
-        for weapon in &world.balance().weapons {
-            if !projectiles.contains_key(&weapon.projectile) {
-                let batch = Batch::new(&mut root, &mesh(&weapon.projectile)?, 900, false);
-                projectiles.insert(weapon.projectile.clone(), batch);
-            }
-        }
+        let (crowd, figures) = cast(&root, world)?;
         Some(Self {
+            crowd,
             figures,
             map,
             things: Things::new(&mut root)?,
-            hordes,
-            projectiles,
+            points: Points::new(&mut root)?,
+            waves: Waves::new(&mut root),
+            horde: Horde::new(&mut root, world)?,
+            arsenal: Arsenal::new(&mut root, world)?,
             gnomes: Batch::new(&mut root, &mesh("gnome")?, 60, true),
             ruin: world.mission().objective.ruin.clone(),
             site_blast: world.mission().objective.blast_radius,
@@ -142,10 +118,18 @@ impl Stage {
             falling: Batch::new(&mut root, &dropping_mesh(), 24, true),
             flight: Batch::new(&mut root, &shadow_mesh(0.3), 3, false),
             flown: 1.0,
-            tracks: BTreeMap::new(),
-            effects: Effects::new(&mut root, &ids)?,
+            effects: Effects::new(&mut root)?,
             age: 0.0,
         })
+    }
+
+    /// Shows other people in the same town.
+    pub(crate) fn recast(&mut self, root: &Gd<Node3D>, world: &World) {
+        if let Some((crowd, figures)) = cast(root, world) {
+            self.figures = figures;
+            std::mem::replace(&mut self.crowd, crowd).queue_free();
+        }
+        self.horde.forget();
     }
 
     /// Takes over the state after a simulation step.
@@ -153,27 +137,28 @@ impl Stage {
         for (figure, player) in self.figures.iter_mut().zip(world.players()) {
             figure.advance(player);
         }
-        let mut tracks = BTreeMap::new();
-        for enemy in world.enemies() {
-            let old = self.tracks.get(&enemy.id).map(|(_, track)| track);
-            let track = Track {
-                before: old.map_or(enemy.position, |track| track.now),
-                now: enemy.position,
-                yaw: old.map_or_else(|| random(0.0, 6.0), |track| track.yaw),
-            };
-            tracks.insert(enemy.id, (enemy.kind, track));
-        }
-        self.tracks = tracks;
+        self.horde.advance(world, &mut self.effects);
         for event in world.events() {
-            self.react(event);
+            for (index, figure) in self.figures.iter_mut().enumerate() {
+                figure.notice(index, event);
+            }
+            self.react(world, event);
+            self.waves.react(world, event);
+            let muzzle = match event {
+                Event::Shot { player, .. } => self.figures.get(*player).and_then(Figure::muzzle),
+                _ => None,
+            };
+            self.arsenal.react(world, event, muzzle, &mut self.effects);
         }
     }
 
-    fn react(&mut self, event: &Event) {
+    fn react(&mut self, world: &World, event: &Event) {
         match event {
-            Event::Shot { player } => {
-                if let Some(figure) = self.figures.get_mut(*player) {
-                    figure.fire();
+            Event::Shot { player, weapon, .. } => {
+                let shooter = world.players().get(*player);
+                let shooter = shooter.filter(|shooter| shooter.weapon() == *weapon);
+                if let Some((figure, shooter)) = self.figures.get_mut(*player).zip(shooter) {
+                    figure.fire(shooter);
                 }
             }
             Event::Dashed { player } => {
@@ -186,12 +171,7 @@ impl Stage {
                 let piece = Piece::new(ground(*position, 0.9), 0.09, (0.5, 1.1));
                 self.effects.sparks.add(piece);
             }
-            Event::EnemyDied {
-                kind,
-                position,
-                velocity,
-            } => self.wreck(*kind, *position, *velocity),
-            Event::Blast { position, radius } => self.blast(*position, *radius, 0.45),
+            Event::Blast { position, radius } => self.effects.blast(*position, *radius, 0.45),
             Event::SiteExploded { position } => {
                 if let Some(ruin) = &self.ruin {
                     self.map.blow_up(*position, ruin);
@@ -200,7 +180,8 @@ impl Stage {
                 for _ in 0..12 {
                     let shift = Vec2::new(random(-0.7, 0.7), random(-0.35, 0.85)) * reach;
                     let size = random(0.4, 1.0) * reach;
-                    self.blast(*position + shift, size, random(0.5, 1.8));
+                    self.effects
+                        .blast(*position + shift, size, random(0.5, 1.8));
                 }
                 self.effects.dust(ground(*position, 2.0), 30, reach * 0.17);
             }
@@ -223,64 +204,93 @@ impl Stage {
             Event::OfferDropped { position } | Event::SpotUsed { position, .. } => {
                 self.effects.dust(ground(*position, 0.4), 6, 0.5);
             }
-            Event::PlayerHurt { .. }
+            Event::ArmorHit { position } => {
+                let mut spark = Piece::new(ground(*position, 1.1), 0.12, (0.3, 0.7));
+                spark.velocity = Vector3::new(random(-5.0, 5.0), 4.0, random(-5.0, 5.0));
+                self.effects.sparks.add(spark);
+            }
+            Event::Crashed { position, .. } => {
+                self.effects.dust(ground(*position, 0.8), 12, 0.7);
+            }
+            Event::ParcelLanded { position } => {
+                self.effects.dust(ground(*position, 0.1), 4, 0.35);
+            }
+            Event::BagTaken { .. }
+            | Event::EnemyDied { .. }
+            | Event::ParcelBeeped { .. }
+            | Event::EpisodeBegan { .. }
+            | Event::GiantDied { .. }
+            | Event::ChestOpened { .. }
+            | Event::FinaleBegan
+            | Event::FinaleWon
+            | Event::WindUp { .. }
+            | Event::PlayerHurt { .. }
             | Event::Thrown { .. }
             | Event::UrnTaken { .. }
             | Event::PillsTaken { .. }
             | Event::QueueOver { .. }
             | Event::JobDone
+            | Event::Struck { .. }
+            | Event::Splash { .. }
+            | Event::Zapped { .. }
+            | Event::Stuck { .. }
+            | Event::Caught { .. }
+            | Event::Batted { .. }
+            | Event::GadgetUsed { .. }
+            | Event::GadgetBurst { .. }
+            | Event::FireSpread { .. }
+            | Event::Frenzy { .. }
+            | Event::Refused { .. }
             | Event::BusArrived
-            | Event::BusLeft => {}
+            | Event::BusLeft
+            | Event::LastStand { .. }
+            | Event::LevelUp { .. }
+            | Event::MagnetTaken { .. }
+            | Event::CardsPicked
+            | Event::PointTaken { .. }
+            | Event::Evolved { .. }
+            | Event::Wounded { .. } => {}
         }
     }
 
-    fn wreck(&mut self, kind: usize, position: Vec2, velocity: Vec2) {
-        let size = self.hordes.get(kind).map_or(1.0, |horde| horde.size);
-        let mut wreck = Piece::new(ground(position, 0.4), random(1.2, 2.2), (size, size));
-        wreck.velocity = ground(velocity * 0.5, 0.0)
-            + Vector3::new(random(-3.0, 3.0), random(5.0, 9.0), random(-3.0, 3.0));
-        wreck.spin = Vector3::new(random(-9.0, 9.0), random(-6.0, 6.0), random(-9.0, 9.0));
-        wreck.falls = true;
-        if let Some(layer) = self.effects.wrecks.get_mut(kind) {
-            layer.add(wreck);
-        }
-        self.effects.dust(ground(position, 0.5), 2, 0.3);
+    /// How much flies around, from 0 to 1.
+    pub(crate) fn set_amount(&mut self, share: f32) {
+        self.effects.set_amount(share);
+        self.arsenal.set_amount(share);
     }
 
-    fn blast(&mut self, position: Vec2, radius: f32, life: f32) {
-        let size = radius / 2.4;
-        let piece = Piece::new(ground(position, 0.0), life, (size * 0.3, size));
-        self.effects.blasts.add(piece);
-        self.effects.dust(ground(position, 1.0), 5, 0.6);
+    /// Where the feet of a player are in the picture.
+    pub(crate) fn feet(&self, player: usize, share: f32) -> Vec2 {
+        let figure = self.figures.get(player);
+        figure.map_or(Vec2::ZERO, |figure| figure.place(share))
     }
 
     /// Draws one frame for the local player. `share` is how much of the next step has passed.
     pub(crate) fn draw(&mut self, world: &World, local: usize, share: f32, seconds: f32) {
         self.age += seconds;
-        for (figure, player) in self.figures.iter_mut().zip(world.players()) {
+        let outcome = world.mission().outcome;
+        let has_won = matches!(outcome, Some(Outcome::Escaped { .. }));
+        for (index, (figure, player)) in self.figures.iter_mut().zip(world.players()).enumerate() {
+            figure.expect(world.landing_place(index));
+            if has_won {
+                figure.celebrate();
+            }
             figure.update(player, share, seconds);
+            for (place, count, size) in figure.take_dust() {
+                self.effects.dust(place, count, size);
+            }
         }
         if let Some(player) = world.players().get(local) {
             self.map.update(player.position, seconds);
+            self.arsenal.set_calm(player.position);
+            self.effects.puffs.calm = Some(player.position);
         }
-        self.things.draw(world, local, seconds);
-        self.draw_hordes(world, share, seconds);
+        self.things.draw(world, seconds);
+        self.horde.draw(world, share, seconds, &mut self.effects);
         let behind = (1.0 - share) * world.seconds_per_tick();
-        for (projectile, batch) in &mut self.projectiles {
-            let shown = world.bullets().iter().filter(|bullet| {
-                let weapon = world.balance().weapons.get(bullet.weapon);
-                weapon.is_some_and(|weapon| weapon.projectile == *projectile)
-            });
-            batch.show(shown.map(|bullet| {
-                let place = bullet.position - bullet.velocity * behind;
-                let height = if projectile == "bowling_ball" {
-                    ROLLING_HEIGHT
-                } else {
-                    BARREL_HEIGHT
-                };
-                upright(ground(place, height), yaw(bullet.velocity), PROJECTILE_SIZE)
-            }));
-        }
+        self.points.draw(world, behind, seconds);
+        self.waves.update(seconds);
+        self.arsenal.draw(world, behind, seconds);
         let gnomes = (0..world.players().len()).flat_map(|index| {
             let places = game_sim::gnome_places(world, index).into_iter();
             places.map(move |place| (index, place))
@@ -311,47 +321,6 @@ impl Stage {
                 flame.velocity = Vector3::new(0.0, 2.2, 0.0);
                 self.effects.sparks.add(flame);
             }
-        }
-    }
-
-    fn draw_hordes(&mut self, world: &World, share: f32, seconds: f32) {
-        let targets: Vec<Vec2> = world
-            .players()
-            .iter()
-            .filter(|player| player.is_alive())
-            .map(|player| player.position)
-            .collect();
-        let quick = ease(9.0, seconds);
-        for ((_, track), enemy) in self.tracks.values_mut().zip(world.enemies()) {
-            if !enemy.awake {
-                continue;
-            }
-            let closest = targets
-                .iter()
-                .min_by(|a, b| a.distance(track.now).total_cmp(&b.distance(track.now)));
-            // Far away they look where they go, close by they look at their victim.
-            let wanted = match closest {
-                Some(target) if target.distance(track.now) < 12.0 => *target - track.now,
-                _ => enemy.velocity,
-            };
-            if wanted.length() > 0.2 {
-                track.yaw = turn(track.yaw, yaw(wanted), quick);
-            }
-        }
-        for (kind, horde) in self.hordes.iter_mut().enumerate() {
-            let (size, walks, age) = (horde.size, horde.walks, self.age);
-            let places = self.tracks.values().filter(|(other, _)| *other == kind);
-            horde.batch.show(places.map(|(_, track)| {
-                let place = mix(track.before, track.now, share);
-                let moving = track.before.distance(track.now) > 0.01;
-                let phase = (track.now.x + track.now.y).mul_add(2.0, age * 2.0);
-                let hop = if walks && moving {
-                    phase.sin().abs() * 0.12
-                } else {
-                    0.0
-                };
-                upright(ground(place, hop), track.yaw, size)
-            }));
         }
     }
 

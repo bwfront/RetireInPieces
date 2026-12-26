@@ -1,5 +1,6 @@
 # `weight` is how often something turns up. `price` in deposit bottles unlocks it for good; 0 is free.
-# Percentages add up when someone finds the same upgrade again.
+# Taking the same upgrade again raises its level, up to `most` times. Percentages of all levels add up.
+most = 5
 explosion_radius = 2.2
 explosion_damage = 26.0
 dash_blast_radius = 4.0
@@ -19,8 +20,35 @@ gnome_cooldown = 0.4
 farewell_radius = 9.0
 farewell_damage = 260.0
 
+# How often each rarity turns up. `weight` decides among upgrades of the same rarity.
+[rarity]
+common = 64
+rare = 29
+legendary = 7
+
+[combo]
+# After a dash with espresso.
+haste_seconds = 2.5
+# Bingo!
+frenzy_seconds = 6.0
+frenzy_percent = 100.0
+kill_blast_radius = 3.4
+kill_blast_damage = 55.0
+fire_spread_radius = 4.0
+dash_puddle_radius = 1.9
+dash_puddle_seconds = 3.5
+hurt_blast_radius = 5.0
+hurt_blast_push = 11.0
+hurt_blast_cooldown = 1.2
+# Refusing to die.
+refusal_health_percent = 50.0
+refusal_seconds = 2.5
+refusal_radius = 9.0
+refusal_damage = 200.0
+
 [[upgrade]]
 id = "dentures"
+most = 3
 weight = 8
 pierce = 1
 
@@ -41,22 +69,28 @@ speed_percent = 12.0
 
 [[upgrade]]
 id = "prune_juice"
+most = 1
+rarity = "rare"
 weight = 6
 dash_blast = true
-dash_cooldown_percent = -10.0
+dash_cooldown_percent = -11.1
 
 [[upgrade]]
 id = "pacemaker"
+rarity = "rare"
 weight = 6
-kill_heal = 1.5
+kill_heal = 0.2
 
 [[upgrade]]
 id = "liver_sausage"
+most = 5
 weight = 7
 explode_percent = 9
 
 [[upgrade]]
 id = "second_barrel"
+most = 3
+rarity = "rare"
 weight = 4
 extra_bullets = 1
 
@@ -97,18 +131,22 @@ regeneration = 1.6
 
 [[upgrade]]
 id = "garden_gnome"
+rarity = "rare"
 price = 140
 weight = 6
 gnomes = 1
 
 [[upgrade]]
 id = "rubbing_alcohol"
+rarity = "rare"
 price = 200
 weight = 7
 burn_damage = 16.0
 
 [[upgrade]]
 id = "life_insurance"
+most = 1
+rarity = "rare"
 price = 170
 weight = 5
 farewell = true
@@ -125,3 +163,134 @@ price = 110
 weight = 7
 knockback_percent = 60.0
 damage_percent = 10.0
+
+[[upgrade]]
+id = "shopping_trolley"
+weight = 9
+habit.magnet_percent = 45.0
+
+[[upgrade]]
+id = "loyalty_stamps"
+weight = 8
+habit.points_percent = 10.0
+
+# Upgrades that change how a run plays.
+
+[[upgrade]]
+id = "mothballs"
+most = 3
+weight = 8
+bounces = 1
+
+[[upgrade]]
+id = "flypaper"
+weight = 8
+slow_percent = 15.0
+helpless_damage_percent = 40.0
+
+[[upgrade]]
+id = "regulars_table"
+weight = 8
+habit.steady_damage_percent = 60.0
+
+[[upgrade]]
+id = "handbag_pockets"
+weight = 8
+gadget_cooldown_percent = -42.9
+
+[[upgrade]]
+id = "espresso"
+rarity = "rare"
+weight = 8
+dash_haste_percent = 80.0
+
+[[upgrade]]
+id = "rear_mirror"
+most = 3
+rarity = "rare"
+weight = 8
+rear_shots = 1
+
+[[upgrade]]
+id = "thick_glasses"
+rarity = "rare"
+weight = 8
+size_percent = 60.0
+damage_percent = 15.0
+
+[[upgrade]]
+id = "full_pot"
+rarity = "rare"
+weight = 8
+dash_puddle_damage = 60.0
+
+[[upgrade]]
+id = "bingo"
+most = 3
+rarity = "legendary"
+weight = 8
+frenzy_kills = 35
+
+[[upgrade]]
+id = "thin_nerves"
+most = 4
+rarity = "rare"
+price = 100
+weight = 8
+hurt_blast_damage = 90.0
+
+[[upgrade]]
+id = "firelighter"
+most = 3
+rarity = "rare"
+price = 120
+weight = 8
+burn_damage = 10.0
+fire_spread_percent = 60
+
+[[upgrade]]
+id = "guide_dog"
+most = 3
+rarity = "rare"
+price = 130
+weight = 8
+homing_degrees = 150.0
+
+[[upgrade]]
+id = "twin_pack"
+most = 3
+rarity = "rare"
+price = 150
+weight = 8
+extra_gadgets = 1
+
+[[upgrade]]
+id = "heating_pad"
+rarity = "rare"
+price = 180
+weight = 8
+chain_percent = 15
+
+[[upgrade]]
+id = "crematorium"
+most = 3
+rarity = "legendary"
+price = 220
+weight = 8
+kill_blast_percent = 30
+
+[[upgrade]]
+id = "clerical_error"
+most = 2
+rarity = "legendary"
+price = 300
+weight = 8
+extra_lives = 1
+
+[[upgrade]]
+id = "inheritance"
+most = 2
+rarity = "legendary"
+price = 350
+weight = 8
+split = 2

@@ -220,6 +220,19 @@ def pills():
     return m
 
 
+def magnet():
+    """A horseshoe that pulls every coin in town. It stands on its bend."""
+    m = Model("magnet", 46)
+    steps = [math.pi * (1 + index / 8) for index in range(9)]
+    bend = [(0.32 * math.cos(angle), 0, 0.5 + 0.32 * math.sin(angle)) for angle in steps]
+    for start, end in zip(bend, bend[1:]):
+        m.rod(start, end, 0.13, "cross", seg=10, bevel=0.0)
+    for side in (-0.32, 0.32):
+        m.rod((side, 0, 0.5), (side, 0, 0.72), 0.13, "cross", seg=10, bevel=0.0)
+        m.rod((side, 0, 0.72), (side, 0, 0.94), 0.135, "white", seg=10, bevel=0.02)
+    return m
+
+
 def wheel(m, x, y, side, cap=True):
     m.rod((x - 0.13, y, 0.48), (x + 0.13, y, 0.48), 0.48, "rubber", seg=18, bevel=0.05)
     outer = x + side * 0.135
@@ -391,4 +404,4 @@ def bus_stop():
     return m
 
 
-ALL = [bus_stop, bus, crate, crate_open, bomb, urn, pills, phone]
+ALL = [bus_stop, bus, crate, crate_open, bomb, urn, pills, magnet, phone]

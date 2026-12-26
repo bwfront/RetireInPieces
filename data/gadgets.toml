@@ -1,0 +1,70 @@
+# Everyone carries one gadget next to the weapon. It flies `throw_range` meters, lies there for
+# `seconds`, and then touches everyone within `radius`: `damage`, `knockback`, and `stun_seconds` for
+# enemies, `heal` for pensioners. `price` in deposit bottles unlocks it for good; 0 is free.
+
+[[gadget]]
+id = "handbag"
+cooldown = 9.0
+throw_range = 9.0
+throw_speed = 18.0
+seconds = 0.25
+radius = 4.2
+damage = 150.0
+knockback = 9.0
+
+# A wall for enemies and for what they throw. Pensioners and their shots pass.
+[[gadget]]
+id = "folding_chairs"
+cooldown = 14.0
+throw_range = 2.6
+throw_speed = 14.0
+seconds = 7.0
+wall_length = 7.0
+
+[[gadget]]
+id = "egg_liqueur"
+cooldown = 22.0
+throw_range = 1.0
+throw_speed = 8.0
+seconds = 0.5
+radius = 7.0
+heal = 45.0
+knockback = 6.0
+stun_seconds = 0.6
+
+# Enemies within `lure_radius` run to it.
+[[gadget]]
+id = "pill_dispenser"
+price = 90
+cooldown = 16.0
+throw_range = 9.0
+throw_speed = 18.0
+seconds = 5.0
+lure_radius = 14.0
+radius = 4.0
+damage = 110.0
+knockback = 5.0
+
+[[gadget]]
+id = "cuckoo_clock"
+price = 180
+cooldown = 18.0
+throw_range = 6.0
+throw_speed = 18.0
+seconds = 0.6
+radius = 10.0
+damage = 15.0
+stun_seconds = 3.5
+
+# `drive`: the ambulance comes from behind and does not brake.
+[[gadget]]
+id = "emergency_button"
+price = 300
+cooldown = 28.0
+throw_range = 8.0
+throw_speed = 40.0
+seconds = 0.9
+radius = 5.0
+damage = 120.0
+knockback = 10.0
+drive = { speed = 32.0, radius = 1.9, damage = 320.0, knockback = 14.0, distance = 20.0 }

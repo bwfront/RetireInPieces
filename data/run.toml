@@ -1,44 +1,39 @@
-# A run is a row of trips. Between two trips the team chooses where to go next, or goes home.
-missions = 5
-# Destinations to choose from.
-options = 3
-# Whoever dies out loses this share of the deposit bottles.
-lost_percent = 50
-# Chance that a destination has a condition from the list below.
-condition_percent = 60
-# Pensioners that join after every trip, on top of those who are left.
-fresh_reserves = 3
-fresh_reserves_per_extra_player = 1
+# Where the team goes: a town, a care level, and a condition if it wants one.
 
-# Care levels that are open from the start. Every job on the highest open level opens the next one.
+# Care levels that are open from the start. A win on the highest open level opens the next one.
 open_levels = 3
+# What the ministry recommends to new players.
+usual_level = 2
 
 # What a care level or a condition changes. 50 is half as much again, 100 is twice as much, -100 is
 # half as much, and -200 is a third.
 #   enemies_percent    how many come         health_percent, damage_percent, speed_percent   of enemies
-#   guards_percent     how many guard        droppings_percent   how often the pigeon visits
-#   head_start_minutes stronger enemies come this much earlier
+#   elites_percent     how often one is something special
+#   episodes_percent   how often something happens        droppings_percent   how often the pigeon visits
+#   head_start_minutes later enemies come this much earlier; below 0, later
 #   crowd              this enemy comes far more often
-#   bottles_percent    more deposit bottles for the job
-#   offers             more choices of upgrades for the job, at the start of the next trip
+#   bottles_percent    more deposit bottles for everything
 
-# The team picks a care level for every trip. Harder levels pay better.
+# The team picks a care level for every run. Harder levels pay better.
 [[care_level]]
 id = "coach_trip"
-enemies_percent = -60.0
-health_percent = -25.0
-damage_percent = -60.0
-speed_percent = -15.0
-guards_percent = -50.0
+enemies_percent = -80.0
+health_percent = -65.0
+damage_percent = -600.0
+speed_percent = -20.0
+head_start_minutes = -2.0
+elites_percent = -200.0
+episodes_percent = -20.0
 droppings_percent = -50.0
 
 [[care_level]]
 id = "early_retirement"
-enemies_percent = -25.0
+enemies_percent = -20.0
 health_percent = -10.0
 damage_percent = -25.0
 speed_percent = -6.0
-guards_percent = -20.0
+head_start_minutes = -1.0
+episodes_percent = -10.0
 droppings_percent = -20.0
 bottles_percent = 15
 
@@ -48,84 +43,85 @@ bottles_percent = 30
 
 [[care_level]]
 id = "sixty_seven"
-enemies_percent = 18.0
-health_percent = 15.0
-damage_percent = 6.0
-guards_percent = 10.0
-head_start_minutes = 1.0
+enemies_percent = 8.0
+health_percent = 14.0
+damage_percent = 5.0
+episodes_percent = 10.0
+elites_percent = 15.0
+head_start_minutes = 0.2
 bottles_percent = 60
 
 [[care_level]]
 id = "eighty"
-enemies_percent = 36.0
+enemies_percent = 16.0
 health_percent = 30.0
-damage_percent = 13.0
-speed_percent = 2.0
-guards_percent = 20.0
+damage_percent = 12.0
+speed_percent = 0.0
+episodes_percent = 20.0
 droppings_percent = 15.0
-head_start_minutes = 2.0
+elites_percent = 30.0
+head_start_minutes = 0.4
 bottles_percent = 100
-offers = 1
 
 [[care_level]]
 id = "basic_insurance"
-enemies_percent = 55.0
-health_percent = 46.0
-damage_percent = 21.0
-speed_percent = 4.0
-guards_percent = 35.0
+enemies_percent = 25.0
+health_percent = 55.0
+damage_percent = 20.0
+speed_percent = 0.0
+episodes_percent = 30.0
 droppings_percent = 30.0
-head_start_minutes = 3.0
+elites_percent = 50.0
+head_start_minutes = 0.6
 bottles_percent = 150
-offers = 1
 
 [[care_level]]
 id = "nursing_shortage"
-enemies_percent = 75.0
-health_percent = 64.0
-damage_percent = 31.0
-speed_percent = 6.0
-guards_percent = 50.0
+enemies_percent = 34.0
+health_percent = 125.0
+damage_percent = 50.0
+speed_percent = 1.0
+episodes_percent = 40.0
 droppings_percent = 45.0
-head_start_minutes = 4.0
+elites_percent = 70.0
+head_start_minutes = 0.9
 bottles_percent = 210
-offers = 1
 
 [[care_level]]
 id = "intensive_care"
-enemies_percent = 100.0
-health_percent = 85.0
-damage_percent = 55.0
-speed_percent = 8.0
-guards_percent = 70.0
+enemies_percent = 40.0
+health_percent = 160.0
+damage_percent = 62.0
+speed_percent = 1.0
+episodes_percent = 50.0
 droppings_percent = 60.0
-head_start_minutes = 5.0
+elites_percent = 95.0
+head_start_minutes = 1.2
 bottles_percent = 290
-offers = 2
 
 [[care_level]]
 id = "near_death"
-enemies_percent = 130.0
-health_percent = 110.0
+enemies_percent = 47.0
+health_percent = 220.0
 damage_percent = 85.0
-speed_percent = 11.0
-guards_percent = 90.0
+speed_percent = 2.0
+episodes_percent = 65.0
 droppings_percent = 80.0
-head_start_minutes = 6.0
+elites_percent = 125.0
+head_start_minutes = 1.6
 bottles_percent = 380
-offers = 2
 
 [[care_level]]
 id = "retire_in_pieces"
-enemies_percent = 165.0
-health_percent = 140.0
-damage_percent = 120.0
-speed_percent = 14.0
-guards_percent = 120.0
+enemies_percent = 60.0
+health_percent = 1600.0
+damage_percent = 300.0
+speed_percent = 2.0
+episodes_percent = 80.0
 droppings_percent = 100.0
-head_start_minutes = 7.0
+elites_percent = 220.0
+head_start_minutes = 2.0
 bottles_percent = 500
-offers = 3
 
 [[condition]]
 id = "mating_season"
@@ -151,8 +147,34 @@ bottles_percent = 45
 
 [[condition]]
 id = "neighborhood_watch"
-guards_percent = 90.0
+episodes_percent = 60.0
 bottles_percent = 40
+
+[[condition]]
+id = "breadcrumbs"
+crowd = "city_pigeon"
+enemies_percent = 20.0
+bottles_percent = 35
+
+[[condition]]
+id = "off_leash"
+crowd = "dog"
+bottles_percent = 45
+
+[[condition]]
+id = "block_party"
+crowd = "boombox"
+bottles_percent = 45
+
+[[condition]]
+id = "cyber_week"
+crowd = "courier"
+bottles_percent = 45
+
+[[condition]]
+id = "private_patients"
+elites_percent = 500.0
+bottles_percent = 50
 
 [[condition]]
 id = "full_moon"
@@ -160,20 +182,3 @@ enemies_percent = -25.0
 health_percent = 60.0
 damage_percent = 25.0
 bottles_percent = 50
-
-# What a finished job brings. The team gets it at the start of the next trip.
-[[reward]]
-id = "upgrades"
-offers = 1
-
-[[reward]]
-id = "weapons"
-weapon_offers = 1
-
-[[reward]]
-id = "pensioners"
-reserves = 3
-
-[[reward]]
-id = "deposit"
-bottles_percent = 80

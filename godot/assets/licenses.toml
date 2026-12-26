@@ -7,6 +7,54 @@
 # license = "CC0-1.0"
 
 [[asset]]
+path = "fonts/AlfaSlabOne-OFL.txt"
+source = "https://github.com/google/fonts/tree/main/ofl/alfaslabone"
+author = "JM Solé"
+license = "OFL-1.1"
+
+[[asset]]
+path = "fonts/AlfaSlabOne-Regular.ttf"
+source = "https://github.com/google/fonts/tree/main/ofl/alfaslabone"
+author = "JM Solé"
+license = "OFL-1.1"
+
+[[asset]]
+path = "fonts/BarlowSemiCondensed-OFL.txt"
+source = "https://github.com/google/fonts/tree/main/ofl/barlowsemicondensed"
+author = "The Barlow Project Authors (Jeremy Tribby)"
+license = "OFL-1.1"
+
+[[asset]]
+path = "fonts/BarlowSemiCondensed-SemiBold.ttf"
+source = "https://github.com/google/fonts/tree/main/ofl/barlowsemicondensed"
+author = "The Barlow Project Authors (Jeremy Tribby)"
+license = "OFL-1.1"
+
+[[asset]]
+path = "fonts/CourierPrime-Bold.ttf"
+source = "https://github.com/google/fonts/tree/main/ofl/courierprime"
+author = "The Courier Prime Project Authors (Quote-Unquote Apps)"
+license = "OFL-1.1"
+
+[[asset]]
+path = "fonts/CourierPrime-OFL.txt"
+source = "https://github.com/google/fonts/tree/main/ofl/courierprime"
+author = "The Courier Prime Project Authors (Quote-Unquote Apps)"
+license = "OFL-1.1"
+
+[[asset]]
+path = "models/ambulance.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/apartment.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "models/bench.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
@@ -19,13 +67,133 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "models/blast.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/bomb.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/boombox.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/bottle_bag.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/bottle_bank.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/bowling_ball.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/bubbles.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/budgie.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/bus.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/bus_stop.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/callcenter.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/callcenter_ruin.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "models/car.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "models/chapel.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/charging_ruin.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/charging_station.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "models/church.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/city_pigeon.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/coffin.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/courier.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/crate.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/crate_open.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"
@@ -43,7 +211,37 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "models/dog.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/drone.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/drop.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/ember.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "models/fence.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/flame.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"
@@ -55,7 +253,73 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "models/flatpack.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/fountain.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/gadget_cuckoo_clock.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/gadget_egg_liqueur.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/gadget_emergency_button.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/gadget_folding_chairs.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/gadget_handbag.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/gadget_pill_dispenser.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/garden_bed.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/garden_shed.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "models/gnome.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/gravestones.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"
@@ -97,13 +361,49 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "models/kiosk.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "models/lamp.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "models/leaf_blower.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/magnet.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "models/mailbox.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/mower.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/needle.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/note.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"
@@ -121,7 +421,97 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "models/parachute.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/parcel.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/pension_office.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/person_bowler.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/person_caretaker.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/person_gardener.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/person_grandma.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/person_nurse.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/person_officer.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/pharmacy.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/phone.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "models/pigeon.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/pills.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/playground.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/plume.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/puddle.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"
@@ -139,7 +529,97 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "models/receptionist.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/rifle_club.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/rocket.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/salesman.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/scammer.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/scammer_boss.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "models/scooter.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/shell_brass.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/shell_red.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/signal.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/skater.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/slipper.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/soul.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/soup.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/spark.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/splash.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"
@@ -151,55 +631,55 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "models/splinter.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/stair_seat.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "models/street.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
-path = "models/tracer.glb"
+path = "models/suv.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
-path = "models/tree_gold.glb"
+path = "models/swoosh.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
-path = "models/tree_green.glb"
+path = "models/tablet.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
-path = "models/blast.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "models/tile_road.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "models/tile_cross.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "models/tile_tee.glb"
+path = "models/teeth.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
 path = "models/tile_corner.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/tile_cross.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"
@@ -223,73 +703,37 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
-path = "models/callcenter.glb"
+path = "models/tile_road.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
-path = "models/callcenter_ruin.glb"
+path = "models/tile_tee.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
-path = "models/pharmacy.glb"
+path = "models/tooth.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
-path = "models/rifle_club.glb"
+path = "models/tracer.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
-path = "models/garden_shed.glb"
+path = "models/tree_gold.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
-path = "models/garden_bed.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "models/fountain.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "models/kiosk.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "models/bus.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "models/crate.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "models/crate_open.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "models/bomb.glb"
+path = "models/tree_green.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"
@@ -301,355 +745,13 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
-path = "models/pills.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "models/phone.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "models/leaf_blower.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "models/scammer.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "models/scammer_boss.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/arrive.ogg"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/bomb_tick.wav"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/bus_engine.wav"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/bus_horn.ogg"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/crate_open.ogg"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/dash.wav"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/death.ogg"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/dropping_fall.ogg"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/dropping_land.ogg"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/explosion_1.ogg"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/explosion_2.ogg"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/hit_metal_1.wav"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/hit_metal_2.wav"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/hit_metal_3.wav"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/hurt_1.wav"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/hurt_2.wav"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/hurt_3.wav"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/leaf_blower.wav"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/minigun_shot_1.wav"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/minigun_shot_2.wav"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/minigun_shot_3.wav"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/minigun_spin.wav"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/music_calm.ogg"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/music_fight.ogg"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/objective_done.ogg"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/phone_ring.ogg"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/phone_throw.wav"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/pickup.wav"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/pigeon_coo.ogg"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/run_lost.ogg"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/run_won.ogg"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/scammer_voice_1.ogg"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/scammer_voice_2.ogg"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/scammer_voice_3.ogg"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/ui_accept.wav"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/ui_move.wav"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/upgrade.ogg"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/wreck_1.ogg"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/wreck_2.ogg"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "sounds/wreck_3.ogg"
-source = "tools/sounds/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "models/bus_stop.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "models/apartment.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "models/bottle_bank.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "models/bowling_ball.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "models/chapel.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "models/charging_ruin.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "models/charging_station.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "models/gravestones.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "models/oma_bare.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "models/opa_bare.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "models/pension_office.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "models/playground.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
-path = "models/rocket.glb"
-source = "tools/models/build.py"
-author = "Retire in Pieces team"
-license = "own"
-
-[[asset]]
 path = "models/water.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/wave.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"
@@ -661,7 +763,31 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "models/weapon_budgies.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/weapon_feedback.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "models/weapon_fireworks.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/weapon_flame.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/weapon_mines.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"
@@ -673,7 +799,49 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "models/weapon_needles.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/weapon_remote.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "models/weapon_shotgun.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/weapon_slipper.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/weapon_soup.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/weapon_stairlift.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/weapon_teeth.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/weapon_walking_stick.glb"
 source = "tools/models/build.py"
 author = "Retire in Pieces team"
 license = "own"
@@ -681,6 +849,60 @@ license = "own"
 [[asset]]
 path = "models/weapon_washer.glb"
 source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "models/zap.glb"
+source = "tools/models/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/armor_clang_1.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/armor_clang_2.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/armor_clang_3.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/arrive.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/bat_back.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/bingo.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/bomb_tick.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/boombox_loop.wav"
+source = "tools/sounds/build.py"
 author = "Retire in Pieces team"
 license = "own"
 
@@ -739,6 +961,174 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "sounds/budgie_shot_1.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/budgie_shot_2.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/budgie_shot_3.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/bus_engine.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/bus_horn.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/car_crash.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/card_pick.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/chairs_unfold.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/charge_loop.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/combo.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/cork_pop.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/crate_open.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/cuckoo.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/dash.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/death.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/dog_bark_1.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/dog_bark_2.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/dog_whimper.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/drone_loop.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/dropping_fall.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/dropping_land.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/evolve.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/explosion_1.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/explosion_2.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/feathers_1.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/feathers_2.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/feedback_shot_1.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/feedback_shot_2.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "sounds/fireworks_launch_1.wav"
 source = "tools/sounds/build.py"
 author = "Retire in Pieces team"
@@ -757,7 +1147,247 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "sounds/flame_loop.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/gadget_ready.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/gadget_throw.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/hit_metal_1.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/hit_metal_2.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/hit_metal_3.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/hurt_1.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/hurt_2.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/hurt_3.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/leaf_blower.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/level_up.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/magnet.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/minigun_shot_1.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/minigun_shot_2.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/minigun_shot_3.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/minigun_spin.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/music_calm.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/music_fight.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/needle_pin.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/needle_shot_1.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/needle_shot_2.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/needle_shot_3.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/objective_done.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/parcel_beep.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/parcel_land.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/phone_ring.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/phone_throw.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/pickup.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/pigeon_coo.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/pill_alarm.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/point.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "sounds/queue_gong.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/refusal.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/remote_zap_1.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/remote_zap_2.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/remote_zap_3.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/run_lost.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/run_won.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/scammer_voice_1.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/scammer_voice_2.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/scammer_voice_3.ogg"
 source = "tools/sounds/build.py"
 author = "Retire in Pieces team"
 license = "own"
@@ -781,7 +1411,223 @@ author = "Retire in Pieces team"
 license = "own"
 
 [[asset]]
+path = "sounds/siren.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/slipper_catch.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/slipper_slap_1.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/slipper_slap_2.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/slipper_throw_1.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/slipper_throw_2.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/soup_shot_1.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/soup_shot_2.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/soup_splat_1.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/soup_splat_2.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/stairlift_shot_1.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/stairlift_shot_2.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/stick_hit_1.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/stick_hit_2.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/stick_hit_3.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/stick_swing_1.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/stick_swing_2.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/stick_swing_3.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/tablet_drop_1.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/tablet_drop_2.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/teeth_bite_1.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/teeth_bite_2.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/teeth_bite_3.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/teeth_shot_1.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/teeth_shot_2.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/teeth_shot_3.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/tire_squeal.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/topple_1.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/topple_2.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/topple_3.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/topple_4.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
 path = "sounds/travel.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/ui_accept.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/ui_back.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/ui_move.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/ui_refuse.wav"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/upgrade.ogg"
 source = "tools/sounds/build.py"
 author = "Retire in Pieces team"
 license = "own"
@@ -789,5 +1635,911 @@ license = "own"
 [[asset]]
 path = "sounds/washer_loop.wav"
 source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/wave_horn.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/wreck_1.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/wreck_2.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "sounds/wreck_3.ogg"
+source = "tools/sounds/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/arrows.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/arrows_heights.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/arrows_sides.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/digits.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/district_allotments.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/district_cemetery.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/district_estate.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/district_suburb.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/dpad.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/dpad_heights.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/dpad_sides.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_1.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_2.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_3.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_4.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_a.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_b.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_c.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_d.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_e.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_enter.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_escape.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_f.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_g.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_i.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_m.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_q.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_r.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_s.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_shift.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_space.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_t.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_tab.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_v.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_w.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_x.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_y.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/key_z.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/logo_de.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/logo_en.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/mouse.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/mouse_left.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/mouse_right.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/mouse_wheel.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_assortment.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_attic_find.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_bar_stool.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_chicken_soup.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_contribution_years.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_death_benefit.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_deep_pockets.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_deposit_slip.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_elbows.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_family_silver.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_gnome_sitter.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_good_eye.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_goody_bag.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_grand_entrance.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_hypertension.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_large_family.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_living_will.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_lottery_ticket.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_magnet_bracelet.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_nearsighted.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_pigeon_feeder.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_right_of_withdrawal.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_rollator.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_second_breakfast.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_second_opinion.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_senior_ticket.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_strong_coffee.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_tailwind.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_thermos.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_vitamin_shots.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_wide_gestures.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/perk_wool_vest.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/ps_circle.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/ps_create.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/ps_cross.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/ps_l1.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/ps_l2.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/ps_options.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/ps_r1.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/ps_r2.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/ps_square.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/ps_triangle.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/sign_bottle.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/sign_grave.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/sign_kill.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/sign_level.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/sign_life.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/sign_lock.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/sign_news.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/sign_rank.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/sign_record.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/sign_slot.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/stick_l.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/stick_r.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_angora_underwear.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_beta_blockers.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_bingo.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_blood_pressure.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_clerical_error.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_crematorium.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_crutches.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_denture_cream.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_dentures.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_espresso.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_firelighter.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_flypaper.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_full_pot.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_garden_gnome.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_guide_dog.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_gunpowder.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_handbag_pockets.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_hearing_aid.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_heating_blanket.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_heating_pad.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_herbal_tea.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_inheritance.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_life_insurance.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_liver_sausage.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_loyalty_stamps.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_mothballs.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_pacemaker.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_prune_juice.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_reading_glasses.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_rear_mirror.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_regulars_table.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_rubbing_alcohol.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_second_barrel.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_shopping_trolley.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_stairlift_motor.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_support_stockings.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_thick_glasses.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_thin_nerves.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/upgrade_twin_pack.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/xbox_a.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/xbox_b.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/xbox_lb.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/xbox_lt.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/xbox_menu.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/xbox_rb.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/xbox_rt.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/xbox_view.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/xbox_x.png"
+source = "tools/ui/build.py"
+author = "Retire in Pieces team"
+license = "own"
+
+[[asset]]
+path = "ui/xbox_y.png"
+source = "tools/ui/build.py"
 author = "Retire in Pieces team"
 license = "own"
