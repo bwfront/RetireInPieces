@@ -246,7 +246,7 @@ fn choices(desk: &Desk<'_>) -> (Vec<Entry>, Vec<Step>) {
         all.push((text, Step::Open(counter(article.ware))));
     }
     all.push((root.tr("report.elsewhere"), Step::Open(Page::Start)));
-    all.push((root.tr("report.home"), Step::Go(Command::ToTitle)));
+    all.push((root.tr("report.home"), Step::Go(Command::ToHome)));
     let entry = |text| Entry { text, value: None };
     let (texts, steps): (Vec<_>, Vec<_>) = all.into_iter().unzip();
     (texts.into_iter().map(entry).collect(), steps)
@@ -375,7 +375,7 @@ impl Screen for Report {
                 desk.cue = Some(Cue::Move);
                 Step::Stay
             }
-            None if nav.back => Step::Go(Command::ToTitle),
+            None if nav.back => Step::Go(Command::ToHome),
             None => Step::Stay,
         }
     }

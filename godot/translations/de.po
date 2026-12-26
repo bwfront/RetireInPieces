@@ -1246,6 +1246,15 @@ msgstr "Letzte Worte"
 msgid "graves.unknown"
 msgstr "(wird noch getippt)"
 
+msgid "home.next_rank"
+msgstr "Nächster Rang bringt: {prize}"
+
+msgid "home.text"
+msgstr "Hier wird gewartet, gespart und geerbt. Raus kommt man nur über die Front."
+
+msgid "home.title"
+msgstr "Seniorenheim Abendrot"
+
 msgid "hud.banner_arrived"
 msgstr "{name} übernimmt. Gleiche Ausrüstung, andere Hüfte."
 
@@ -1365,6 +1374,9 @@ msgstr "{choose} wählen   {confirm} kaufen   {back} zurück"
 
 msgid "menu.controls_start"
 msgstr "{heights} Zeile   {sides} wählen   {confirm} los   {back} zurück"
+
+msgid "menu.enter"
+msgstr "Spielen"
 
 msgid "menu.file"
 msgstr "Personalakte"
@@ -2042,7 +2054,7 @@ msgid "report.form"
 msgstr "Formular FA-99 · Abschlussbericht, dreifach"
 
 msgid "report.home"
-msgstr "Zum Hauptmenü"
+msgstr "Zurück ins Heim"
 
 msgid "report.kills"
 msgstr "Ärgernisse beseitigt"

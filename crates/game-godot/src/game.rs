@@ -187,7 +187,7 @@ impl Session {
             balance,
             options,
         };
-        session.show(Page::Title);
+        session.show(&[Page::Title]);
         Ok(session)
     }
 
@@ -196,9 +196,9 @@ impl Session {
         self.options.icons(self.controls.device())
     }
 
-    /// Opens a screen with nothing to go back to.
-    fn show(&mut self, page: Page) {
-        self.with_menus(|menus, desk| menus.start(page, desk));
+    /// Opens the last of these screens. The ones before it are the way back.
+    fn show(&mut self, path: &[Page]) {
+        self.with_menus(|menus, desk| menus.start(path, desk));
     }
 
     /// Lets the menus work with everything they may see.
@@ -251,7 +251,7 @@ impl Session {
         if self.play(&nav) {
             self.end_run();
         } else if let Some(reason) = self.interruption(&nav, distracted) {
-            self.show(Page::Pause(reason));
+            self.show(&[Page::Pause(reason)]);
             self.hearing.rest(passed, Some(Cue::Accept));
         }
         Ok(())
@@ -368,7 +368,7 @@ impl Session {
         self.drafting.clear();
         self.result = self.pay_out();
         if self.result.is_some() {
-            self.show(Page::Report);
+            self.show(&[Page::Report]);
         }
     }
 
@@ -396,7 +396,7 @@ impl Session {
         };
         let needs_town = match command {
             Command::StartRun => true,
-            Command::ToTitle => self.backdrop.is_none(),
+            Command::ToHome => self.backdrop.is_none(),
             _ => false,
         };
         if needs_town {
@@ -418,7 +418,7 @@ impl Session {
                 self.end_run();
                 Ok(())
             }
-            Command::ToTitle => self.return_to_title(),
+            Command::ToHome => self.return_home(),
             Command::Quit => {
                 self.root.get_tree().quit();
                 Ok(())
@@ -462,8 +462,8 @@ impl Session {
         Ok(())
     }
 
-    /// Another town for the main menu, unless the last one is still there.
-    fn return_to_title(&mut self) -> Result<(), StartError> {
+    /// Another town behind the menus, unless the last one is still there.
+    fn return_home(&mut self) -> Result<(), StartError> {
         self.run = None;
         if self.backdrop.is_none() {
             let star = star(&self.progress, &self.balance);
@@ -473,7 +473,7 @@ impl Session {
                 self.backdrop = Some(backdrop);
             }
         }
-        self.show(Page::Title);
+        self.show(&[Page::Title, Page::Home]);
         Ok(())
     }
 

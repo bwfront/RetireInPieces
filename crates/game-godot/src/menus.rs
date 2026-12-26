@@ -9,8 +9,8 @@
 //!    screen may read and change ([`Desk`]), and says where to go next ([`Step`]). Set
 //!    [`Desk::cue`] for the sound, and answer `nav.back` with [`Step::Back`].
 //! 3. Add a variant to [`Page`] and an arm to [`open`].
-//! 4. Let another screen return [`Step::Open`] with it, usually the main menu: add an entry to
-//!    `ENTRIES` in `title.rs`, which has room for nine of them.
+//! 4. Let another screen return [`Step::Open`] with it, usually the retirement home: add an entry
+//!    to `ENTRIES` in `home.rs`, which has room for seven of them.
 //!
 //! Screens are built new whenever the player comes back to them, so they never show old numbers.
 //! Everything that touches the running game is a [`Command`] and happens in `game.rs`.
@@ -20,6 +20,7 @@
 
 mod care;
 mod file;
+mod home;
 mod orders;
 mod pause;
 mod personnel;
@@ -52,8 +53,10 @@ const LOCAL: usize = 0;
 /// Every screen there is.
 #[derive(Clone, Copy, Debug)]
 pub(crate) enum Page {
-    /// The main menu.
+    /// The main menu: play, settings, quit.
     Title,
+    /// Everything between two runs.
+    Home,
     /// What the coffee fund can buy.
     Shop,
     Settings,
@@ -81,7 +84,8 @@ pub(crate) enum Command {
     Continue,
     /// Ends the run, wherever the team is.
     GiveUp,
-    ToTitle,
+    /// Back to the retirement home after a run.
+    ToHome,
     /// Leaves the game. A run that is still going ends like with [`Command::GiveUp`].
     Quit,
 }
@@ -145,6 +149,7 @@ pub(crate) trait Screen {
 fn open(page: Page, cursor: usize, desk: &Desk<'_>) -> Box<dyn Screen> {
     match page {
         Page::Title => Box::new(title::Title::new(desk, cursor)),
+        Page::Home => Box::new(home::Home::new(desk, cursor)),
         Page::Shop => Box::new(shop::Shop::new(desk, cursor)),
         Page::Settings => Box::new(settings::Settings::new(desk, cursor)),
         Page::Start => Box::new(start::Start::new(desk)),
@@ -193,9 +198,9 @@ impl Menus {
         self.screen.is_some()
     }
 
-    /// Shows a screen with nothing to go back to.
-    pub(crate) fn start(&mut self, page: Page, desk: &Desk<'_>) {
-        self.path = vec![(page, 0)];
+    /// Shows the last of these screens. The ones before it are the way back.
+    pub(crate) fn start(&mut self, path: &[Page], desk: &Desk<'_>) {
+        self.path = path.iter().map(|page| (*page, 0)).collect();
         self.reopen(desk);
     }
 

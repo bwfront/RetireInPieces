@@ -1246,6 +1246,15 @@ msgstr "Last words"
 msgid "graves.unknown"
 msgstr "(still being typed)"
 
+msgid "home.next_rank"
+msgstr "The next rank brings: {prize}"
+
+msgid "home.text"
+msgstr "Wait, save up, inherit. The only way out leads across the front line."
+
+msgid "home.title"
+msgstr "Sunset Retirement Home"
+
 msgid "hud.banner_arrived"
 msgstr "{name} takes over. Same gear, other hip."
 
@@ -1365,6 +1374,9 @@ msgstr "{choose} choose   {confirm} buy   {back} back"
 
 msgid "menu.controls_start"
 msgstr "{heights} row   {sides} choose   {confirm} go   {back} back"
+
+msgid "menu.enter"
+msgstr "Play"
 
 msgid "menu.file"
 msgstr "Personnel file"
@@ -2042,7 +2054,7 @@ msgid "report.form"
 msgstr "Form RP-99 · Final report, in triplicate"
 
 msgid "report.home"
-msgstr "Main menu"
+msgstr "Back to the home"
 
 msgid "report.kills"
 msgstr "Nuisances removed"
