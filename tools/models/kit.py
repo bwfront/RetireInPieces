@@ -70,6 +70,46 @@ PALETTE = {
     "smoke_dark": ("C4B5AB", 1.0, 0, 0.05),
     "fire": ("FF6A14", 1.0, 0, 1.6),
     "hill": ("9DB87A", 1.0, 0, 0),
+    # Town map: ground, places, and pickups.
+    "grass_light": ("95BC5F", 1.0, 0, 0),
+    "grass_deep": ("88AE54", 1.0, 0, 0),
+    "joint": ("9A8B77", 1.0, 0, 0),
+    "cobble": ("BFB4A3", 0.9, 0, 0),
+    "cobble_warm": ("C9B99F", 0.9, 0, 0),
+    "cobble_dark": ("B0A494", 0.9, 0, 0),
+    "soil": ("6B4A35", 1.0, 0, 0),
+    "water": ("6CC4DE", 0.12, 0, 0),
+    "concrete": ("BDB8AE", 0.95, 0, 0),
+    "concrete_dark": ("8F8B86", 0.95, 0, 0),
+    "stain": ("A39C8F", 0.95, 0, 0),
+    "char": ("3A3432", 1.0, 0, 0),
+    "ash": ("6E655F", 1.0, 0, 0),
+    "neon": ("C9F0E4", 0.4, 0, 1.1),
+    "cross": ("16B455", 0.5, 0, 0.9),
+    "roof_green": ("5F7F52", 0.85, 0, 0),
+    "roof_moss": ("547349", 0.85, 0, 0),
+    "plank": ("B47B4B", 0.85, 0, 0),
+    "plank_dark": ("A06A3F", 0.85, 0, 0),
+    "cabbage": ("A9D46E", 0.9, 0, 0),
+    "carrot": ("F0872E", 0.8, 0, 0),
+    "bus": ("FBEFD2", 0.5, 0, 0),
+    "bus_blue": ("3F86D0", 0.5, 0, 0),
+    "curtain": ("E8A33D", 0.95, 0, 0),
+    "straw": ("E9CF7E", 1.0, 0, 0),
+    "gold": ("FFC530", 0.28, 0.65, 0),
+    "glow": ("FFE08A", 0.4, 0, 3.5),
+    "pill_blue": ("3FA2F0", 0.4, 0, 0),
+    "gum": ("F07F93", 0.5, 0, 0),
+    "blower": ("FF7614", 0.5, 0, 0),
+    "hoodie": ("D6338A", 0.95, 0, 0),
+    "hoodie_dark": ("A32269", 0.95, 0, 0),
+    "denim": ("44608F", 0.95, 0, 0),
+    "hair_dark": ("3B2A26", 0.8, 0, 0),
+    "jet": ("9ADDFF", 0.3, 0, 0.9),
+    "bottle": ("3FA05A", 0.55, 0, 0),
+    "bottle_brown": ("9B5A28", 0.55, 0, 0),
+    "panel": ("D8CDB8", 0.95, 0, 0),
+    "sand": ("EBD49A", 1.0, 0, 0),
 }
 
 
@@ -121,9 +161,10 @@ class Model:
             self.colors.append(color)
         return self.colors.index(color)
 
-    def _add(self, part, color, matrix, smooth=False):
+    def _add(self, part, color, matrix, smooth=False, closed=True):
         part.transform(self.base @ matrix)
-        bmesh.ops.recalc_face_normals(part, faces=part.faces[:])
+        if closed:
+            bmesh.ops.recalc_face_normals(part, faces=part.faces[:])
         for index, face in enumerate(part.faces):
             face.material_index = self._slot(color(index) if callable(color) else color)
             face.smooth = smooth
@@ -198,6 +239,59 @@ class Model:
             part.faces.new((front[i], front[j], back[j], back[i]))
         self._bevel(part, bevel)
         self._add(part, color, Matrix.LocRotScale(Vector(loc), Euler(rot), None))
+
+    def surface(self, polygons):
+        """Loose faces exactly as given: (corners, color), counterclockwise seen from the front."""
+        part, colors = bmesh.new(), []
+        for corners, color in polygons:
+            part.faces.new([part.verts.new(corner) for corner in corners])
+            colors.append(color)
+        self._add(part, lambda index: colors[index], Matrix.Identity(4), closed=False)
+
+    def turned(self, profile, loc, color, seg=16, rot=(0, 0, 0)):
+        """Spins a profile of (radius, z) or (radius, z, color from here on) around the Z axis."""
+        part, colors, loops = bmesh.new(), [], []
+        for radius, z, *_ in profile:
+            if radius <= 0:
+                loops.append([part.verts.new((0, 0, z))] * seg)
+                continue
+            angles = [i * math.tau / seg for i in range(seg)]
+            loops.append([part.verts.new((radius * math.cos(a), radius * math.sin(a), z)) for a in angles])
+        shade = color
+        for step, lower, upper in zip(profile, loops, loops[1:]):
+            shade = step[2] if len(step) > 2 else shade
+            for k in range(seg):
+                n = (k + 1) % seg
+                corners = list(dict.fromkeys((lower[k], lower[n], upper[n], upper[k])))
+                part.faces.new(corners)
+                colors.append(shade)
+        first, last = (step[2] if len(step) > 2 else other for step, other in ((profile[0], color), (profile[-1], shade)))
+        for loop, end in ((loops[0], first), (loops[-1], last)):
+            if loop[0] is not loop[1]:
+                part.faces.new(loop)
+                colors.append(end)
+        self._add(part, lambda index: colors[index], Matrix.LocRotScale(Vector(loc), Euler(rot), None))
+
+    def cable(self, points, radius, color, seg=6):
+        """One smooth skin along a path; the radius may be a list with one value per point."""
+        points = [Vector(p) for p in points]
+        radii = radius if isinstance(radius, (list, tuple)) else [radius] * len(points)
+        part, loops, side = bmesh.new(), [], None
+        for i, (point, size) in enumerate(zip(points, radii)):
+            along = (points[min(i + 1, len(points) - 1)] - points[max(i - 1, 0)]).normalized()
+            if side is None:
+                side = along.orthogonal()
+            side = (side - along * side.dot(along)).normalized()
+            up = along.cross(side)
+            angles = [k * math.tau / seg for k in range(seg)]
+            loops.append([part.verts.new(point + (side * math.cos(a) + up * math.sin(a)) * size) for a in angles])
+        for lower, upper in zip(loops, loops[1:]):
+            for k in range(seg):
+                n = (k + 1) % seg
+                part.faces.new((lower[k], lower[n], upper[n], upper[k]))
+        part.faces.new(loops[0])
+        part.faces.new(loops[-1])
+        self._add(part, color, Matrix.Identity(4))
 
     def loft(self, rings, seg=16, jitter=0.0):
         """Skins rings of (y, z, half width, half height, color) along a side profile.

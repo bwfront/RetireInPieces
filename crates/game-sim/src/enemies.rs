@@ -1,0 +1,296 @@
+use game_data::{Attack, Enemy as Stats};
+
+use crate::blasts::Blast;
+use crate::world::{Event, World};
+use crate::{Player, Routes, Throw, Town, Vec2, loot, players};
+
+/// Enemies recognize pensioners up to this distance; farther away they follow the routes.
+const SIGHT: f32 = 30.0; // not-balance: saves work, routes lead to the same place
+
+#[derive(Debug, Clone)]
+pub struct Enemy {
+    /// Stays the same for the whole life, so the presentation can follow it.
+    pub id: u32,
+    /// Index into the enemies of the balance data.
+    pub kind: usize,
+    pub position: Vec2,
+    pub velocity: Vec2,
+    pub health: f32,
+    /// Guards sleep until someone comes close.
+    pub awake: bool,
+    pub(crate) attack_delay: f32,
+    /// Seconds and speed factor of the glue on it.
+    pub(crate) slowed: (f32, f32),
+    /// Seconds and damage per second of the fire on it.
+    pub(crate) burning: (f32, f32),
+    /// Seconds until a garden gnome can bump into it again.
+    pub(crate) gnome_delay: f32,
+    /// The player who gets the credit.
+    pub(crate) hurt_by: Option<usize>,
+}
+
+impl Enemy {
+    pub(crate) const fn new(id: u32, kind: usize, stats: &Stats, position: Vec2) -> Self {
+        Self {
+            id,
+            kind,
+            position,
+            velocity: Vec2::ZERO,
+            health: stats.health,
+            awake: true,
+            attack_delay: 0.0,
+            slowed: (0.0, 1.0),
+            burning: (0.0, 0.0),
+            gnome_delay: 0.0,
+            hurt_by: None,
+        }
+    }
+
+    pub(crate) fn hurt(&mut self, damage: f32, by: Option<usize>) {
+        self.health -= damage;
+        self.awake = true;
+        self.hurt_by = by.or(self.hurt_by);
+    }
+
+    pub fn is_burning(&self) -> bool {
+        self.burning.0 > 0.0
+    }
+
+    /// Glue dries and fire burns down. Returns the speed factor.
+    fn suffer(&mut self, seconds: f32) -> f32 {
+        self.attack_delay = (self.attack_delay - seconds).max(0.0);
+        self.gnome_delay = (self.gnome_delay - seconds).max(0.0);
+        if self.is_burning() {
+            self.burning.0 -= seconds;
+            self.health = self.burning.1.mul_add(-seconds, self.health);
+        }
+        self.slowed.0 = (self.slowed.0 - seconds).max(0.0);
+        if self.slowed.0 > 0.0 {
+            self.slowed.1
+        } else {
+            1.0
+        }
+    }
+
+    /// Where to go: straight ahead when the way is free, otherwise around the buildings.
+    fn heading(&self, target: Vec2, clear: bool, routes: &Routes) -> Vec2 {
+        let straight = (target - self.position).direction().unwrap_or(Vec2::AHEAD);
+        if clear {
+            straight
+        } else {
+            routes.direction(self.position).unwrap_or(straight)
+        }
+    }
+
+    /// Attacks if possible and returns the wanted velocity.
+    fn act(
+        &mut self,
+        stats: &Stats,
+        (index, player): (usize, &mut Player),
+        clear: bool,
+        scene: &mut Scene<'_>,
+    ) -> Vec2 {
+        let offset = player.position - self.position;
+        let distance = offset.length();
+        let direction = offset.direction().unwrap_or(Vec2::AHEAD);
+        let heading = self.heading(player.position, clear, scene.routes);
+        let ready = self.attack_delay <= 0.0;
+        match stats.attack {
+            Attack::Ram {
+                damage,
+                cooldown,
+                recoil,
+            } => {
+                if ready && distance < stats.radius + scene.player_radius {
+                    self.attack_delay = cooldown;
+                    self.velocity = direction * -recoil;
+                    players::hurt(player, index, damage, scene.events);
+                }
+                heading * stats.speed
+            }
+            Attack::Throw {
+                damage,
+                cooldown,
+                range,
+                speed,
+                radius,
+            } => {
+                if !clear || distance > range {
+                    return heading * stats.speed;
+                }
+                if ready {
+                    self.attack_delay = cooldown;
+                    scene.throws.push(Throw {
+                        position: self.position,
+                        velocity: direction * speed,
+                        radius,
+                        range_left: range * 2.0,
+                        damage,
+                    });
+                    scene.events.push(Event::Thrown {
+                        position: self.position,
+                    });
+                }
+                if distance < range * 0.5 {
+                    direction * -stats.speed
+                } else {
+                    Vec2::ZERO
+                }
+            }
+            Attack::Blow {
+                damage,
+                cooldown,
+                range,
+                push,
+            } => {
+                if !clear || distance > range {
+                    return heading * stats.speed;
+                }
+                player.wind = (player.wind + direction * push).limited(push);
+                if ready {
+                    self.attack_delay = cooldown;
+                    players::hurt(player, index, damage, scene.events);
+                }
+                if distance > range * 0.5 {
+                    heading * stats.speed
+                } else {
+                    Vec2::ZERO
+                }
+            }
+        }
+    }
+}
+
+/// What enemies need to know about the world while they move.
+struct Scene<'a> {
+    routes: &'a Routes,
+    throws: &'a mut Vec<Throw>,
+    events: &'a mut Vec<Event>,
+    player_radius: f32,
+}
+
+fn closest(players: &mut [Player], position: Vec2) -> Option<(usize, &mut Player)> {
+    let distance = |player: &Player| player.position.distance(position);
+    players
+        .iter_mut()
+        .enumerate()
+        .filter(|(_, player)| player.is_alive())
+        .min_by(|(_, a), (_, b)| distance(a).total_cmp(&distance(b)))
+}
+
+/// How far to move so that nobody stands inside someone else.
+fn keep_apart(enemy: &Enemy, radius: f32, crowd: &[(u32, Vec2, f32)]) -> Vec2 {
+    let mut shift = Vec2::ZERO;
+    for (id, other, other_radius) in crowd {
+        let gap = enemy.position - *other;
+        let overlap = radius + other_radius - gap.length();
+        if *id != enemy.id && overlap > 0.0 {
+            // Two on the same spot part sideways, in a fixed order.
+            let sideways = if enemy.id > *id { 1.0 } else { -1.0 };
+            let away = gap.direction().unwrap_or_else(|| Vec2::new(sideways, 0.0));
+            shift += away * (overlap * 0.5);
+        }
+    }
+    shift
+}
+
+/// Enemies chase the closest pensioner, keep apart from each other, and attack.
+pub(crate) fn step(world: &mut World, seconds: f32) {
+    let World {
+        balance,
+        town,
+        routes,
+        players,
+        enemies,
+        throws,
+        events,
+        ..
+    } = world;
+    let director = &balance.director;
+    let crowd: Vec<(u32, Vec2, f32)> = enemies
+        .iter()
+        .filter_map(|enemy| {
+            let radius = balance.enemies.get(enemy.kind)?.radius;
+            Some((enemy.id, enemy.position, radius))
+        })
+        .collect();
+    let mut scene = Scene {
+        routes,
+        throws,
+        events,
+        player_radius: balance.pensioner.radius,
+    };
+    enemies.retain_mut(|enemy| {
+        let Some(stats) = balance.enemies.get(enemy.kind) else {
+            return false;
+        };
+        let pace = enemy.suffer(seconds);
+        let target = closest(players, enemy.position);
+        let distance = target.as_ref().map_or(f32::MAX, |(_, player)| {
+            player.position.distance(enemy.position)
+        });
+        enemy.awake |= distance < director.guard_distance;
+        if !enemy.awake {
+            return true;
+        }
+        let wanted = match target {
+            // Those left far behind give up.
+            Some(_) if distance > director.give_up_distance => return false,
+            Some((index, player)) => {
+                let clear = distance < SIGHT && sees(town, enemy.position, player.position, stats);
+                enemy.act(stats, (index, player), clear, &mut scene)
+            }
+            None => Vec2::ZERO,
+        };
+        enemy.velocity = enemy
+            .velocity
+            .approach(wanted * pace, stats.acceleration * seconds);
+        let moved =
+            enemy.position + enemy.velocity * seconds + keep_apart(enemy, stats.radius, &crowd);
+        enemy.position = town.keep_free(moved, stats.radius);
+        true
+    });
+}
+
+fn sees(town: &Town, from: Vec2, to: Vec2, stats: &Stats) -> bool {
+    // A little slimmer than the body, so touching a wall does not block the view.
+    town.is_clear(from, to, stats.radius * 0.5)
+}
+
+/// Removes dead enemies. Exploding batteries can set off a chain reaction.
+pub(crate) fn bury(world: &mut World) {
+    let share = world.balance.rules.blast_on_pensioners_percent / 100.0; // not-balance: percent
+    loop {
+        let dead: Vec<Enemy> = world
+            .enemies
+            .extract_if(.., |enemy| enemy.health <= 0.0)
+            .collect();
+        if dead.is_empty() {
+            return;
+        }
+        for enemy in dead {
+            world.score.kills += 1;
+            world.events.push(Event::EnemyDied {
+                kind: enemy.kind,
+                position: enemy.position,
+                velocity: enemy.velocity,
+            });
+            if let Some(player) = enemy.hurt_by.and_then(|by| world.players.get_mut(by)) {
+                player.heal(player.loadout.kill_heal);
+            }
+            loot::count_kill(world, enemy.position);
+            let Some(stats) = world.balance.enemies.get(enemy.kind) else {
+                continue;
+            };
+            if world.rng.percent(stats.blast_percent) {
+                let blast = Blast {
+                    position: enemy.position,
+                    radius: stats.blast_radius,
+                    damage: stats.blast_damage,
+                    owner: enemy.hurt_by,
+                };
+                blast.hit_all(world, share);
+            }
+        }
+    }
+}

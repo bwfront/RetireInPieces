@@ -13,4 +13,6 @@ workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
+game-data.workspace = true
+game-sim.workspace = true
 godot.workspace = true

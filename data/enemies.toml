@@ -1,0 +1,46 @@
+# attack.kind: ram (drives into people), throw (keeps its distance), blow (pushes people around)
+
+[[enemy]]
+id = "scooter"
+health = 40.0
+radius = 0.6
+speed = 7.6
+acceleration = 15.0
+# The battery may explode and take others with it.
+blast_percent = 18
+blast_radius = 3.4
+blast_damage = 45.0
+attack = { kind = "ram", damage = 13.0, cooldown = 0.9, recoil = 7.0 }
+
+[[enemy]]
+id = "leaf_blower"
+health = 110.0
+radius = 0.7
+speed = 4.6
+acceleration = 9.0
+blast_percent = 45
+blast_radius = 4.0
+blast_damage = 60.0
+attack = { kind = "blow", damage = 4.0, cooldown = 0.5, range = 7.0, push = 5.0 }
+
+[[enemy]]
+id = "scammer"
+health = 65.0
+radius = 0.5
+speed = 4.4
+acceleration = 12.0
+blast_percent = 0
+blast_radius = 1.0
+blast_damage = 1.0
+attack = { kind = "throw", damage = 12.0, cooldown = 2.2, range = 15.0, speed = 13.0, radius = 0.35 }
+
+[[enemy]]
+id = "scammer_boss"
+health = 650.0
+radius = 0.9
+speed = 3.6
+acceleration = 9.0
+blast_percent = 100
+blast_radius = 5.0
+blast_damage = 90.0
+attack = { kind = "throw", damage = 20.0, cooldown = 0.8, range = 17.0, speed = 15.0, radius = 0.45 }

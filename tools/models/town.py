@@ -382,13 +382,14 @@ def puff_dark():
 
 
 def hills():
+    """Around the biggest town with its woods: nothing may reach closer than 340 m."""
     m = Model("hills", 22)
-    for i in range(16):
-        angle = i * math.tau / 16 + m.random.uniform(-0.1, 0.1)
-        reach, size = m.random.uniform(230, 300), m.random.uniform(60, 100)
+    for i in range(26):
+        angle = i * math.tau / 26 + m.random.uniform(-0.1, 0.1)
+        reach, size = m.random.uniform(480, 540), m.random.uniform(60, 100)
         m.ball(size, (reach * math.cos(angle), reach * math.sin(angle), -12), m.random.choice(("hill", "grass", "leaf")),
                (1.3, 1.3, m.random.uniform(0.35, 0.6)), sub=3, jitter=0.02)
-    m.rod((0, 0, -1.6), (0, 0, -1.2), 330, "hill", seg=48)
+    m.rod((0, 0, -1.6), (0, 0, -1.2), 600, "hill", seg=48)
     return m
 
 

@@ -10,3 +10,5 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+game-data.workspace = true
+thiserror.workspace = true

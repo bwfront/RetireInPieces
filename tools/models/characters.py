@@ -4,6 +4,9 @@ import math
 
 from kit import Model
 
+# Where the weapons sit in the hands. The muzzle is about one meter in front of it.
+WEAPON = (0, -0.38, 0.95)
+
 
 def head(m, loc, tilt=0.0):
     """A big head with a big nose: faces must read from a camera high above."""
@@ -52,7 +55,16 @@ def minigun(m):
         m.rod((0, y, 0), (0, y - 0.04, 0), 0.12, "gunmetal", seg=12, bevel=0.01)
 
 
-def rollator(m):
+def ammo_belt(m):
+    """From the basket of the rollator to the minigun above it."""
+    for i in range(9):
+        t = i / 8
+        angle = math.pi * t
+        x, z = 0.17 + 0.09 * math.sin(angle), 0.67 + 0.26 * t
+        m.box((0.05, 0.12, 0.022), (x, -0.36, z), "brass", (0, angle - math.pi / 2, 0), bevel=0.006)
+
+
+def rollator(m, armed=True):
     for side in (-1, 1):
         x = side * 0.3
         m.tube([(x, 0.1, 0.99), (x, -0.08, 0.99), (x, -0.2, 0.86), (x, -0.62, 0.14)], 0.022, "metal")
@@ -70,22 +82,19 @@ def rollator(m):
     m.box((0.5, 0.36, 0.05), (0, -0.3, 0.65), "gunmetal", bevel=0.01)
     m.box((0.2, 0.01, 0.12), (0, -0.475, 0.52), "mail", bevel=0.0)
     m.rod((0, -0.34, 0.64), (0, -0.34, 0.86), 0.05, "gunmetal", seg=8)
-    with m.at((0, -0.38, 0.95)):
-        minigun(m)
-    for i in range(9):
-        t = i / 8
-        angle = math.pi * t
-        x, z = 0.17 + 0.09 * math.sin(angle), 0.67 + 0.26 * t
-        m.box((0.05, 0.12, 0.022), (x, -0.36, z), "brass", (0, angle - math.pi / 2, 0), bevel=0.006)
+    if armed:
+        with m.at(WEAPON):
+            minigun(m)
+        ammo_belt(m)
     # Bicycle bell and safety flag: rules are rules.
     m.ball(0.04, (-0.3, -0.13, 1.02), "brass", sub=1)
     m.rod((0.3, -0.02, 0.4), (0.33, 0.12, 1.95), 0.008, "white", seg=5)
     m.prism([(0, 0), (0.34, 0.1), (0, 0.2)], 0.012, (0.33, 0.115, 1.74), "red")
 
 
-def opa():
-    m = Model("opa")
-    rollator(m)
+def grandfather(name, armed):
+    m = Model(name)
+    rollator(m, armed)
     slippers(m, 0.42)
     for side in (-1, 1):
         m.rod((side * 0.13, 0.42, 0.08), (side * 0.12, 0.42, 0.74), 0.085, "trousers", 0.13)
@@ -119,8 +128,16 @@ def opa():
     return m
 
 
-def oma():
-    m = Model("oma")
+def opa():
+    return grandfather("opa", True)
+
+
+def opa_bare():
+    """The rollator is ready for any weapon of weapons.py."""
+    return grandfather("opa_bare", False)
+
+
+def grandmother_body(m):
     slippers(m, 0.0, 0.11)
     for side in (-1, 1):
         m.rod((side * 0.11, 0.0, 0.08), (side * 0.1, 0.0, 0.5), 0.06, "skin")
@@ -132,14 +149,31 @@ def oma():
             angle = math.pi * (i / 6)
             m.ball(0.026, (0.12 * math.cos(angle), -0.19, 0.5 - 0.09 * math.sin(angle)), "white", sub=1)
         m.rod((0, 0, 0.45), (0, -0.01, 0.6), 0.07, "skin")
-    arm(m, -1, "cardigan_oma", (0.25, -0.08, 1.2), (0.36, -0.12, 0.95), (0.16, -0.42, 1.02))
-    arm(m, 1, "cardigan_oma", (0.25, -0.08, 1.2), (0.38, -0.02, 0.95), (0.2, -0.2, 0.96))
+
+
+def grandmother_head(m):
     head(m, (0, -0.1, 1.5))
     with m.at((0, -0.1, 1.5)):
         m.ball(0.215, (0, 0.05, 0.07), "hair", (1.05, 1.0, 1.0), jitter=0.05)
         m.ball(0.11, (0, 0.1, 0.29), "hair", jitter=0.05)
         m.rod((-0.17, 0.12, 0.27), (0.17, 0.08, 0.33), 0.01, "red", seg=5)
         m.box((0.1, 0.02, 0.025), (0, -0.2, -0.12), "red", bevel=0.008)
+
+
+def handbag(m):
+    """With grenades."""
+    m.box((0.3, 0.14, 0.2), (0.36, 0.08, 0.66), "red", bevel=0.03, taper=0.8)
+    m.ring((0.36, 0.08, 0.79), 0.09, 0.012, "brass", seg=10)
+    for x in (0.3, 0.41):
+        m.ball(0.05, (x, 0.08, 0.78), "army", (0.9, 0.9, 1.15), sub=1)
+
+
+def oma():
+    m = Model("oma")
+    grandmother_body(m)
+    arm(m, -1, "cardigan_oma", (0.25, -0.08, 1.2), (0.36, -0.12, 0.95), (0.16, -0.42, 1.02))
+    arm(m, 1, "cardigan_oma", (0.25, -0.08, 1.2), (0.38, -0.02, 0.95), (0.2, -0.2, 0.96))
+    grandmother_head(m)
     # A crutch that fires in both barrels.
     with m.at((0.04, -0.42, 1.02), (0.0, 0, -0.12)):
         for x in (-0.035, 0.035):
@@ -148,11 +182,22 @@ def oma():
         m.rod((0, 0.36, -0.03), (0, 0.62, -0.06), 0.028, "metal", seg=8)
         m.ring((0, 0.68, -0.06), 0.08, 0.022, "metal", seg=8)
         m.rod((0, 0.05, -0.05), (0, 0.05, -0.18), 0.025, "rubber", seg=6)
-    # Handbag with grenades.
-    m.box((0.3, 0.14, 0.2), (0.36, 0.08, 0.66), "red", bevel=0.03, taper=0.8)
-    m.ring((0.36, 0.08, 0.79), 0.09, 0.012, "brass", seg=10)
-    for x in (0.3, 0.41):
-        m.ball(0.05, (x, 0.08, 0.78), "army", (0.9, 0.9, 1.15), sub=1)
+    handbag(m)
+    return m
+
+
+def oma_bare():
+    """Both hands are ready for any weapon of weapons.py."""
+    m = Model("oma_bare")
+    # She stands further back, because the weapons are bigger than her crutch.
+    with m.at((0, 0.3, 0)):
+        grandmother_body(m)
+        grandmother_head(m)
+        handbag(m)
+    arm(m, -1, "cardigan_oma", (0.25, 0.22, 1.2), (0.4, 0.0, 0.95), (0.14, -0.42, 0.88))
+    arm(m, 1, "cardigan_oma", (0.25, 0.22, 1.2), (0.42, 0.22, 0.94), (0.16, -0.12, 0.92))
+    # The strap of the handbag she no longer needs both hands for.
+    m.cable([(-0.12, -0.3, 0.98), (-0.2, -0.02, 1.16), (-0.17, 0.12, 1.33), (-0.05, 0.36, 1.3), (0.16, 0.42, 1.0)], 0.026, "timber", seg=6)
     return m
 
 
@@ -174,9 +219,7 @@ def tracer():
     return m
 
 
-def scooter():
-    """Horde enemy: a rental scooter that has had enough."""
-    m = Model("scooter")
+def scooter_parts(m):
     m.box((0.26, 0.78, 0.1), (0, 0.1, 0.16), "scooter", bevel=0.02)
     m.box((0.2, 0.62, 0.02), (0, 0.12, 0.215), "rubber", bevel=0.0)
     for y in (-0.42, 0.55):
@@ -194,6 +237,12 @@ def scooter():
     for i in range(4):
         x = -0.045 + i * 0.03
         m.rod((x, -0.57, 0.27), (x, -0.58, 0.2), 0.015, "white", 0.0, seg=4)
+
+
+def scooter():
+    """Horde enemy: a rental scooter that has had enough."""
+    m = Model("scooter")
+    scooter_parts(m)
     return m
 
 
@@ -294,4 +343,4 @@ def pigeon():
     return m
 
 
-ALL = [opa, oma, flash, tracer, scooter, pigeon]
+ALL = [opa, opa_bare, oma, oma_bare, flash, tracer, scooter, pigeon]

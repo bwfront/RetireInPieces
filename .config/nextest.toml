@@ -1,0 +1,4 @@
+# The tick budget measures time, so nothing else may run next to it.
+[[profile.default.overrides]]
+filter = "test(tick_budget)"
+threads-required = "num-test-threads"

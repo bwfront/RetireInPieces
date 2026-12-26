@@ -4,6 +4,28 @@
     reason = "Godot requires an unsafe entry point; the only one allowed"
 )]
 
+mod batch;
+mod camera;
+mod cards;
+mod controls;
+mod device;
+mod effects;
+mod figure;
+mod game;
+mod hearing;
+mod hud;
+mod map;
+mod markers;
+mod menus;
+mod offers;
+mod settings;
+mod sound;
+mod space;
+mod stage;
+mod texts;
+mod things;
+mod threats;
+
 use godot::prelude::{ExtensionLibrary, gdextension};
 
 /// Entry point that Godot loads.

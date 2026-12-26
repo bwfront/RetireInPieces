@@ -1,0 +1,76 @@
+# One shot sends `pellets` projectiles. They pass through `pierce` enemies and explode when
+# `blast_radius` is set. `price` in deposit bottles unlocks the weapon for good; 0 is free.
+
+[[weapon]]
+id = "minigun"
+projectile = "tracer"
+damage = 12.0
+shots_per_second = 20.0
+spin_up_seconds = 0.3
+spread_degrees = 2.6
+bullet_speed = 50.0
+bullet_radius = 0.14
+range = 36.0
+knockback = 1.6
+# From the pensioner's center to the end of the barrels.
+muzzle_distance = 1.5
+
+[[weapon]]
+id = "shotgun"
+projectile = "tracer"
+damage = 21.0
+pellets = 9
+pierce = 1
+shots_per_second = 1.9
+spin_up_seconds = 0.05
+spread_degrees = 19.0
+bullet_speed = 48.0
+bullet_radius = 0.16
+range = 17.0
+knockback = 4.5
+muzzle_distance = 1.5
+
+[[weapon]]
+id = "fireworks"
+projectile = "rocket"
+damage = 25.0
+blast_radius = 3.2
+blast_damage = 85.0
+shots_per_second = 2.0
+spin_up_seconds = 0.08
+spread_degrees = 5.0
+bullet_speed = 27.0
+bullet_radius = 0.3
+range = 30.0
+knockback = 3.0
+muzzle_distance = 1.5
+
+[[weapon]]
+id = "bowling"
+price = 320
+projectile = "bowling_ball"
+damage = 95.0
+pierce = 14
+shots_per_second = 1.8
+spin_up_seconds = 0.12
+spread_degrees = 2.0
+bullet_speed = 27.0
+bullet_radius = 0.55
+range = 38.0
+knockback = 13.0
+muzzle_distance = 1.5
+
+[[weapon]]
+id = "washer"
+price = 420
+projectile = "water"
+damage = 6.5
+pierce = 4
+shots_per_second = 30.0
+spin_up_seconds = 0.12
+spread_degrees = 7.0
+bullet_speed = 34.0
+bullet_radius = 0.3
+range = 15.0
+knockback = 1.7
+muzzle_distance = 1.5

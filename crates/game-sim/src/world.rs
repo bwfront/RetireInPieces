@@ -1,0 +1,419 @@
+use std::fmt::{self, Write};
+use std::hash::{DefaultHasher, Hasher};
+
+use game_data::{Balance, DataError, SpotKind};
+
+use crate::director::{self, Director};
+use crate::droppings::{self, Pigeon};
+use crate::layout::Layout;
+use crate::loot::Goods;
+use crate::math::Rng;
+use crate::{
+    Bullet, Dropping, Enemy, Input, Item, Mission, Offer, Player, Routes, Throw, Town, Urn, Vec2,
+    bullets, enemies, gnomes, loot, mission, players, throws,
+};
+
+pub const MAX_PLAYERS: usize = 6; // not-balance: the game supports 1 to 6 players
+/// Often enough that nobody notices, rarely enough to be cheap.
+const ROUTE_SECONDS: f32 = 0.25; // not-balance: search effort
+
+/// Something the presentation wants to show or play. Lives for one tick.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Event {
+    Shot {
+        player: usize,
+    },
+    Dashed {
+        player: usize,
+    },
+    PlayerHurt {
+        player: usize,
+    },
+    PlayerDied {
+        player: usize,
+        position: Vec2,
+    },
+    PlayerArrived {
+        player: usize,
+    },
+    Hit {
+        position: Vec2,
+    },
+    EnemyDied {
+        kind: usize,
+        position: Vec2,
+        velocity: Vec2,
+    },
+    Blast {
+        position: Vec2,
+        radius: f32,
+    },
+    DroppingLanded {
+        position: Vec2,
+        radius: f32,
+    },
+    PigeonCame,
+    /// An enemy threw something.
+    Thrown {
+        position: Vec2,
+    },
+    OfferDropped {
+        position: Vec2,
+    },
+    ItemTaken {
+        player: usize,
+        item: Item,
+    },
+    UrnTaken {
+        player: usize,
+    },
+    PillsTaken {
+        player: usize,
+    },
+    /// Someone finished what can be done at a place.
+    SpotUsed {
+        kind: SpotKind,
+        position: Vec2,
+    },
+    /// Someone waited long enough.
+    QueueOver {
+        position: Vec2,
+    },
+    SiteExploded {
+        position: Vec2,
+    },
+    /// The last site is dealt with.
+    JobDone,
+    BusArrived,
+    /// The bus left without anyone.
+    BusLeft,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Score {
+    pub kills: u32,
+    pub deaths: u32,
+    /// Euros. The state is very happy with you.
+    pub pension_saved: u64,
+    /// Deposit bottles. They belong to the pensioners.
+    pub bottles: u32,
+}
+
+/// One player between two trips.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Member {
+    /// How many pensioners this player has used up so far.
+    pub generation: u32,
+    /// Index into the weapons of the balance data.
+    pub weapon: usize,
+    /// Indexes into the upgrades of the balance data.
+    pub upgrades: Vec<usize>,
+}
+
+/// Everything that stays from one trip to the next.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Team {
+    pub members: Vec<Member>,
+    /// Pensioners the team may still use up.
+    pub reserves: u32,
+    pub score: Score,
+}
+
+impl Team {
+    pub(crate) fn new(balance: &Balance, player_count: usize) -> Result<Self, StartError> {
+        if !(1..=MAX_PLAYERS).contains(&player_count) {
+            return Err(StartError::PlayerCount(player_count));
+        }
+        let id = &balance.pensioner.weapon;
+        let weapon = balance.weapons.iter().position(|weapon| weapon.id == *id);
+        let member = Member {
+            weapon: weapon.ok_or(StartError::Unknown)?,
+            ..Member::default()
+        };
+        let extra = u32::try_from(player_count - 1).unwrap_or_default();
+        let mission = &balance.mission;
+        Ok(Self {
+            members: vec![member; player_count],
+            reserves: mission.reserves + mission.reserves_per_extra_player * extra,
+            score: Score::default(),
+        })
+    }
+}
+
+/// Where to go and what to do there, as indexes into the balance data.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Trip {
+    pub district: usize,
+    pub objective: usize,
+    /// Choices that wait at the start.
+    pub offers: u32,
+    pub weapon_offers: u32,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum StartError {
+    #[error("a run needs 1 to {MAX_PLAYERS} players, not {0}")]
+    PlayerCount(usize),
+    #[error("unknown weapon, district, or objective")]
+    Unknown,
+    #[error(transparent)]
+    Data(#[from] DataError),
+}
+
+#[derive(Debug, Clone)]
+pub struct World {
+    pub(crate) balance: Balance,
+    pub(crate) tick: u64,
+    /// Seconds since the start.
+    pub(crate) elapsed: f32,
+    pub(crate) rng: Rng,
+    pub(crate) players: Vec<Player>,
+    pub(crate) enemies: Vec<Enemy>,
+    pub(crate) bullets: Vec<Bullet>,
+    pub(crate) droppings: Vec<Dropping>,
+    pub(crate) throws: Vec<Throw>,
+    pub(crate) pigeon: Pigeon,
+    pub(crate) town: Town,
+    pub(crate) routes: Routes,
+    /// Seconds until the routes are searched again.
+    pub(crate) routes_delay: f32,
+    pub(crate) director: Director,
+    pub(crate) mission: Mission,
+    pub(crate) offers: Vec<Offer>,
+    pub(crate) urns: Vec<Urn>,
+    pub(crate) pills: Vec<Vec2>,
+    /// Pensioners the team may still use up.
+    pub(crate) reserves: u32,
+    pub(crate) kills_until_drop: f32,
+    pub(crate) score: Score,
+    pub(crate) events: Vec<Event>,
+    pub(crate) next_id: u32,
+}
+
+impl World {
+    /// Starts a single trip of a fresh team to the first district with the first objective.
+    ///
+    /// # Errors
+    /// When the balance data is invalid or the number of players is not supported.
+    pub fn new(balance: Balance, seed: u64, player_count: usize) -> Result<Self, StartError> {
+        balance.validate()?;
+        let team = Team::new(&balance, player_count)?;
+        Self::enter(balance, seed, &team, Trip::default())
+    }
+
+    /// Starts a trip.
+    ///
+    /// # Errors
+    /// When the trip or a weapon does not exist in the balance data.
+    pub fn enter(balance: Balance, seed: u64, team: &Team, trip: Trip) -> Result<Self, StartError> {
+        let mut rng = Rng::new(seed);
+        let plan = &balance.town;
+        let district = plan.districts.get(trip.district);
+        let district = district.ok_or(StartError::Unknown)?;
+        let objective = balance.objectives.get(trip.objective);
+        let objective = objective.ok_or(StartError::Unknown)?.clone();
+        let target = plan
+            .structures
+            .iter()
+            .position(|item| item.id == objective.structure && item.spot == Some(SpotKind::Target))
+            .ok_or(StartError::Unknown)?;
+        let layout = Layout::new(plan, district, (target, objective.sites), &mut rng);
+        let town = Town::new(plan, layout, &mut rng);
+        let count = team.members.len();
+        let players = team
+            .members
+            .iter()
+            .enumerate()
+            .map(|(index, member)| {
+                let position = players::start_position(&balance, &town, index, count);
+                let mut player = Player::new(&balance, member.weapon, position)?;
+                player.equip(&balance, &member.upgrades);
+                player.generation = member.generation;
+                Some(player)
+            })
+            .collect::<Option<Vec<_>>>()
+            .ok_or(StartError::Unknown)?;
+        let mut world = Self {
+            tick: 0,
+            elapsed: 0.0,
+            rng,
+            players,
+            enemies: Vec::new(),
+            bullets: Vec::new(),
+            droppings: Vec::new(),
+            throws: Vec::new(),
+            pigeon: Pigeon::new(balance.droppings.first_visit),
+            routes: Routes::new(&town),
+            routes_delay: 0.0,
+            director: Director::new(balance.director.first_delay),
+            mission: Mission::new(&balance, objective, &town),
+            offers: Vec::new(),
+            urns: Vec::new(),
+            pills: Vec::new(),
+            reserves: team.reserves,
+            kills_until_drop: loot::kills_per_drop(&balance, count),
+            town,
+            score: team.score,
+            events: Vec::new(),
+            next_id: 0,
+            balance,
+        };
+        director::place_guards(&mut world);
+        world.unload(trip);
+        Ok(world)
+    }
+
+    /// Puts what the team earned on the road ahead of the start.
+    fn unload(&mut self, trip: Trip) {
+        let goods = (0..trip.weapon_offers)
+            .map(|_| Goods::Weapons)
+            .chain((0..trip.offers).map(|_| Goods::Upgrades));
+        let mut place = self.town.start();
+        for goods in goods {
+            place += Vec2::AHEAD * (self.balance.mission.pickup_radius * 2.0);
+            loot::drop_offer(self, place, goods);
+        }
+    }
+
+    /// Everyone who gets on the bus, with everything they own. Urns come along.
+    pub fn team(&self) -> Team {
+        let members = self.players.iter().enumerate().map(|(index, player)| {
+            let own = self.urns.iter().filter(|urn| urn.owner == index);
+            let inherited = own.flat_map(|urn| &urn.upgrades);
+            Member {
+                generation: player.generation + u32::from(!player.is_alive()),
+                weapon: player.weapon,
+                upgrades: player.upgrades.iter().chain(inherited).copied().collect(),
+            }
+        });
+        Team {
+            members: members.collect(),
+            reserves: self.reserves,
+            score: self.score,
+        }
+    }
+
+    /// Finds the ways to the players again, a few times per second.
+    fn update_routes(&mut self, seconds: f32) {
+        self.routes_delay -= seconds;
+        if self.routes_delay <= 0.0 {
+            self.routes_delay += ROUTE_SECONDS;
+            let alive = self.players.iter().filter(|player| player.is_alive());
+            self.routes.update(alive.map(|player| player.position));
+        }
+    }
+
+    /// Advances the run by one tick. Players without an input stand still. After the end, nothing
+    /// happens anymore.
+    pub fn step(&mut self, inputs: &[Input]) {
+        let seconds = self.seconds_per_tick();
+        self.events.clear();
+        if self.mission.outcome.is_some() {
+            return;
+        }
+        self.tick += 1;
+        self.elapsed += seconds;
+        director::step(self, seconds);
+        players::step(self, inputs, seconds);
+        self.update_routes(seconds);
+        bullets::step(self, seconds);
+        gnomes::step(self);
+        enemies::step(self, seconds);
+        throws::step(self, seconds);
+        droppings::step(self, seconds);
+        loot::step(self, seconds);
+        mission::step(self, seconds);
+        enemies::bury(self);
+        players::bury(self);
+        mission::check_loss(self);
+    }
+
+    pub const fn seconds_per_tick(&self) -> f32 {
+        self.balance.rules.tick_rate.recip()
+    }
+
+    pub const fn balance(&self) -> &Balance {
+        &self.balance
+    }
+
+    pub fn players(&self) -> &[Player] {
+        &self.players
+    }
+
+    pub fn enemies(&self) -> &[Enemy] {
+        &self.enemies
+    }
+
+    pub fn bullets(&self) -> &[Bullet] {
+        &self.bullets
+    }
+
+    pub fn droppings(&self) -> &[Dropping] {
+        &self.droppings
+    }
+
+    /// What happened in the last tick.
+    pub fn events(&self) -> &[Event] {
+        &self.events
+    }
+
+    pub const fn score(&self) -> Score {
+        self.score
+    }
+
+    pub const fn town(&self) -> &Town {
+        &self.town
+    }
+
+    pub const fn mission(&self) -> &Mission {
+        &self.mission
+    }
+
+    pub fn throws(&self) -> &[Throw] {
+        &self.throws
+    }
+
+    pub fn offers(&self) -> &[Offer] {
+        &self.offers
+    }
+
+    /// Where medicine lies around.
+    pub fn pills(&self) -> &[Vec2] {
+        &self.pills
+    }
+
+    pub fn urns(&self) -> &[Urn] {
+        &self.urns
+    }
+
+    /// Pensioners the team may still use up.
+    pub const fn reserves(&self) -> u32 {
+        self.reserves
+    }
+
+    pub const fn elapsed(&self) -> f32 {
+        self.elapsed
+    }
+
+    pub(crate) const fn minutes(&self) -> f32 {
+        self.elapsed / 60.0 // not-balance: seconds per minute
+    }
+
+    /// A number that differs as soon as anything in the world differs. It covers every field,
+    /// because it reads the debug output.
+    ///
+    /// # Errors
+    /// Never in practice: writing into a hash cannot fail.
+    pub fn fingerprint(&self) -> Result<u64, fmt::Error> {
+        struct Sink(DefaultHasher);
+        impl Write for Sink {
+            fn write_str(&mut self, text: &str) -> fmt::Result {
+                self.0.write(text.as_bytes());
+                Ok(())
+            }
+        }
+        let mut sink = Sink(DefaultHasher::new());
+        write!(sink, "{self:?}")?;
+        Ok(sink.0.finish())
+    }
+}
